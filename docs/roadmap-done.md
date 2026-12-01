@@ -236,3 +236,18 @@ release are in [CHANGELOG.md](../CHANGELOG.md).
   (`f0_track(..., delay=)`, `F0TrackStream`). Design in
   `docs/design/streaming.md`, numbers in `tools/check_streaming_claims.py`;
   pull requests #275, #277, #279 and #281. Done 2026-10-29.
+- **Live input.** `so.live_blocks` (the `sonore[live]` extra) gives
+  blocks of sound from a microphone or sound card as Sounds, for any stream,
+  and a lost sample is an error rather than a gap (pull request #287). The
+  [live page](https://choyun1.github.io/sonore/live/) runs the time-domain
+  gammatone stream on the microphone in the browser through Pyodide (pull
+  requests #289, #290, #293 and #296). A test on a real microphone is still
+  on the roadmap. Done 2026-10-30.
+- **Classic auditory demonstrations, five pages.** Reproductions, as tests
+  of sonore, of demonstrations from the ASA *Auditory Demonstrations* disc
+  (Houtsma, Rossing & Wagenaars, 1987) and Bregman & Ahad (1996), crediting
+  the originals: Streams, Fusion, Continuity and capture, Pitch of complex
+  tones, and Levels and masking, in a new gallery group "Classic
+  demonstrations" (design in `docs/design/layout/classic-demos.md`; pull
+  requests #276, #278, #280, #284, #285, #288 and #297). The Two ears page and
+  the additions to the Music pages are still on the roadmap. Done 2026-11-04.
