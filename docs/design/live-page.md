@@ -157,3 +157,17 @@ For phones and for more detail on laptops:
   of sound against 7.1 for 32, both without a restart.
 - Once the computing time passes 8.5 ms per 10 ms, the readout turns red
   and says the computer may fall behind.
+
+Cho then whistled into it (2026-12-07), and the F0 read an octave low. The
+page runs the F0 tracker with its defaults, a search from 60 to 500 Hz for
+speaking voices, and a whistle is nearly a sine at 0.5 to 3 kHz; a sine
+repeats every two and three periods as well, so the tracker reports the
+largest whole fraction of the pitch that fits its range. A wider range on
+the page was considered and measured (searching 200 to 4000 Hz tracks
+synthetic whistles from 250 Hz to 2 kHz right; searching up to 4 kHz with
+the usual 60 Hz floor raises the FDA voicing error from 4.0% to 5.4% for
+the male talker and from 1.6% to 2.0% for the female), but Cho chose not to
+add a choice for it. Instead the page explains what the tracker expects
+and how it fails: above the range, below it, in noise, and with two
+pitches at once. `tools/check_live_f0_limits.py` measures every example the
+page quotes.

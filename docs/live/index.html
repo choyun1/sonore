@@ -51,6 +51,9 @@ figcaption select, .bands select { font: inherit; }
 figcaption { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); margin: 0.4rem 0 0 3.6rem; }
 .readout { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; font-family: var(--sans); font-size: 0.95rem; margin: 0.9rem 0 0 3.6rem; }
 .readout strong { font-variant-numeric: tabular-nums; }
+h2 { font-weight: 500; font-size: 1.5rem; line-height: 1.2; margin: 2.5rem 0 0.75rem; }
+ul { margin: 0 0 1rem; padding-left: 1.4rem; max-width: 44rem; }
+li { margin: 0 0 0.5rem; }
 </style>
 </head>
 <body>
@@ -93,6 +96,38 @@ How it works: <a href="https://github.com/choyun1/sonore/blob/main/docs/design/l
     <span>Computing <strong id="cost">–</strong> per 10 ms of sound</span>
   </div>
 </figure>
+
+<h2>What the F0 tracker expects, and how it fails</h2>
+<p>The F0 line comes from <code>so.f0_track</code>'s tracker, built for one speaking voice. Every
+5 ms it looks for the period: the time lag at which the sound best matches a copy of itself shifted
+by that lag, among lags from 2 ms to 16.7 ms, that is F0s from 500 Hz down to 60 Hz. It scores each
+candidate period by how alike two stretches of the sound one period apart are, and calls the moment
+voiced when the best score passes one half, which is where the repeating part of the sound is as
+strong as everything else. Last, it picks a path through the candidates over time that avoids
+jumping by octaves.</p>
+<p>So it expects one periodic sound, with an F0 between 60 and 500 Hz, louder than the noise
+around it. Where that is not so, it fails in ways you can predict:</p>
+<ul>
+<li><strong>Above 500 Hz</strong> (a whistle, a high sung note, a tone from a phone app), it reports
+a whole fraction of the pitch. A sound that repeats every period also repeats every two and every
+three periods, and the tracker gives the shortest of those that fits its range. A whistle at 600 to
+900 Hz comes out an octave low, and from 1 kHz up at a third of its pitch or less, near the top of
+the range; a sung note at 700 Hz comes out at 350 Hz. A low whistle, under 500 Hz, is tracked right.</li>
+<li><strong>Below 60 Hz</strong> (a deep hum, vocal fry), no candidate fits, and the moment is
+shown as unvoiced.</li>
+<li><strong>In noise as strong as the voice</strong> (a whisper, breath, a fan close to the
+microphone), the score stays under one half and the moment is unvoiced. A synthetic 200 Hz voice
+is tracked with the noise 3 dB weaker and lost with it as strong.</li>
+<li><strong>With two pitches at once</strong> (two voices, a chord), it still gives one F0, which
+may belong to neither: tones at 200 and 300 Hz together come out at 100 Hz, the period they share,
+and 200 with 237 Hz as unvoiced.</li>
+</ul>
+<p class="how">The range is <code>f0_track</code>'s <code>f_lo</code> and <code>f_hi</code>; in Python
+they can be widened, at a cost on speech: the wider the range, the more unvoiced moments it calls voiced.
+The numbers above come from synthetic sounds in
+<a href="https://github.com/choyun1/sonore/blob/main/tools/check_live_f0_limits.py">tools/check_live_f0_limits.py</a>;
+the tracker's design is in
+<a href="https://github.com/choyun1/sonore/blob/main/docs/design/views/f0.md">docs/design/views/f0.md</a>.</p>
 </main>
 
 <script type="module">
