@@ -343,9 +343,17 @@ Only work still to do is listed here. Finished items are in
   coefficients moved in frequency only, so it stays exactly invertible) and partials tracked on
   the reassigned spectrogram, played by an oscillator bank (as in Fitz & Haken's Loris).
 - On-demand download of other public HRIR databases.
-- Live input in the browser: a page that runs the streaming views on the
-  microphone. The Python side, `so.live_blocks` (the `sonore[live]` extra),
-  is in but has only been tested with a stand-in for the sound card.
+- Live input, tried on a real microphone. The [live page](https://choyun1.github.io/sonore/live/)
+  runs the streaming views on the microphone in the browser, and `so.live_blocks`
+  (the `sonore[live]` extra) feeds them from a sound card in Python, but the
+  tests use a stand-in for the sound card. Both move to the done list once
+  checked on a laptop microphone.
+- The rest of the classic demonstrations: the Two ears page
+  ([PR #298](https://github.com/choyun1/sonore/pull/298), awaiting review), then the
+  scale, tuning and timbre demonstrations (ASA 16, 18, 28, 29 and 31) added to the
+  Tuning and Timbre pages. ASA 16, 29 and 31 need a public-domain chorale, not yet chosen.
+- Sounds for the pipe organ page, which is a template until there are measured
+  spectra of real organ stops.
 - Quilts longer than their source, which would reuse segments. The paper's rule picks
   the best match every time, so a reused segment would start a loop that repeats; it
   would need a random pick among the best few and a minimum gap before a segment
