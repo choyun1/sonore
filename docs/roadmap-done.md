@@ -241,8 +241,10 @@ release are in [CHANGELOG.md](../CHANGELOG.md).
   and a lost sample is an error rather than a gap (pull request #287). The
   [live page](https://choyun1.github.io/sonore/live/) runs the time-domain
   gammatone stream on the microphone in the browser through Pyodide (pull
-  requests #289, #290, #293 and #296). A test on a real microphone is still
-  on the roadmap. Done 2026-10-30.
+  requests #289, #290, #293 and #296), and was tried by Cho on a phone and a
+  laptop microphone; pull request #301 explains on the page what the F0
+  tracker expects and how it fails. A test of `so.live_blocks` on a real
+  sound card is still on the roadmap. Done 2026-12-07.
 - **Classic auditory demonstrations, five pages.** Reproductions, as tests
   of sonore, of demonstrations from the ASA *Auditory Demonstrations* disc
   (Houtsma, Rossing & Wagenaars, 1987) and Bregman & Ahad (1996), crediting
