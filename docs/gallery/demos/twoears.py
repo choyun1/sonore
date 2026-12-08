@@ -411,12 +411,12 @@ fig, playhead = show_ears(sound, fmin=100, fmax=5000)
 #
 # Houtsma, Rossing & Wagenaars, Demonstration 39, after Deutsch (1974): tones of 400 and 800 Hz
 # alternating in the two ears in opposite phase, as in the booklet. The booklet does not give the
-# tone durations; ours: 250 ms each, as in Deutsch's paper, with no gaps and 10 ms ramps, 40
-# tones in 10 s.
+# tone durations; ours: 250 ms each, as in Deutsch's paper, with no gaps and 10 ms ramps, 24
+# tones in 6 s.
 
 # %% [demo te5] Two tones an octave apart, swapping ears
 low, high = sine(400, 0.25, ramp=10e-3), sine(800, 0.25, ramp=10e-3)
-tones = [(0.25 * k, ears(low, high) if k % 2 == 0 else ears(high, low)) for k in range(40)]
+tones = [(0.25 * k, ears(low, high) if k % 2 == 0 else ears(high, low)) for k in range(24)]
 sound = finish(place(tones))
 fig, playhead = show_ears(sound, fmin=100, fmax=2000)
 

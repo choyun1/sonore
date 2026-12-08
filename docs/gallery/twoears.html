@@ -639,7 +639,7 @@ fig, playhead = show_ears(sound, fmin=100, fmax=5000)</code></pre></details>
 <p>Diana Deutsch (1974) found that two tones an octave apart, played to the two ears and swapped
 back and forth between them, are heard in a way that matches neither ear's signal.</p>
 
-<article class="sound" id="d-te5" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9893486249999999, &quot;top&quot;: 0.04806517489711937, &quot;bottom&quot;: 0.4417309023759004, &quot;t0&quot;: 0.0, &quot;t1&quot;: 10.0}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9893486249999999, &quot;top&quot;: 0.5143087147151494, &quot;bottom&quot;: 0.9079744421939301, &quot;t0&quot;: 0.0, &quot;t1&quot;: 10.0}]">
+<article class="sound" id="d-te5" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9919580000000001, &quot;top&quot;: 0.04806517489711937, &quot;bottom&quot;: 0.4417309023759004, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.0}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9919580000000001, &quot;top&quot;: 0.5143087147151494, &quot;bottom&quot;: 0.9079744421939301, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.0}]">
   <div class="about">
     <h3>Two tones an octave apart, swapping ears <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
     <div class="desc"><p><strong>Listen for</strong> what you hear in each ear. Each ear gets a tone that alternates between 400 and
@@ -647,17 +647,17 @@ back and forth between them, are heard in a way that matches neither ear's signa
 low tone in one ear alternating with one high tone in the other, and that reversing the
 headphones does not swap them. Try that, then look at the figure.</p><p>Houtsma, Rossing &amp; Wagenaars, Demonstration 39, after Deutsch (1974): tones of 400 and 800 Hz
 alternating in the two ears in opposite phase, as in the booklet. The booklet does not give the
-tone durations; ours: 250 ms each, as in Deutsch's paper, with no gaps and 10 ms ramps, 40
-tones in 10 s.</p></div>
+tone durations; ours: 250 ms each, as in Deutsch's paper, with no gaps and 10 ms ramps, 24
+tones in 6 s.</p></div>
     <audio controls preload="metadata" src="audio/te5_two_tones_an_octave_apart_swapping_ears.flac"></audio>
-    <p class="file">te5_two_tones_an_octave_apart_swapping_ears.flac, 10.0 s, stereo</p>
+    <p class="file">te5_two_tones_an_octave_apart_swapping_ears.flac, 6.0 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te5_two_tones_an_octave_apart_swapping_ears.png" width="1000" height="540" alt="Plots of the two tones an octave apart, swapping ears sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">low, high = sine(400, 0.25, ramp=10e-3), sine(800, 0.25, ramp=10e-3)
-tones = [(0.25 * k, ears(low, high) if k % 2 == 0 else ears(high, low)) for k in range(40)]
+tones = [(0.25 * k, ears(low, high) if k % 2 == 0 else ears(high, low)) for k in range(24)]
 sound = finish(place(tones))
 fig, playhead = show_ears(sound, fmin=100, fmax=2000)</code></pre></details>
 </article>
