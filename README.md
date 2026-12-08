@@ -348,10 +348,8 @@ Only work still to do is listed here. Finished items are in
   (the `sonore[live]` extra) feeds them from a sound card in Python, but the
   tests use a stand-in for the sound card. Both move to the done list once
   checked on a laptop microphone.
-- The rest of the classic demonstrations: the Two ears page
-  ([PR #298](https://github.com/choyun1/sonore/pull/298), awaiting review), then the
-  scale, tuning and timbre demonstrations (ASA 16, 18, 28, 29 and 31) added to the
-  Tuning and Timbre pages. ASA 16, 29 and 31 need a public-domain chorale, not yet chosen.
+- The rest of the classic demonstrations: the scale, tuning and timbre demonstrations
+  (ASA 16, 18, 28, 29 and 31) added to the Tuning and Timbre pages. ASA 16, 29 and 31 need a public-domain chorale, not yet chosen.
 - Sounds for the pipe organ page, which is a template until there are measured
   spectra of real organ stops.
 - Quilts longer than their source, which would reuse segments. The paper's rule picks

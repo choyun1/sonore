@@ -251,3 +251,9 @@ release are in [CHANGELOG.md](../CHANGELOG.md).
   demonstrations" (design in `docs/design/layout/classic-demos.md`; pull
   requests #276, #278, #280, #284, #285, #288 and #297). The Two ears page and
   the additions to the Music pages are still on the roadmap. Done 2026-11-04.
+- **Classic auditory demonstrations, Two ears page.** The sixth page of the
+  group: reproductions of ASA Demonstrations 37 to 39 (lateralization by
+  interaural time and level, masking level differences, Deutsch's octave
+  illusion) and Bregman & Ahad's Demonstration 40 (fusion by interaural
+  correlation), all two-channel, for headphones (pull request #298). The
+  additions to the Music pages are still on the roadmap. Done 2026-12-08.
