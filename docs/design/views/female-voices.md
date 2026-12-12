@@ -12,6 +12,53 @@ Status: 2026-10-02. The one library fix the findings called for, in
 `so.f0_track`, was accepted by Cho and is made here (see "F0"); the
 numbers below are with it.
 
+This is the note rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no finding or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/views/female-voices.md).
+
+## In short
+
+**The question.** Every speech example in sonore came from male talkers.
+Female voices sit about an octave higher, so their harmonics sample the
+vocal tract half as densely, and analyses tuned on male speech may fail
+on them. Each speech analysis was run at its defaults on synthetic vowels
+(where the truth is known), on a laryngograph-labeled database and on
+CMU ARCTIC, with nothing tuned.
+
+**What was found.** The F0 tracker holds up on real female speech (1.5%
+voicing error against the laryngograph, 0.5% gross errors), but on
+perfectly steady synthetic vowels from 250 Hz up it locked onto a third
+of F0. That was fixed: it now keeps eight candidates and checks every
+whole multiple. The spectral envelope gets worse as F0 rises (RMS error
+from 0.75 dB at 100 Hz to 3.00 dB at 350 Hz for the pitch-adaptive
+envelope), because no estimator can see the vocal tract between
+harmonics. Neither aperiodicity measure reads the female voice as
+noisier, and with no reference it cannot be said whether that is right.
+
+**What came of it (2026-12-12).** The tracker fix, with a regression test, and a
+female talker (`slt`) beside the male one on every gallery page that uses
+recorded speech.
+
+## Terms
+
+- **Voicing error**, **gross error**, **within 5%**: the F0 measures of
+  `views/f0.md`; a gross error here is a time window both call voiced
+  whose F0 is more than 20% off the reference. **Octave down**: a track at
+  half the reference.
+- **Laryngograph**: a recording of the vocal folds' contact, giving a
+  reference F0 (FDA database, Bagshaw).
+- **CheapTrick** and **D4C**: the papers' names for the pitch-adaptive
+  envelope (`so.pitch_adaptive_envelope`) and the band aperiodicity
+  (`so.band_aperiodicity`), as sonore implements them (`views/world.md`).
+  **Harmonic residual**: `so.harmonic_aperiodicity`, the power left after
+  fitting harmonics at the given F0.
+- **Envelope error**: the RMS over 100 to 5000 Hz of the difference in dB
+  between the estimated and the true envelope, with the overall level
+  removed.
+- **Noise share** (aperiodicity): the fraction of power at each frequency
+  that is not periodic, in dB.
+
 ## How the numbers are made
 
 `tools/check_female_voices.py` runs the library itself (`so.f0_track`,

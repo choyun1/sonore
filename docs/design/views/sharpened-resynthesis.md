@@ -83,7 +83,7 @@ things.
   phase; with integrated phase, reassigned and cropped Kaiser peaks give
   13.4 dB and parabolic Hann peaks 2.8 dB (C10).
 
-**What came of it.** Cho accepted D1 to D12 as recommended on
+**What came of it (2026-12-12).** Cho accepted D1 to D12 as recommended on
 2026-12-12. Nothing is built yet.
 
 **How sources are marked.** [measured]: printed by
@@ -480,7 +480,7 @@ roadmap's "channel oscillator bank"), where partials play one per peak.
 
 ## Decisions at a glance
 
-| Decision | Accepted (as recommended) | What came of it |
+| Decision | Accepted (as recommended) | What came of it (2026-12-12) |
 |---|---|---|
 | D1. Build both routes, or partials only | Both, in two code PRs: synchrosqueezing first | Accepted 2026-12-12; both built (`so.synchrosqueeze`, `so.partial_tracks`) |
 | D2. The McAulay & Quatieri roadmap item | Fold it into partials as `peaks="parabolic"` | Accepted 2026-12-12; built as `peaks="parabolic"`; roadmap item removed |

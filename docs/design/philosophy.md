@@ -207,9 +207,21 @@ meant to be readable without them.
   (what was built, what was measured, what changed from the plan), and each
   decision says what came of it in a sentence. A document rewritten after
   it was accepted links to the text as accepted, at its commit.
+- **What came of a decision is dated, and later changes add a line.**
+  Each "What came of it" carries the date it was written, as in "*What
+  came of it (2026-12-12):*", so it stays true as a record of that day.
+  A later PR that changes what a decision built (renames it, replaces it,
+  removes it, or builds what was left out) adds a new dated line under
+  that decision, with the PR number, and leaves the old line as it was.
+  To find the lines a PR affects, search `docs/design` for the names it
+  changes. `tests/test_docs.py` checks that every sonore name, file and
+  tool cited in a dated line still exists, so a rename or removal that
+  misses a line fails CI and names the document.
 - **Existing text is brought to the rule when it is edited for another
-  reason**, or when Cho asks. Design documents and gallery pages written
-  before 2026-12-12 are not rewritten wholesale.
+  reason**, or when Cho asks. Cho asked for every design document, and
+  they were rewritten on 2026-12-12 (PR #306). Gallery pages written before
+  then are not rewritten wholesale; "A richer source-filter model" is the
+  first brought to the rule.
 
 ## Verification and records
 

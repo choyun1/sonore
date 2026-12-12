@@ -191,3 +191,86 @@ def test_the_api_reference_lists_every_module_and_only_real_ones():
     assert sorted(modules - listed) == []  # modules missing from the API reference
     for name in listed:
         importlib.import_module(name)  # a listed module that no longer exists fails here
+
+
+# What a design document says came of its decisions is dated, and a later change
+# adds a new dated line rather than editing the old one (philosophy.md, "Writing").
+# Names can still go stale on their own when code is renamed or removed, so every
+# sonore name, file path and tool cited in those lines must still exist.
+CAME_OF_IT = re.compile(
+    r"What\s+came\s+of\s+(?:it|the\s+decisions)\s+\([^)]*\d{4}-\d{2}-\d{2}\)[.:]?\**:?\**(.*?)(?=\n\s*\n|\n\s*-\s+\*\*D|\Z)",
+    re.S,
+)
+CITED = re.compile(r"`([^`\n]+)`")
+PATH = re.compile(r"^(?:src|tests|tools|docs)/[\w./-]+$")
+# Names a line cites to say they do not exist.
+CITED_AS_ABSENT = {
+    ("layout/plotting.md", "so.plot"),
+    ("layout/sound-first.md", "Ripple.to_sound"),
+    ("music/music-pages.md", "so.plot_lissajous"),
+}
+
+
+def _came_of_it_passages():
+    for doc in sorted((ROOT / "docs" / "design").rglob("*.md")):
+        if doc.name == "philosophy.md":
+            continue
+        for match in CAME_OF_IT.finditer(doc.read_text()):
+            yield doc, match.group(1)
+
+
+def _resolves(name: str) -> bool:
+    """Whether a backticked name in a design doc points at something that exists.
+
+    Paths are checked on disk; ``so.x`` and ``sonore.x.y`` through attribute
+    lookup; ``Class.attr`` when ``Class`` is a public sonore name. Anything else
+    (code fragments, call examples, other projects' names) is not checked.
+    """
+    import importlib
+
+    import sonore
+
+    name = name.strip().rstrip("()")
+    if PATH.match(name):
+        return (ROOT / name).exists() or any(ROOT.glob(name.rstrip("/") + "*"))
+    if not re.fullmatch(r"[A-Za-z_][\w.]*", name):
+        return True
+    parts = name.split(".")
+    if parts[0] == "so":
+        target, rest = sonore, parts[1:]
+    elif parts[0] == "sonore":
+        target, rest = sonore, parts[1:]
+        while rest:
+            try:
+                target = importlib.import_module(f"{target.__name__}.{rest[0]}")
+                rest = rest[1:]
+            except (ImportError, AttributeError):
+                break
+    elif len(parts) > 1 and parts[0][:1].isupper() and hasattr(sonore, parts[0]):
+        target, rest = getattr(sonore, parts[0]), parts[1:]
+    else:
+        return True
+    for part in rest:
+        if not hasattr(target, part):
+            fields = getattr(target, "__dataclass_fields__", {}) or getattr(target, "__annotations__", {})
+            if part in fields:
+                return True
+            return False
+        target = getattr(target, part)
+    return True
+
+
+def test_what_came_of_it_names_still_exist():
+    passages = list(_came_of_it_passages())
+    assert len(passages) > 100, "the pattern for dated 'What came of it' lines found too few"
+    stale = [
+        f"{doc.relative_to(ROOT)}: `{name}`"
+        for doc, text in passages
+        for name in CITED.findall(text)
+        if (doc.relative_to(ROOT / "docs" / "design").as_posix(), name) not in CITED_AS_ABSENT
+        and not _resolves(name)
+    ]
+    assert not stale, (
+        "These names, cited in a dated 'What came of it' line, no longer exist. Add a new dated "
+        "line saying what replaced them (philosophy.md, 'Writing'):\n" + "\n".join(stale)
+    )
