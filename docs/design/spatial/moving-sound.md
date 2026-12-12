@@ -10,8 +10,44 @@ current method gets right and wrong (measured), a proposed renderer, and
 the decisions for Cho.
 
 Status: D1–D8 accepted by Cho 2026-10-02, all as recommended. Built as
-`so.move_sound` and `so.hcc_trajectory` (see "As built" below); the
-gallery section is still to come.
+`so.move_sound` and `so.hcc_trajectory` (see "As built" below), and shown
+on the Moving talkers page in the sections "Coming closer", "Passing by",
+"Straight paths across the plane" and "A path no source could take".
+
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no decision, option or number changed. The
+text as accepted, with its later additions, is kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/spatial/moving-sound.md).
+
+## In short
+
+**The problem.** `move_sound` filtered a sound with HRIRs at points along
+a path, switching from one fixed filter to the next every few
+milliseconds. That renders a change of direction well (C5), but nothing
+in it made a source quieter, later or lower in pitch as it moved away,
+and switching between filters whose delays differ comb-filters the sound
+when distance changes (C4: as much error as signal at 8 kHz on a 15 m/s
+pass-by).
+
+**What was decided.** Keep the name `move_sound` (D7) and give it a path
+as a function of time (D1, with the helper `so.hcc_trajectory`, D8).
+Apply each ear's delay continuously, by reading the input at each output
+sample's emission time with a 32-tap windowed sinc, on by default (D2,
+D5), so travel time, Doppler shift and the changing interaural delay all
+come from one read. Leave the HRIR shapes, with their delays removed, to
+switching. Start the output at emission time zero (D3). Take delay and
+level from PKU-IOA's responses inside 20–160 cm, which already hold the
+travel time and 1/r (C7, D4), and extend past the outermost distance by
+geometry. Add an optional room tail whose level does not change with
+distance (D6).
+
+**What came of it.** Built as decided, with changes recorded under "As
+built": interpolation between distances, a diffuse-field filter on the
+room tail, a faster emission-time solver that refuses sources faster than
+sound, a tabulated sinc (a 3 s render went from 1.3 s to 0.3 s), and,
+after a 1.3 m ring in PKU-IOA was found to arrive 91 µs early, onsets
+fitted across distances. The Moving talkers page plays approaches,
+pass-bys, straight paths and an impossible path.
 
 "What `move_sound` does today" below describes the renderer before this
 work.
@@ -83,6 +119,21 @@ talkers page already cites, plus pointers for the standard results.
   **trajectory** argument is any of the forms in D1 that describe a path.
 - **Time window** and **hop**: as in `philosophy.md`; here, the stretch of
   sound one HRIR shape filters, and their spacing.
+- **HRIR**: the response at one ear to a click from one direction and
+  distance; **shell**: the measured directions at one distance (PKU-IOA
+  has 8, from 20 to 160 cm).
+- **Onset**: the time at which an HRIR starts, in samples or µs from the
+  click. **Onset-aligned shape**: the HRIR moved so that every onset
+  falls at the same sample; the removed delay is kept separately.
+- **Switching**: filtering the input with a fixed filter in each time
+  window and cross-fading the windows (Brandtsegg et al., 2018).
+- **Doppler shift**: the change in received frequency caused by a
+  changing distance, given in cents (1/100 of an equal-tempered
+  semitone).
+- **Error re signal, in dB**: 10 log10 of the energy of the difference
+  between a rendering and the closed form p(t), over the energy of p(t).
+- **DRR** (direct-to-reverberant ratio): the level of the direct sound
+  over the level of the room tail, in dB.
 
 ## Which cues listeners use
 
@@ -294,6 +345,8 @@ so.move_sound(talker, so.circular_trajectory((100, 0, 90), (100, 0, -90), 200), 
 
 ## Decisions
 
+Each decision ends with what came of it.
+
 - **D1. How a trajectory is given.** (a) Dispatch on the argument's
   type, as `harmonic_complex` does for `f0`: an `(N, 3)` array is spread
   evenly over the sound (today's meaning, so existing calls keep their
@@ -310,6 +363,7 @@ so.move_sound(talker, so.circular_trajectory((100, 0, 90), (100, 0, -90), 200), 
   interpolated in Cartesian space cuts corners on a sparse arc, which
   shortens the distance between points; `hcc_trajectory` (D8)
   interpolates in distance, elevation and azimuth instead.
+  *What came of it:* (a), built; the three forms agree to 1e-12.
 - **D2. A continuous delay on by default?** Since C7 the delay and
   level inside the measured range are the HRIRs' own; what is new is
   applying the delay continuously (stage 2) instead of switching it with
@@ -319,12 +373,14 @@ so.move_sound(talker, so.circular_trajectory((100, 0, 90), (100, 0, -90), 200), 
   cleanly; only moving distance changes). (b) Off by default behind
   `continuous_delay=True`. The convective factor (C1) is left out either
   way.
+  *What came of it:* (a), with no switch to turn it off.
 - **D3. Where time zero is.** (a) The output starts at emission time
   zero, so the sound arrives r/c later, 2.9 ms at 1 m and 29 ms at 10 m
   (recommended: talkers at different distances mixed with `so.mix` then
   arrive in the right order, and it is what the PKU-IOA responses
   already do, C7). (b) Shift each output so its first arrival
   is at zero, which loses the relative timing between sources.
+  *What came of it:* (a).
 - **D4. HRIR sets that hold several distances.** (a) Use the shells as
   measured, with their own onsets and levels, and extend beyond the
   outermost shell with (r − r_outer)/c and r_outer/r (recommended since
@@ -337,6 +393,8 @@ so.move_sound(talker, so.circular_trajectory((100, 0, 90), (100, 0, -90), 200), 
   erase the 2.2 dB near-field shortfall at 20 cm. A database known to be
   trimmed could get (b) through a registry flag, as `azimuth_clockwise`
   marks the mirrored SOFA copy.
+  *What came of it:* (a); later, onsets fitted across distances replace
+  the measured ones by default (see "Onsets fitted across distances").
 - **D5. How the changing filter is applied.** (a) The continuous
   per-ear delay of stage 2 plus switched aligned shapes (recommended:
   exact for distance and timing, C3, and leaves only slowly changing
@@ -358,6 +416,8 @@ so.move_sound(talker, so.circular_trajectory((100, 0, 90), (100, 0, -90), 200), 
   fractional-delay kernel, which is (a)'s read again. For the read, the 32-tap windowed sinc
   (recommended, flat −97 dB) or cubic Lagrange (cheaper, −35 dB at
   8 kHz).
+  *What came of it:* (a) with the sinc, later tabulated; its error is
+  about −90 dB up to 16 kHz, not flat to the top (see "As built").
 - **D6. The room.** (a) `room=` a two-channel tail Sound plus `drr_db`
   at 1 m, driven by the delayed source without 1/r (recommended: any
   tail works, measured or `synth_ir`, and the direct path keeps its exact
@@ -368,6 +428,8 @@ so.move_sound(talker, so.circular_trajectory((100, 0, 90), (100, 0, -90), 200), 
   independent channels make the tail's interaural correlation zero at
   every frequency, unlike a real diffuse field at low frequencies; that
   is a property of the existing tail, unchanged here.
+  *What came of it:* (a), with a diffuse-field filter added at each ear
+  so the DRR heard for speech is the one asked for.
 - **D7. One function or a new one.** (a) Extend `move_sound`
   (recommended: one name for one job, `spatialize` stays its special
   case, and D1's dispatch keeps old calls valid). (b) A new
@@ -380,6 +442,7 @@ so.move_sound(talker, so.circular_trajectory((100, 0, 90), (100, 0, -90), 200), 
   to the batched FFT of C6? Recommended: whichever reads more simply once
   the shapes run on the output timeline; C6 shows it is not a speed
   decision, and the roadmap's "faster rendering" can be dropped.
+  *What came of it:* (a), keeping the loop.
 - **D8. A helper for paths.** (a) `so.hcc_trajectory(dist, elev, azim)`
   where each coordinate is a number, a `(times, values)` pair or a
   function of time, returning a callable path (recommended: one helper
@@ -389,6 +452,7 @@ so.move_sound(talker, so.circular_trajectory((100, 0, 90), (100, 0, -90), 200), 
   `so.sinusoidal_trajectory(center, amplitude, rate, phase)`: reads well
   for the one experiment, but every other path needs its own function.
   `linear_trajectory` and `circular_trajectory` stay as they are.
+  *What came of it:* (a), as `so.hcc_trajectory`.
 
 ## What a listener hears
 
@@ -540,7 +604,7 @@ measured onsets as before.
 3. Propagation stage, with the claim tests (done).
 4. Extension beyond the outermost shell (D4) (done).
 5. Room tail (done).
-6. Gallery section, built locally; README roadmap and Done.
+6. Gallery section, built locally; README roadmap and Done (done).
 
 ## Out of scope
 
