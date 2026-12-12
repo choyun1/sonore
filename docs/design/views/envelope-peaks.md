@@ -42,7 +42,7 @@ synthesis kept the pops.
 (D3). A gallery section (D4). No change to synthesis; a recipe on the
 gallery page, background plus pops, judged by ear (D5).
 
-**What came of it.** Built, with the section "How big the pops are" on
+**What came of it (2026-12-12).** Built, with the section "How big the pops are" on
 the gallery page about events. A day later a synthesis started from
 noise with pops kept them without the recipe (`texture/pop-start.md`);
 the recipe stays for a background that needs turning down.
@@ -252,20 +252,20 @@ def envelope_peaks(
 any sound. The alternative, a class inside `TextureStats` measured per
 channel on the model's envelopes, would have measured where synthesis
 already does well (see "The pops are lost across channels"). *What
-came of it:* built in `views/envelope_peaks.py`.
+came of it (2026-12-12):* built in `views/envelope_peaks.py`.
 
 **D2. Name. Settled: `so.envelope_peaks`, returning `EnvelopePeaks`.**
-*What came of it:* built.
+*What came of it (2026-12-12):* built.
 
 **D3. Defaults. Settled:** cutoffs 300 Hz and 2 kHz, the maximum in each
 5 ms bin, the largest 5% fitted, with the uncertainty and the warning
-above. *What came of it:* built with these defaults.
+above. *What came of it (2026-12-12):* built with these defaults.
 
 **D4. A gallery section. Settled: yes, after the code.** On the Sound
 textures page: our fire recording and its synthesis with their survival
 plots side by side, and `event_train` with power-law levels at a few
 exponents to hear what the number means. The paper's recordings cannot be
-used (licences unknown). *What came of it:* "How big the pops are", now
+used (licences unknown). *What came of it (2026-12-12):* "How big the pops are", now
 on the gallery page about events rather than Sound textures.
 
 **D5. Imposing it. Settled by Cho, 2026-10-14, by ear: no change to
@@ -282,12 +282,12 @@ model's failures (rhythm). Imposing the alignment of extremes across
 channels stays an idea, not a plan. Later (2026-10-15): a synthesis started
 from noise that already has pops keeps them, with no change to the
 synthesis; see `texture/pop-start.md`. The recipe stays for a background
-that needs turning down. *What came of it:* the recipe is on the gallery
+that needs turning down. *What came of it (2026-12-12):* the recipe is on the gallery
 page, beside the pop start.
 
 **D6. Roadmap. Settled:** the README's "Sparse pops" item points
 here now; once built, the view moves to `docs/roadmap-done.md`. With D5
-settled, the item is done too. *What came of it:* done.
+settled, the item is done too. *What came of it (2026-12-12):* done.
 
 ## References
 

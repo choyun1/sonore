@@ -53,7 +53,7 @@ on the same grid (D4). Steady tones at the band centers as the carrier
 optional Griffin–Lim search (D7), the texture route documented (D8), and a
 gallery page (D9).
 
-**What came of it.** Built, with the gallery page "Hearing a modulation
+**What came of it (2026-12-12).** Built, with the gallery page "Hearing a modulation
 spectrum". The code audit of 2026-10-14 changed D2 and D5: the carrier
 has no default, and is `"tone"` or a Sound (a noise is passed as a
 Sound).
@@ -467,7 +467,7 @@ All accepted 2026-10-03.
   widths, a direction and a level; a ripple is a blob of zero width. Or
   as a measured spectrum, edited. A painted grid is accepted too, but a GUI
   for drawing is left to TrackDraw, which would hand over the same blob list
-  or grid. Accepted 2026-10-03. *What came of it:* `ModulationBlob` and
+  or grid. Accepted 2026-10-03. *What came of it (2026-12-12):* `ModulationBlob` and
   `ModulationSpectrum.from_blobs`; TrackDraw became sonore-sketch.
 - **D2. `ModulationSpectrum.to_sound(carrier=..., iterations=0, rng=...)`**,
   with the carrier supplying the modulation phase and the fine structure,
@@ -476,42 +476,42 @@ All accepted 2026-10-03.
   modulation phase and noise fine structure) or `"tones"` (random
   modulation phase, steady tones at the band centers). Accepted
   2026-10-03 (Cho's proposal). It needs `ModulationSpectrum` to keep the untapered magnitude
-  on the full plane and its analysis settings (D4). *What came of it:*
+  on the full plane and its analysis settings (D4). *What came of it (2026-12-12):*
   built; since the 2026-10-14 audit the carrier has no default and
   `"noise"` is gone (pass a noise Sound).
 - **D3. `philosophy.md` changes**: the modulation spectrum moves from
   "raises `NotInvertibleError`" to the views whose `to_sound` takes what
   they discarded, with the carrier as that argument. Accepted 2026-10-03.
-  *What came of it:* `philosophy.md` says so.
+  *What came of it (2026-12-12):* `philosophy.md` says so.
 - **D4. `ModulationSpectrum` keeps its analysis**: the filterbank, envelope
   rate, compression and linear or dB scale, and the untapered magnitude, so
   `to_sound` can rebuild envelopes on the same grid and refuse a mismatched
   carrier. The display keeps its Hann taper. Accepted 2026-10-03. *What
-  came of it:* built.
+  came of it (2026-12-12):* built.
 - **D5. Default carrier `"tones"`**: steady tones at the band centers, the
   only fine structure measured here that keeps the target in the sound
   (C3, C6). Accepted 2026-10-03. Whether `ripple_sound`'s own default carrier
   should change for the same reason is separate: measure the beat floor on
-  sonore's code first. *What came of it:* tones were the default until the
+  sonore's code first. *What came of it (2026-12-12):* tones were the default until the
   2026-10-14 audit; now the carrier must be named (`"tone"` or a Sound).
 - **D6. Depth**: when imposing magnitudes pushes envelopes below zero,
   `to_sound` clips and reports the fraction clipped (15% for the C6 edit,
   33% for the C1 twin), rather than refusing. For drawn targets, an
   `rms_depth` argument scales the spectrum and refuses a depth that cannot
   be reached without clipping (C2). Accepted 2026-10-03. *What came of
-  it:* built.
+  it (2026-12-12):* built.
 - **D7. The consistency search** (`iterations > 0`): Griffin–Lim through
   the filterbank (impose the target envelopes, re-analyze, keep the new
   fine structure and modulation phase, repeat). Accepted 2026-10-03,
   as a second step after measuring it; measured in C7 and implemented as
-  `to_sound(iterations=...)`. *What came of it:* built.
+  `to_sound(iterations=...)`. *What came of it (2026-12-12):* built.
 - **D8. The texture route needs no code**: document
   `TextureStats.replace(mod_power=...)` as the per-band way to specify
-  modulation. Accepted 2026-10-03. *What came of it:* documented.
+  modulation. Accepted 2026-10-03. *What came of it (2026-12-12):* documented.
 - **D9. A gallery page** ("Drawing a modulation spectrum", since renamed "Hearing a modulation spectrum") showing C1 (a
   sentence and its twin, heard), a drawn blob on the three carriers, and an
   edit. Accepted 2026-10-03, once D2 exists; built as
-  `docs/gallery/seeing/modtargets.py`. *What came of it:* the page
+  `docs/gallery/seeing/modtargets.py`. *What came of it (2026-12-12):* the page
   "Hearing a modulation spectrum", which later gained the Gaussian
   spectrogram section (`sources/gaussian-spectrogram.md`).
 

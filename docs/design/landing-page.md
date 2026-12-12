@@ -20,7 +20,7 @@ installs the latest sonore from PyPI, runs the Colab tutorial's setup cell
 first so tutorial cells can be pasted as they are, and shows one short
 example. The gallery stays where it was.
 
-**What came of it.** The page is live at the site root with Pyodide 314.0.8
+**What came of it (2026-12-12).** The page is live at the site root with Pyodide 314.0.8
 pinned in `docs/try/worker.js`, and `tests/test_landing_page.py` runs its
 Python side under CPython in CI. A first Run took 15 to 18 s in headless
 Chromium on the cloud container, with files served locally; the download is
@@ -83,7 +83,7 @@ nothing the new page needs. The landing page links to the gallery; the gallery's
 navigation is unchanged for now. A later step could give gallery cells their own Run
 buttons through the same worker (not done here).
 
-*What came of it:* as decided; the gallery is still at `/gallery/` and its
+*What came of it (2026-12-12):* as decided; the gallery is still at `/gallery/` and its
 cells have no Run buttons.
 
 **D2. Pyodide from its CDN (jsDelivr), pinned to 314.0.7.** (Moved to 314.0.8 on 2026-12-12, which ships the same NumPy, SciPy and matplotlib.) The full Pyodide release is
@@ -91,7 +91,7 @@ cells have no Run buttons.
 new Pyodide (new numpy, scipy, matplotlib) can't change the page without a commit.
 Pyodide 314 runs only in a module worker, which `worker.js` is.
 
-*What came of it:* pinned, and moved by hand when wanted: `worker.js` loads
+*What came of it (2026-12-12):* pinned, and moved by hand when wanted: `worker.js` loads
 `v314.0.8` from jsDelivr since 2026-12-12.
 
 **D3. sonore from PyPI, unpinned.** The page installs the latest release, so it never
@@ -99,32 +99,32 @@ points at a version PyPI doesn't have yet (the version in `__init__.py` is set b
 the release is uploaded, see `docs/releasing.md`). The example is tested against the
 repository, so a release that breaks it fails the test first.
 
-*What came of it:* as decided.
+*What came of it (2026-12-12):* as decided.
 
 **D4. Python loads on the first Run, not when the page opens.** It is a 35 MB download;
 a reader who only reads the page shouldn't pay for it. The status line says what is
 loading.
 
-*What came of it:* as decided.
+*What came of it (2026-12-12):* as decided.
 
 **D5. A plain text area, no code editor library.** No syntax colors, but no extra
 download or script from another site, and the browser's own undo, find and
 accessibility work. Tab moves focus as everywhere else on the page rather than
 indenting, so a keyboard user can leave the cell.
 
-*What came of it:* the cell is a plain `<textarea>` in `docs/index.html`.
+*What came of it (2026-12-12):* the cell is a plain `<textarea>` in `docs/index.html`.
 
 **D6. One short example, from the tutorial's first section, written as the tutorial
 writes it (with `show`).** It runs in 1.5 to 1.7 s
 in the browser (measured below). Slower things (texture synthesis, the moving talker)
 stay in the Colab tutorial and the gallery, where the reader expects to wait.
 
-*What came of it:* as decided.
+*What came of it (2026-12-12):* as decided.
 
 **D7. Tracebacks show only the cell's own frames,** with the cell's lines quoted, so an
 error reads like one in a notebook rather than pointing into the runner.
 
-*What came of it:* as decided, in `docs/try/runner.py`.
+*What came of it (2026-12-12):* as decided, in `docs/try/runner.py`.
 
 **D8. The page runs the tutorial's setup cell before the reader's first cell,** so
 everything a tutorial cell uses (`so`, `dB`, `np`, `plt`, `fs`, `show`, `download`,
@@ -136,7 +136,7 @@ so there is one copy of the setup. For that cell to work, the runner provides
 worker loads `pyodide-http`, which lets `urllib` (and so `download`) fetch files in the
 browser. Magic lines (`%pip ...`, `!...`) are blanked, as there is no shell.
 
-*What came of it:* as decided; pasted tutorial cells ran unchanged in the
+*What came of it (2026-12-12):* as decided; pasted tutorial cells ran unchanged in the
 measurements below.
 
 **D9. No browser test in CI.** CI would need the CDN and a headless browser on every
@@ -145,7 +145,7 @@ page's example and on tutorial cells that use `%pip`, `show`, `download` and the
 player, and checks that the worker loads every dependency in `pyproject.toml`; the
 page itself was checked in headless Chromium as described below.
 
-*What came of it:* as decided; CI runs `tests/test_landing_page.py` only.
+*What came of it (2026-12-12):* as decided; CI runs `tests/test_landing_page.py` only.
 
 ## Measured
 

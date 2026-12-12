@@ -22,7 +22,7 @@ cloud machine said this pair keeps up in Pyodide with 50 ms blocks (8.0 ms
 of computing per 10 ms of sound, where under 10 keeps up) but not with 10 ms
 blocks (14.0).
 
-**What came of it.** The page went live with sonore 0.10.0. On the
+**What came of it (2026-12-12).** The page went live with sonore 0.10.0. On the
 fake-microphone check its 1,969 F0s equal the batch `f0_track(...,
 delay=0.05)` exactly over 10 s, at 8.1 ms per 10 ms. After Cho used it on a
 laptop and a phone, the picture was redrawn in sonore's own colors, a 32 or
@@ -99,7 +99,7 @@ changing sound" and from the landing page. Gallery pages are built by
 hand-written HTML and JavaScript, like the landing page, because nothing
 on it can be rendered ahead of time.
 
-*What came of it:* as decided; the gallery menu and the landing page both
+*What came of it (2026-12-12):* as decided; the gallery menu and the landing page both
 link to `live/`.
 
 **L2. Audio path.** An `AudioContext` at 16 kHz (the browser resamples the
@@ -113,7 +113,7 @@ F0 track's 50 ms decision delay, about 0.1 s.
 behind (table). 48 kHz: the browser's usual rate, but every stream costs
 about three times more.
 
-*What came of it:* as decided, except that the worklet sends its buffers
+*What came of it (2026-12-12):* as decided, except that the worklet sends its buffers
 straight to the worker ("As built").
 
 **L3. What it shows.** A scrolling cochleagram (32 gammatone bands over
@@ -123,7 +123,7 @@ microphone" button; nothing is recorded or sent anywhere, and the page
 says so. The modulation spectrogram is left for later: with the other two
 it would not keep up in Pyodide on this machine.
 
-*What came of it:* built, then changed after Cho's use: sonore's magma
+*What came of it (2026-12-12):* built, then changed after Cho's use: sonore's magma
 colors over 40 dB, a 32 or 64 band switch, a 5, 10, 30 or 60 s view
 ("As built"). The modulation spectrogram is still not on the page.
 
@@ -134,7 +134,7 @@ browser's speech cleanup; browsers may still apply some. The page says
 that this is a demonstration of the streams and not a calibrated
 measurement.
 
-*What came of it:* as decided.
+*What came of it (2026-12-12):* as decided.
 
 **L5. Falling behind.** The worker counts the samples the worklet sent
 against those it has analyzed. If the backlog passes 1 s (the page cannot
@@ -144,7 +144,7 @@ restarted. That is the browser counterpart of `DroppedSamplesError` in
 `so.live_blocks`: a gap is never analyzed as if it were continuous sound,
 but a page restarts instead of stopping.
 
-*What came of it:* as decided; a gap in the browser's audio restarts the
+*What came of it (2026-12-12):* as decided; a gap in the browser's audio restarts the
 streams too ("As built").
 
 **L6. Which sonore it runs.** The landing page's worker installs sonore from
@@ -155,7 +155,7 @@ timing harness does.
 work before a release but adds a second way of installing sonore to keep
 working.
 
-*What came of it:* the page installs `sonore>=0.10` from PyPI, and
+*What came of it (2026-12-12):* the page installs `sonore>=0.10` from PyPI, and
 `?wheel=<url>` installs a given wheel for development.
 
 **L7. Testing.** A Playwright test (local, like the timing harness, not in
@@ -167,7 +167,7 @@ worker received, which the worker keeps for the test. Then Cho opens it on
 a laptop with a real microphone and reads off the timing line the page
 shows (computing time per 10 ms of sound).
 
-*What came of it:* the check is `tools/live_page/check.js`. Cho used the
+*What came of it (2026-12-12):* the check is `tools/live_page/check.js`. Cho used the
 page on a real microphone on 2026-10-30 and 2026-12-07; the changes that
 led to are in "As built".
 

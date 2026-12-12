@@ -37,7 +37,7 @@ wants (D5, open), mutations tuned pure (D6), two gap registrations (D7), a
 paragraph on historical temperaments and one sentence on 432 Hz (D8).
 Timbre built on timbre spaces, with three descriptors as views (D9, D10).
 
-**What came of it.** The three pages exist; Tuning and temperament and
+**What came of it (2026-12-12).** The three pages exist; Tuning and temperament and
 Timbre are built in full (the descriptors are designed in
 `music/timbre-page.md`). The organ page is a template: D5 waits for
 measured stop spectra, and the page stays as a reminder (Cho). A fourth
@@ -196,7 +196,7 @@ Sections:
 - **D1. Placement.** A new fourth TOPICS group, "Music", folder `docs/gallery/music/`, with
   `timbre.html` ("Timbre"), `temperament.html` ("Tuning and temperament") and `organ.html`
   ("The pipe organ"), in that order (order per Cho, D9). Accepted. Recommended. Alternative: both pages in Stimuli.
-  *What came of it:* built.
+  *What came of it (2026-12-12):* built.
 - **D2. Tuning helpers in the library.** `so.ratio_to_cents(ratio)`, `so.cents_to_ratio(cents)`
   and `so.note_to_freq(note, a4=440.0)` (note names like "A4", "C#3", "Bb2", equal temperament),
   in `core/utils.py` beside the ERB and mel converters. Recommended: three short functions the
@@ -205,10 +205,10 @@ Sections:
   `so.FrequencyScale` and adds a `cents_scale(reference=440.0)` helper there. These functions
   go next to it, and they share one cents formula with it rather than each keeping its own.
   ("Scale" in this note means a tuning table; the filterbank's is always `FrequencyScale`.)
-  *What came of it:* built in `core/utils.py`.
+  *What came of it (2026-12-12):* built in `core/utils.py`.
 - **D3. Scales stay page code.** Just, Pythagorean and meantone tables are a few lines each in
   the temperament script. Recommended: a scale class would be a large addition for one page. Accepted.
-  *What came of it:* page code.
+  *What came of it (2026-12-12):* page code.
 - **D4. Lissajous figures, animated.** Cho wants them to move with the sound. Two parts:
   `so.plot_lissajous(sound, ax=None, duration=None, start=0.0)` in `plotting.py` for a still
   figure (left channel against right over a short stretch), and a second kind of `live` canvas
@@ -222,7 +222,7 @@ Sections:
   all three exactly just (thirds 386.3 cents, fifths 702.0) [check C10], so the tune shows just
   intonation at its best; a short extra phrase with the ii chord (D minor) shows the cost, a
   fifth of 680.4 cents and a minor third of 294.1 [check C10]. Accepted as changed by Cho.
-  *What came of it:* `so.plot_lissajous` and the animated canvas, on Tuning and temperament.
+  *What came of it (2026-12-12):* `so.plotting.plot_lissajous` (in `plotting.py`, not re-exported as `so.plot_lissajous`) and the animated canvas, on Tuning and temperament.
 - **D5. Where the pipe sounds come from.** (a) Synthesis only: each stop a `harmonic_complex`
   with a spectrum per stop family, a chiff from filtered noise, a little wind noise. The
   spectra would come from published measurements where they exist and be labeled estimates
@@ -238,19 +238,19 @@ Sections:
   single stops on an instrument Cho plays, one note per stop and a few registrations, which the
   page analyzes next to the synthesis. Recommended: (a) for the page now, and (b) if Cho is
   willing, since recordings would replace the estimates with measurements Cho owns.
-  *What came of it:* open; the organ page is a template without sounds.
+  *What came of it (2026-12-12):* open; the organ page is a template without sounds.
 - **D6. Mutations pure by default.** The organ page tunes mutations pure, and shows tempered
   mutations only as the contrast in section 3. Recommended, following the source. Accepted.
-  *What came of it:* the organ page's text says so; no sounds yet.
+  *What came of it (2026-12-12):* the organ page's text says so; no sounds yet.
 - **D7. Which gap registrations.** 8′ + 2′ and 8′ + 1⅓′ as first examples; Cho to choose or add
-  the ones Cho uses. Accepted. *What came of it:* waits with D5.
+  the ones Cho uses. Accepted. *What came of it (2026-12-12):* waits with D5.
 - **D8. History and 432 Hz.** One paragraph on historical temperaments (Pythagorean,
   meantone, well temperaments, equal temperament), pointing readers to sources rather than
   arguing them; Haynes (2002) and a temperament history to be chosen and read before the page
   cites them. Then one sentence on 432 Hz: that it is one more reference pitch, that the
   health claims made for it rest on a small pilot study (Calamassi & Pomponi, 2019), and that
   readers should not take that study as establishing health effects. Accepted as changed by Cho.
-  *What came of it:* on Tuning and temperament.
+  *What came of it (2026-12-12):* on Tuning and temperament.
 - **D9. Timbre page first, built on timbre spaces.** Cho wants timbre as the first page of the
   group, published first as a placeholder (a short introduction and a "to come" note) and
   filled in later. Its backbone would be the McGill/IRCAM timbre-space work: listeners rate how different
@@ -270,7 +270,7 @@ Sections:
   recordings of real instruments under a license the gallery can publish; McAdams et al.
   (2023) used the Vienna Symphonic Library and the McGill University Master Samples, neither
   of which is known to allow redistribution (not checked).
-  *What came of it:* the Timbre page has sections on attack time, brightness, spectral flux,
+  *What came of it (2026-12-12):* the Timbre page has sections on attack time, brightness, spectral flux,
   the three at once, onsets (Siedenburg's demonstration) and vowels as timbres; no recorded
   instruments.
 - **D10. Timbre descriptors as views (accepted).** With D9: `log_attack_time`, `spectral_centroid` and
@@ -279,7 +279,7 @@ Sections:
   envelope's maximum to the maximum, on a log scale; the mean over the tone of the
   instantaneous centroid in a running 12 ms window; flux as the mean correlation between
   amplitude spectra in adjacent windows. Not needed for the temperament or organ pages; decide
-  when D9 starts. *What came of it:* built in `views/timbre.py`, with the definitions fixed in
+  when D9 starts. *What came of it (2026-12-12):* built in `views/timbre.py`, with the definitions fixed in
   `music/timbre-page.md`.
 
 ## Patch plan, after the decisions

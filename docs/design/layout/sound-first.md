@@ -34,7 +34,7 @@ folders. `synthesize` means a frame's exact inverse; `to_sound` is a
 view's route back, taking what the view discarded, and a view with no
 standard route refuses.
 
-**What came of it.** The move and the renames shipped in 0.4.0. Two parts
+**What came of it (2026-12-12).** The move and the renames shipped in 0.4.0. Two parts
 changed later: WORLD's code was removed (PR #241), its synthesis replaced by
 `so.source_filter_synthesize` in `sources`; and `ModulationSpectrum` gained
 a `to_sound(carrier=...)` route once the modulation-spectrum targets were
@@ -159,7 +159,7 @@ it imports.
   folder would not hold all of it. (c) `generators`: today's file name,
   which Cho found vague.
 
-  *What came of it:* (a); `src/sonore/sources/` exists.
+  *What came of it (2026-12-12):* (a); `src/sonore/sources/` exists.
 - **D2. Where processing goes.** Today's `signals/processing.py` holds
   multi-sound operations (`mix`, `pad`, `concat`, `normalize`, `match_fs`,
   `match_channels`, `relative_db`) and filters (`butter_filter`,
@@ -172,7 +172,7 @@ it imports.
   file. (c) Keep a top-level `processing` folder: more folders for one
   module.
 
-  *What came of it:* (a); `core/processing.py`.
+  *What came of it (2026-12-12):* (a); `core/processing.py`.
 - **D3. WORLD.** `signals/world.py` holds WORLD's synthesis and its shared
   internals, which `views/spectral_envelope` and `views/aperiodicity`
   import (10 names, 9 of them private; counted with `ast` on main). (a) Move it to `views/world.py`
@@ -184,7 +184,7 @@ it imports.
   type for something a function already does. It can be added later
   without moving anything.
 
-  *What came of it:* (a) was built for 0.4.0. On 2026-10-18 Cho chose to
+  *What came of it (2026-12-12):* (a) was built for 0.4.0. On 2026-10-18 Cho chose to
   leave WORLD's code entirely: `views/world.py` was removed (PR #241), and
   the route back from an F0 track, an envelope and an aperiodicity is now
   `so.source_filter_synthesize` in `sources/source_filter.py`.
@@ -198,7 +198,7 @@ it imports.
   its harmonic-count helper), so it would need a private import between
   files, and the reorganization's D7 merged it for that reason.
 
-  *What came of it:* as decided; `sources/waveforms.py`.
+  *What came of it (2026-12-12):* as decided; `sources/waveforms.py`.
 - **D5. Renames that follow the rule.** No compatibility names, as for
   the rest of 0.4.0. (a) Rename now (recommended):
   `Spectrum.to_noise(duration, fs)` becomes `Spectrum.to_sound(duration,
@@ -213,7 +213,7 @@ it imports.
   changelog name `to_noise` or `resynthesize(` (estimate from `grep`,
   including gallery scripts).
 
-  *What came of it:* (a). Later work added some of (b)'s methods one at a
+  *What came of it (2026-12-12):* (a). Later work added some of (b)'s methods one at a
   time: `TemporalEnvelope.to_sound` and `ModulationSpectrum.to_sound` exist
   on 2026-12-12; `Ripple.to_sound` and `TextureStats.to_sound` do not.
 - **D6. Modules that go back from a view.** `stimuli/channel_vocoder.py`
@@ -224,14 +224,14 @@ it imports.
   `views/phasevocoder.py` keeps its name. (b) Keep `channel_vocoder.py` as
   its own file in `views`.
 
-  *What came of it:* (a). The module was later renamed
+  *What came of it (2026-12-12):* (a). The module was later renamed
   `views/temporal_envelope.py` and the function `channel_vocode`.
 - **D7. Ripples.** A ripple pattern describes a sound; it analyzes none.
   (a) `sources/ripples.py` (recommended), with `ripple_sound` unchanged
   and, if D5 (b), `Ripple.to_sound`. (b) `views`, beside `Envelopes`,
   since `render` returns one: but a pattern is not a view of any sound.
 
-  *What came of it:* (a); `sources/ripples.py`.
+  *What came of it (2026-12-12):* (a); `sources/ripples.py`.
 
 ## What this changes for 0.4.0
 

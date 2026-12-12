@@ -35,7 +35,7 @@ track with a decision delay) and within 1e-12 of the peak for the
 modulation spectrogram. Every batch result that existed stays as it was;
 `F0Track.candidates` alone moves, by rounding.
 
-**What came of it.** All twelve decisions were built in four PRs (#275,
+**What came of it (2026-12-12).** All twelve decisions were built in four PRs (#275,
 #277, #279, #281) and shipped in sonore 0.10.0, with `so.live_blocks` for
 microphone input and the live page (`live-page.md`) on top.
 
@@ -298,7 +298,7 @@ use them and sonore-infer can't branch them.
 *Recommended: D1 as stated.* C7 shows that building new states costs under 1% of
 real time.
 
-*What came of it:* built in `core/stream.py`: `Streamable`, `so.stream`,
+*What came of it (2026-12-12):* built in `core/stream.py`: `Streamable`, `so.stream`,
 `so.blocks`.
 
 **D2. The step lives with the batch view, and both use one copy of each
@@ -334,7 +334,7 @@ in the view's source. A decorator form mypy accepts would still need the
 class to name the methods itself (`start, step, finish = ...`), which is
 clumsier than inheriting.
 
-*What came of it:* the mixin `SlidingWindowStream` is in `core/stream.py`;
+*What came of it (2026-12-12):* the mixin `SlidingWindowStream` is in `core/stream.py`;
 `GaborFrame`, `EnvelopePooling` and the modulation spectrogram's stream
 use it.
 
@@ -350,7 +350,7 @@ display and simpler, but every stage of a pipeline would need to know
 array layouts, and a user couldn't plot a part. *Recommended: views.* A
 live page can still read `.data`.
 
-*What came of it:* `STFT`, `Subbands`, `TemporalEnvelope`, `Cepstrum`,
+*What came of it (2026-12-12):* `STFT`, `Subbands`, `TemporalEnvelope`, `Cepstrum`,
 `MFCC`, `ModulationSpectrogram` and `F0Track` each have a `concatenate`
 class method.
 
@@ -361,7 +361,7 @@ blocks and empty blocks. Any later view that cannot be bit for bit (one
 whose batch path groups FFTs differently, for example) says so in its
 docstring, with the measured worst difference and a tolerance in the test.
 
-*What came of it:* as decided; the modulation spectrogram is the one view
+*What came of it (2026-12-12):* as decided; the modulation spectrogram is the one view
 with a tolerance (D7).
 
 **D5. A time-domain gammatone, batch and streamed. (accepted 2026-10-29)** For banks of
@@ -384,7 +384,7 @@ earlier gammatone notebook). (C) A truncated FIR. It is exact
 only up to its truncation, and much slower at low frequencies.
 *Recommended: the exact IIR, as an option of `analyze`.*
 
-*What came of it:* built as `Filterbank.analyze(snd, domain="time")`.
+*What came of it (2026-12-12):* built as `Filterbank.analyze(snd, domain="time")`.
 
 **D6. Lower envelope rates by FIR filters, so they stream too. (accepted 2026-10-29)** Today
 `TemporalEnvelope.lowpass` is zero-phase and `resample` extends the ends
@@ -397,7 +397,7 @@ hop_dur)`, Hann-weighted power in each time window, and a causal option for
 `resample`, with zeros rather than edge extension at the ends. Today's
 `lowpass` and `resample` stay as they are.
 
-*What came of it:* `TemporalEnvelope.pooled` and its stream
+*What came of it (2026-12-12):* `TemporalEnvelope.pooled` and its stream
 `EnvelopePooling` were built. The causal `resample` option was not: the
 cochleagram needed only pooling.
 
@@ -424,7 +424,7 @@ and D6. Four adaptations:
   the sliding sums of C12, about three times faster, which keep (b)'s
   1e-12 tolerance.
 
-*What came of it:* built with the sliding sums (PR #279).
+*What came of it (2026-12-12):* built with the sliding sums (PR #279).
 
 **D8. The F0 track gets a decision delay, and each time window's candidates
 are computed on their own. (accepted 2026-10-29)** Two changes, both measured on 16 recordings:
@@ -445,7 +445,7 @@ set by the candidate (rounded up to a multiple of 32 samples) instead of by
 512 at a time, and pad the rows with zeros the windows give no weight. The
 streamed track equals `f0_track(sound, delay=...)` bit for bit.
 
-*What came of it:* as stated above (PR #281). With 10 ms blocks at 16 kHz
+*What came of it (2026-12-12):* as stated above (PR #281). With 10 ms blocks at 16 kHz
 the F0 stream takes 6.2 ms per 10 ms of sound in CPython and 11.8 ms in
 Pyodide on the cloud machine, so the live page uses 50 ms blocks
 (`live-page.md`).
@@ -460,7 +460,7 @@ Pyodide on the cloud machine, so the live page uses 50 ms blocks
 A live microphone page is a separate design after these. It needs a Pyodide
 timing check first (C6 has container numbers only).
 
-*What came of it:* done in this order, PRs #275, #277, #279, #281; the
+*What came of it (2026-12-12):* done in this order, PRs #275, #277, #279, #281; the
 live page followed with its own timing (`live-page.md`).
 
 **D10. Tests and checker. (accepted 2026-10-29)** A generic test helper takes any `Streamable`
@@ -469,7 +469,7 @@ blocks, empty blocks, and a sound shorter than one time window. This checker
 stays as the record of the measurements above. Target: under 1 s added to
 the suite per stage.
 
-*What came of it:* as decided.
+*What came of it (2026-12-12):* as decided.
 
 **D11. Blocks are Sounds. (accepted 2026-10-29)** (Cho asked 2026-10-29.) `step` takes a `Sound`,
 the same type every batch analysis takes, so a block can be listened to,
@@ -488,7 +488,7 @@ is one call anyway.
 *Recommended: Sounds only.* That keeps "a sound is a value" and one input
 type, and inputs match D3's views-out.
 
-*What came of it:* as decided; `so.live_blocks` yields `Sound`s too.
+*What came of it (2026-12-12):* as decided; `so.live_blocks` yields `Sound`s too.
 
 **D12. A fixed floor for streamed cepstra and MFCCs. (accepted 2026-10-29)** (Found after D1–D11
 were accepted; C2.) A stream can't know the whole sound's peak in advance.
@@ -503,7 +503,7 @@ floor in streams, only the smallest positive number: on silence that gives
 values near log(1e-308), which swamp a plot or a distance.
 *Accepted: `reference`.*
 
-*What came of it:* `Cepstrum(..., reference=)` and `MFCC(..., reference=)`
+*What came of it (2026-12-12):* `Cepstrum(..., reference=)` and `MFCC(..., reference=)`
 are built.
 
 ## API sketch

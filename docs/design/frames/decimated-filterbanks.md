@@ -34,7 +34,7 @@ tight bank stays tight (D2). Filters that never reach zero are cut at
 −100 dB (D5). A first version with the frame operations only (D6), the
 tests of D8, and a gallery section (D9).
 
-**What came of it.** Built in `frames/filterbank.py` (PR #260) and shown
+**What came of it (2026-12-12).** Built in `frames/filterbank.py` (PR #260) and shown
 in the section "Keeping fewer numbers" of Analysis and resynthesis (PR
 #261), linked from Seeing speech and Pitch class and height. An audit
 found Morlet filters left uncut and fixed it (see the amendment).
@@ -194,11 +194,11 @@ rate set by its bandwidth unless it is complex.
   gammatone bank). No new factory: the constant-Q transform is the
   semitone cosine bank decimated, as chroma's D5 made the undecimated one
   a cosine bank rather than a new function. Accepted. *What came of
-  it:* built, in `frames/filterbank.py`.
+  it (2026-12-12):* built, in `frames/filterbank.py`.
 - **D2. Complex coefficients, the positive half only, scaled by
   `sqrt(M_k / N)`.** A tight bank then gives a Parseval frame with the
   same bound (C2), and a real signal is held in about 2 N real numbers
-  (C3, C4). Accepted. *What came of it:* built.
+  (C3, C4). Accepted. *What came of it (2026-12-12):* built.
 - **D3. Each band keeps its support, rounded up to a fast FFT length.**
   It costs 0.28% more numbers (C5) and makes every inverse FFT fast. Hops
   are then not whole samples in general; each band reports its own times,
@@ -206,11 +206,11 @@ rate set by its bandwidth unless it is complex.
   twice the numbers (4.29 N), and that matrix is close to what
   `Subbands` already offers. Whole-sample hops for every band (each `M_k`
   a divisor of the padded length) are possible but not measured here.
-  Accepted: fast lengths. *What came of it:* built.
+  Accepted: fast lengths. *What came of it (2026-12-12):* built.
 - **D4. Padding as `Filterbank` does it.** `pad="auto"` pads by at least
   the filters' ringing, the padding travels with the coefficients and is
   removed on the way back, and `pad=0` makes it circular. Not measured
-  here; it is the same padding as today's. Accepted. *What came of it:*
+  here; it is the same padding as today's. Accepted. *What came of it (2026-12-12):*
   built.
 - **D5. Filters that never reach zero are cut at `floor_db`, default
   −100 dB.** Analysis and synthesis both use the cut filters, so the frame
@@ -219,30 +219,30 @@ rate set by its bandwidth unless it is complex.
   numbers instead of 62 N and a Morlet bank 7.17 N instead of 56 N, and a
   cosine bank is not changed at all. The cut also makes a causal gammatone
   very slightly noncausal, at about that level (an estimate, not
-  measured). Accepted. *What came of it:* built; the first version left
+  measured). Accepted. *What came of it (2026-12-12):* built; the first version left
   Morlet filters uncut, fixed in the amendment below.
 - **D6. First version: the `Frame` contract and little else.**
   `analyze`, `synthesize`, `adjoint`, `energy`, measured `frame_bounds`
   and `is_tight`; `DecimatedSubbands.to_sound`, `cfs`, the times of each
   band, `plot`, and multiplication by one gain per band, as `Subbands`
   has. Masks on this ragged grid, and envelopes, come later, each when a
-  page or an experiment needs it. Accepted. *What came of it:* built;
+  page or an experiment needs it. Accepted. *What came of it (2026-12-12):* built;
   no masks or envelopes on the decimated grid yet.
 - **D7. Out of scope.** Writing `GaborFrame` and `TVGaborFrame` as special
   cases of the same code (one copy of the frame algebra, but no use needs
   it yet); windows that vary over time and frequency at once (not painless
   in general, so no exact inverse to promise); the sliced, real-time
   constant-Q transform of Holighaus et al. (2013); rebuilding chroma or
-  the texture model on it. Accepted. *What came of it:* none of these
+  the texture model on it. Accepted. *What came of it (2026-12-12):* none of these
   were built.
 - **D8. Tests.** Exact reconstruction and measured tightness for cosine
   banks on every scale, with uniform and random centers, and for gammatone
   and Morlet banks; C6 as an oracle (a decimated band is the undecimated
   band sampled); the real-signal storage (C3); and the extremes: one band,
   a sound shorter than the lowest band's hop, a band whose support is a
-  single bin. Accepted. *What came of it:* built.
+  single bin. Accepted. *What came of it (2026-12-12):* built.
 - **D9. Gallery: a section on "Analysis and resynthesis", with links
-  from two pages.** See below. Accepted. *What came of it:* the section
+  from two pages.** See below. Accepted. *What came of it (2026-12-12):* the section
   "Keeping fewer numbers", with a link from each of the two pages; the
   Seeing speech panel was not redrawn.
 

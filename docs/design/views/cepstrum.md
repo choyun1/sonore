@@ -31,7 +31,7 @@ with a cutoff per time window (D4), resynthesis with the original or the
 minimum phase (D5), the classic cepstral F0 (D6), and a plot with no
 gallery section yet (D7).
 
-**What came of it.** Built as decided, in `views/cepstrum.py` (the
+**What came of it (2026-12-12).** Built as decided, in `views/cepstrum.py` (the
 module moved from `analysis` in the reorganization). Later additions:
 `envelope_view`, a `reference=` level for streaming, and gallery
 sections, now on The source-filter model ("Measuring the source: pitch"
@@ -161,21 +161,21 @@ built from (for their phase, frame and times) and stores `data` of shape
 seconds and `t` the window times. Recommended over methods on `STFT`
 (`stft.cepstrum()`): one way in, and `representations.py` (541 lines) does
 not grow. The module sits in the analysis layer and imports
-`representations`, not the other way round. *What came of it:* built;
+`representations`, not the other way round. *What came of it (2026-12-12):* built;
 since the reorganization the module is `views/cepstrum.py`.
 
 **D2. Real cepstrum only. (accepted 2026-10-01)** The complex cepstrum needs phase unwrapping,
 which is fragile on real sounds, and nothing on the roadmap needs it: the
 minimum phase comes from the real cepstrum (C3), and the original phase is
 taken from the STFT. Natural log of the magnitude, as in the Setting.
-*What came of it:* real cepstrum only.
+*What came of it (2026-12-12):* real cepstrum only.
 
 **D3. The floor. (accepted 2026-10-01)** Magnitudes are floored at 200 dB below the channel's
 maximum over all time windows before the log (C7). Relative, so scaling a sound
 only moves c[0] (C2); per channel rather than per time window, so a silent time window
 gets a flat log spectrum at the floor instead of amplified noise; −200 dB to
 match the floor sonore already uses for STFT displays. An all-zero channel
-gets a cepstrum of zeros apart from c[0]. *What came of it:* built as
+gets a cepstrum of zeros apart from c[0]. *What came of it (2026-12-12):* built as
 `floor_db=-200`.
 
 **D4. Liftering. (accepted 2026-10-01)** `cep.lifter(cutoff, keep="low")` returns a new
@@ -184,7 +184,7 @@ gets a cepstrum of zeros apart from c[0]. *What came of it:* built as
 is a scalar or one value per time window, so a pitch-adaptive cutoff (half a
 period, as in C5) is one line from an F0 track. Smooth lifters, and
 CheapTrick's corrected one, are left for the envelope step. *What came
-of it:* built.
+of it (2026-12-12):* built.
 
 **D5. Back to spectra and sound. (accepted 2026-10-01)** `cep.to_stft(phase="original")` returns
 coefficients of the same type and frame as the source. `"original"` puts the
@@ -196,7 +196,7 @@ magnitude array for plotting and for the later envelope work. With
 `"minimum"`, the response of each time window starts at its phase
 reference, the window's middle sample. That is the right convention for
 pulse-based synthesis later, but resynthesizing speech this way is not a
-goal of this step. *What came of it:* built, with `envelope_view` added
+goal of this step. *What came of it (2026-12-12):* built, with `envelope_view` added
 later to return a `SpectralEnvelope`.
 
 **D6. Cepstral F0. (accepted 2026-10-01)** `cep.f0(f_lo=75, f_hi=400, threshold=0.1)` returns
@@ -207,13 +207,13 @@ checker. It raises if any time window is shorter than three periods of
 documented as the classic method (Noll, 1967), with C6's numbers, and not
 as a tracker. A `so.cepstral_f0(sound, ...)` shortcut that makes its own
 40 ms STFT is not recommended: it would hide C4's window rule. *What
-came of it:* `Cepstrum.f0`, with no shortcut.
+came of it (2026-12-12):* `Cepstrum.f0`, with no shortcut.
 
 **D7. Display and docs. (accepted 2026-10-01)** `cep.plot()` draws quefrency in ms against time,
 like `STFT.plot`, via `sonore.plotting`. The README gets a module-table row,
 a short recipe (envelope by liftering, F0 of the gallery sentence), and the
 roadmap item moves to Done. No gallery section in this step. *What
-came of it:* as decided; gallery sections came later, now on The
+came of it (2026-12-12):* as decided; gallery sections came later, now on The
 source-filter model.
 
 ## API sketch

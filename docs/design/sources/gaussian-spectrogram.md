@@ -35,7 +35,7 @@ carrier (D5). The paper's experiment-specific stimuli left out (D6). A
 gallery section beside the drawn modulation blobs (D7), and blobs drawn
 in dB as an option (D8).
 
-**What came of it.** Built as decided, with tests of the field's
+**What came of it (2026-12-12).** Built as decided, with tests of the field's
 covariance and cell statistics. The returned view is now a
 `TemporalEnvelope` (the class was renamed later), and the section is on
 "Hearing a modulation spectrum".
@@ -185,26 +185,26 @@ Hearing a modulation spectrum page (D7).
   philosophy rules out. (c) A random pattern for `ripple_sound`, like
   `DynamicRipple`. Patterns live on an octave axis, though, while the
   paper's grid and constants are in ERB. *Recommended: (a).* *What came
-  of it:* (a).
+  of it (2026-12-12):* (a).
 - **D2. Name.** `gaussian_spectrogram` (the paper's word), or
   `gaussian_envelopes` (sonore's word for the returned view, which the
   vocabulary also calls a cochleagram). *Recommended:
   `gaussian_spectrogram`, because readers of the paper will look for it;
-  the docstring says it returns `Envelopes`.* *What came of it:*
+  the docstring says it returns `Envelopes`.* *What came of it (2026-12-12):*
   `so.gaussian_spectrogram`.
 - **D3. Units of the correlations.** (a) Lengths in ERB and seconds
   (8.78 ERB and 154 ms by default, G1). These stay meaningful when the
   filterbank or window changes. (b) The paper's constants per filter and
   per window, which silently change meaning with the grid. *Recommended:
   (a), with the paper's values as defaults and the conversion in the
-  docstring.* *What came of it:* (a).
+  docstring.* *What came of it (2026-12-12):* (a).
 - **D4. Level statistics.** The paper gives no variance. Options: a
   `sd_db` argument defaulting to 14.1 dB (G3; Cho's 2017 choice), or with
   no default. The mean is set so the long-term spectrum is flat on average
   (equal power per Hz). Should "on average" mean in expected power (which
   corrects for the lognormal) or in mean log level? *Recommended: `sd_db`
   with a default Cho confirms or replaces, and flat in expected power.*
-  *What came of it:* `sd_db=14.1`, with band power in proportion to
+  *What came of it (2026-12-12):* `sd_db=14.1`, with band power in proportion to
   band width, so the spectrum is flat on average.
 - **D5. Carrier.** (a) `to_sound(carrier=noise_sound)`, which keeps only the
   noise's fine structure, so the noise adds no envelope fluctuations of its
@@ -214,20 +214,20 @@ Hearing a modulation spectrum page (D7).
   and it would need a new carrier option. *Recommended: (a) in the
   docstring example, then measure how closely each of (a) and (b)
   reproduces the sampled cells before settling. (c) only if both fall
-  short.* *What came of it:* (a); the docstring and the gallery use a
+  short.* *What came of it (2026-12-12):* (a); the docstring and the gallery use a
   noise carrier.
 - **D6. Out of scope.** The paper's conditional samples (probes that share
   part of a target), the mixtures, and the energetic-masking thresholds of
   Experiment 6 are experiment-specific. So is the 2017 "rove by up to 10x".
   They can be gallery recipes later if wanted. *Recommended: leave out.*
-  *What came of it:* left out.
+  *What came of it (2026-12-12):* left out.
 - **D7. Gallery page.** The Spectrotemporal ripples page (sounds defined
   by their spectrotemporal envelope) or the Classic stimuli page.
   *Recommended: the ripples page.* Decided by Cho: rename the Classic
   stimuli page "Synthetic sounds" (stimuli made from parameters alone),
   and put the section on "Hearing a modulation spectrum", since a random
   spectrogram is a random draw from a modulation spectrum, as the blobs
-  are; Synthetic sounds links to it. *What came of it:* as decided.
+  are; Synthetic sounds links to it. *What came of it (2026-12-12):* as decided.
 
 - **D8. Blobs drawn in dB.** This came up while building: "can the way
   of imposing statistics carry over to blobs?" A random-phase draw from a
@@ -243,7 +243,7 @@ Hearing a modulation spectrum page (D7).
   existing code. What a dB draw gives up: its envelopes are lognormal, so
   the blob shapes the spectrum of the log envelope, and the linear
   spectrum is that shape plus its spread, as G8's linear shares show.
-  *Recommended: add it in this PR.* Accepted by Cho. *What came of it:*
+  *Recommended: add it in this PR.* Accepted by Cho. *What came of it (2026-12-12):*
   built, `scale="db"`.
 
 ## As built

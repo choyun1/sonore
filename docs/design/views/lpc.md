@@ -44,7 +44,7 @@ that assigns candidates to F1–F3 (D4, D5, D6). The LPC envelope as a
 gallery section with copy synthesis through the Klatt synthesizer (D8).
 No LPC vocoder in this step (D9).
 
-**What came of it.** Built. Tracks match Praat's formants to a few hertz
+**What came of it (2026-12-12).** Built. Tracks match Praat's formants to a few hertz
 (C13), and the tracker halves F3 jumps on the female recording compared
 with labeling by count. The gallery section, with the copy synthesis, is
 now "Measuring the filter: formants" on The source-filter model.
@@ -383,21 +383,21 @@ show a fixed threshold is what breaks labeling. Alternatives:
   needed. Equally exact, but a second copy of the windowing that `STFT`
   already does; the FFT route keeps one copy.
 
-*What came of it:* built as described.
+*What came of it (2026-12-12):* built as described.
 
 **D2. The autocorrelation method with Levinson–Durbin.** Stable by
 construction (C2), exact from an STFT (C3), and the textbook method. Burg's
 method gives the same formants (C12) and is what Praat uses, but it works on
 samples, not on an STFT, so it would be a second path for no measured gain.
 The covariance method gives no stability guarantee. Neither is offered now.
-*What came of it:* the autocorrelation method, with `so.levinson` public.
+*What came of it (2026-12-12):* the autocorrelation method, with `so.levinson` public.
 
 **D3. `so.LPC`'s `order` defaults to round(fs / 1000) + 2.** 18 at 16 kHz,
 which C6 finds near the best for these vowels. The rule is cited from memory
 (Markel & Gray, 1976) and is an estimate for other voices and rates.
 Alternative: make `order` required. Honest, but the rule is what every
 course gives first, and the docstring can say it is a rule of thumb.
-*What came of it:* built.
+*What came of it (2026-12-12):* built.
 
 **D4. A function `so.formant_track(sound, ceiling=5000, n_formants=5, ...)`
 returning a `FormantTrack` view, with Praat's recipe.** It mirrors
@@ -426,7 +426,7 @@ talkers). Alternatives:
   synthesized speech, but on the female recording the tracker halves the
   F3 jumps (C13).
 
-*What came of it:* built (PR #158, the tracker in #163).
+*What came of it (2026-12-12):* built (PR #158, the tracker in #163).
 
 **D5. The tracker is a Viterbi search over assignments of candidates to
 F1–F3.** A state is an increasing choice of three candidates in one time
@@ -444,7 +444,7 @@ it the tracker skipped F2's root and called F3 "F2") and allowing a missing
 formant only when candidates run out (without it, missing slots dodged the
 transition cost). Alternative: no nominal frequencies, only continuity.
 Fewer parameters, but nothing then anchors which candidate is F1 at the
-start of each voiced stretch. *What came of it:* built with these costs.
+start of each voiced stretch. *What came of it (2026-12-12):* built with these costs.
 
 **D6. Pre-emphasis is not an argument of `so.LPC`, as in `MFCC`; it is
 part of `so.formant_track`'s recipe.** `MFCC`'s D3 (accepted 2026-10-02)
@@ -455,7 +455,7 @@ decided that pre-emphasis is a change to the sound, applied before a view;
 resampling and pre-emphasis are steps of that recipe, stated in its
 docstring. Alternative: no pre-emphasis inside `formant_track` either, so
 the caller must remember it; consistent, but every call would need the same
-line, and forgetting it doubles the error. *What came of it:* built.
+line, and forgetting it doubles the error. *What came of it (2026-12-12):* built.
 
 **D7. `envelope(f)` and `envelope_view()` give E / |A|² on the analyzed
 sound's power scale, as a `GridEnvelope` (since 0.8.0, a `SpectralEnvelope`;
@@ -465,7 +465,7 @@ that reads an envelope: `warp_frequency`, `source_filter_synthesize`,
 level is that of the time window's power spectrum, the same scale as
 `Cepstrum.envelope_view()`. When the sound was pre-emphasized the envelope
 is the pre-emphasized one; the view does not undo a change it did not make.
-*What came of it:* built; `envelope_view()` returns a `SpectralEnvelope`.
+*What came of it (2026-12-12):* built; `envelope_view()` returns a `SpectralEnvelope`.
 
 **D8. The gallery demo goes on Formant synthesis, in a new section
 "Finding the formants again" before "What this page leaves out", with a
@@ -495,7 +495,7 @@ envelope is updated. On Spectral envelope, one paragraph and, if the
 gallery-rewrite thread agrees, an LPC curve on its one-window figure.
 Alternative: a page of its own; not recommended, since the point is
 recovering the formants this page writes down, and then using them.
-*What came of it:* built on Formant synthesis; when the voice pages were
+*What came of it (2026-12-12):* built on Formant synthesis; when the voice pages were
 rearranged, the section moved to The source-filter model ("Measuring the
 filter: formants", with the four envelopes, both talkers' tracks and
 both copies).
@@ -505,7 +505,7 @@ pulses and noise, through 1 / A(z)) is the classic next demo, and the
 residual would make an exact analysis–synthesis pair. It is a separate
 addition (a `residual()` method and a time-varying all-pole filter);
 proposed later if wanted. Copy synthesis (D8) resynthesizes through the
-formant synthesizer instead. *What came of it:* no LPC vocoder has been
+formant synthesizer instead. *What came of it (2026-12-12):* no LPC vocoder has been
 built.
 
 ## API sketch

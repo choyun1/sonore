@@ -39,7 +39,7 @@ and 30 ms cross-fades (D3), the source's level kept and multichannel
 sources refused (D4), no pause-removal helper (D5), a cross-check
 against the toolbox run in Octave (D6), and a gallery section (D7).
 
-**What came of it.** Built. Run on the toolbox's own example, sonore's
+**What came of it (2026-12-12).** Built. Run on the toolbox's own example, sonore's
 filters differ from the toolbox's by at most 1.7e-12, and the toolbox's
 rule on sonore's border changes picks the same order, 100 segments of
 100. Texture quilts match the recording's statistics about as well as
@@ -231,7 +231,7 @@ Rough size, an estimate: 150 to 250 lines in `views/quilting.py` and
   it outside `quilt`: the change histograms can be measured on the quilt
   itself, since each join sits at a multiple of the segment length (the
   shift moves where a segment is read from, not where it is written). The
-  same `rng` and source give the same quilt. *What came of it:* (e),
+  same `rng` and source give the same quilt. *What came of it (2026-12-12):* (e),
   built.
 - **D2. Which segments may follow.** (a) The paper's rule: anything not
   used before and not the source's own next segment. Near the ends of the
@@ -243,25 +243,25 @@ Rough size, an estimate: 150 to 250 lines in `views/quilting.py` and
   source has.* One case the paper leaves open: the source's last segment
   has no next segment, so no source change to match after it. The
   toolbox never picks the last two segments. *Default: the last segment
-  may only end the quilt.* *What came of it:* (a), built.
+  may only end the quilt.* *What came of it (2026-12-12):* (a), built.
 - **D3. Joining.** Cross-correlation alignment within ±`max_shift` (15 ms)
   and raised-cosine cross-fades of `crossfade` (30 ms), as the paper says.
   (a) Raw cross-correlation, as the toolbox. (b) Normalized
   cross-correlation, which does not favor loud shifts. *Recommended: (a),
   so the stimuli are those of the paper, with the docstring saying what it
   favors. It is called "aligned overlap-add", not PSOLA, with the paper's
-  word noted once.* *What came of it:* (a).
+  word noted once.* *What came of it (2026-12-12):* (a).
 - **D4. Level, length and channels.** Keep the source's level (no RMS
   0.03). Trim to exactly `duration`. A multichannel source raises an
   error for now, because one shift per join cannot align every channel at
   once. Band-limiting, the final fade and pause removal are preparation,
   done in the gallery recipe with sonore's existing calls (`butter_filter`,
-  `ramp`). *Recommended: as written.* *What came of it:* built.
+  `ramp`). *Recommended: as written.* *What came of it (2026-12-12):* built.
 - **D5. Breath and pause removal.** The toolbox has a helper (30 ms RMS;
   remove runs of at least 8 windows more than 35 dB below the loudest,
   with 10 ms ramps at the cuts). *Recommended: leave it out; the gallery
   trims a passage by hand, as the moving-sound page already does.* *What
-  came of it:* no helper; the gallery cuts pauses with `so.splice`.
+  came of it (2026-12-12):* no helper; the gallery cuts pauses with `so.splice`.
 - **D6. Cross-check.** A dev-time script, `tools/crosscheck_quilting.py`,
   outside the test suite like `tools/crosscheck_texture_stats.py`, running
   a local copy of the toolbox in Octave (from conda-forge): (1) the
@@ -273,7 +273,7 @@ Rough size, an estimate: 150 to 250 lines in `views/quilting.py` and
   (3) the bugs listed above, run once to confirm them. The toolbox's
   differences sonore keeps are listed in one place, as
   `DIFFERENCES_FROM_TOOLBOX` does for texture. *Recommended: as written.*
-  *What came of it:* the script exists and agrees to rounding; the
+  *What came of it (2026-12-12):* the script exists and agrees to rounding; the
   differences are listed in this document, not in a constant.
 - **D7. Gallery.** A section "Sound quilts" on the "Two talkers" page or
   the speech page: a LibriSpeech passage quilted at 30, 120, 480 and
@@ -285,7 +285,7 @@ Rough size, an estimate: 150 to 250 lines in `views/quilting.py` and
   while slow modulation statistics can drift at short lengths (the paper's
   speech quilts lost power at 3 to 5 Hz at 30 ms, Fig. 4a). The numbers
   shown will be measured when the page is built. *Recommended: the speech
-  page, which is about the structure of speech.* *What came of it:* first
+  page, which is about the structure of speech.* *What came of it (2026-12-12):* first
   on Seeing speech, then a page of its own, Sound quilts.
 
 ## As built

@@ -29,7 +29,7 @@ as times and values (D3), Klatt's own glottal spectrum first and a pulse
 model later (D4), Klatt's parameter names (D5), and no formant tracking
 for now (D6).
 
-**What came of it.** Built as `so.resonator`, `so.antiresonator` and
+**What came of it (2026-12-12).** Built as `so.resonator`, `so.antiresonator` and
 `so.klatt_synthesize`, with the Formant synthesis gallery page. A vowel
 matches source × formants × radiation to 1e-6 dB (C6). The LF pulse came
 next (`sources/glottal-source.md`), and formant tracking later with LPC
@@ -249,25 +249,25 @@ by hand), only on the harmonic source.
 All six were accepted as recommended (Cho, 2026-10-02).
 
 - **D1.** Do it, as a part of roadmap item 2 placed before the WORLD
-  envelope work (recommended), or after it? *What came of it:* built
+  envelope work (recommended), or after it? *What came of it (2026-12-12):* built
   first.
 - **D2.** Hold coefficients for 5 ms time windows as Klatt did, or interpolate
   per sample (recommended: per sample, C3 shows it costs nothing in sound
-  and avoids a fixed hop in the API)? *What came of it:* per sample,
+  and avoids a fixed hop in the API)? *What came of it (2026-12-12):* per sample,
   with `lfilter` when the values are constant.
 - **D3.** Parameter tracks as Klatt-style 5 ms tables, or as time–value
   points like KlattGrid (recommended: time–value points, sampled to the
-  sample rate, which also accept a 5 ms table)? *What came of it:*
+  sample rate, which also accept a 5 ms table)? *What came of it (2026-12-12):*
   `(times, values)` pairs.
 - **D4.** Glottal source: RGP-shaped harmonics first, with KLGLOTT88 or LF
   later (recommended), or a pulse shape from the start? *What came of
-  it:* RGP first; LF added as `SS = 3` (`sources/glottal-source.md`);
+  it (2026-12-12):* RGP first; LF added as `SS = 3` (`sources/glottal-source.md`);
   KLGLOTT88 was not built.
 - **D5.** Keep Klatt's parameter names (F1, B1, AV, AF…) as the public
   names (recommended: they are what the literature and Praat use), or
-  descriptive names? *What came of it:* Klatt's names.
+  descriptive names? *What came of it (2026-12-12):* Klatt's names.
 - **D6.** Leave formant tracking (copy synthesis) out for now
-  (recommended)? *What came of it:* left out here; `so.formant_track`
+  (recommended)? *What came of it (2026-12-12):* left out here; `so.formant_track`
   came later with LPC (`views/lpc.md`).
 
 ## As built

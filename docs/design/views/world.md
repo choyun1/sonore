@@ -60,7 +60,7 @@ names and numbers by default (D1–D6, D8), take the F0 track as a required
 argument (D7), add the harmonic residual as sonore's own measure of
 aperiodicity (D3), and explain aperiodicity on a gallery page (D9).
 
-**What came of it.** The ports were built and matched pyworld to within
+**What came of it (2026-12-12).** The ports were built and matched pyworld to within
 2e-15 of the peak, then renamed and finally replaced on 2026-10-18 (Cho):
 the envelope and aperiodicity were rewritten from the papers as
 `so.pitch_adaptive_envelope` and `so.band_aperiodicity`, measured against
@@ -638,7 +638,7 @@ aperiodicity" (recommended), with the vocoder's other demos (pitch
 change, formant shift, breathiness), or as a section of the Formant
 synthesis page, which already has the breathy vowel (C9) but no analysis.
 
-### What came of the decisions
+### What came of the decisions (as of 2026-12-12)
 
 - **D1.** CheapTrick was ported with q̃₁ = −0.15 by default; since the
   2026-10-18 rewrite from the paper, `so.pitch_adaptive_envelope`

@@ -36,7 +36,7 @@ envelope), because no estimator can see the vocal tract between
 harmonics. Neither aperiodicity measure reads the female voice as
 noisier, and with no reference it cannot be said whether that is right.
 
-**What came of it.** The tracker fix, with a regression test, and a
+**What came of it (2026-12-12).** The tracker fix, with a regression test, and a
 female talker (`slt`) beside the male one on every gallery page that uses
 recorded speech.
 

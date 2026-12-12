@@ -20,7 +20,7 @@ view (`Sound`, `STFT`, `TVSTFT`, `Subbands`) promises a `.plot()`. A view
 with no single picture refuses with one sentence naming what to plot instead.
 The drawing code stays in `plotting.py`.
 
-**What came of it.** All five decisions are in the code: `View.plot`
+**What came of it (2026-12-12).** All five decisions are in the code: `View.plot`
 refuses with the class's `no_plot` sentence, `tests/views/test_view.py`
 checks that every view either draws or has one, and
 `DescriptorTrack.plot` calls `plot_descriptor_track` in `plotting.py`.
@@ -104,7 +104,7 @@ matplotlib and `librosa.display` are functions.
   rewriting about 95 calls and one long docstring. (c) Both, `so.plot(x)`
   calling `x.plot()`: two names for one thing, so not recommended.
 
-  *What came of it:* (a). No `so.plot` exists; on 2026-12-12
+  *What came of it (2026-12-12):* (a). No `so.plot` exists; on 2026-12-12
   `tools/count_plot_methods.py` counts 20 of 20 views with `.plot`.
 - **D2. Which classes promise a `.plot`.** (a) Every view, plus every
   analysis result that is not a view: `Sound`, `STFT`, `TVSTFT`, `Subbands`
@@ -113,7 +113,7 @@ matplotlib and `librosa.display` are functions.
   `HRIRSet`, the modulation filterbanks...) promise nothing. (b) Every
   public class: a refusing method on things nobody would think to plot.
 
-  *What came of it:* (a); the tools and data classes still have no `.plot`.
+  *What came of it (2026-12-12):* (a); the tools and data classes still have no `.plot`.
 - **D3. How a view with no picture refuses.** `View.plot` raises
   `NotImplementedError` with a class attribute `no_plot`, one sentence
   naming what to plot instead, as `discards` names what was dropped. The
@@ -129,18 +129,18 @@ matplotlib and `librosa.display` are functions.
   Alternative: give `PVAnalysis` a magnitude image. It would repeat
   `STFT.plot`, so not recommended.
 
-  *What came of it:* as proposed. `View.no_plot` is set on
+  *What came of it (2026-12-12):* as proposed. `View.no_plot` is set on
   `ReassignedSpectrogram`, `PVAnalysis` and `TextureStats`, and
   `tests/views/test_view.py` checks it.
 - **D4. `DescriptorTrack`.** Its drawing moves into `plotting.py` as
   `plot_descriptor_track`, under any choice above.
 
-  *What came of it:* done; `plot_descriptor_track` is in `plotting.py`.
+  *What came of it (2026-12-12):* done; `plot_descriptor_track` is in `plotting.py`.
 - **D5. The `plot_*` functions.** They stay public: they draw things with no
   class (`overview`, `plot_lissajous`, `plot_tf_db` for any array), and
   they are what the methods call.
 
-  *What came of it:* they stay public. Two are called by no class method:
+  *What came of it (2026-12-12):* they stay public. Two are called by no class method:
   `plot_lissajous` and `log_frequency_axis` (added later for plain-Hz
   frequency axes).
 

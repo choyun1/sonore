@@ -70,7 +70,7 @@ unless the caller warps it (D9), ratio 1 returns the view unchanged
 (D10), the method comparison is a script in `tools/` (D12), and a
 listening page comes later (D11).
 
-**What came of it.** Built, and later reshaped by two other changes: the
+**What came of it (2026-12-12).** Built, and later reshaped by two other changes: the
 grid envelope class became the one `SpectralEnvelope`
 (`views/spectral-envelope-classes.md`), and the WORLD synthesis port was
 replaced by sonore's own `so.source_filter_synthesize`
@@ -468,7 +468,7 @@ large part of what separates bdl from slt.
 - *Keywords on `source_filter_synthesize`*: ties the change to one synthesizer,
   and `views/world.md` decided the WORLD-named functions reproduce WORLD.
 
-*What came of it:* the free functions `so.scale_f0` and
+*What came of it (2026-12-12):* the free functions `so.scale_f0` and
 `so.warp_frequency`.
 
 **D2. The envelope convention.**
@@ -481,7 +481,7 @@ large part of what separates bdl from slt.
 - Either way, the other side gets an adapter, not a second convention: in
   the recommendation, `harmonic_complex` recognizes a grid envelope (D4).
 
-*What came of it:* grid, power.
+*What came of it (2026-12-12):* grid, power.
 
 **D3. A general grid envelope.**
 - *`so.GridEnvelope(power, t, f)`* (recommended; name open): power on any
@@ -497,7 +497,7 @@ large part of what separates bdl from slt.
   checker does. No new name, but every source needs its own wrapper, and
   dB interpolation is easy to get wrong.
 
-*What came of it:* `GridEnvelope` was built, then folded into
+*What came of it (2026-12-12):* `GridEnvelope` was built, then folded into
 `SpectralEnvelope` in 0.8.0; `MFCC` gained `envelope_view()`.
 
 **D4. Synthesizers that take any envelope.**
@@ -518,7 +518,7 @@ large part of what separates bdl from slt.
   `env.amplitude` for `harmonic_complex`: nothing implicit, at the cost of
   a step the reader must know about for each synthesizer.
 
-*What came of it:* each synthesizer adapts on the way in; the docstring
+*What came of it (2026-12-12):* each synthesizer adapts on the way in; the docstring
 asks for a smooth envelope rather than raising the FFT size.
 
 **D5. A named pitch change.**
@@ -533,7 +533,7 @@ asks for a smooth envelope rather than raising the FFT size.
   a ratio, and two units side by side invite mistakes. A ratio for both is
   recommended; the docstring gives `2 ** (st / 12)`.
 
-*What came of it:* `so.scale_f0`, with a ratio.
+*What came of it (2026-12-12):* `so.scale_f0`, with a ratio.
 
 **D6. The shape of the warp.**
 - *Linear, `f / ratio`* (recommended as the number form): the first-order
@@ -549,7 +549,7 @@ asks for a smooth envelope rather than raising the FFT size.
   With the callable form of `ratio` both alternatives are a function the
   reader passes, so no decision is needed beyond the default.
 
-*What came of it:* linear by default, any function accepted.
+*What came of it (2026-12-12):* linear by default, any function accepted.
 
 **D7. Above fs/2 when lowering the formants.**
 - *Hold the value at fs/2* (recommended): what the view's interpolation
@@ -557,7 +557,7 @@ asks for a smooth envelope rather than raising the FFT size.
 - *Extrapolate the slope* of the top of the envelope: closer to a real
   tract, but a guess, and it can run away.
 
-*What came of it:* hold.
+*What came of it (2026-12-12):* hold.
 
 **D8. The level.**
 - *Pure warp* (recommended): the envelope's values move, nothing else; the
@@ -567,7 +567,7 @@ asks for a smooth envelope rather than raising the FFT size.
   also changes the envelope's values, and "the envelope read at f / ratio"
   is no longer exactly true.
 
-*What came of it:* pure warp.
+*What came of it (2026-12-12):* pure warp.
 
 **D9. The aperiodicity.**
 - *Keep it as measured; warp it only when asked* (recommended): first-order
@@ -582,13 +582,13 @@ asks for a smooth envelope rather than raising the FFT size.
 - *A `change_voice` keyword* (`aperiodicity="keep" | "warp"`) if D1 adds
   the function.
 
-*What came of it:* kept as measured; `warp_frequency` also takes an
+*What came of it (2026-12-12):* kept as measured; `warp_frequency` also takes an
 aperiodicity.
 
 **D10. Ratio 1 is exact.** Return the view itself at ratio 1
 (recommended, C1), so identity settings give `source_filter_synthesize`'s output
 sample for sample and a test can say so; or accept 1e−16 and test with a
-tolerance. *What came of it:* the view itself, tested.
+tolerance. *What came of it (2026-12-12):* the view itself, tested.
 
 **D11. A listening gallery page, later.** Proposed, not part of this step:
 "Changing a voice", with the method comparison of C8–C11 as sounds to
@@ -597,7 +597,7 @@ formants × 1.2 (pitch kept), both, the bdl-to-slt numbers of C6 beside the
 real slt, the phase vocoder's pitch shift for contrast, and the
 aperiodicity kept and warped. Descriptions would say what the analyses
 measure, and nothing about how it sounds until Cho has listened.
-*What came of it:* the gallery page Rebuilding and changing a voice.
+*What came of it (2026-12-12):* the gallery page Rebuilding and changing a voice.
 
 **D12. Where the comparison lives.**
 - *A script in `tools/`* (recommended): `compare_voice_methods.py` as
@@ -611,7 +611,7 @@ measure, and nothing about how it sounds until Cho has listened.
   regenerated with the page. The script would still be where the numbers
   come from.
 
-*What came of it:* `tools/compare_voice_methods.py`.
+*What came of it (2026-12-12):* `tools/compare_voice_methods.py`.
 
 ## Order
 

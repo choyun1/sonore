@@ -22,7 +22,7 @@ changing a voice. Before any page changed, CheapTrick and D4C were
 rewritten from the papers, WORLD's code was removed, and its synthesis was
 replaced by a library function, `so.source_filter_synthesize`.
 
-**What came of it.** The library steps merged on 2026-10-18 (PRs #238,
+**What came of it (2026-12-12).** The library steps merged on 2026-10-18 (PRs #238,
 #240, #241, #242) and the four pages were built (PRs #245 to #248); they
 are the Voices group's menu on 2026-12-12. Page 1 later gained a formula
 for every concept and measure (PR #253), and page 3 was brought to the
@@ -344,44 +344,44 @@ reviews the rewrite instead of the port.
 
 - **D1. Four pages in the order of "The arc".** Accepted (2026-10-18).
 
-  *What came of it:* built in that order; `whatisavoice.html`, `sourcefilter.html`,
+  *What came of it (2026-12-12):* built in that order; `whatisavoice.html`, `sourcefilter.html`,
   `richer.html`, `voice.html`.
 - **D2. The recipe is a library function, `so.source_filter_synthesize`, in `sources`.** Accepted by
   Cho (2026-10-18), in place of the first recommendation (keeping it in the gallery), so that the
   gallery and the tools share one copy.
 
-  *What came of it:* `sources/source_filter.py`, PR #241.
+  *What came of it (2026-12-12):* `sources/source_filter.py`, PR #241.
 - **D3. Page 1 measures only what sonore already computes**, in one small table: F0, H1–H2, CPP,
   noise share, formant scaling. Jitter, shimmer and HNR are defined but not computed.
   Accepted (2026-10-18). The alternative was adding period marking for jitter and shimmer, which
   is new library work.
 
-  *What came of it:* as decided; CPP and the others are defined on page 1 with
+  *What came of it (2026-12-12):* as decided; CPP and the others are defined on page 1 with
   their formulas.
 - **D4. STRAIGHT in prose and math only, no code.** Accepted (2026-10-18).
 
-  *What came of it:* page 3 has a STRAIGHT section with no STRAIGHT code.
+  *What came of it (2026-12-12):* page 3 has a STRAIGHT section with no STRAIGHT code.
 - **D5. `views/world.py` goes whole** (Cho, 2026-10-18), since the analyses are no longer ports;
   see What leaves the library.
 
-  *What came of it:* removed in PR #241; the repository has only `LICENSE` (MIT).
+  *What came of it (2026-12-12):* removed in PR #241; the repository has only `LICENSE` (MIT).
 - **D6. Exactness of the analyses follows D8.** They stay exact if they stay ports. If rewritten,
   they report their distance to WORLD.
 
-  *What came of it:* rewritten (D8), so `views/world.md` reports their
+  *What came of it (2026-12-12):* rewritten (D8), so `views/world.md` reports their
   distance to pyworld.
 - **D7. The noise-band examples he2 and he3 move to the Vocoder page.** Accepted (2026-10-18).
 
-  *What came of it:* moved; the old links forward to `vocoder.html#d-ci16` and
+  *What came of it (2026-12-12):* moved; the old links forward to `vocoder.html#d-ci16` and
   `vocoder.html#d-he3`.
 - **D8. Rewrite CheapTrick and D4C from the papers**, retiring `LICENSE-WORLD`. Accepted by Cho
   (2026-10-18), to be done before the gallery changes.
 
-  *What came of it:* PR #240, merged 2026-10-18, before any page changed.
+  *What came of it (2026-12-12):* PR #240, merged 2026-10-18, before any page changed.
 - **D9. The cuts on page 2** as listed in its sections: fw3, fp1, fq4, fq5, hp1, hp3, ft2, ft3
   and m3. Accepted (2026-10-18).
 
-  *What came of it:* none of these examples is on page 2.
+  *What came of it (2026-12-12):* none of these examples is on page 2.
 
 ## References
 

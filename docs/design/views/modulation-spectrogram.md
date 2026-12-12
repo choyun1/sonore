@@ -47,7 +47,7 @@ causal alignment (D5), and has no inverse (D8). Streaming designed for
 but not built (D6); plots, linked slices and an animation (D7); a gallery
 page (D9).
 
-**What came of it.** Built in four patches, with the gallery page
+**What came of it (2026-12-12).** Built in four patches, with the gallery page
 Modulation spectrogram. Cho later preferred fixed windows on the gallery
 page (`window=1.0` and `0.25`). Streaming came with the streaming work in
 0.10.0 as `ModulationSpectrogramStream` (`streaming.md`).
@@ -310,7 +310,7 @@ spectrogram is "envelopes through a modulation filterbank, sampled every
 hop", as `Subbands` is a sound through a filterbank, and the kernels can be
 used on their own (for example for modulation filtering).
 
-*What came of it:* built, in `views/modspectrogram.py` and
+*What came of it (2026-12-12):* built, in `views/modspectrogram.py` and
 `views/modulation.py`; no method on the envelopes.
 
 **D2. The analysis window is a parameter, set in one of two ways. (accepted 2026-10-01)** As in
@@ -330,7 +330,7 @@ cepstrum uses for F0 (three periods), and gives Q ≈ 2 as in the texture bank
 and Dau et al. The envelope rate must be at least 3 × `f_hi` (the top band
 reaches about 1.25 × `f_hi`); the constructor raises otherwise, and the docs recommend envelopes at 1000 Hz.
 The existing `ConstantQModulationFilterbank` is not reused: it is defined in
-frequency and circular, so it has no causal form (C8). *What came of it:*
+frequency and circular, so it has no causal form (C8). *What came of it (2026-12-12):*
 built; `cycles=3` is the default, and the gallery page uses fixed windows.
 
 **D3. Store power and mean; show depth. (accepted 2026-10-01)** `power` (envelope units squared)
@@ -339,7 +339,7 @@ sinusoidal modulation (C3). Plots default to depth in dB, because it is
 comparable across bands and sounds; power is what to use when loud and quiet
 bands should count differently (C3's 903 Hz band). Linear envelopes are
 analyzed as they are; `Envelopes` already offers dB conversion where wanted.
-*What came of it:* built.
+*What came of it (2026-12-12):* built.
 
 **D4. Acoustic bands from any filterbank; unmeasurable cells marked. (accepted 2026-10-01)** Any
 `Envelopes` works, so the acoustic axis is whatever bank made them (ERB,
@@ -354,7 +354,7 @@ boolean `valid` of shape `(n_bands, n_mod, n_windows)` is False where the
 modulation rate exceeds the band's width (C6) and within half a kernel of
 either end of the envelopes (C3), and plots gray those cells. The band
 width comes from the filterbank's own responses (its −3 dB width), not from
-a formula, so it is right for every bank. *What came of it:* built.
+a formula, so it is right for every bank. *What came of it (2026-12-12):* built.
 
 **D5. Centered time windows offline; ends not padded away. (accepted 2026-10-01)** Offline analysis is
 centered (`align="center"`), so a modulation shows up where it happens (C3)
@@ -363,7 +363,7 @@ a live analysis would see (C8). Outside its extent the envelope is taken to
 be zero, so the abrupt start and end of a sound read as modulation; those
 time windows are marked invalid (D4) rather than hidden by mirroring or tapering,
 which would invent signal. Time windows every 10 ms by default. *What
-came of it:* built.
+came of it (2026-12-12):* built.
 
 **D6. Streaming: designed for, built later. (accepted 2026-10-01)** The block formulation of C8
 is the contract: a later `ModulationTracker` would keep the last L_k − 1
@@ -372,7 +372,7 @@ envelope samples per band and emit time windows as blocks arrive, matching
 in sonore are FFT-based and whole-signal, so a live version also needs a
 causal audio stage (gammatone as IIR, envelope by rectify and lowpass). That
 belongs with the phone work (`notes/distribution/pypi-browser-phone.md`).
-*What came of it:* built on 2026-10-29 as `ModulationSpectrogramStream`,
+*What came of it (2026-12-12):* built on 2026-10-29 as `ModulationSpectrogramStream`,
 with a time-domain gammatone front end (`streaming.md`).
 
 **D7. Display. (accepted 2026-10-01)** `msg.plot()` draws modulation rate (log axis) against time,
@@ -398,13 +398,13 @@ band × rate image is not the existing `ModulationSpectrum` (rate × spectral
 density, a 2-D Fourier transform); a moving version of that one is the
 cortical view left out of scope.
 
-*What came of it:* built.
+*What came of it (2026-12-12):* built.
 
 **D8. No inversion. (accepted 2026-10-01)** No `to_sound` or `to_envelopes` (C9). The docstring
 says so and points to the circular modulation banks for modulation
 filtering. If a later step wants modulation-domain editing, keeping the
 complex y is the route, and C9 says it would work for the envelope.
-*What came of it:* no inverse.
+*What came of it (2026-12-12):* no inverse.
 
 **D9. Docs. (accepted 2026-10-01)** A README module-table row and a reference entry for each
 source. A gallery page (the chirped AM of C4, the 4 Hz AM of C3, the gallery
@@ -413,7 +413,7 @@ the class exists. Its centerpiece is the three linked slices of D7 with the
 cursor following the page's audio player, so the band × rate image changes
 as the sound plays. The gallery pages are static HTML, so this needs a small
 piece of JavaScript that swaps precomputed band × rate frames as the player
-moves, the first interactive figure in the gallery. *What came of it:*
+moves, the first interactive figure in the gallery. *What came of it (2026-12-12):*
 the gallery page Modulation spectrogram.
 
 ## API sketch

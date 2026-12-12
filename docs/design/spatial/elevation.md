@@ -25,7 +25,7 @@ in the wide triangles that close the hole under the lowest ring (D1).
 Add an "Up and down" section to the Binaural cues page (D2). Keep the
 current interpolation across elevation (D3).
 
-**What came of it.** Built as decided. 62 of the 1582 triangles at 1 m
+**What came of it (2026-12-12).** Built as decided. 62 of the 1582 triangles at 1 m
 are marked wide, all on the bottom face, and every direction above −40°
 gives the same HRIR to the bit as before. The gallery section plays
 noise at four elevations and a sweep over the head, and states the
@@ -165,18 +165,18 @@ it download the 1 m PKU-IOA file, as Moving talkers does.
   picking up the far side of the head. It changes nothing above −40°;
   below, it raises where the old code returned a blend of distant
   directions.
-  *What came of it:* built; 62 triangles marked at 1 m.
+  *What came of it (2026-12-12):* built; 62 triangles marked at 1 m.
 - **D2. Where the gallery section goes.** (a) The Binaural cues page, as
   above. (b) The Moving talkers page, with a talker rising instead of
   noise. *Recommended: (a)*, since the point is the cue, and the Binaural
   cues page holds the other cues one at a time.
-  *What came of it:* the section "Up and down" is on the Binaural cues
+  *What came of it (2026-12-12):* the section "Up and down" is on the Binaural cues
   page.
 - **D3. Better interpolation in elevation.** Not now. The gaps are 10°,
   and the measured shortfall (about 1 dB better than the nearest ring) is
   a reason to say so on the page, not yet a reason to build a different
   interpolation.
-  *What came of it:* nothing built; interpolation is unchanged.
+  *What came of it (2026-12-12):* nothing built; interpolation is unchanged.
 
 ## As built
 

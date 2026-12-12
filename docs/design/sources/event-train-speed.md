@@ -28,7 +28,7 @@ reading the event every `ratio` samples with the windowed sinc
 `move_sound` already uses, widened when reading faster. Outputs with a
 pitch spread change, by about −64 dB relative to the signal for the chirp.
 
-**What came of it.** Built. The same minute takes 1.0 s; `move_sound`'s
+**What came of it (2026-12-12).** Built. The same minute takes 1.0 s; `move_sound`'s
 output is bit for bit unchanged; renders without a pitch spread are
 unchanged.
 

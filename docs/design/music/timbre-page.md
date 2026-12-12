@@ -30,7 +30,7 @@ centroid on the power spectrum (D-T3, changed by Cho). Flux between
 spectra 100 ms apart (D-T4). The time-varying two return a small view
 (D-T5).
 
-**What came of it.** Built in `views/timbre.py` (renamed from
+**What came of it (2026-12-12).** Built in `views/timbre.py` (renamed from
 `views/descriptors.py`), with the Timbre page.
 
 ## Terms
@@ -156,14 +156,14 @@ matching, because sonore has no loudness model.
 
 - **D-T1. Names and placement (accepted as T1).** `so.log_attack_time`,
   `so.spectral_centroid` and `so.spectral_flux` go in a new `views/descriptors.py`, written
-  from Peeters et al. (2011), with no toolbox code. *What came of it:* built; the module was
+  from Peeters et al. (2011), with no toolbox code. *What came of it (2026-12-12):* built; the module was
   renamed `views/timbre.py` on 2026-10-06.
 - **D-T2. Energy envelope for the attack.** Recommended: the amplitude of the analytic signal,
   low-passed by a third-order Butterworth filter at 20 Hz, forward and backward, which is the
   paper's onset setting. The attack is found by the weakest-effort method with α = 3, as the
   paper's text gives it. `cutoff` stays a parameter, so `cutoff=5, zero_phase=False`
   reproduces the paper's descriptor setting. Alternative: the 5 Hz default, which T-C1 shows
-  cannot tell 5 ms from 20 ms. *What came of it:* `cutoff=20.0`, `zero_phase=True`.
+  cannot tell 5 ms from 20 ms. *What came of it (2026-12-12):* `cutoff=20.0`, `zero_phase=True`.
 - **D-T3. Magnitude or power (changed by Cho, 2026-10-05: power).** The first
   recommendation, taken as accepted with the merge of this note, was the magnitude spectrum
   by default (the paper's STFTmag representation), and #130 shipped it. Building the page then
@@ -177,17 +177,17 @@ matching, because sonore has no loudness model.
   3 and 2 differ by only 9% in power centroid), and power centroids are lower than the
   magnitude centroids most published values use, so comparisons must say which scale. The
   docstring states the default and the measured numbers, and the page prints both scales for
-  the brightness tones. *What came of it:* power by default.
+  the brightness tones. *What came of it (2026-12-12):* power by default.
 - **D-T4. Flux spacing.** Recommended: `spectral_flux(sound, spacing=0.1)`, the variation
   between spectra a set time apart, defaulting to 100 ms, with `spacing=None` meaning one hop,
   as in the paper. The docstring states the T-C4 result. Alternative: one hop only, as
-  printed, at the cost of a section 4 whose two tones measure almost alike. *What came of it:*
+  printed, at the cost of a section 4 whose two tones measure almost alike. *What came of it (2026-12-12):*
   `spacing=0.1`.
 - **D-T5. What the functions return.** `log_attack_time` returns a number plus the start and
   end times (for drawing). The two time-varying ones return a small `DescriptorTrack` view
   (times, values, `median`, `iqr`), a one-way view under philosophy.md's "Views may discard
   information". Recommended: a track rather than a bare array, so the page can plot it and
-  print the summaries the paper uses. *What came of it:* `DescriptorTrack`.
+  print the summaries the paper uses. *What came of it (2026-12-12):* `DescriptorTrack`.
 
 ## References
 

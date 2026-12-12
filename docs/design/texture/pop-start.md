@@ -45,7 +45,7 @@ functions, `pop_start` and `pop_rate`, in `texture/synth.py` (D1, D2,
 D3); noise stays the default start (D4); the fire from a pop start on
 the Sound textures page (D5).
 
-**What came of it.** Built. On our fire the average statistics SNR rose
+**What came of it (2026-12-12).** Built. On our fire the average statistics SNR rose
 from 30.0 dB to 42.6 dB, and the pop width, exponent and coherence across
 channels came close to the recording's. Recordings without heavy pops
 (stream, applause) came out within 0.5 dB of the noise start, but Fire2
@@ -225,11 +225,11 @@ alternative, a `start="pops"` option on `synthesize`, would need the
 recording, which `synthesize` does not have (it takes statistics). A
 function that returns a `Sound` for the existing `init` keeps `synthesize`
 untouched and lets a caller make any other start the same way.
-*What came of it:* built there.
+*What came of it (2026-12-12):* built there.
 
 **D2. Name. Proposed: `pop_start` and `pop_rate`.** A start with pops, and
 the rate it measures. "Spiky start" was the thread's working name.
-*What came of it:* `pop_start` and `pop_rate`.
+*What came of it (2026-12-12):* `pop_start` and `pop_rate`.
 
 **D3. Defaults. Proposed:** rate and exponent measured from the recording,
 4 ms bumps with a 1 ms decay, capped at 40 dB, onsets uniform at random.
@@ -237,11 +237,11 @@ The rate measurement is the crossing count above, which reuses the bins of
 `so.envelope_peaks`; a more careful count (peaks on the continuous envelope)
 gives larger numbers (9.4 against 5.2 on our fire) and the checker reports
 how the result's rate compares with the recording's by the same measure.
-*What came of it:* built with those defaults.
+*What came of it (2026-12-12):* built with those defaults.
 
 **D4. Not the default start. Proposed: `synthesize` keeps starting from
 noise.** On recordings without heavy pops the pop start leaves pops behind
-(Fire2 above). The docstring says when to use it. *What came of it:*
+(Fire2 above). The docstring says when to use it. *What came of it (2026-12-12):*
 noise is still the default.
 
 **D5. Gallery. Proposed:** on the Sound textures page, after the fire's
@@ -252,7 +252,7 @@ synthesis as long as the original does no better" gains "but one started
 with pops does", with a link, and the recipe's paragraph says when to reach
 for it instead (a background that needs turning down; rhythmic sounds, for
 which neither works). The listening-page numbers are not repeated there
-beyond the statistics SNR the page already reports. *What came of it:*
+beyond the statistics SNR the page already reports. *What came of it (2026-12-12):*
 the fire from a pop start (demo t04c) is on Sound textures; the Events
 and pops page compares the recipe with the pop start.
 
@@ -260,7 +260,7 @@ and pops page compares the recipe with the pop start.
 rate follow the continuous-envelope count, or imposing the rate as a
 statistic. The rate following the start rather than the statistics is
 stated as a limitation in the docstring and on the page. *What came of
-it:* none of these were done.
+it (2026-12-12):* none of these were done.
 
 ## References
 

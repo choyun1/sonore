@@ -54,7 +54,7 @@ ARCTIC sentence (D12, D20), with pitch-adaptive windows (D15), a
 TANDEM-style power spectrum (D16), a reassigned spectrogram (D17), shared
 axes (D18) and gammatone delay compensation for display only (D19).
 
-**What came of it.** All three steps are built, and each step below ends
+**What came of it (2026-12-12).** All three steps are built, and each step below ends
 with what came of its decisions. The F0 track came from Harvest, not the
 EGG channel D13 preferred, because the ARCTIC files used have none. The
 gammatone and Morlet subclasses of step 2 were later folded into one
@@ -325,7 +325,7 @@ the bounds computed from s(t). A hop longer than the window raises when the
 `GaborFrame` itself is constructed. `frame_bounds` never needs SciPy's object,
 so it reports A = 0 for a gap frame.
 
-### What came of it (step 1)
+### What came of it (step 1, as of 2026-12-12)
 
 - **D1.** (a), as decided: synthesis is the circular dual on the padded
   grid, and the CG option of (b) was never needed.
@@ -710,7 +710,7 @@ spectra after phase is discarded, and resynthesize parametrically, so they
 don't need it either. A shared time-frequency grid for plotting several
 magnitudes side by side belongs with the step 3 plotting work.
 
-### What came of it (step 2)
+### What came of it (step 2, as of 2026-12-12)
 
 - **D5.** Subbands stay real; complex-coefficient synthesis has not been
   needed.
@@ -1286,7 +1286,7 @@ entry and tests: `TVGaborFrame.pitch_adaptive`, `tandem_power`,
 gammatone latency property. Figure layout stays in `docs/gallery/build.py`.
 The sentence and its F0 track live under `docs/`, not in the package.
 
-### What came of it (step 3)
+### What came of it (step 3, as of 2026-12-12)
 
 - **D12.** ARCTIC `bdl_arctic_a0131`, in `docs/speech/` with
   `SOURCES.md`; a female talker (`slt`) was added later.

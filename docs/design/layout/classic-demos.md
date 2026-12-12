@@ -36,7 +36,7 @@ originals and calls itself a reproduction; every statement of what
 listeners hear is attributed to the booklet or the original paper. The
 scale, tuning and timbre demonstrations go on the existing Music pages.
 
-**What came of it.** All six pages are built and merged: Streams (PR #278),
+**What came of it (2026-12-12).** All six pages are built and merged: Streams (PR #278),
 Fusion (#280), Continuity and capture (#285), Pitch of complex tones
 (#288), Levels and masking (#297) and Two ears (#298, merged 2026-12-08),
 with `tools/check_classic_demos.py`. The additions to the Tuning and
@@ -252,25 +252,25 @@ of ASA 2.
   (ASA 6), procedures (ASA 7 loudness scaling, ASA 17 the answer-keyed difference-limen test)
   and recordings with no good substitute yet (ASA 24, Bregman 6). Accepted.
 
-  *What came of it:* as decided on the six pages built.
+  *What came of it (2026-12-12):* as decided on the six pages built.
 - **D2. Where the pages go.** A new group, Classic demonstrations, with the six pages above,
   and the scale, tuning and timbre demonstrations added to the existing Music pages. The
   alternative is no new group: each demonstration goes on the existing page closest to it, which
   scatters them and leaves nothing single to point to. Accepted: the new group.
 
-  *What came of it:* the group exists with its six pages in `docs/gallery/demos/`.
+  *What came of it (2026-12-12):* the group exists with its six pages in `docs/gallery/demos/`.
   The Music page additions (ASA 16, 18, 28, 29, 31) are not built yet.
 - **D3. Staircases.** Keep the level staircases where the masker is in the same sound (ASA 2, 8,
   9, 10, 38), since the step that disappears depends on the signal-to-masker ratio rather than
   on the reader's volume knob. Drop those against absolute threshold (ASA 6). Shorten each to one
   pass instead of the disc's two. Accepted.
 
-  *What came of it:* as decided, on the Levels and masking page.
+  *What came of it (2026-12-12):* as decided, on the Levels and masking page.
 - **D4. Length.** The disc tracks run from 30 s to 4 min. Each example is trimmed to the
   shortest version that keeps the published parameters and the point, usually 5 to 20 s, with a
   longer version only where buildup over time is the point (Bregman 4, 12). Accepted.
 
-  *What came of it:* as decided.
+  *What came of it (2026-12-12):* as decided.
 - **D5. Stand-ins.** Amadinda (Bregman 7–9, 41): an interlocking pattern written for the page,
   two isochronous cycles on a pentatonic scale, played by a synthetic struck tone, rather than
   the traditional piece's notes. Sine-wave speech (Bregman 23) and the picket fence (31): the
@@ -280,33 +280,33 @@ of ASA 2.
   need a public-domain score typed in; Cho may want to choose the piece. The chime (ASA 24) and
   the Telemann excerpt (Bregman 6) are left out for now. Accepted, with the piece open.
 
-  *What came of it:* the amadinda stand-in is on the Streams page. The chorale
+  *What came of it (2026-12-12):* the amadinda stand-in is on the Streams page. The chorale
   piece is still not chosen.
 - **D6. No library code.** Every stimulus above is plain sonore calls plus page code (a tone
   sequence helper, a gate, a sharp-edged noise band as `harmonic_complex(f0=2, phases="random")`
   over a band). If the same helper ends up on three pages, it is shared from one page-side
   module, not added to sonore. Accepted.
 
-  *What came of it:* as decided.
+  *What came of it (2026-12-12):* as decided.
 - **D7. Wording of what is heard.** Every perceptual statement is attributed to the booklet or
   the original paper. Where a page has no source for how something sounds, it says what the
   stimulus is and stops. Accepted.
 
-  *What came of it:* as decided.
+  *What came of it (2026-12-12):* as decided.
 - **D8. Comodulation masking release.** It is on neither disc (Bregman 22's rhythmic masking
   release is a variant of it), but it is one of the classic stimuli. Add it to the Fusion page,
   after Hall, Haggard & Fernandes (1984). Accepted.
 
-  *What came of it:* it is on the Fusion page.
+  *What came of it (2026-12-12):* it is on the Fusion page.
 - **D9. sonore-infer.** The pages are content only. sonore-infer copies a stimulus's few lines
   when it needs one; no shared stimulus module now. Accepted.
 
-  *What came of it:* as decided.
+  *What came of it (2026-12-12):* as decided.
 - **D10. Language (Cho, 2026-10-29).** The originals are always credited, and every page is
   framed as a reproduction that tests sonore, as set out in "What the pages are". Page titles say
   so, e.g. "Streams: reproducing Bregman & Ahad (1996)". Decided by Cho.
 
-  *What came of it:* as decided on every page.
+  *What came of it (2026-12-12):* as decided on every page.
 
 ## References
 
