@@ -43,6 +43,16 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # - [What this page leaves out](#h-what-this-page-leaves-out).
 #
 # The page measures what each change did; it does not say how the results sound.
+#
+# **In short.** Each talker's sentence is rebuilt with `so.source_filter_synthesize` from its pitch
+# track, CheapTrick envelope and D4C aperiodicity, then rebuilt again with one thing changed: the
+# pitch, the formants, both, the pitch range, the aperiodicity, or all of them moved toward the
+# other talker. Every change is measured on the output, not judged by ear: the pitch as the median
+# of the output's own `so.f0_track` over voiced time windows, and the formants as the *fitted
+# warp*, the frequency ratio that best maps the original's average CheapTrick envelope onto the
+# output's from 100 to 5000 Hz. The last section mixes three trackers and four envelopes and scores
+# each pair by the RMS difference in dB between the output's and the recording's 40-band log mel
+# spectrograms, with the level removed.
 
 # %% [markdown]
 # ## The sentence, and code the examples share

@@ -50,6 +50,15 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # - [Putting it back, simply](#h-putting-it-back-simply): harmonics and noise shaped by the
 #   envelope, and where that falls short.
 # - [What this page leaves out](#h-what-this-page-leaves-out).
+#
+# **In short.** The page builds vowels, consonants and a sentence from a source and a filter with a
+# Klatt synthesizer, then measures each part back from the two recordings: the pitch with the
+# cepstrum and with `so.f0_track` (compared with each other and with Harvest, since there is no
+# reference track), the formants with linear prediction, and the envelope with the liftered cepstrum
+# and MFCCs. A voice rebuilt from those measurements, harmonics and noise shaped by the envelope,
+# falls short of the recording in three ways the page names: the envelope runs under the harmonic
+# peaks, voicing is all or nothing, and the phases are chosen rather than measured. [A richer
+# source-filter model](richer.html) takes up each.
 
 # %% [markdown]
 # ## The sentence, and code the examples share
