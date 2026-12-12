@@ -22,6 +22,45 @@ Migration: step 3, the gallery (PR #82), and step 4, the source move
 (PR #83), are merged. D13's `View` base class and `NotInvertibleError`
 follow in their own PR (`src/sonore/views/view.py`), then release 0.4.0.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/layout/reorganization.md).
+
+## In short
+
+**The problem.** By 2026-10-02 sonore had 30 modules and 17 gallery pages.
+The word "vocoder" named four things in three places, synthesizers were
+spread over two layers, and half the gallery sat in one group.
+
+**What was decided.** Analyses divide into `frames` (invertible, with an
+exact `synthesize`) and `views` (one-way, each saying what it `discards`
+and refusing `synthesize` with that reason). No file is called
+`vocoder.py`; each vocoder's parts go where their kinds go, and there is no
+`voice` subpackage. The gallery was regrouped into four groups in folders,
+with page URLs unchanged.
+
+**What came of it.** The frames and views split, the `View` base class
+with `NotInvertibleError`, the mel scale in `core` and the gallery folders
+are all in the code. The folder plan around them (`signals`, `stimuli`,
+trunk and branches) lasted one day: `sound-first.md`, accepted on
+2026-10-03 before 0.4.0, replaced it with `core`, `sources`, `frames`,
+`views`, `spatial`, `texture` and a module-by-module import rule. The
+gallery has since grown to seven groups.
+
+## Terms
+
+- **Layer:** in the old rule, a subpackage that may import only from the
+  subpackages listed below it.
+- **Trunk and branches:** this proposal's rule: `core`, `signals`, `frames`
+  and `views` stacked in order, and `spatial`, `stimuli` and `texture`
+  above them, never importing each other.
+- **Frame:** an invertible analysis; its `synthesize` gives the sound back
+  exactly, or by least squares for changed coefficients.
+- **View:** a one-way analysis that says what it `discards`.
+- **Vocoder:** a procedure that takes a sound apart, changes it and puts a
+  sound together: WORLD, the channel vocoder and the phase vocoder here.
+
 ## What is wrong today
 
 **The word "vocoder" names four things in three places.**
@@ -176,6 +215,9 @@ GaborFrame` change.
   files touched, but the synthesizers and voice analyses stay spread over
   three layers), and a flat package (Cho split it in PR #12 to see the
   dependencies).
+
+  *What came of it:* built for one day, then replaced by `sound-first.md`'s folders by
+  meaning, where import order is checked between modules.
 - **D2. The four vocoders.** Accepted (a), 2026-10-02. Each is a procedure, so its parts go where
   their kinds go, and no file is called `vocoder.py`. (a) Recommended:
   - **WORLD's synthesis** to `signals/world.py`, with the helpers it shares
@@ -199,6 +241,11 @@ GaborFrame` change.
   move with no code change, but the synthesizer then sits away from Klatt
   for a reason of imports only. (c) WORLD whole in `views/world.py`: the port
   stays in one file, but a synthesizer sits among the views, against D13.
+
+  *What came of it:* no `vocoder.py` remains. `sound-first.md` D3 then moved WORLD
+  whole to `views/world.py`, which PR #241 removed on 2026-10-18; the route
+  back is now `so.source_filter_synthesize`. The channel vocoder is
+  `channel_vocode` in `views/temporal_envelope.py`.
 - **D3. No `voice` subpackage.** Accepted (a), 2026-10-02. A voice is made and measured with the same
   tools as any other sound (Cho, 2026-10-02: "voice is not a signal
   different in kind"), so `analysis/voice.py` splits by kind:
@@ -210,6 +257,8 @@ GaborFrame` change.
   branch (this proposal's earlier draft): voice code in one place, but it
   calls voice a different kind of sound, and the tracker and envelope would
   sit outside `views` though they are views.
+
+  *What came of it:* (a); there is no `voice` subpackage.
 - **D4. The phase vocoder stays in `stimuli`.** Accepted (a), 2026-10-02. It is neither a frame nor a
   view: its analysis is an STFT with an instantaneous frequency per bin, and
   what it is for is changing a sound (duration, pitch, partials), with a
@@ -223,10 +272,15 @@ GaborFrame` change.
   *Amended 2026-10-03 (Cho, PR #86):* `PVAnalysis` is a `View` after all, so that
   every analysis is a frame or a view; it stays in `stimuli`, and
   `resynthesize` is its named, approximate route back to sound.
+
+  *What came of it:* `PVAnalysis` is a `View` in `views/phasevocoder.py`
+  (`sound-first.md` D6), and its route back is `to_sound` (D5 there).
 - **D5. Where the cepstrum and MFCCs live.** Accepted, 2026-10-02. In `views`, with the other
   one-way analyses. Package and gallery need not mirror each other: the
   gallery groups by what one listens to (its Voices group holds the cepstrum
   page, D8), the package by what a thing is.
+
+  *What came of it:* as decided.
 - **D6. Old import paths.** Accepted (a), 2026-10-02. (a) No compatibility modules; the release
   notes of the next version (0.4.0) list every moved path (recommended, and
   what PR #12 did). Of the moved modules, 10 shipped in 0.3.0
@@ -235,6 +289,8 @@ GaborFrame` change.
   `spatialization`), so only those deep paths can be in anyone's code; the
   other 8 were added after the release. (b) Thin modules at the old paths
   that re-export and warn, removed one version later.
+
+  *What came of it:* (a); 0.4.0 shipped with no compatibility modules.
 - **D7. The LF source and Klatt in `signals`.** Accepted (a), 2026-10-02. `signals` becomes
   everything that makes a sound from parameters.
   - **The LF source** into `signals/generators.py` beside `pulse_train`
@@ -256,6 +312,9 @@ GaborFrame` change.
   generators: about 200 of its 287 lines are the model rather than sound
   generation. (c) Klatt into `generators.py` too: one file of everything
   that makes sound, at about 1160 lines (estimate).
+
+  *What came of it:* (a), in the folder `sound-first.md` named `sources`: the LF
+  source is in `sources/waveforms.py`, Klatt in `sources/klatt.py`.
 
 - **D8. Gallery groups.** (a) Four, in this order (recommended):
 
@@ -282,6 +341,10 @@ GaborFrame` change.
   melody: it then sits apart from the subband analysis it is built on.
   "Primitive stimuli" (Cho's phrase) would not fit sound textures, which is
   why the first group keeps the name "Stimuli".
+
+  *What came of it:* (a) was built. On 2026-12-12 the gallery has seven groups:
+  Synthetic sounds, Classic demonstrations, Seeing and changing sound,
+  Textures, Voices, Spatial hearing and Music.
 - **D9. Gallery folders and URLs.** Each group's scripts live in a folder of
   `docs/gallery` named after it, as now (`script_path()` in build.py); the
   folders become `stimuli`, `seeing`, `voice` and `spatial`, and
@@ -292,6 +355,10 @@ GaborFrame` change.
   moved script's path (`tools/check_moving_trajectories.py`, CHANGELOG.md
   and the design docs views/cepstrum.md, views/mfcc.md, sources/glottal-source.md, sources/klatt.md,
   views/voice-change.md and views/world.md).
+
+  *What came of it:* as decided; pages stay flat at `docs/gallery/<name>.html`, and
+  scripts sit in group folders (`seeing`, `voice`, `spatial`, `stimuli`,
+  and later `textures`, `music`, `demos`).
 - **D10. README.** The "More in the gallery" list (17 entries today, in no
   particular order) is regrouped under the four group names, in the order of
   TOPICS, as short bold lead-ins rather than headings, so the Contents table
@@ -299,10 +366,17 @@ GaborFrame` change.
   it" module table is regrouped by subpackage in the trunk-then-branches
   order, and its paragraph describes the trunk-and-branches rule in place of
   the single list.
+
+  *What came of it:* the README's "More in the gallery" list is grouped under bold
+  lead-ins, now in the seven groups.
 - **D11. docs/design/layout.md** is rewritten for the new rule, and
   `tools/draw_layout.py` draws the trunk as stacked bands with the branches
   side by side above it, so the diagram shows that branches do not depend on
   each other.
+
+  *What came of it:* `layout.md` and the diagram were rewritten, and then rewritten
+  again for `sound-first.md`'s rule: the diagram now places each module one
+  row above the highest module it imports.
 - **D12. Frames and views.** `analysis` divides into two subpackages, and
   every class and function in it lands in exactly one. The test for
   `frames`: it is a `Frame`, the coefficients of one (they synthesize back
@@ -356,6 +430,9 @@ GaborFrame` change.
   (`sonore.analysis.frames.gabor`). (c) Keep `analysis` as one subpackage
   and only regroup its files along the same line: no new rule for the test
   to hold.
+
+  *What came of it:* (a); `src/sonore/frames/` and `src/sonore/views/`. The file
+  names inside `views` changed later (`spectra`, `temporal_envelope`).
 - **D13. Only frames synthesize.** `Frame.synthesize` is already abstract
   in the frame base class (`analysis/frames.py:86`), so every frame has it.
   Views get a base class of their own, `View`, with a class attribute
@@ -398,6 +475,9 @@ GaborFrame` change.
   `synthesize`, and calling it fails with Python's plain `AttributeError`,
   which gives no reason.
 
+  *What came of it:* (a); `View` and `NotInvertibleError` are in `views/view.py`,
+  and `tests/views/test_view.py` checks every view's `discards`.
+
 - **D14. Frequency scales in one place.** `core/utils.py` holds the ERB
   scale (`freq_to_erb`, `erb_to_freq`, `erb_bandwidth`, exported as
   `so.freq_to_erb` and `so.erb_to_freq`) beside `amp_to_db` and
@@ -417,6 +497,8 @@ GaborFrame` change.
   This rides the source PR (step 4). Four files name the mel functions
   today: `mfcc.py`, its test, and the Cepstral analysis page's script and
   HTML.
+
+  *What came of it:* (a); `freq_to_mel` and `mel_to_freq` are in `core/utils.py`.
 
 ## What a user sees (D13)
 
