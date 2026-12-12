@@ -13,10 +13,18 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # # Spectrotemporal ripples
 #
 # A ripple is a sinusoidal pattern drawn on the time-frequency plane: its level rises and falls
-# along frequency, and the whole pattern drifts over time. Ripples are to hearing what gratings
-# are to vision. They were used to map the spectrotemporal receptive fields of auditory neurons
-# (Kowalski et al., 1996) and to measure how sensitive listeners are to modulation (Chi et al.,
-# 1999).
+# along frequency, and the whole pattern drifts over time. Like the sinusoidal gratings of
+# vision research, a ripple has one spatial frequency (here, cycles per octave) and one temporal
+# frequency (Hz), so a response to many ripples can be read as a response to each pair of the
+# two. Ripples were used that way to map the spectrotemporal receptive fields of auditory
+# neurons (Kowalski et al., 1996) and to measure how sensitive listeners are to modulation (Chi
+# et al., 1999).
+#
+# **In short.** Each sound here is a carrier (log-spaced tones, harmonics or noise from 250 Hz
+# to 8 kHz) whose envelope follows a drawn ripple. Each figure measures the sound back: its
+# cochleagram shows the drawn pattern, and its modulation spectrum puts one peak at the ripple's
+# rate and density, or two for two ripples. The carrier changes the fine detail of the sound,
+# not where the peak sits.
 #
 # - [How a ripple is made](#h-how-a-ripple-is-made): the envelope, and the modulation spectrum
 #   that measures it.
@@ -35,8 +43,10 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #
 # $$E(t, x) = 1 + m \sin\bigl(2\pi(\omega t + \Omega x) + \varphi\bigr),$$
 #
-# where $x$ is frequency in octaves above the lowest, $\omega$ the rate in Hz, $\Omega$ the density
-# in cycles per octave and $m$ the depth. A positive rate drifts down in frequency, a negative one
+# where $x$ is frequency in octaves above the lowest, $\omega$ the rate in Hz (how many times a
+# second the pattern passes a given frequency), $\Omega$ the density in cycles per octave (how
+# many peaks the pattern has per octave at one moment) and $m$ the depth, from 0 (flat) to 1
+# (the envelope reaches zero at its dips). A positive rate drifts down in frequency, a negative one
 # up. Ripples add: `so.Ripple(...) + so.Ripple(...)` is a sum of patterns. `so.ripple_sound`
 # imposes the envelope on a carrier spanning 250 Hz to 8 kHz, by default 20 log-spaced tones per
 # octave with random phases.
@@ -143,8 +153,8 @@ sound = finish(so.ripple_sound(down, 3, FS, carrier="harmonic", f0=60, rng=0))
 fig, playhead = show(sound, down)
 
 # %% [about]
-# The same pattern on narrowband noise, which brings its own random fluctuations, so the sweep
-# sounds rougher.
+# The same pattern on narrowband noise. Noise brings its own random fluctuations in every band,
+# which show as speckle in the cochleagram on top of the drawn sweep.
 
 # %% [demo 05] Same ripple, noise carrier
 sound = finish(so.ripple_sound(down, 3, FS, carrier="noise", rng=0))
@@ -173,9 +183,10 @@ fig, playhead = show(sound, dmr, dmr=True)
 # [Iterated rippled noise](irn.html) has a rippled spectrum too, but a different kind. Its ripple
 # does not move, so all of it sits at zero rate; and it is periodic on a *linear* frequency axis,
 # one peak every $1/d$ hertz, rather than on the logarithmic axis used here. An 8 ms delay gives a
-# density of 8 cycles/kHz, which is where [its modulation spectrum](irn.html#d-09) peaks. Equally spaced peaks
-# along linear frequency are harmonics, which is why rippled noise has a pitch and these ripples,
-# sinusoidal along log frequency, do not.
+# density of 8 cycles/kHz, which is where [its modulation spectrum](irn.html#d-09) peaks. Peaks
+# equally spaced along linear frequency fall where the harmonics of $1/d$ would, which is the
+# usual account of why rippled noise has a pitch (Yost, 1996) and these ripples, sinusoidal along
+# log frequency, have none.
 
 # %% [markdown]
 # ## References
@@ -198,3 +209,5 @@ fig, playhead = show(sound, dmr, dmr=True)
 #   auditory processing. *J. Acoust. Soc. Am.* 114(6), 3394–3411.
 #   [doi:10.1121/1.1624067](https://doi.org/10.1121/1.1624067).
 #   [`modulation.ModulationSpectrum`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/modulation.py#L68)
+# - Yost (1996). Pitch of iterated rippled noise. *J. Acoust. Soc. Am.* 100(1), 511–518.
+#   [JASA (PDF)](https://pubs.aip.org/asa/jasa/article-pdf/100/1/511/11401642/511_1_online.pdf).

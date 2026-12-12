@@ -27,6 +27,15 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # - [A few indicators, measured](#h-a-few-indicators-measured): what sonore can already compute,
 #   on both talkers, in one table.
 # - [What this page leaves out](#h-what-this-page-leaves-out).
+#
+# **In short.** A voice is a source, the vocal folds' buzz at the fundamental frequency $F_0$ or a
+# hiss of turbulent air, shaped by the vocal tract's resonances, the formants. The page writes that
+# as a product of spectra, introduces the male and the female talker whose sentence every speech
+# page uses, and lists the ways voices differ (pitch, cycle-to-cycle irregularity, noise, phonation
+# type, effort and size), each with the formula of the measure used for it. It computes only the
+# measures sonore already has (F0, H1–H2, cepstral peak prominence, the share of noise, formant
+# scaling) for both talkers in one table; jitter, shimmer and the harmonics-to-noise ratio are
+# defined but not computed.
 
 # %% [markdown]
 # ## What makes a voice

@@ -17,8 +17,9 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # envelope, and uses it to set the current on one electrode (Wilson et al., 1991). The fine
 # structure inside each band, which carries most of what a normal ear hears as pitch, is thrown
 # away. A noise vocoder does the same to a sound and plays the result to a normal ear: each
-# band's envelope modulates a band of noise in its place (Shannon et al., 1995). It is the
-# standard way to let a listener with normal hearing hear roughly what an implant passes on.
+# band's envelope modulates a band of noise in its place (Shannon et al., 1995). Since that
+# study it has been the usual way to simulate, for a listener with normal hearing, what an implant
+# passes on.
 #
 # Everything on this page is one function, `so.channel_vocode`, applied to the sentence read by
 # the [two talkers](whatisavoice.html#h-the-two-talkers) and to a short melody:
@@ -30,6 +31,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # - [A melody](#h-a-melody): music, which cannot do without pitch.
 # - [What this simulation leaves out](#h-what-this-simulation-leaves-out): current spread,
 #   insertion depth, and the rest.
+#
+# **In short.** `so.channel_vocode` keeps only each band's envelope, lowpassed at 50 Hz unless
+# stated, and puts it on noise or tones in the same band. The sentence goes through 1, 4, 8 and 16
+# bands, and the figures show what is kept: with more bands the formant movements reappear as energy
+# moving between bands, but with a 50 Hz lowpass no envelope carries either talker's pitch. Higher
+# envelope cutoffs and harmonic carriers show how much pitch the envelope alone can carry. What
+# implant users and listeners hearing a vocoder recognize is reported from the cited studies; this
+# page tests no listeners.
 
 # %% [markdown]
 # ## Motivation
@@ -179,8 +188,8 @@ sounds = talkers
 fig, playhead = show_pair(sounds, title="original")
 
 # %% [about]
-# One band: the envelope of the whole sentence on a single noise. The rhythm and syllables are
-# there; the words are not.
+# One band: the envelope of the whole sentence on a single noise. It keeps when the sentence is
+# loud and when it is quiet, its syllable rhythm, and nothing about which frequencies are present.
 
 # %% [demo ci1] One band
 sounds = vocode_both(1, rng=1)
@@ -204,8 +213,8 @@ sounds = vocode_both(8, rng=8)
 fig, playhead = show_pair(sounds, 8, title="eight bands")
 
 # %% [about]
-# Sixteen bands. The words are clearer still, but both voices are still whispers: no band of
-# noise has a pitch, so the intonation is gone. What is left to tell the two talkers apart is
+# Sixteen bands. No band of noise has a pitch, and the envelopes are lowpassed at 50 Hz, below
+# both talkers' F0, so the intonation is gone from every band. What is left to tell the two talkers apart is
 # mostly where their energy sits across the bands, which follows their
 # [spectral envelopes](whatisavoice.html#h-size-the-spectral-envelopes), and how fast each reads.
 
@@ -404,12 +413,12 @@ sound = vocoded
 #   discrimination and speech intonation recognition. *Hearing Research* 235(1–2), 143–156.
 #   [doi:10.1016/j.heares.2007.11.004](https://doi.org/10.1016/j.heares.2007.11.004).
 # - Dorman, Loizou & Rainey (1997). Speech intelligibility as a function of the number of channels
-#   of stimulation for signal processors using sine-wave and noise-band outputs. *J. Acoust. Soc.
-#   Am.* 102(4), 2403–2411. [doi:10.1121/1.420354](https://doi.org/10.1121/1.420354).
+#   of stimulation for signal processors using sine-wave and noise-band outputs. *J. Acoust. Soc. Am.*
+#   102(4), 2403–2411. [doi:10.1121/1.420354](https://doi.org/10.1121/1.420354).
 #   [`temporal_envelope.channel_vocode`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/temporal_envelope.py#L625)
 # - Friesen, Shannon, Baskent & Wang (2001). Speech recognition in noise as a function of the number
-#   of spectral channels: comparison of acoustic hearing and cochlear implants. *J. Acoust. Soc.
-#   Am.* 110(2), 1150–1163. [PubMed](https://pubmed.ncbi.nlm.nih.gov/11519582/).
+#   of spectral channels: comparison of acoustic hearing and cochlear implants. *J. Acoust. Soc. Am.*
+#   110(2), 1150–1163. [PubMed](https://pubmed.ncbi.nlm.nih.gov/11519582/).
 #   [`temporal_envelope.channel_vocode`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/temporal_envelope.py#L625)
 # - Fu, Chinchilla & Galvin (2004). The role of spectral and temporal cues in voice gender
 #   discrimination by normal-hearing listeners and cochlear implant users. *J. Assoc. Res.

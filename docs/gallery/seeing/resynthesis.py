@@ -28,6 +28,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # Three other pages go further: the [Phase vocoder](pv.html) changes a sound's duration, pitch or
 # partials, [Hearing through a vocoder](vocoder.html) keeps only band envelopes, and [The source-filter
 # model](sourcefilter.html) separates a voice's spectral envelope from its source.
+#
+# **In short.** Every analysis here is a frame, so synthesis gives the analyzed sound back: the
+# figures print the largest difference, which is at the level of floating-point rounding. A
+# decimated constant-Q transform keeps about two numbers per sample and still gives the sentence
+# back, and keeping only its largest coefficients measures how few of them carry most of the
+# sentence. Changed coefficients give the sound whose analysis is closest to them in the
+# least-squares sense; the ideal binary mask is the example.
 
 # %% [setup]
 import os
@@ -321,8 +328,8 @@ fig, playhead = show_mask(sound, target, mask)
 # %% [markdown]
 # ## References
 #
-# - Balazs, Dörfler, Jaillet, Holighaus & Velasco (2011). Theory, implementation and applications
-#   of nonstationary Gabor frames. *J. Comput. Appl. Math.* 236, 1481–1496.
+# - Balazs, Dörfler, Jaillet, Holighaus & Velasco (2011). Theory, implementation and applications of
+#   nonstationary Gabor frames. *J. Comput. Appl. Math.* 236, 1481–1496.
 #   [doi:10.1016/j.cam.2011.09.011](https://doi.org/10.1016/j.cam.2011.09.011).
 #   [`filterbank.DecimatedFilterbank`](https://github.com/choyun1/sonore/blob/main/src/sonore/frames/filterbank.py#L1101)
 # - Wang (2005). On ideal binary mask as the computational goal of auditory scene analysis. In

@@ -237,6 +237,12 @@ Golden, 1966) pulls the two apart: it measures the frequency of every partial in
 time window, precisely enough to rebuild the sound with its time windows spaced differently, or its
 partials moved, while everything else stays the same.</p>
 <ul><li><a href="#h-how-it-works">How it works</a>: the STFT, and the frequency hidden in how fast each bin's phase turns.</li><li><a href="#h-changing-duration">Changing duration</a>: time windows resynthesized further apart, and why their phases have to be locked.</li><li><a href="#h-changing-pitch">Changing pitch</a>: stretching, then resampling, and the two talkers' pitches traded.</li><li><a href="#h-moving-the-partials">Moving the partials</a>: an oscillator bank with every frequency remapped.</li></ul>
+<p><strong>In short.</strong> The phase vocoder reads each partial's frequency from how fast the phase of each
+STFT bin turns, here with 46 ms Hann windows a quarter window apart. With those frequencies the
+page doubles a sound's duration with its pitch unchanged, raises its pitch by a fifth with its
+duration unchanged, trades the two talkers' pitches, and shifts every partial up by 70 Hz. One
+example leaves the phases unlocked, to show the smearing that phase locking (Laroche &amp; Dolson,
+1999) removes.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/pv.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/pv.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
@@ -442,8 +448,8 @@ fig, playhead = show_pair(sounds, &quot;twice as long&quot;)</code></pre></detai
 <article class="sound pair" id="d-p2">
   <div class="about">
     <h3>Twice as long, phases not locked</h3>
-    <div class="desc"><p>The same without phase locking: each bin's phase runs free, and the voices take on the smeared,
-reverberant quality called phasiness.</p></div>
+    <div class="desc"><p>The same without phase locking: each bin's phase runs free, which gives the smeared,
+reverberant quality Laroche &amp; Dolson (1999) call phasiness.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/p2_twice_as_long_phases_not_locked_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.05}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.05}]"></audio>

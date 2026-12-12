@@ -38,6 +38,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   pooled view, side by side.
 # - [What this page leaves out](#h-what-this-page-leaves-out): power, live analysis, inversion
 #   and the front end.
+#
+# **In short.** The modulation spectrogram measures, moment by moment, how deeply each band's
+# envelope is modulated at each rate, as a depth in dB where 0 dB is full modulation. Steady noise
+# reads about the same depth at every rate, which sets the floor; a rhythm shows as depth above it.
+# The page measures that floor, then shows a gliding modulation rate, modulation that moves in
+# frequency, each talker's syllable rhythm, the same rhythm blurred in babble and absent from noise
+# with the same spectrum, and three textures with rates of their own.
 
 # %% [markdown]
 # ## How it is computed
@@ -532,16 +539,15 @@ rate_ticks(fig.axes[2].xaxis)
 # ## References
 #
 # - Atlas & Shamma (2003). Joint acoustic and modulation frequency. *EURASIP J. Appl. Signal
-#   Processing* 2003(7).
-#   [doi:10.1155/S1110865703305013](https://doi.org/10.1155/S1110865703305013).
+#   Processing* 2003(7). [doi:10.1155/S1110865703305013](https://doi.org/10.1155/S1110865703305013).
 #   [`modspectrogram.ModulationSpectrogram.at`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/modspectrogram.py#L219)
 # - Dau, Kollmeier & Kohlrausch (1997). Modeling auditory processing of amplitude modulation. I.
 #   Detection and masking with narrow-band carriers. *JASA* 102(5), 2892–2905.
 #   [PubMed](https://pubmed.ncbi.nlm.nih.gov/9373976/). Modulation filters a few cycles long.
 #   [`modulation.HannModulationFilterbank`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/modulation.py#L691)
 # - Greenberg & Kingsbury (1997). The modulation spectrogram: in pursuit of an invariant
-#   representation of speech. *Proc. ICASSP 1997*, vol. 3, 1647–1650.
-#   [Semantic Scholar](https://www.semanticscholar.org/paper/71c0095d37084b6055a1abc8d4edcde3ef9f130b).
+#   representation of speech. *Proc. ICASSP 1997*, vol. 3, 1647–1650. [Semantic
+#   Scholar](https://www.semanticscholar.org/paper/71c0095d37084b6055a1abc8d4edcde3ef9f130b).
 #   [`modspectrogram.ModulationSpectrogram`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/modspectrogram.py#L41)
 # - Kingsbury, Morgan & Greenberg (1998). Robust speech recognition using the modulation
 #   spectrogram. *Speech Communication* 25(1–3), 117–132.

@@ -253,6 +253,14 @@ line up with the harmonics. One ambiguity is left even so: a smooth slope in the
 spectrum and a smooth slope in the vocal tract look the same, so a measured envelope holds
 both. The synthesizers below separate them only by assuming what the source is like.</p>
 <ul><li><a href="#h-source-times-filter">Source times filter</a>: a vowel built piece by piece, its spectrum as a product, and why a higher voice shows less of the filter.</li><li><a href="#h-synthesis-by-rule">Synthesis by rule</a>: vowels, consonants, noise and voice quality from a Klatt synthesizer, and sonore saying its name.</li><li><a href="#h-measuring-the-source-pitch">Measuring the source: pitch</a>: the cepstrum, a tracker, their errors, and a pitch track heard.</li><li><a href="#h-measuring-the-filter-formants">Measuring the filter: formants</a>: linear prediction, the formants of both talkers, and the synthesizer driven by them.</li><li><a href="#h-measuring-the-filter-the-envelope">Measuring the filter: the envelope</a>: the liftered cepstrum, the voice split in two, and MFCCs.</li><li><a href="#h-putting-it-back-simply">Putting it back, simply</a>: harmonics and noise shaped by the envelope, and where that falls short.</li><li><a href="#h-what-this-page-leaves-out">What this page leaves out</a>.</li></ul>
+<p><strong>In short.</strong> The page builds vowels, consonants and a sentence from a source and a filter with a
+Klatt synthesizer, then measures each part back from the two recordings: the pitch with the
+cepstrum and with <code>so.f0_track</code> (compared with each other and with Harvest, since there is no
+reference track), the formants with linear prediction, and the envelope with the liftered cepstrum
+and MFCCs. A voice rebuilt from those measurements, harmonics and noise shaped by the envelope,
+falls short of the recording in three ways the page names: the envelope runs under the harmonic
+peaks, voicing is all or nothing, and the phases are chosen rather than measured. <a href="richer.html">A richer
+source-filter model</a> takes up each.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/sourcefilter.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/sourcefilter.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>

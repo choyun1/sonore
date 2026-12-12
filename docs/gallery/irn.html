@@ -233,8 +233,15 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 <header>
   <h1>Iterated rippled noise</h1>
 <p>Add noise to a copy of itself delayed by <span class="tex">d</span>, and do it again to the result, many times over.
-What comes out is still noise, with no tones in it, yet it has a pitch at <span class="tex">1/d</span> (Yost, 1996).
-It is a classic stimulus for pitch because its strength can be turned up step by step.</p>
+What comes out is still noise, with no tones in it, yet listeners hear a pitch at <span class="tex">1/d</span>
+(Yost, 1996). It is a classic stimulus for pitch because the strength of that pitch can be
+turned up step by step, by adding iterations.</p>
+<p><strong>In short.</strong> With an 8 ms delay, every sound on this page has spectral peaks at multiples of
+125 Hz (or, when the copy is subtracted, at odd multiples of 62.5 Hz). The normalized
+autocorrelation at the 8 ms lag, read from the figure below, is 0.47 after one iteration,
+0.75 after four and 0.88 after sixteen. Yost (1996) reports that the pitch grows stronger with
+the number of iterations; this page shows the stimuli and these two measures of them, not
+listeners' judgments.</p>
 <ul><li><a href="#h-how-it-is-made">How it is made</a>: the delay-and-add network, and what it does to the spectrum and the autocorrelation.</li><li><a href="#h-pitch-from-delay">Pitch from delay</a>: an 8 ms delay, sixteen times over, and its pitch at 125 Hz.</li><li><a href="#h-fewer-iterations">Fewer iterations</a>: one and four iterations, from a faint pitch to a clear one.</li><li><a href="#h-subtracting-instead">Subtracting instead</a>: a negative gain, whose pitch is ambiguous.</li></ul>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
@@ -249,7 +256,9 @@ filter, so the whole network is</p>
 <div class="tex display">H(f) = \left(1 + g\,e^{-i 2\pi f d}\right)^n,</div>
 <p>whose peaks, with <span class="tex">g = 1</span>, sit at multiples of <span class="tex">1/d</span> and grow sharper with each iteration. In
 time, the noise becomes partly correlated with itself <span class="tex">d</span> later: its autocorrelation has a peak
-at lag <span class="tex">d</span>, and its height, which grows with <span class="tex">n</span>, goes with how strong the pitch is. sonore
+at lag <span class="tex">d</span>. Here the autocorrelation is normalized, <span class="tex">r(\tau)/r(0)</span>, so 1 means the sound equals
+its copy <span class="tex">\tau</span> later and 0 means no correlation. The peak's height grows with <span class="tex">n</span>, and Yost
+(1996) relates it to how strong the pitch is. sonore
 computes the network exactly in the frequency domain, so the delay need not be a whole number
 of samples, and drops a warm-up stretch so that the noise is stationary from the start.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
@@ -291,11 +300,12 @@ def show(snd):
 <article class="sound" id="d-09" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4093593433094615, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.0}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4093593433094615, &quot;top&quot;: 0.5418632168458781, &quot;bottom&quot;: 0.9198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.0}]">
   <div class="about">
     <h3>Iterated rippled noise</h3>
-    <div class="desc"><p>Noise added to an 8 ms delayed copy of itself, sixteen times over. A 125 Hz pitch rises out
-of the hiss; the spectrum ripples at multiples of 125 Hz and the modulation spectrum peaks at
-8 cycles/kHz, the delay in milliseconds, and at zero rate, since the ripple does not move. How
-this ripple differs from a <a href="ripples.html#d-01">moving ripple</a>, and why only this one has a
-pitch, is on <a href="ripples.html#h-ripples-and-rippled-noise">Spectrotemporal ripples</a>.</p></div>
+    <div class="desc"><p>Noise added to an 8 ms delayed copy of itself, sixteen times over, which Yost (1996) reports is
+heard as a 125 Hz pitch over the hiss. The spectrum ripples at multiples of 125 Hz and the
+modulation spectrum peaks at 8 cycles/kHz, the delay in milliseconds, and at zero rate, since the
+ripple does not move. How this ripple differs from a <a href="ripples.html#d-01">moving ripple</a>, and why
+only this one has a pitch, is on <a href="ripples.html#h-ripples-and-rippled-noise">Spectrotemporal
+ripples</a>.</p></div>
     <audio controls preload="metadata" src="audio/09_iterated_rippled_noise.flac"></audio>
     <p class="file">09_iterated_rippled_noise.flac, 2.0 s, mono</p>
   </div>
@@ -310,13 +320,14 @@ fig, playhead = show(sound)</code></pre></details>
 <section aria-labelledby="h-fewer-iterations">
 <h2 id="h-fewer-iterations">Fewer iterations</h2>
 <p>The same delay and the same noise, with fewer iterations. The ripple in the spectrum is
-shallower and the autocorrelation peak at 8 ms lower, and the pitch is weaker.</p>
+shallower and the autocorrelation peak at 8 ms lower, and Yost (1996) reports a weaker pitch.</p>
 
 <article class="sound" id="d-i1" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.40977496830946175, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.0}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.40977496830946175, &quot;top&quot;: 0.5418632168458781, &quot;bottom&quot;: 0.9198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.0}]">
   <div class="about">
     <h3>One iteration</h3>
-    <div class="desc"><p>One iteration: noise plus a single delayed copy. The spectrum is a gentle cosine ripple, and
-the pitch is faint, a coloring of the hiss rather than a note.</p></div>
+    <div class="desc"><p>One iteration: noise plus a single delayed copy. The spectrum is one cosine ripple,
+<span class="tex">|1 + e^{-i 2\pi f d}|^2 = 2 + 2\cos 2\pi f d</span>, whose dips go to zero but whose peaks are
+broad.</p></div>
     <audio controls preload="metadata" src="audio/i1_one_iteration.flac"></audio>
     <p class="file">i1_one_iteration.flac, 2.0 s, mono</p>
   </div>
@@ -331,7 +342,8 @@ fig, playhead = show(sound)</code></pre></details>
 <article class="sound" id="d-i4" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4093593433094615, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.0}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4093593433094615, &quot;top&quot;: 0.5418632168458781, &quot;bottom&quot;: 0.9198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.0}]">
   <div class="about">
     <h3>Four iterations</h3>
-    <div class="desc"><p>Four iterations: the peaks at multiples of 125 Hz are sharper, and the pitch is clear.</p></div>
+    <div class="desc"><p>Four iterations: the same peaks at multiples of 125 Hz, sharper, since the comb is raised to
+the fourth power.</p></div>
     <audio controls preload="metadata" src="audio/i4_four_iterations.flac"></audio>
     <p class="file">i4_four_iterations.flac, 2.0 s, mono</p>
   </div>
@@ -347,7 +359,8 @@ fig, playhead = show(sound)</code></pre></details>
   <div class="about">
     <h3>Autocorrelation and iterations</h3>
     <div class="desc"><p>The normalized autocorrelation of each sound over its first 30 ms. The peak at 8 ms grows
-with the number of iterations (0.47, 0.75 and 0.88), and so do the peaks at its multiples.</p></div>
+with the number of iterations (0.47, 0.75 and 0.88 for 1, 4 and 16), and so do the peaks at
+its multiples.</p></div>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/i0_autocorrelation_and_iterations.png" width="1000" height="480" alt="Autocorrelation and iterations" loading="lazy">
@@ -371,8 +384,8 @@ axes[-1].set(xlabel=&quot;Lag [ms]&quot;, xlim=(0, 30))</code></pre></details>
     <h3>Negative gain</h3>
     <div class="desc"><p>Sixteen iterations with gain <span class="tex">g = -1</span>: the delayed copy is subtracted. The spectral peaks
 move to odd multiples of 62.5 Hz, halfway between the ones above, and the autocorrelation at
-8 ms turns negative, with the first positive peak at 16 ms. The pitch is ambiguous: neither
-simply 125 Hz nor an octave below (Yost, 1996).</p></div>
+8 ms turns negative, with the first positive peak at 16 ms. Yost (1996) reports that its pitch
+is ambiguous: listeners match it to neither simply 125 Hz nor an octave below.</p></div>
     <audio controls preload="metadata" src="audio/in_negative_gain.flac"></audio>
     <p class="file">in_negative_gain.flac, 2.0 s, mono</p>
   </div>

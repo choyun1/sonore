@@ -27,6 +27,11 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   [temperament](temperament.html) page.
 # - [Celeste and tremulant](#h-celeste-and-tremulant): beats on purpose.
 # - [Attack](#h-attack): how a pipe starts to speak.
+#
+# **In short.** This page has no organ sounds yet: they wait for measured spectra of real stops. It
+# prints what needs none, the arithmetic of footages (a stop's footage gives the harmonic it speaks
+# at, 8′ the written note, 4′ the octave above, 2⅔′ the twelfth) and how far the pure mutations lie
+# from equal temperament, and lists what each section will show.
 
 # %% [setup]
 import os

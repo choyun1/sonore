@@ -22,6 +22,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   960 ms, and how much the joins change the cochleagram.
 # - [Quilting a texture](#h-quilting-a-texture): fire and a stream quilted the same way, and
 #   what of the texture a quilt keeps.
+#
+# **In short.** `so.quilt` cuts a recording into segments of one length, 30 to 960 ms here, and
+# strings them in a new order chosen so that each join changes the cochleagram about as much as the
+# recording itself changes (Overath et al., 2015). On the male reader's passage, the joins of 120 ms
+# quilts change the cochleagram about as much as the passage's own segment boundaries, and joins in
+# a random order between two and three times as much. Quilts of two textures, fire and a stream, are
+# compared with their recordings on three of the texture model's statistics.
 
 # %% [markdown]
 # ## Code the examples share

@@ -242,6 +242,12 @@ measurable properties of the sound: how fast it starts, how bright it is, and ho
 spectrum changes. This page plays synthetic tones that move along one of those at a time, and
 measures each with sonore's timbre descriptors.</p>
 <ul><li><a href="#h-attack-time">Attack time</a>: one tone starting over 5 to 300 ms.</li><li><a href="#h-brightness">Brightness</a>: five spectral slopes, from dull to bright.</li><li><a href="#h-spectral-flux">Spectral flux</a>: a steady spectrum against one that brightens.</li><li><a href="#h-three-descriptors-at-once">Three descriptors at once</a>: every tone of the page placed by its numbers.</li><li><a href="#h-onsets">Onsets</a>: partials starting together, building up at different rates, and with a burst of noise.</li><li><a href="#h-vowels-are-timbres">Vowels are timbres</a>: three vowels sung on one note.</li></ul>
+<p><strong>In short.</strong> Synthetic tones at E♭4, each 20 harmonics with amplitudes <span class="tex">n^{-s}</span>, move along one
+of the three properties that later timbre spaces correlated with (McAdams et al., 1995): attack
+time from 5 to 300 ms, brightness through five slopes <span class="tex">s</span>, and spectral flux. Each tone is
+measured with sonore's descriptors, written from Peeters et al. (2011), and every tone is placed
+by its three numbers in one figure. The tones are set to equal RMS, which is not equal loudness;
+what listeners rated is reported from the cited studies.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/timbre.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/timbre.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
@@ -253,7 +259,8 @@ harmonic complex of 20 partials with amplitudes <span class="tex">n^{-s}</span> 
 slope <span class="tex">s</span>, the faster the partials fall and the duller the tone. Each partial rises linearly
 over its attack time and fades out over the last 100 ms. Tones are 1 s long, half a second
 apart, and set to the same RMS level. Equal RMS is not equal loudness: sonore has no loudness
-model, and a bright tone at the same RMS as a dull one usually sounds louder.</p>
+model, and loudness depends on frequency as well as on RMS, so the tones here are matched in
+RMS only.</p>
 <p>The three descriptors are those of Peeters et al. (2011), written from the paper's equations
 (<code>docs/design/music/timbre-page.md</code> says where sonore's defaults differ from the paper's, and
 why):</p>

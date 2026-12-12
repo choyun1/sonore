@@ -30,6 +30,15 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # - [The same plane, tiled four ways](#h-the-same-plane-tiled-four-ways): how each analysis
 #   divides time and frequency.
 # - [Reassignment](#h-reassignment): moving energy to where it actually is.
+#
+# **In short.** One sentence, read by both talkers, is drawn by each time-frequency analysis in
+# sonore: fixed Hann windows of 5 and 33.3 ms, a Morlet and a gammatone filterbank, windows three
+# pitch periods long, a TANDEM-STRAIGHT-style power spectrum, and reassignment. The 5 ms window,
+# shorter than either talker's pitch period, shows each glottal pulse; the 33.3 ms window, about 45
+# Hz wide, resolves each harmonic; the derivations on the page show why no fixed window does both,
+# and why the female talker's higher pitch moves the boundary. Windows three periods long separate
+# neighboring harmonics equally at every F0, wherever the pitch track they follow is right; where it
+# jumps, at the edges of voicing, they fail with it.
 
 # %% [markdown]
 # ## Motivation

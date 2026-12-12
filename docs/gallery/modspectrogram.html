@@ -244,6 +244,12 @@ sound as it plays, and under the speech it is drawn at three moments.</p>
 densities, measured over a whole sound, that <a href="ripples.html">Spectrotemporal ripples</a> defines
 and <a href="modtargets.html">Hearing a modulation spectrum</a> turns back into sound.</p>
 <ul><li><a href="#h-how-it-is-computed">How it is computed</a>: band envelopes, then a bank of windowed complex exponentials on each envelope.</li><li><a href="#h-a-modulation-rate-that-glides">A modulation rate that glides</a>: a pattern a spectrogram cannot show.</li><li><a href="#h-modulation-that-glides-in-frequency">Modulation that glides in frequency</a>: the same picture turned on its side, and rate and frequency gliding together.</li><li><a href="#h-speech-babble-and-noise">Speech, babble and noise</a>: the syllable rhythm of each talker, blurred by more voices and gone in noise with the same spectrum.</li><li><a href="#h-three-textures">Three textures</a>: crickets, applause and rain, each with its own rates.</li><li><a href="#h-three-cuts-through-the-cube">Three cuts through the cube</a>: one moment, one rate and the pooled view, side by side.</li><li><a href="#h-what-this-page-leaves-out">What this page leaves out</a>: power, live analysis, inversion and the front end.</li></ul>
+<p><strong>In short.</strong> The modulation spectrogram measures, moment by moment, how deeply each band's
+envelope is modulated at each rate, as a depth in dB where 0 dB is full modulation. Steady noise
+reads about the same depth at every rate, which sets the floor; a rhythm shows as depth above it.
+The page measures that floor, then shows a gliding modulation rate, modulation that moves in
+frequency, each talker's syllable rhythm, the same rhythm blurred in babble and absent from noise
+with the same spectrum, and three textures with rates of their own.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/modspectrogram.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/modspectrogram.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>

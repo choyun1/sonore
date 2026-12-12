@@ -41,6 +41,16 @@ time it runs.
 # Every sound here is rendered through measured head-related impulse responses (HRIRs) of a
 # KEMAR manikin at eight distances from 20 cm to 1.6 m (Qu et al., 2009), so listen with
 # headphones. Farther than 1.6 m, distance changes only the travel time and the level.
+#
+# **In short.** Every sound is rendered by `so.move_sound` through head-related impulse responses
+# measured on a KEMAR manikin at eight distances from 20 cm to 1.6 m (Qu et al., 2009): a target
+# talker among two maskers, still and swinging in azimuth; a talker walking up to the listener; a
+# buzz passing at 15 m/s with its Doppler glide; straight paths across the plane; and a path no
+# source could take. The renderer follows each sample's travel time to each ear, so the Doppler
+# shift comes out of the delay rather than being added, and it interpolates responses with their
+# onsets aligned, which avoids the comb filtering that cross-fading two responses at different
+# distances would add. Cho & Kidd (2022) studied motion among talkers with similar stimuli; this
+# page reports no listening results.
 
 # %% [markdown]
 # ## The talkers and the trajectories

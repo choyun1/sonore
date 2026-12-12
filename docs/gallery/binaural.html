@@ -241,6 +241,13 @@ headphones: over speakers the two ears' signals mix in the room and the effects 
 <p>For real sources at real positions, with every cue together, see <a href="moving.html">Moving talkers</a>,
 where three talkers are rendered through measured head-related impulse responses and one of them
 moves.</p>
+<p><strong>In short.</strong> Each sound changes one interaural cue and holds the others: an interaural time
+difference (ITD) with no level difference, interaural phase or correlation that changes while each
+ear alone hears something steady (binaural beats, phasewarp, Oscor), and a source moving in
+elevation, where neither changes and only the spectrum does. Every figure measures the cues back
+from the sound played, with <code>so.interaural_cues</code> in 10 ms windows: the ITD as the lag of the
+cross-correlation peak within ±1 ms, the ILD in dB, and the correlation at zero lag and at its
+peak.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. The audio is lossless, since compression would alter the binaural sounds. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/binaural.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/binaural.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>

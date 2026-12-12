@@ -239,6 +239,12 @@ class together and keeps twelve numbers per moment. This page builds chroma from
 bank with one band per semitone, hears what it keeps and what it drops, and plays the sounds
 made to have a pitch class and no height: Shepard tones and the Risset glide.</p>
 <ul><li><a href="#h-a-constant-q-filter-bank">A constant-Q filter bank</a>: one band per semitone, every band the same musical width, and the sound comes back exactly.</li><li><a href="#h-folding-the-octaves">Folding the octaves</a>: one chord in two voicings, with one chroma.</li><li><a href="#h-shepard-tones">Shepard tones</a>: partials an octave apart under a fixed bell, a scale that keeps rising, and two tones a tritone apart.</li><li><a href="#h-the-risset-glide">The Risset glide</a>: the same tone gliding without end.</li><li><a href="#h-back-from-chroma">Back from chroma</a>: a tune's chroma played as Shepard tones, with no height and then at two chosen octaves.</li></ul>
+<p><strong>In short.</strong> <code>so.chroma</code> folds a constant-Q filter bank with one band per semitone into twelve
+pitch classes per 50 ms time window, so one chord in two voicings gives one chroma: it keeps the
+pitch class and drops the height, and the page says so with each figure. Shepard tones and the
+Risset glide are built the other way, with partials an octave apart under a fixed bell from below
+8 Hz to Nyquist, so they have a pitch class and no definite height; a tune's chroma is played back
+as Shepard tones and then at two chosen octaves.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/chroma.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/chroma.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>

@@ -236,6 +236,15 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 <code>so.event_train</code>, then measures the events of a real texture, a fire's pops, and what a
 synthesis from the texture model of <a href="textures.html">Sound textures</a> keeps of them.</p>
 <ul><li><a href="#h-from-single-events-to-a-texture">From single events to a texture</a>: one chirp copied at rising rates, from events that stand apart to a dense sum, and what level, pitch and timing spreads do.</li><li><a href="#h-how-big-the-pops-are">How big the pops are</a>: the sizes of a fire's pops follow a power law, measured by its exponent, and what a synthesis keeps of it.</li></ul>
+<p><strong>In short.</strong> <code>so.event_train</code> builds a texture from one 30 ms chirp copied at random onsets: at
+3, 30 and 300 events a second the long-term spectrum stays the chirp's while the envelope's
+variance over its squared mean falls toward that of Gaussian noise. Spreads in level, pitch and
+timing change that measure and the spectrum in the ways the figures show. A fire's pop sizes
+follow a power law whose exponent, measured with the Hill estimator by <code>so.envelope_peaks</code>, stays
+put as the recording gets longer, while the envelope kurtosis the texture model matches keeps
+growing; the texture model's synthesis gets about the right exponent but the wrong spread of
+sizes. A recipe of sonore's own, background synthesis plus pops added back, is described with the
+single listener's comparison that is its only test.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/events.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/events.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>

@@ -24,6 +24,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # - [Changing pitch](#h-changing-pitch): stretching, then resampling, and the two talkers' pitches
 #   traded.
 # - [Moving the partials](#h-moving-the-partials): an oscillator bank with every frequency remapped.
+#
+# **In short.** The phase vocoder reads each partial's frequency from how fast the phase of each
+# STFT bin turns, here with 46 ms Hann windows a quarter window apart. With those frequencies the
+# page doubles a sound's duration with its pitch unchanged, raises its pitch by a fifth with its
+# duration unchanged, trades the two talkers' pitches, and shifts every partial up by 70 Hz. One
+# example leaves the phases unlocked, to show the smearing that phase locking (Laroche & Dolson,
+# 1999) removes.
 
 # %% [markdown]
 # ## How it works
@@ -201,8 +208,8 @@ sounds = {label: finish(so.time_stretch(snd, 2)) for label, snd in talkers.items
 fig, playhead = show_pair(sounds, "twice as long")
 
 # %% [about]
-# The same without phase locking: each bin's phase runs free, and the voices take on the smeared,
-# reverberant quality called phasiness.
+# The same without phase locking: each bin's phase runs free, which gives the smeared,
+# reverberant quality Laroche & Dolson (1999) call phasiness.
 
 # %% [demo p2] Twice as long, phases not locked
 sounds = {label: finish(so.time_stretch(snd, 2, phase_lock=False)) for label, snd in talkers.items()}
@@ -296,6 +303,5 @@ fig, playhead = show(sound)
 #   Workshop*, 223–224. [ISCA Archive](https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html).
 #   The sentence, by speakers bdl and slt.
 # - Laroche & Dolson (1999). Improved phase vocoder time-scale modification of audio. *IEEE Trans.
-#   Speech Audio Process.* 7(3), 323–332. [IEEE
-#   Xplore](https://ieeexplore.ieee.org/document/759041/).
+#   Speech Audio Process.* 7(3), 323–332. [IEEE Xplore](https://ieeexplore.ieee.org/document/759041/).
 #   [`phasevocoder.time_stretch`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/phasevocoder.py#L180)

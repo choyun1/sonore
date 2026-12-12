@@ -28,6 +28,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # For real sources at real positions, with every cue together, see [Moving talkers](moving.html),
 # where three talkers are rendered through measured head-related impulse responses and one of them
 # moves.
+#
+# **In short.** Each sound changes one interaural cue and holds the others: an interaural time
+# difference (ITD) with no level difference, interaural phase or correlation that changes while each
+# ear alone hears something steady (binaural beats, phasewarp, Oscor), and a source moving in
+# elevation, where neither changes and only the spectrum does. Every figure measures the cues back
+# from the sound played, with `so.interaural_cues` in 10 ms windows: the ITD as the lag of the
+# cross-correlation peak within ±1 ms, the ILD in dB, and the correlation at zero lag and at its
+# peak.
 
 # %% [markdown]
 # ## How the cues are measured
