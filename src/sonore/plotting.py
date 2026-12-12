@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from sonore.views.mfcc import MFCC
     from sonore.views.modspectrogram import ModulationSpectrogram
     from sonore.views.modulation import ModulationSpectrum
+    from sonore.views.partials import PartialTracks
     from sonore.views.spectra import Spectrum
     from sonore.views.temporal_envelope import TemporalEnvelope
     from sonore.views.timbre import DescriptorTrack
@@ -58,6 +59,7 @@ __all__ = [
     "plot_cepstrum",
     "plot_mfcc",
     "plot_f0_track",
+    "plot_partial_tracks",
     "plot_lpc",
     "plot_formant_track",
     "plot_descriptor_track",
@@ -835,6 +837,39 @@ def plot_f0_track(
     f0 = np.where(track.voiced[channel], track.f0[channel], np.nan)
     ax.plot(track.t, f0, color=color, zorder=2, **kwargs)
     ax.set(title="F0", xlabel="Time [s]", ylabel="F0 [Hz]")
+    return ax
+
+
+def plot_partial_tracks(
+    tracks: PartialTracks,
+    ax: Axes | None = None,
+    *,
+    channel: int = 0,
+    db_range: float = 60.0,
+    cmap: str = "Greys",
+    **kwargs,
+) -> Axes:
+    """Partials: one line per partial through its breakpoints, frequency
+    against time, shaded by level in dB from ``db_range`` below the loudest
+    breakpoint (light) to the loudest (dark)."""
+    from matplotlib.collections import LineCollection
+
+    ax = _ax(ax)
+    rows = tracks.channel == channel
+    partial, time, freq = tracks.partial[rows], tracks.time[rows], tracks.freq[rows]
+    with np.errstate(divide="ignore"):
+        level = 20 * np.log10(tracks.amp[rows])
+    top = level.max() if len(level) else 0.0
+    divisor, unit = _frequency_unit(freq.max() if len(freq) else 0.0)
+    same = partial[1:] == partial[:-1]  # each segment joins two breakpoints of one partial
+    points = np.column_stack([time, freq / divisor])
+    segments = np.stack([points[:-1][same], points[1:][same]], axis=1)
+    shade = (level[:-1][same] + level[1:][same]) / 2
+    lines = LineCollection(list(segments), cmap=cmap, clim=(top - db_range, top), **kwargs)
+    lines.set_array(shade)
+    ax.add_collection(lines)
+    ax.autoscale_view()
+    ax.set(title="Partials", xlabel="Time [s]", ylabel=f"Frequency [{unit}]")
     return ax
 
 

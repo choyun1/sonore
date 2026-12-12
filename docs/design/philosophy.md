@@ -71,7 +71,8 @@ meant to be readable without them.
   raises `NotInvertibleError` with the reason, and searching for a matching
   sound stays an experiment until a canonical method is found. Today
   `Spectrum`, `Cepstrum`, `PVAnalysis`, `ModulationSpectrum`,
-  `TemporalEnvelope` and `SynchrosqueezedSTFT` have `to_sound`; the voice views (F0 track, spectral
+  `TemporalEnvelope`, `SynchrosqueezedSTFT` and `PartialTracks` have
+  `to_sound`; the voice views (F0 track, spectral
   envelope, aperiodicity) go back together through `source_filter_synthesize`,
   which their refusal names (`layout/sound-first.md`).
 - **"Envelope" means two things, and each has one class.** A *temporal*

@@ -22,6 +22,14 @@ version (0.x.y) only fixes bugs.
 - `reassigned_spectrogram` and `synchrosqueeze` accept a Kaiser window,
   `GaborFrame(..., window=("kaiser", beta))`, whose sidelobes are far lower
   than Hann's.
+- `so.partial_tracks(sound)` → `so.PartialTracks`: spectral peaks linked
+  into partials (McAulay & Quatieri), read by default by reassignment with a
+  Kaiser window and cropped at the hop (Fitz & Haken), or with
+  `peaks="parabolic"`; a table of breakpoints. `to_sound()` plays one
+  sinusoid per partial with cubic phase, and `to_sound(time_scale=,
+  freq_map=)` stretches time and moves frequencies with integrated phase.
+  This also covers the roadmap's peak-based sinusoidal model
+  (docs/design/views/sharpened-resynthesis.md).
 
 ### Changed
 
