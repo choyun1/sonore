@@ -13,7 +13,12 @@ oscillator bank". AI-assisted (Claude). It is written to the writing rule
 Revised the same day after reading Fitz & Haken (2002), which Cho
 supplied: the partials now follow the paper (a Kaiser window, "cropping"
 of peaks with large time corrections), replacing a frequency check the
-first draft had made up.
+first draft had made up. Revised again after reading Fitz's thesis (1999),
+Fitz & Haken (1995), Serra & Smith (1990) and Meignen et al. (2012), also
+supplied by Cho: partials now fade in and out over one hop, as McAulay &
+Quatieri and Serra & Smith do, which changed C9 and C10; the cubic phase
+formula is checked against the thesis; D8 now describes the noise model in
+full.
 
 ## In short
 
@@ -69,11 +74,12 @@ things.
   time stretching and pitch shifting), the harmonic complex comes back at
   29.6 dB cropped against 20.7 dB uncropped, and at 1.5 dB from parabolic
   peaks (C9).
-- Reassigned times put no sound before an abrupt onset; window-center
-  times put 1% to 2% of the onset's energy in the 20 ms before it (C9).
-- On a male talker's sentence every variant gives about 14 dB with cubic
+- Reassigned times keep an abrupt onset sharp: the resynthesis puts about
+  0.02% of the onset's energy in the 20 ms before it (only the one-hop
+  fade-in), against 1.4% to 2.9% with window-center times (C9).
+- On a male talker's sentence every variant gives 15 to 17 dB with cubic
   phase; with integrated phase, reassigned and cropped Kaiser peaks give
-  11.9 dB and parabolic Hann peaks 2.8 dB (C10).
+  13.4 dB and parabolic Hann peaks 2.8 dB (C10).
 
 **What came of it.** Nothing yet: the decisions are open.
 
@@ -141,7 +147,11 @@ given. [untested]: not checked here.
   successive time windows, joined by *linking*: each partial continues to
   the unclaimed peak nearest in frequency, within a largest jump, closest
   pairs first; unclaimed peaks start partials, and partials that find no
-  peak end (McAulay & Quatieri's rule).
+  peak end (McAulay & Quatieri's rule, as Fitz, 1999, section 3.2, gives
+  it). A partial fades in from zero amplitude over one hop before its
+  first breakpoint and out over one hop after its last, at that
+  breakpoint's frequency (the same thesis section, and Serra & Smith,
+  1990).
 - **Oscillator bank; integrated and cubic phase.** Each partial is played
   as one cosine whose amplitude is linear between breakpoints. With
   *integrated phase*, the frequency is linear between breakpoints and the
@@ -149,7 +159,9 @@ given. [untested]: not checked here.
   partial's first breakpoint; this is Fitz & Haken's rule (their
   equation (10)) [paper]. With *cubic phase*, the phase between two
   breakpoints is the cubic polynomial that meets both breakpoints'
-  measured phase and frequency (McAulay & Quatieri, 1986).
+  measured phase and frequency, with the whole number of extra cycles
+  chosen to make it as smooth as possible (McAulay & Quatieri, 1986, as
+  written out in Fitz, 1999, equations 3.9 to 3.11) [paper].
 - **SNR.** Signal-to-noise ratio of a reconstruction: 10 log10 of the
   original's energy over the energy of (original − reconstruction), over a
   stated stretch of samples, in dB. 20 dB means the error has 1% of the
@@ -295,11 +307,11 @@ whether reassigned peaks are cropped.
 
   | Peaks | SNR, integrated phase | SNR, cubic phase | energy before onset (integrated, cubic) |
   |---|---|---|---|
-  | parabolic, Hann | 3.9 dB | 26.7 dB | 0.018, 0.022 |
-  | reassigned, Hann | 3.3 dB | 14.9 dB | 0, 0 |
-  | parabolic, Kaiser | 1.5 dB | 38.4 dB | 0.013, 0.017 |
-  | reassigned, Kaiser | 20.7 dB | 37.0 dB | 0, 0 |
-  | reassigned, Kaiser, cropped | 29.6 dB | 37.0 dB | 0, 0 |
+  | parabolic, Hann | 3.9 dB | 26.6 dB | 0.023, 0.029 |
+  | reassigned, Hann | 3.3 dB | 14.9 dB | 0.00017, 0.00017 |
+  | parabolic, Kaiser | 1.5 dB | 38.4 dB | 0.014, 0.021 |
+  | reassigned, Kaiser | 20.7 dB | 37.0 dB | 0.00010, 0.00010 |
+  | reassigned, Kaiser, cropped | 29.6 dB | 37.0 dB | 0.00020, 0.00020 |
 
   Three things follow. Cubic phase gives the best waveform match when
   nothing is changed, whatever the peaks (37 to 38 dB with the Kaiser
@@ -312,29 +324,32 @@ whether reassigned peaks are cropped.
   the gap rather than closing it. And parabolic peaks, timed at window
   centers, start partials before the onset, because a window centered up
   to 15 ms before it already contains it; reassigned times point to the
-  onset itself [inference, from the definitions; Fitz & Haken show the
-  same on a square wave, their Figures 6 to 8]. The low SNRs measure
+  onset itself, so their only energy before it is the one-hop fade-in,
+  about 100 times less [inference, from the definitions; Fitz & Haken show
+  the same on a square wave, their Figures 6 to 8]. The low SNRs measure
   waveform mismatch; whether they are audible was not listened to
   [untested]. Fitz & Haken note that their square-wave reconstructions
   with and without phase errors "sound identical" [paper, section 5].
-- **C10. On speech, partials give back about 14 dB with cubic phase.**
+- **C10. On speech, partials give back 15 to 17 dB with cubic phase.**
   Compared on the male talker: resynthesis against the recording as SNR
   over the whole 2.5 s [measured]:
 
   | Peaks | integrated phase | cubic phase |
   |---|---|---|
-  | parabolic, Hann | 2.8 dB | 14.9 dB |
-  | reassigned, Hann | 2.6 dB | 13.8 dB |
-  | parabolic, Kaiser | 7.6 dB | 14.3 dB |
-  | reassigned, Kaiser | 11.7 dB | 13.8 dB |
-  | reassigned, Kaiser, cropped | 11.9 dB | 13.8 dB |
+  | parabolic, Hann | 2.8 dB | 16.0 dB |
+  | reassigned, Hann | 2.7 dB | 15.3 dB |
+  | parabolic, Kaiser | 8.0 dB | 16.8 dB |
+  | reassigned, Kaiser | 13.1 dB | 16.4 dB |
+  | reassigned, Kaiser, cropped | 13.4 dB | 16.4 dB |
 
   What is missing is the part of speech that is not a steady sinusoid over
   30 ms, such as breath, frication and bursts [inference; the residual was
   not analyzed]. The Kaiser window's main lobe at 30 ms is about ±130 Hz
   wide [arithmetic, from C8's half width], wider than this talker's
   harmonic spacing, so neighboring harmonics merge; a longer window would
-  separate them and blur onsets more [inference; not measured]. For
+  separate them and blur onsets more [inference; not measured]. Serra &
+  Smith suggest a window of about four periods for periodic sounds
+  [paper], about 40 ms for this talker. For
   sonore: partials model the voiced, tonal part, and the gallery should
   play the residual (recording minus partials) so the listener hears what
   was dropped (D8, D11).
@@ -350,7 +365,11 @@ whether reassigned peaks are cropped.
   partials, about 85% of the harmonic spacing [paper, appendix A]; with
   the Kaiser window it did not change the harmonic complex's numbers in a
   side run [measured in a side run, not printed by the checker], and on
-  speech it was not measured [untested]. For sonore: partials are not
+  speech it was not measured [untested]. Fitz's thesis keeps a partial
+  only if at some point in its life it clears an amplitude threshold, with
+  hysteresis so that partials near the threshold do not cut in and out
+  (section 5.1.1) [paper]; that would remove most short noise partials,
+  but was not tried here [untested]. For sonore: partials are not
   described as a compression of speech.
 
 ## Next to what sonore already has
@@ -368,7 +387,7 @@ none of this was measured]:
 | Sources | one, with one F0 | any | any | any |
 | Inharmonic partials (bells, gongs) | no: harmonics are multiples of F0 | yes, one per bin | yes | yes |
 | One harmonic's own amplitude and phase | no: amplitude from the smoothed envelope, phase synthesized | spread over its bins | yes, as one partial | yes, as one band (C5) |
-| Unedited sound back | a new waveform with the same F0, envelope and aperiodicity | close for tonal sounds | about 14 dB on speech (C10) | exact (C2) |
+| Unedited sound back | a new waveform with the same F0, envelope and aperiodicity | close for tonal sounds | 15 to 17 dB on speech (C10) | exact (C2) |
 | Edit one component, leave the rest | no | no | yes | yes, by masking |
 
 So the case for the new routes is mixtures, inharmonic sounds and editing
@@ -512,10 +531,10 @@ roadmap's "channel oscillator bank"), where partials play one per peak.
   integrated phase under `time_scale` or `freq_map`.** This is Fitz &
   Haken's analysis [paper]. It gave the sharp onset (C9), the highest
   integrated-phase SNR, which is what matters once the sound is changed
-  (29.6 dB on the harmonic complex, 11.9 dB on speech; C9, C10), and
-  cubic-phase SNR within 1.4 dB of the best (C9). Fitz & Haken use
+  (29.6 dB on the harmonic complex, 13.4 dB on speech; C9, C10), and
+  cubic-phase SNR within 1.4 dB of the best (C9, C10). Fitz & Haken use
   integrated phase even for unchanged sounds; here cubic phase still
-  gains 7 dB on the complex and 2 dB on speech when nothing is changed,
+  gains 7 dB on the complex and 3 dB on speech when nothing is changed,
   so it is kept for that case, and Fitz & Haken's point that cubic phase
   makes wild frequency excursions under modification [paper, section 5]
   is why it is not used there. Default analysis: 30 ms window, 5 ms hop,
@@ -526,16 +545,33 @@ roadmap's "channel oscillator bank"), where partials play one per peak.
   partials on the complex in a side run [measured in a side run, not
   printed by the checker]; or integrated phase always, as Loris does.
   Recommended: as stated.
-- **D8. No bandwidth enhancement and no residual method in the first
-  version.** Fitz & Haken give each partial a noise amplitude as well as a
-  sinusoidal one, `y(n) = Ã(n) [sqrt(1 − κ(n)) + sqrt(2 κ(n)) ζ(n)]
-  cos θ(n)`, with `ζ` lowpass noise and the "bandwidth" `κ` the fraction of
-  the partial's energy that is noise, assigned by a process their paper
-  cites but does not describe [paper, equation (11)]. Serra & Smith model
-  the residual as filtered noise. Either is a third way back and would
-  need its own source and measurements. The residual is one subtraction
-  (`snd - partials.to_sound()`), shown on the gallery page rather than
-  given a method. Recommended.
+- **D8. No noise model and no residual method in the first version; a
+  follow-up if the gallery needs breathy or noisy sounds.** Two published
+  noise models, both now read [paper]:
+  - *Bandwidth enhancement* (Fitz & Haken, 2002, equation (11); Fitz,
+    1999, chapters 4 and 5). Each partial gets a noise amplitude as well as
+    a sinusoidal one, `y(n) = Ã(n) [sqrt(1 − κ(n)) + sqrt(2 κ(n)) ζ(n)]
+    cos θ(n)`, with `ζ` lowpass noise and the "bandwidth" `κ` the fraction
+    of the partial's energy that is noise. `κ` comes from *bandwidth
+    association by loudness matching*: the spectrum is divided into
+    triangular regions two Bark wide whose centers are one Bark apart; in
+    each region, loudness (taken as the cube root of energy) is computed
+    from the STFT and from the partials; the energy the partials are
+    missing is shared among them by their share of the region (thesis
+    equations 5.10 to 5.14). An earlier version of the oscillator added
+    the noise by narrowband frequency modulation instead (Fitz & Haken,
+    1995).
+  - *Deterministic plus stochastic* (Serra & Smith, 1990). The partials'
+    magnitude spectra are subtracted from the sound's, the residual's
+    spectral envelope is approximated by line segments, and the noise is
+    resynthesized by inverse FFT with random phases and overlap-add.
+  Either is a third way back and needs its own design and measurements;
+  bandwidth enhancement also needs a Bark scale and a loudness rule that
+  sonore does not have in this form. Fitz & Haken (1995) note why some
+  noise model matters: noise kept as many short partials sounds "wormy"
+  once time-stretched [paper]. For the first version the residual is one
+  subtraction (`snd - partials.to_sound()`), shown on the gallery page
+  rather than given a method. Recommended.
 - **D9. Out of scope for now:** ridge extraction (finding a component's
   track from the picture), second-order synchrosqueezing (C7),
   synchrosqueezing of wavelets or filterbanks, breaking partials at peaks
@@ -586,13 +622,23 @@ Checked by lookup on 2026-12-12 unless marked.
   50(11), 879–893 (correction in 51(1/2), 62). Verified on the AES
   E-Library listing. Read in a manuscript copy Cho supplied on
   2026-12-12; section, equation and figure numbers above are that copy's.
+- Fitz, K. & Haken, L. (1995). Bandwidth enhanced sinusoidal modeling in
+  Lemur. *Proc. International Computer Music Conference 1995*, 154–157.
+  Read (copy supplied by Cho).
+- Fitz, K. R. (1999). *The reassigned bandwidth-enhanced method of
+  additive synthesis.* PhD thesis, University of Illinois at
+  Urbana-Champaign. Read in a text copy supplied by Cho; equation and
+  section numbers above are that copy's. The source here for McAulay &
+  Quatieri's linking and cubic phase (section 3.2), hysteresis
+  thresholds (section 5.1.1) and bandwidth association (section 5.2).
 - Fulop, S. A. & Fitz, K. (2006). Algorithms for computing the
   time-corrected instantaneous frequency (reassigned) spectrogram, with
   applications. *JASA* 119(1), 360–371. As cited in `frames/frames.md`.
 - McAulay, R. J. & Quatieri, T. F. (1986). Speech analysis/synthesis
   based on a sinusoidal representation. *IEEE Trans. Acoustics, Speech,
   and Signal Processing* 34(4), 744–754. Volume and pages verified (MIT
-  Lincoln Laboratory listing); DOI not verified.
+  Lincoln Laboratory listing); DOI not verified. Not read; its linking
+  rule, fades and cubic phase are taken from Fitz (1999)'s account of it.
 - Oberlin, T., Meignen, S. & Perrier, V. (2014). The Fourier-based
   synchrosqueezing transform. *Proc. ICASSP 2014*, 315–319. Verified on
   an index record; the HAL preprint (hal-00916088) could not be fetched.
@@ -603,7 +649,15 @@ Checked by lookup on 2026-12-12 unless marked.
   author version was read for formulas (3), (7) and (8).
 - Serra, X. & Smith, J. O. (1990). Spectral modeling synthesis: a sound
   analysis/synthesis system based on a deterministic plus stochastic
-  decomposition. *Computer Music Journal* 14(4), 12–24. Not checked.
+  decomposition. *Computer Music Journal* 14(4), 12–24. Read (copy
+  supplied by Cho): parabolic interpolation on the dB magnitude spectrum,
+  Kaiser windows as a general choice, windows of about four periods,
+  one-hop fade-ins and fade-outs, and the residual model.
+- Meignen, S., Oberlin, T. & McLaughlin, S. (2012). A new algorithm for
+  synchrosqueezing: with an application to multicomponent signals
+  sampling and denoising. *IEEE Trans. Signal Processing* 60(11).
+  HAL preprint hal-00667190 supplied by Cho; not yet read. Its ridge
+  extraction is the source for D9's first item if it is taken up.
 
 Loris is GPL (version 2 or later). sonore's code will be written from the
 papers above, not from Loris's source, which was not read.

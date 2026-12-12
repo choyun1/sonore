@@ -218,12 +218,16 @@ def link_peaks(peaks_per_window, max_jump_hz):
     return finished + live
 
 
-def synthesize_partials(partials, n, fs, phase_rule, min_breakpoints=2):
-    """Oscillator bank. Amplitude is linear between breakpoints and zero
-    outside a partial. ``phase_rule`` "integrated": frequency linear between
-    breakpoints, phase its running sum from the first breakpoint's phase.
-    "cubic": McAulay & Quatieri's cubic phase, which meets each breakpoint's
-    measured phase and frequency."""
+def synthesize_partials(partials, n, fs, phase_rule, ramp_s, min_breakpoints=2):
+    """Oscillator bank. Amplitude is linear between breakpoints. Each partial
+    fades in from zero over ``ramp_s`` seconds before its first breakpoint
+    and out over ``ramp_s`` after its last, at the frequency of that
+    breakpoint: McAulay & Quatieri's birth and death rule, also used by
+    Serra & Smith (1990), with ``ramp_s`` one hop. ``phase_rule``
+    "integrated": frequency linear between breakpoints, phase its running
+    sum from the first breakpoint's phase. "cubic": McAulay & Quatieri's
+    cubic phase, which meets each breakpoint's measured phase and frequency
+    (as written out in Fitz, 1999, equations 3.9 to 3.11)."""
     out = np.zeros(n)
     for partial in partials:
         if len(partial) < min_breakpoints:
@@ -236,6 +240,17 @@ def synthesize_partials(partials, n, fs, phase_rule, min_breakpoints=2):
             times, freqs, amps, phases = times[keep], freqs[keep], amps[keep], phases[keep]
             if len(times) < 2:
                 continue
+        # zero-amplitude breakpoints one ramp before the first and after the last
+        times = np.concatenate([[times[0] - ramp_s], times, [times[-1] + ramp_s]])
+        freqs = np.concatenate([[freqs[0]], freqs, [freqs[-1]]])
+        amps = np.concatenate([[0.0], amps, [0.0]])
+        phases = np.concatenate(
+            [
+                [phases[0] - 2 * np.pi * freqs[0] * ramp_s],
+                phases,
+                [phases[-1] + 2 * np.pi * freqs[-1] * ramp_s],
+            ]
+        )
         first = max(int(np.ceil(times[0] * fs)), 0)
         last = min(int(np.floor(times[-1] * fs)), n - 1)
         if last <= first:
@@ -256,7 +271,7 @@ def synthesize_partials(partials, n, fs, phase_rule, min_breakpoints=2):
                         continue
                     span = times[s + 1] - times[s]
                     w0, w1 = 2 * np.pi * freqs[s], 2 * np.pi * freqs[s + 1]
-                    # unwrap count M: the smoothest cubic (McAulay & Quatieri, eq. 36)
+                    # unwrap count M: the maximally smooth cubic (Fitz, 1999, equation 3.11)
                     M = np.round(
                         ((phases[s] + w0 * span - phases[s + 1]) + (w1 - w0) * span / 2) / (2 * np.pi)
                     )
@@ -290,7 +305,7 @@ def track_and_play(x, fs, *, win_dur, hop_dur, setup, phase_rule, floor_db=-60.0
     peaks = find_peaks(X, f_hat, t_shift, centers, n_win, n_fft, fs, window, floor_db, method, crop_s)
     max_jump_hz = fs / n_win  # about half a Hann main lobe
     partials = link_peaks(peaks, max_jump_hz)
-    return partials, synthesize_partials(partials, len(x), fs, phase_rule)
+    return partials, synthesize_partials(partials, len(x), fs, phase_rule, hop / fs)
 
 
 # ======================================================================= claims
