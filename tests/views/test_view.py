@@ -9,6 +9,7 @@ VIEW_NAMES = [
     "Spectrum",
     "TFPower",
     "ReassignedSpectrogram",
+    "SynchrosqueezedSTFT",
     "TemporalEnvelope",
     "ModulationSpectrum",
     "ModulationSpectrogram",
@@ -113,7 +114,15 @@ def test_frames_and_tools_are_not_views():
 
 
 # Views with a canonical route back to a sound; every other view refuses to_sound.
-ROUTES_BACK = {"Spectrum", "Cepstrum", "PVAnalysis", "ModulationSpectrum", "TemporalEnvelope", "Chroma"}
+ROUTES_BACK = {
+    "Spectrum",
+    "Cepstrum",
+    "PVAnalysis",
+    "ModulationSpectrum",
+    "TemporalEnvelope",
+    "Chroma",
+    "SynchrosqueezedSTFT",
+}
 
 
 @pytest.mark.parametrize("view", list(_public_subclasses(View)), ids=lambda view: view.__name__)

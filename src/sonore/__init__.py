@@ -127,9 +127,11 @@ from sonore.views.quilting import quilt
 from sonore.views.spectra import (
     ReassignedSpectrogram,
     Spectrum,
+    SynchrosqueezedSTFT,
     TFPower,
     long_term_spectrum,
     reassigned_spectrogram,
+    synchrosqueeze,
     tandem_power,
 )
 from sonore.views.spectral_envelope import (
@@ -209,6 +211,8 @@ __all__ = [
     "tandem_power",
     "ReassignedSpectrogram",
     "reassigned_spectrogram",
+    "SynchrosqueezedSTFT",
+    "synchrosqueeze",
     "TemporalEnvelope",
     "EnvelopePooling",
     "ripple_sound",
