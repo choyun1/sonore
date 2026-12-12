@@ -6,6 +6,44 @@ gallery for two reasons: the pages repeat each other, and the female talker read
 afterthought. This note maps both problems on the current pages and proposes a structure. The
 decisions at the end need Cho's answer before any page changes.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/layout/gallery-rewrite.md).
+
+## In short
+
+**The problem.** On 2026-10-10 the gallery's 21 pages explained the same
+concepts several times (source and filter on six pages), and the female
+talker appeared in a late "A higher voice" section on about ten pages, each
+stating the pitch difference its own way, some of them wrong.
+
+**What was decided.** Every speech demo plays both talkers side by side,
+each concept is taught on one page and linked from the others, the setup
+code is written once and copied in full onto every page, and old links keep
+working. The rewrite went one group per PR, with a prose and citation pass
+on every page it touched.
+
+**What came of it.** All groups were rewritten as described in "Voices as
+built" and "Later groups as built". The page structure of the Voices group
+did not last: the Voices plan of 2026-10-18 (`voices-gallery.md`) replaced
+its seven pages with four, and Seeing speech went back to Seeing and
+changing sound. On 2026-12-12 the gallery menu has 31 entries in seven
+groups.
+
+## Terms
+
+- **Talkers:** the two CMU ARCTIC recordings of the same sentence, a0131:
+  bdl (male talker, median F0 119.4 Hz) and slt (female talker, 182.6 Hz).
+- **Paired demo:** one example with a figure column and a player for each
+  talker.
+- **Owner page:** the one page that teaches a concept; other pages link to
+  it.
+- **Anchor:** the `#` part of a page URL that points at one section or demo
+  (`page.html#d-KEY` for a demo).
+- **Setup cell:** the first code cell of every page, defining the imports,
+  plot settings and recording loaders.
+
 ## What is there now
 
 21 pages in five menu groups (`TOPICS` in `docs/gallery/build.py`):
@@ -124,16 +162,23 @@ is what the page is about, male elsewhere), with the other talker in a short com
 Recommendation: (a). It makes the comparison the teaching, not an appendix. It roughly doubles
 speech media; (b) costs the same media plus player work, and hides one voice by default.
 
+*What came of it:* (a); every recorded-speech demo is paired.
+
 **D2. Which talker comes first.** In a pair, which talker is on the left or first in the prose.
 Recommendation: the female talker first on pages where the higher pitch is what breaks or
 stresses the method (Spectral envelope, Pitch, Source and aperiodicity, Vocoder), the male
 talker first elsewhere. Alternative: always female first, or always alphabetical.
+
+*What came of it:* as recommended, on the pages that existed then.
 
 **D3. A "Two talkers" reference page.** One page opens the Voices group: both recordings, their
 measured F0 medians and ranges, their long-term spectra (k2 moves here from Synthetic sounds),
 their formant ratios, and the shared loading code. Every other page states the difference only
 by linking here, so it is said once and measured once (a checker in `tools/` computes the
 numbers the page prints). Recommendation: yes.
+
+*What came of it:* Two talkers was built, then folded into What is a voice? when
+the Voices plan (`voices-gallery.md`) rebuilt the group as four pages.
 
 **D4. Shared setup code.** The code is on the page so a reader can paste it into a notebook and
 get exactly the same sound and figure (Cho, 2026-10-10). So the setup has to be on every page in
@@ -148,6 +193,10 @@ relative paths (`docs/speech/...`), and some setup lives only on the page. The s
 load recordings the way the Colab tutorial's setup does, from a URL, so a pasted page runs in a
 fresh notebook. Recommendation: yes to all three parts.
 
+*What came of it:* built as described in its own text: the setup is in
+`docs/gallery/common.py`, `tools/sync_gallery_setup.py` copies it into
+each script, and a docs test checks the copies.
+
 **D5. One owner per concept.** Each concept in the table above is taught on one page and linked
 from the others. Proposed owners: source and filter, Klatt setup, female formants: Formant
 synthesis. Pitch trackers and octave errors: Pitch. Liftered envelope and MFCCs: Spectral
@@ -157,26 +206,42 @@ monotone and range: Rebuilding and changing a voice. STFT invertibility and filt
 Analysis and resynthesis. Modulation spectrum definition: IRN and ripples. Beats: Synthetic
 sounds. Distance: Rooms. Recommendation: accept the list, and correct it where Cho disagrees.
 
+*What came of it:* accepted. The voice concepts' owners moved again with the
+four-page Voices group (`voices-gallery.md`).
+
 **D6. Voices group split.** Five pages become six, organized by the parts of a voice model
 (pitch, envelope, source noise, synthesis, change) instead of by method (cepstrum, harmonics).
 Alternative: keep the five pages and only remove repeats. Recommendation: the split; it is where
 most repeats are.
 
+*What came of it:* the split was built (seven pages, "Voices as built"), then
+replaced by four pages in the Voices plan of 2026-10-18.
+
 **D7. IRN and Ripples.** Keep both pages, delete the repeated closing paragraph from IRN, and let
 Ripples own the definition of the modulation spectrum. Alternative: merge them into one page.
 Recommendation: keep both; the two are different enough to stand alone.
 
+*What came of it:* as recommended.
+
 **D8. Move binaural beats to Binaural.** Recommendation: yes, with a redirect from the old
 anchor.
 
+*What came of it:* done.
+
 **D9. Organ stays in the menu.** Decided by Cho (2026-10-10): keep the page as a promissory note for the stop sounds to come.
+
+*What came of it:* Organ is still in the Music menu, still without stop sounds.
 
 **D10. Moving talkers' cast.** "Three talkers" uses a mixed cast from the start (for example a
 female target with male maskers and the reverse), so the other-sex release (Brungart 2001) is
 part of the main demos rather than "A different voice". Recommendation: yes.
 
+*What came of it:* done, with LibriSpeech excerpts as the female maskers.
+
 **D11. Old links.** Merged or moved sections keep working through the existing anchor redirect
 script in each page and a stub page for any removed URL. Recommendation: yes.
+
+*What came of it:* `MOVED` in `build.py` maps every moved demo and section.
 
 **D12. Images.** A rewrite regenerates most images. Images built in this cloud container differ
 slightly from Cho's local builds (matplotlib), so until now only new images were committed from
@@ -184,9 +249,13 @@ here. Options: (a) accept cloud-built images for rewritten pages; (b) Cho rebuil
 before each merge. Recommendation: (a) for rewritten pages only, since the old images go away
 anyway; the README images stay untouched.
 
+*What came of it:* (a), for rewritten pages only.
+
 **D13. Rollout.** One PR per group, Voices first (with Seeing speech in it, D14) (it carries most of the female-talker work and
 most repeats), then Time and frequency, Spatial, Stimuli, Music. Each PR fixes the pitch
 statements it touches to the measured ratio. Recommendation: yes.
+
+*What came of it:* done in that order ("Later groups as built").
 
 **D14. Seeing speech joins Voices.** Cho suggested it (2026-10-10). The page teaches
 time-frequency analysis, but always on speech, and its motivation is measuring a voice (pitch,
@@ -194,6 +263,9 @@ envelope, glottal pulses). In Voices it comes right after Two talkers, so the pa
 and then seen; the two spectrograms show the tradeoff differently (the female talker's harmonics
 are resolved by a shorter window). The old group keeps Analysis and resynthesis and Phase
 vocoder. Recommendation: yes.
+
+*What came of it:* done in the rewrite. Seeing speech has since gone back to
+Seeing and changing sound.
 
 **D15. A prose pass on every page.** Each group's PR also corrects and clarifies the prose it
 touches: wrong or inconsistent claims (the pitch ratios above), uncited claims (for example
@@ -206,6 +278,8 @@ claim it supports), linked by DOI or a stable URL, listed in the page's Referenc
 text cites it, and present in the README References (the existing docs test checks the last
 part). Recommendation: yes, folded
 into the group PRs rather than a separate sweep, so each page is rewritten once.
+
+*What came of it:* done in the group PRs.
 
 **D16. Cross-links between demos.** As the Synthetic sounds page and Tuning and temperament now
 do for the just major third (b3 and tt1), a demo that illustrates a point made on another page
@@ -220,6 +294,8 @@ Phase vocoder p3); breathy voice (Formants fq5, Aperiodicity ap3); vowels as tim
 Formants fw1); distance (Reverb r2, Moving talkers m5); envelopes and fine structure (Vocoder,
 Hearing a modulation spectrum mt5). The existing test that checks gallery anchors covers the new
 links. Recommendation: yes, added page by page in each group PR.
+
+*What came of it:* added page by page; `tests/test_docs.py` checks the anchors.
 
 ## Voices as built
 
