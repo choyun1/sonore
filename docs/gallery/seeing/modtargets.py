@@ -40,6 +40,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   randomized, keeping each band's own modulation.
 # - [What this page leaves out](#h-what-this-page-leaves-out): drawing with a mouse, dB targets,
 #   and the other modulation spectra.
+#
+# **In short.** A modulation spectrum keeps the magnitude of each rate and density but drops when
+# events happen and the fine structure under the envelopes, so `ModulationSpectrum.to_sound` has to
+# be given a carrier that supplies them. The page makes sounds from a measured spectrum with a
+# random modulation phase, from a drawn patch on three carriers, from random spectrograms, from a
+# sentence with its modulations above 4 Hz removed (and measures how close the result comes to that
+# target), and from two sounds trading timing and magnitudes. Sounds with the same modulation
+# spectrum can differ a great deal, and each example shows how.
 
 # %% [setup]
 import os

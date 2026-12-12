@@ -245,6 +245,13 @@ steady tones.</p>
 <p>The sentence is read by the <a href="whatisavoice.html#h-the-two-talkers">two talkers</a> every speech page
 uses, and every demo on it plays both.</p>
 <ul><li><a href="#h-same-spectrum-different-sound">Same spectrum, different sound</a>: the sentence, and a sound with its modulation spectrum and a random modulation phase.</li><li><a href="#h-a-drawn-spectrum">A drawn spectrum</a>: one patch of modulation, heard on three carriers.</li><li><a href="#h-random-spectrograms">Random spectrograms</a>: noise shaped by a spectrogram drawn at random with the coarse correlations of natural sounds.</li><li><a href="#h-an-edited-sentence">An edited sentence</a>: the sentence with every modulation faster than 4 Hz removed, and how close the sound comes to that.</li><li><a href="#h-timing-from-one-sound-magnitudes-from-another">Timing from one sound, magnitudes from another</a>: the sentence and rain trade halves.</li><li><a href="#h-twins-band-by-band">Twins band by band</a>: crickets and a fire with their timing randomized, keeping each band's own modulation.</li><li><a href="#h-what-this-page-leaves-out">What this page leaves out</a>: drawing with a mouse, dB targets, and the other modulation spectra.</li></ul>
+<p><strong>In short.</strong> A modulation spectrum keeps the magnitude of each rate and density but drops when
+events happen and the fine structure under the envelopes, so <code>ModulationSpectrum.to_sound</code> has to
+be given a carrier that supplies them. The page makes sounds from a measured spectrum with a
+random modulation phase, from a drawn patch on three carriers, from random spectrograms, from a
+sentence with its modulations above 4 Hz removed (and measures how close the result comes to that
+target), and from two sounds trading timing and magnitudes. Sounds with the same modulation
+spectrum can differ a great deal, and each example shows how.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
 

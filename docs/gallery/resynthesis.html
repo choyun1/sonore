@@ -239,6 +239,12 @@ doing nothing to removing the noise from a mixture.</p>
 <p>Three other pages go further: the <a href="pv.html">Phase vocoder</a> changes a sound's duration, pitch or
 partials, <a href="vocoder.html">Hearing through a vocoder</a> keeps only band envelopes, and <a href="sourcefilter.html">The source-filter
 model</a> separates a voice's spectral envelope from its source.</p>
+<p><strong>In short.</strong> Every analysis here is a frame, so synthesis gives the analyzed sound back: the
+figures print the largest difference, which is at the level of floating-point rounding. A
+decimated constant-Q transform keeps about two numbers per sample and still gives the sentence
+back, and keeping only its largest coefficients measures how few of them carry most of the
+sentence. Changed coefficients give the sound whose analysis is closest to them in the
+least-squares sense; the ideal binary mask is the example.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
 

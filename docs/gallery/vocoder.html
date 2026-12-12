@@ -237,11 +237,19 @@ processor splits sound into a few frequency bands, keeps only each band's slowly
 envelope, and uses it to set the current on one electrode (Wilson et al., 1991). The fine
 structure inside each band, which carries most of what a normal ear hears as pitch, is thrown
 away. A noise vocoder does the same to a sound and plays the result to a normal ear: each
-band's envelope modulates a band of noise in its place (Shannon et al., 1995). It is the
-standard way to let a listener with normal hearing hear roughly what an implant passes on.</p>
+band's envelope modulates a band of noise in its place (Shannon et al., 1995). Since that
+study it has been the usual way to simulate, for a listener with normal hearing, what an implant
+passes on.</p>
 <p>Everything on this page is one function, <code>so.channel_vocode</code>, applied to the sentence read by
 the <a href="whatisavoice.html#h-the-two-talkers">two talkers</a> and to a short melody:</p>
 <ul><li><a href="#h-how-many-bands">How many bands</a>: from a coarse picture of the spectrum to a fine one.</li><li><a href="#h-noise-or-tones">Noise or tones</a>: what carries the envelopes.</li><li><a href="#h-pitch-from-the-envelope">Pitch from the envelope</a>: the weak temporal pitch cue an implant leaves, for a low voice and a higher one.</li><li><a href="#h-a-melody">A melody</a>: music, which cannot do without pitch.</li><li><a href="#h-what-this-simulation-leaves-out">What this simulation leaves out</a>: current spread, insertion depth, and the rest.</li></ul>
+<p><strong>In short.</strong> <code>so.channel_vocode</code> keeps only each band's envelope, lowpassed at 50 Hz unless
+stated, and puts it on noise or tones in the same band. The sentence goes through 1, 4, 8 and 16
+bands, and the figures show what is kept: with more bands the formant movements reappear as energy
+moving between bands, but with a 50 Hz lowpass no envelope carries either talker's pitch. Higher
+envelope cutoffs and harmonic carriers show how much pitch the envelope alone can carry. What
+implant users and listeners hearing a vocoder recognize is reported from the cited studies; this
+page tests no listeners.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/vocoder.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/vocoder.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
@@ -387,8 +395,8 @@ fig, playhead = show_pair(sounds, title=&quot;original&quot;)</code></pre></deta
 <article class="sound pair" id="d-ci1">
   <div class="about">
     <h3>One band</h3>
-    <div class="desc"><p>One band: the envelope of the whole sentence on a single noise. The rhythm and syllables are
-there; the words are not.</p></div>
+    <div class="desc"><p>One band: the envelope of the whole sentence on a single noise. It keeps when the sentence is
+loud and when it is quiet, its syllable rhythm, and nothing about which frequencies are present.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/ci1_one_band_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.2034314352074469, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.27006487182918293, &quot;bottom&quot;: 0.5556700967373843, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6256558443502314, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
@@ -454,8 +462,8 @@ fig, playhead = show_pair(sounds, 8, title=&quot;eight bands&quot;)</code></pre>
 <article class="sound pair" id="d-ci16">
   <div class="about">
     <h3>Sixteen bands</h3>
-    <div class="desc"><p>Sixteen bands. The words are clearer still, but both voices are still whispers: no band of
-noise has a pitch, so the intonation is gone. What is left to tell the two talkers apart is
+    <div class="desc"><p>Sixteen bands. No band of noise has a pitch, and the envelopes are lowpassed at 50 Hz, below
+both talkers' F0, so the intonation is gone from every band. What is left to tell the two talkers apart is
 mostly where their energy sits across the bands, which follows their
 <a href="whatisavoice.html#h-size-the-spectral-envelopes">spectral envelopes</a>, and how fast each reads.</p></div>
     <div class="players">
