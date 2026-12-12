@@ -21,6 +21,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # ([McGill](https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm)), and they are the
 # ones to listen to.
 #
+# **In short.** Twenty sounds rebuild sequences of tones, vowels and noise bursts in which the
+# booklets report that one sequence splits into two streams when its parts are far apart in
+# frequency, spectrum or place and played fast, and holds together when they are close or joined by
+# glides. `tools/check_classic_demos.py` reads this page's committed sound files and measures 11 of
+# their numbers (frequencies, timing, relative levels) against the booklet values the page states,
+# with NumPy alone; on 2026-12-12 all 11 agreed. Nothing on the page measures what a listener hears.
+#
 # **What they show.** When sounds follow one another, hearing sorts them into *streams*: sequences
 # heard as coming from one source, like one voice or one instrument. Sounds close in pitch, timbre
 # or location tend to join one stream; sounds far apart, played fast, split into separate streams,

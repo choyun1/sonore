@@ -22,6 +22,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # booklet ([McGill](https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm)), and
 # they are the ones to listen to.
 #
+# **In short.** Thirteen sounds rebuild mixtures whose components the sources report heard as one
+# sound when they are harmonics of one fundamental, start together or move together, and heard apart
+# when one of them breaks the pattern; they include comodulation masking release and sine-wave
+# speech made from the male talker's sentence. `tools/check_classic_demos.py` reads this page's
+# committed sound files and measures 8 of their numbers (frequencies, timing, relative levels)
+# against the booklet values the page states, with NumPy alone; on 2026-12-12 all 8 agreed. Nothing
+# on the page measures what a listener hears.
+#
 # **What they show.** At any moment the ear receives one mixture: the sum of every sound
 # around. Hearing splits that mixture into separate sounds, and it decides which frequency
 # components belong together by clues that one sound source tends to leave: its components are

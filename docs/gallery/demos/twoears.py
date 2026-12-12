@@ -23,6 +23,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # demonstrations, their design and what they show are their authors' work, and the original
 # recordings are the ones to listen to.
 #
+# **In short.** Fourteen two-channel sounds rebuild demonstrations in which the two ears get
+# different signals: a difference in time, phase or level between the ears, a tone in noise that
+# differs between the ears, two tones an octave apart that swap ears, and noises whose correlation
+# between the ears is changed. `tools/check_classic_demos.py` reads this page's committed sound
+# files and measures 21 of their numbers (frequencies, timing, relative levels, interaural phase and
+# correlation) against the booklet values the page states, with NumPy alone; on 2026-12-12 all 21
+# agreed. Nothing on the page measures what a listener hears.
+#
 # **What they show.** With two ears, the brain compares what each ear receives. A sound from one
 # side reaches the nearer ear a fraction of a millisecond earlier, and louder, so the difference
 # in time and the difference in level between the ears tell where it is. The same comparison

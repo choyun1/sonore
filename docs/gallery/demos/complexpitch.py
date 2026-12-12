@@ -19,6 +19,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # published by the Eindhoven University of Technology
 # ([TU/e](https://research.tue.nl/en/publications/auditory-demonstrations)).
 #
+# **In short.** Nineteen sounds rebuild complex tones whose pitch the booklet reports at a
+# fundamental that is missing or never played: harmonics removed from the bottom, partials shifted
+# off the harmonic series, tunes on random harmonics, pitches set by a delay, and beats and
+# combination tones. `tools/check_classic_demos.py` reads this page's committed sound files and
+# measures 10 of their numbers (frequencies, timing, relative levels) against the booklet values the
+# page states, with NumPy alone; on 2026-12-12 all 10 agreed. Nothing on the page measures what a
+# listener hears.
+#
 # **What they show.** A tone made of many harmonics of one fundamental is heard with a single
 # pitch, the pitch of the fundamental, even though no one harmonic carries it alone. Take the
 # fundamental away and the pitch stays: it is heard from the pattern the other harmonics make,

@@ -19,6 +19,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # published by the Eindhoven University of Technology
 # ([TU/e](https://research.tue.nl/en/publications/auditory-demonstrations)).
 #
+# **In short.** Twenty-nine sounds rebuild the booklet's level and masking demonstrations, most of
+# them staircases: a sound repeated in steps that fall by a stated number of decibels against a
+# masker that stays the same, so the number of steps a listener hears depends on the level relative
+# to the masker, not on the playback volume. `tools/check_classic_demos.py` reads this page's
+# committed sound files and measures 35 of their numbers (frequencies, timing, relative levels, step
+# sizes) against the booklet values the page states, with NumPy alone; on 2026-12-12 all 35 agreed.
+# Nothing on the page measures what a listener hears.
+#
 # **What they show.** One sound can hide another: a tone is lost in noise, or behind a louder
 # tone, or even behind a noise that comes just before or just after it. How much is hidden
 # depends on how close the two are in frequency and in time, which is how these demonstrations
