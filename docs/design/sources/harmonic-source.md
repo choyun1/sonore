@@ -13,6 +13,48 @@ pattern-matching form of `harmonic_complex` below, D7 with arbitrary
 starting phases, D8 (after the F0 tracker) and D9. Implemented in
 `src/sonore/sources/waveforms.py`, tested in `tests/sources/test_waveforms.py`.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/sources/harmonic-source.md).
+
+## In short
+
+**The problem.** `so.harmonic_complex` took one fixed F0. Gallery pages
+that needed a moving pitch built one by hand with `np.cumsum`, which is
+slightly wrong (C2) and left voicing and aliasing to the reader, and
+nothing could turn an F0 track back into a sound.
+
+**What was decided.** `harmonic_complex` takes either a number or an F0
+contour (D1), interpolated linearly in Hz (D2). Unvoiced stretches are
+gated with 5 ms ramps, or filled with noise on request (D3, D4).
+Harmonics fade out with a cos² taper below `f_max` so a glide never
+aliases (D5). Amplitudes are an array or a function of time and
+frequency, which keeps formants in place as the pitch moves (D6). Phases
+are cosine, a preset or an array, held while the pitch glides (D7). The
+named waveforms (square, sawtooth, pulse train) go through it too (D9).
+
+**What came of it.** Built as decided. Fixed-F0 outputs of
+`harmonic_complex` stayed bit for bit identical; the square, sawtooth and
+pulse train changed at the round-off level (at most 6e-11). The Vocoder
+page uses it to put the tracked pitch back under the envelopes, and the
+voice pages use it for source-filter synthesis.
+
+## Terms
+
+- **F0 contour**: F0 in Hz at a list of times (window centers), 0 where
+  the talker is unvoiced; an `F0Track` is one.
+- **Phase-locked harmonics**: harmonic k has phase k Φ(t) + φ_k, where
+  Φ(t) is 2π times the integral of F0; so every harmonic stays at an exact
+  multiple of the moving F0.
+- **Taper**: the weight that brings a harmonic from full level at
+  0.9 f_max to zero at f_max, so harmonics fade rather than switch as F0
+  moves.
+- **Spectral envelope**: a gain as a function of frequency (and time),
+  sampled at each harmonic's frequency.
+- **Schroeder phase**: starting phases chosen so a complex of many
+  harmonics has a flat envelope (Schroeder, 1970).
+
 ## Why
 
 Cho's question: with an F0 extraction and an envelope extraction, can
@@ -194,6 +236,8 @@ one idea), and rebuilding the fixed-F0 case on the contour path (one code
 path, but every existing output would shift at the 1e-11 level for no
 gain to users).
 
+*What came of it:* built as described.
+
 **D2. The contour is window times and F0 values, interpolated linearly in
 Hz (accepted).** `harmonic_complex(duration, fs, (t, f0))`, `f0 = 0`
 meaning unvoiced; values are held beyond the first and last time windows, so
@@ -201,17 +245,20 @@ meaning unvoiced; values are held beyond the first and last time windows, so
 `t = sound.t`. Alternatives: interpolation in log F0 (differs from linear
 by far less than C3's bound at a 5 ms hop); band-limited (sinc)
 interpolation, which overshoots at the steps a real track has.
+*What came of it:* built.
 
 **D3. Unvoiced time windows: gaps filled, harmonics gated with 5 ms ramps
 (accepted).** C5 shows why the filling is needed. The ramp is a
-parameter, `ramp=0.005`; 0 gives a hard gate.
+parameter, `ramp=0.005`; 0 gives a hard gate. *What came of it:* built.
 
 **D4. An unvoiced noise option (accepted).** `unvoiced="silence"`
 (default) or `"noise"`: white Gaussian noise in the unvoiced stretches at
 the same power as the harmonics, crossfaded with the same gate, from a
 seeded `rng`. That is enough for the vocoder recipe, where the envelopes
 set every band's level anyway. Graded aperiodicity per band (WORLD's D4C; Morise, Yokomori & Ozawa, 2016)
-belongs to the later synthesis step and is out of scope.
+belongs to the later synthesis step and is out of scope. *What came of
+it:* built; graded aperiodicity came later with
+`so.source_filter_synthesize` (`views/world.md`).
 
 **D5. Band-limiting by a taper (accepted).** Harmonic k is weighted by
 cos² falling from 1 at 0.9 f_max to 0 at f_max, so harmonics fade in and
@@ -224,7 +271,7 @@ what is at or above Nyquist, with a warning) and has no taper unless
 `f_max` is given; then it takes the same taper (added 2026-10-02, after a
 fixed-F0 buzz with `f_max=5000` on the Moving talkers page turned out to
 have harmonics up to Nyquist). Alternative: a fixed harmonic count, which
-aliases on any upward glide (C6).
+aliases on any upward glide (C6). *What came of it:* built.
 
 **D6. Amplitudes: a per-harmonic array or a spectral envelope
 (accepted).** `amplitudes` is either a 1-D array, one value per
@@ -235,6 +282,8 @@ second form keeps formants in
 place while the pitch moves, and is how a CheapTrick-style envelope (Morise, 2015) will
 drive the source in the WORLD step. Time-varying per-harmonic arrays
 (time windows × harmonics) are left out until something needs them.
+*What came of it:* built; the per-harmonic arrays over time are still
+left out.
 
 **D7. Phases and channels (accepted, with arbitrary starting phases).**
 Phases are cosine by default. `phases` also takes `harmonic_complex`'s
@@ -249,6 +298,7 @@ its waveform shape stretched with the period. That is what makes phase
 experiments with unresolved harmonics (Schroeder, 1970, and the work that
 followed) possible with a moving F0. A 2-D `f0` (one row per channel, as
 `F0Track.f0` is) gives a multichannel Sound; the phases are shared.
+*What came of it:* built.
 
 **D8. Where it goes on the roadmap.** Cho, 2026-10-01: wait for the F0
 tracker's library code, then land this after it. The tracker has now
@@ -256,7 +306,8 @@ landed (`so.f0_track`, PRs #46 and #50), so this is unblocked. It is the
 first piece of the speech analysis and synthesis item (now item 1 of the
 README roadmap). Once it lands, the Vocoder page can gain a short section
 on putting the pitch back (examples 4, 6 and 7 above, on the tracker's
-own track).
+own track). *What came of it:* landed after the tracker; the Vocoder
+page's "Noise or tones" section uses tracked-pitch carriers.
 
 **D9. The named harmonic waveforms go through `harmonic_complex`
 (accepted, Cho 2026-10-02).** `square_wave`, `sawtooth_wave` and
@@ -270,7 +321,7 @@ fixed-F0 outputs change at the round-off level (at most 6e-11 for unit-RMS
 pulse trains, 5e-12 for the others), which does
 not touch texture synthesis, the one place outputs must stay bit-for-bit.
 The non-band-limited square, sawtooth and pulse train stay as they are and
-take only a number.
+take only a number. *What came of it:* built.
 
 ## API sketch
 

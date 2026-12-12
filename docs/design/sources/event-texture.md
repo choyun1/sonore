@@ -36,6 +36,47 @@ and D6 accepted as recommended. For D4 Cho chose variable rates now (the
 rate track in the design and E8). Built as `so.event_train` (see "As
 built").
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/sources/event-texture.md).
+
+## In short
+
+**The problem.** sonore could make textures by matching statistics, but
+had no source that shows where a texture comes from: one event repeated
+until the copies overlap.
+
+**What was decided.** One function, `so.event_train(event, duration,
+intervals, ...)`, in `sources/events.py` (D1, D2, D6). Intervals between
+onsets, level and pitch are each a number or a SciPy distribution (D3),
+the rate can change over time through `rate_scale` (D4), and pitch is
+changed by resampling the event or by rebuilding it from a function
+(D5). A section on the gallery's events page, with a ladder of rates and
+the other axes in a few sounds (D7).
+
+**What came of it.** Built as decided. Pitch spreads were slow (a minute
+at 1000 events/s with a 100-cent spread took 7.5 s); a faster read
+(`sources/event-train-speed.md`) brought that to about 1 s. The section
+"From single events to a texture" is on the gallery page about events.
+
+## Terms
+
+- **Event**: the short sound that is copied, here a 30 ms chirp from 2 to
+  6 kHz. **Rate**: events per second, the inverse of the mean interval
+  between onsets.
+- **Poisson timing**: intervals drawn independently from an exponential
+  distribution; **renewal process**: intervals drawn independently from
+  any one distribution (Poisson, regular and gamma are cases).
+- **Overlap**: how many events sound at once on average, the rate times
+  the event's length (E3).
+- **`env_var`**: the variance of a compressed subband envelope divided by its
+  squared mean, one of the texture statistics (McDermott & Simoncelli,
+  2011); Gaussian noise has a fixed value of it, and sparse sounds a
+  larger one (E4).
+- **Shot noise**: the sum of identical events at Poisson times (Rice,
+  1944). **Cent**: 1/100 of an equal-tempered semitone.
+
 ## How the claims are verified
 
 - **[check]**: printed by `tools/check_event_texture_claims.py`. It uses
@@ -203,18 +244,21 @@ identical.
 ## Decisions
 
 - **D1. Where it lives.** Its own file, `sources/events.py`, like
-  `gaussian_spectrogram`. *Accepted by Cho 2026-10-13.*
+  `gaussian_spectrogram`. *Accepted by Cho 2026-10-13.* *What came of
+  it:* built there.
 - **D2. Shape of the API.** (a) One function with the three distributions
   as arguments, as above. (b) Two steps: a function that draws onsets,
   levels and pitches as arrays, and a second that renders them, so a
   caller can edit the draws or supply measured onset times in between.
   *Recommended: (a) now. (b) is easy to split out later, because the
   rendering step is internal to (a) anyway.* Accepted by Cho 2026-10-13.
+  *What came of it:* (a); the two steps have not been split.
 - **D3. How a distribution is given.** (a) A number or a SciPy frozen
   distribution, as above. (b) Also any callable `(rng, n) -> array`, for
   distributions SciPy does not have (an empirical one, say). (c) sonore's
   own short list of names and parameters. *Recommended: (a), adding (b)
-  only when a case needs it.* Accepted by Cho 2026-10-13.
+  only when a case needs it.* Accepted by Cho 2026-10-13. *What came of
+  it:* (a).
 - **D4. Timing.** (a) A distribution of intervals between onsets, as above
   (a renewal process: Poisson, regular and gamma all fit). (b) Also
   processes whose rate changes over time (a rate that swells and fades),
@@ -222,7 +266,8 @@ identical.
   wanted, as a rate track like sonore's other tracks.* Decided by Cho
   2026-10-13: both now. The rate track is `rate_scale`, by time warping
   (the model and E8). The level and pitch distributions stay fixed over
-  time; tracks for them would be a later proposal.
+  time; tracks for them would be a later proposal. *What came of it:*
+  both, with `rate_scale`.
 - **D5. How pitch is changed.** The first draft's D5 (vary each event?) is
   answered by Cho: level and pitch both get distributions. What remains is
   the method. (a) Resampling: pitch and length change together, exactly,
@@ -232,11 +277,14 @@ identical.
   `event(ratio) -> Sound`, so a synthetic chirp is rebuilt at the new
   pitch with its length kept, exactly. *Recommended: (a) by default, and
   accept (c) as well, since a chirp made by sonore can be rebuilt exactly
-  and a recording cannot.* Accepted by Cho 2026-10-13.
+  and a recording cannot.* Accepted by Cho 2026-10-13. *What came of
+  it:* both; since 2026-10-14 the resampling is a stretched windowed-sinc
+  read (`sources/event-train-speed.md`).
 - **D6. Name.** `event_train` (like `pulse_train`, which is its regular
   special case with an impulse for the event), `event_sequence`, or
   `shot_noise` (the textbook name, but it usually means Poisson timing).
-  *Recommended: `event_train`.* Accepted by Cho 2026-10-13.
+  *Recommended: `event_train`.* Accepted by Cho 2026-10-13. *What came
+  of it:* `so.event_train`.
 - **D7. Gallery.** A section on the Sound textures page, "From single
   events to a texture": one event, then a ladder of rates (1, 3, 10, 30,
   100, 300 and 1000 per second) as audio with spectrograms, and the
@@ -250,7 +298,8 @@ identical.
   sparsity plot keeps all seven rates); a 9 dB level spread, a 150 cent
   pitch spread and both together; nearly regular timing only; and a rate
   in steps of 10, 100 and 1000 per second, 3 s each, instead of a smooth
-  rise.
+  rise. *What came of it:* built as revised; the section later moved
+  with the events material to its own gallery page.
 
 ## As built
 

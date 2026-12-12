@@ -15,6 +15,46 @@ section goes on the "Hearing a modulation spectrum" page, beside the drawn
 blobs; the "Classic stimuli" page is renamed "Synthetic sounds" and links
 to it. D8 accepted by Cho 2026-10-10 and built (see "As built").
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/sources/gaussian-spectrogram.md).
+
+## In short
+
+**The problem.** McDermott, Wrobleski & Oxenham (2011) made sounds with
+the coarse statistics of natural sources but no recognizable source:
+noise shaped by a random spectrogram whose levels are correlated over
+time and frequency. sonore had no way to make them.
+
+**What was decided.** A sampler, `so.gaussian_spectrogram`, that returns
+the random spectrogram as a view, made into a sound with `to_sound` (D1,
+D2). Correlation lengths in ERB and seconds, with the paper's values as
+defaults (D3); a level spread `sd_db`, default 14.1 dB (D4); a noise
+carrier (D5). The paper's experiment-specific stimuli left out (D6). A
+gallery section beside the drawn modulation blobs (D7), and blobs drawn
+in dB as an option (D8).
+
+**What came of it.** Built as decided, with tests of the field's
+covariance and cell statistics. The returned view is now a
+`TemporalEnvelope` (the class was renamed later), and the section is on
+"Hearing a modulation spectrum".
+
+## Terms
+
+- **Spectrogram** here: a grid of levels in dB, one per band of a cosine
+  filterbank (39 bands, 20 Hz to 4 kHz) and per 20 ms time window.
+- **Gaussian field**: a grid of values drawn from one multivariate normal
+  distribution. **Exponential correlation**: the correlation between two
+  cells falls as exp(−distance / length), with one length across bands
+  (in ERB) and one across time (in seconds).
+- **ERB**: equivalent rectangular bandwidth; the ERB-number scale spaces
+  filters as the cochlea is thought to.
+- **Carrier**: the noise whose fine structure fills the bands once the
+  levels are imposed.
+- **Blob**: a region of a modulation spectrum, given as a target, from
+  which a random sound is drawn ("Hearing a modulation spectrum").
+
 ## How the claims are verified, and what was read
 
 - **[source]**: from the paper, read in full from the PDF Cho supplied
@@ -144,24 +184,28 @@ Hearing a modulation spectrum page (D7).
   It is simpler to call, but it holds synthesis code of its own, which the
   philosophy rules out. (c) A random pattern for `ripple_sound`, like
   `DynamicRipple`. Patterns live on an octave axis, though, while the
-  paper's grid and constants are in ERB. *Recommended: (a).*
+  paper's grid and constants are in ERB. *Recommended: (a).* *What came
+  of it:* (a).
 - **D2. Name.** `gaussian_spectrogram` (the paper's word), or
   `gaussian_envelopes` (sonore's word for the returned view, which the
   vocabulary also calls a cochleagram). *Recommended:
   `gaussian_spectrogram`, because readers of the paper will look for it;
-  the docstring says it returns `Envelopes`.*
+  the docstring says it returns `Envelopes`.* *What came of it:*
+  `so.gaussian_spectrogram`.
 - **D3. Units of the correlations.** (a) Lengths in ERB and seconds
   (8.78 ERB and 154 ms by default, G1). These stay meaningful when the
   filterbank or window changes. (b) The paper's constants per filter and
   per window, which silently change meaning with the grid. *Recommended:
   (a), with the paper's values as defaults and the conversion in the
-  docstring.*
+  docstring.* *What came of it:* (a).
 - **D4. Level statistics.** The paper gives no variance. Options: a
   `sd_db` argument defaulting to 14.1 dB (G3; Cho's 2017 choice), or with
   no default. The mean is set so the long-term spectrum is flat on average
   (equal power per Hz). Should "on average" mean in expected power (which
   corrects for the lognormal) or in mean log level? *Recommended: `sd_db`
   with a default Cho confirms or replaces, and flat in expected power.*
+  *What came of it:* `sd_db=14.1`, with band power in proportion to
+  band width, so the spectrum is flat on average.
 - **D5. Carrier.** (a) `to_sound(carrier=noise_sound)`, which keeps only the
   noise's fine structure, so the noise adds no envelope fluctuations of its
   own. (b) `to_sound("noise")`, whose bands keep their own random
@@ -170,18 +214,20 @@ Hearing a modulation spectrum page (D7).
   and it would need a new carrier option. *Recommended: (a) in the
   docstring example, then measure how closely each of (a) and (b)
   reproduces the sampled cells before settling. (c) only if both fall
-  short.*
+  short.* *What came of it:* (a); the docstring and the gallery use a
+  noise carrier.
 - **D6. Out of scope.** The paper's conditional samples (probes that share
   part of a target), the mixtures, and the energetic-masking thresholds of
   Experiment 6 are experiment-specific. So is the 2017 "rove by up to 10x".
   They can be gallery recipes later if wanted. *Recommended: leave out.*
+  *What came of it:* left out.
 - **D7. Gallery page.** The Spectrotemporal ripples page (sounds defined
   by their spectrotemporal envelope) or the Classic stimuli page.
   *Recommended: the ripples page.* Decided by Cho: rename the Classic
   stimuli page "Synthetic sounds" (stimuli made from parameters alone),
   and put the section on "Hearing a modulation spectrum", since a random
   spectrogram is a random draw from a modulation spectrum, as the blobs
-  are; Synthetic sounds links to it.
+  are; Synthetic sounds links to it. *What came of it:* as decided.
 
 - **D8. Blobs drawn in dB.** This came up while building: "can the way
   of imposing statistics carry over to blobs?" A random-phase draw from a
@@ -197,7 +243,8 @@ Hearing a modulation spectrum page (D7).
   existing code. What a dB draw gives up: its envelopes are lognormal, so
   the blob shapes the spectrum of the log envelope, and the linear
   spectrum is that shape plus its spread, as G8's linear shares show.
-  *Recommended: add it in this PR.* Accepted by Cho.
+  *Recommended: add it in this PR.* Accepted by Cho. *What came of it:*
+  built, `scale="db"`.
 
 ## As built
 

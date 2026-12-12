@@ -21,7 +21,52 @@ and lists the decisions. The start is sonore's own; the paper and its
 toolbox start from noise.
 
 Status: decisions D1 to D6 proposed, 2026-10-15; built on the thread's
-branch for Cho to review alongside this document.
+branch for Cho to review alongside this document. Cho merged the document
+and the code together (PR #226, 2026-10-17), with D1 to D6 as proposed.
+
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/texture/pop-start.md).
+
+## In short
+
+**The problem.** Texture synthesis starts from Gaussian noise. On a
+crackling fire it matches the recording's statistics, but its pops come
+out wider (2.8 ms against 1.66 ms at half maximum), more frequent and in
+fewer channels at once, and the background between them dips twice as
+deep. The gallery worked around this with a recipe of its own,
+background plus pops.
+
+**What was decided.** Leave `synthesize` unchanged and give it a
+different start: Gaussian noise times sparse 4 ms bumps at power-law
+sizes, at the pop rate and exponent measured on the recording. Two
+functions, `pop_start` and `pop_rate`, in `texture/synth.py` (D1, D2,
+D3); noise stays the default start (D4); the fire from a pop start on
+the Sound textures page (D5).
+
+**What came of it.** Built. On our fire the average statistics SNR rose
+from 30.0 dB to 42.6 dB, and the pop width, exponent and coherence across
+channels came close to the recording's. Recordings without heavy pops
+(stream, applause) came out within 0.5 dB of the noise start, but Fire2
+kept a few pops it should not have. The start is sonore's own; the paper
+starts from noise.
+
+## Terms
+
+- **Pop**: a short, loud event in a subband envelope, such as a crackle.
+  **Pop exponent**: the slope of the power law fitted to the sizes of
+  the envelope's peaks (`so.envelope_peaks`); a smaller exponent means
+  heavier pops.
+- **Pop rate**: pops per second, counted as crossings of 10 dB above the
+  median envelope in `envelope_peaks`' bins.
+- **Statistics SNR**: `TextureStats.snr`, in dB, the energy of the
+  recording's statistics over the energy of their difference from the
+  synthesis's, averaged over the groups of statistics.
+- **Crest**: peak over RMS of the envelope, in dB. **Coherence across
+  channels**: the share of the 20 biggest pops at which the channels
+  peak together.
+- **Start** (`init`): the sound `synthesize` begins its iterations from.
 
 ## How the claims are verified
 
@@ -180,9 +225,11 @@ alternative, a `start="pops"` option on `synthesize`, would need the
 recording, which `synthesize` does not have (it takes statistics). A
 function that returns a `Sound` for the existing `init` keeps `synthesize`
 untouched and lets a caller make any other start the same way.
+*What came of it:* built there.
 
 **D2. Name. Proposed: `pop_start` and `pop_rate`.** A start with pops, and
 the rate it measures. "Spiky start" was the thread's working name.
+*What came of it:* `pop_start` and `pop_rate`.
 
 **D3. Defaults. Proposed:** rate and exponent measured from the recording,
 4 ms bumps with a 1 ms decay, capped at 40 dB, onsets uniform at random.
@@ -190,10 +237,12 @@ The rate measurement is the crossing count above, which reuses the bins of
 `so.envelope_peaks`; a more careful count (peaks on the continuous envelope)
 gives larger numbers (9.4 against 5.2 on our fire) and the checker reports
 how the result's rate compares with the recording's by the same measure.
+*What came of it:* built with those defaults.
 
 **D4. Not the default start. Proposed: `synthesize` keeps starting from
 noise.** On recordings without heavy pops the pop start leaves pops behind
-(Fire2 above). The docstring says when to use it.
+(Fire2 above). The docstring says when to use it. *What came of it:*
+noise is still the default.
 
 **D5. Gallery. Proposed:** on the Sound textures page, after the fire's
 synthesis from noise, the fire synthesized from a pop start, with a short
@@ -203,12 +252,15 @@ synthesis as long as the original does no better" gains "but one started
 with pops does", with a link, and the recipe's paragraph says when to reach
 for it instead (a background that needs turning down; rhythmic sounds, for
 which neither works). The listening-page numbers are not repeated there
-beyond the statistics SNR the page already reports.
+beyond the statistics SNR the page already reports. *What came of it:*
+the fire from a pop start (demo t04c) is on Sound textures; the Events
+and pops page compares the recipe with the pop start.
 
 **D6. Not now:** tuning the bump (its shape, per-channel starts), making the
 rate follow the continuous-envelope count, or imposing the rate as a
 statistic. The rate following the start rather than the statistics is
-stated as a limitation in the docstring and on the page.
+stated as a limitation in the docstring and on the page. *What came of
+it:* none of these were done.
 
 ## References
 

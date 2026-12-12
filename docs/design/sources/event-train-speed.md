@@ -11,6 +11,40 @@ it, with what each changes in the output. Every number comes from
 run agreed within about 10%; times are rough sizes, and Pyodide in a browser was 1.3 to 1.7 times slower than native
 in the other sonore-sketch tabs *[estimate, not measured for this code]*).
 
+This is the note rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/sources/event-train-speed.md).
+
+## In short
+
+**The problem.** `so.event_train` with a pitch spread resampled every
+distinct pitch shift with `Sound.resample`, so a minute at 1000 events/s
+with a 100-cent spread took 11.7 s. A sonore-sketch tab that re-renders
+on every slider move needs much less.
+
+**What was decided.** Option B1 (Cho, 2026-10-14): transpose each copy by
+reading the event every `ratio` samples with the windowed sinc
+`move_sound` already uses, widened when reading faster. Outputs with a
+pitch spread change, by about −64 dB relative to the signal for the chirp.
+
+**What came of it.** Built. The same minute takes 1.0 s; `move_sound`'s
+output is bit for bit unchanged; renders without a pitch spread are
+unchanged.
+
+## Terms
+
+- **Pitch spread**: the distribution of pitch shifts, in cents, applied
+  to the copies of the event.
+- **Ratio**: the frequency ratio of one shift, 2^(cents/1200); reading
+  every `ratio` samples transposes by it and shortens the copy by it.
+- **Windowed-sinc read**: interpolating a sound between its samples with
+  a 32-tap Kaiser-windowed sinc, tabulated at 512 fractions of a sample
+  (`spatial/moving-sound.md`). **Stretch**: widening that sinc by the
+  ratio, which lowers its cutoff so a faster read does not alias.
+- **Difference in dB**: 20 log10 of the RMS of the difference between the
+  new and the resampled output over the RMS of the resampled output.
+
 ## The problem
 
 The event is the gallery's chirp (30 ms, 2 to 6 kHz), Poisson timing, levels
