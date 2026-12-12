@@ -8,7 +8,7 @@
      node tools/pyodide_timing/run.js. The table appears on the page. -->
 <pre id="out">Loading Pyodide…</pre>
 <script type="module">
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/";  // as docs/try/worker.js
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";  // as docs/try/worker.js
 const out = document.getElementById("out");
 const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
 const pyodide = await loadPyodide({ indexURL: PYODIDE });

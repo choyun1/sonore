@@ -8,7 +8,7 @@
 // For development, ?wheel=<url of a wheel> installs that wheel instead of
 // sonore from PyPI, and ?keep=1 keeps the samples for the page's check.
 
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/";
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 const PACKAGES = ["numpy", "scipy", "matplotlib", "soundfile", "micropip"];
 const BLOCK_SECONDS = 0.05;
 const MAX_BEHIND_SECONDS = 1.0;

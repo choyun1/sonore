@@ -20,7 +20,7 @@ installs the latest sonore from PyPI, runs the Colab tutorial's setup cell
 first so tutorial cells can be pasted as they are, and shows one short
 example. The gallery stays where it was.
 
-**What came of it.** The page is live at the site root with Pyodide 314.0.7
+**What came of it.** The page is live at the site root with Pyodide 314.0.8
 pinned in `docs/try/worker.js`, and `tests/test_landing_page.py` runs its
 Python side under CPython in CI. A first Run took 15 to 18 s in headless
 Chromium on the cloud container, with files served locally; the download is
@@ -86,12 +86,13 @@ buttons through the same worker (not done here).
 *What came of it:* as decided; the gallery is still at `/gallery/` and its
 cells have no Run buttons.
 
-**D2. Pyodide from its CDN (jsDelivr), pinned to 314.0.7.** The full Pyodide release is
+**D2. Pyodide from its CDN (jsDelivr), pinned to 314.0.7.** (Moved to 314.0.8 on 2026-12-12, which ships the same NumPy, SciPy and matplotlib.) The full Pyodide release is
 337 MB, too much to commit or deploy; the CDN serves the same files. Pinning means a
 new Pyodide (new numpy, scipy, matplotlib) can't change the page without a commit.
 Pyodide 314 runs only in a module worker, which `worker.js` is.
 
-*What came of it:* `worker.js` still loads `v314.0.7` from jsDelivr.
+*What came of it:* pinned, and moved by hand when wanted: `worker.js` loads
+`v314.0.8` from jsDelivr since 2026-12-12.
 
 **D3. sonore from PyPI, unpinned.** The page installs the latest release, so it never
 points at a version PyPI doesn't have yet (the version in `__init__.py` is set before

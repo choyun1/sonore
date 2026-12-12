@@ -10,7 +10,9 @@ version (0.x.y) only fixes bugs.
 
 - `sonore.plotting.log_frequency_axis(ax, axis)`: a log axis labeled in
   plain numbers (20, 50, 100, 200, 500, 1000, ...) instead of powers of ten,
-  with as many ticks as fit the axis and denser ticks on narrow ranges.
+  with as many ticks as fit the axis and denser ticks on narrow ranges. The
+  ticks are the same on every matplotlib release, including the 3.10 that
+  Pyodide ships, and a range with no power of ten inside gets them too.
 
 ### Changed
 
@@ -22,6 +24,9 @@ version (0.x.y) only fixes bugs.
   linear cochleagram, formant tracks) are in Hz when the axis tops out below
   10 kHz and in kHz from there up, instead of always in kHz. A formant track
   drawn over a spectrogram follows the spectrogram's unit.
+- sonore needs SciPy 1.15 or newer (was 1.12): on earlier SciPy a Gabor
+  frame whose FFT is longer than its window fails. A new CI job runs the
+  tests on the oldest versions sonore allows, so the minimums stay true.
 
 ## [0.10.0] - 2026-10-29
 
