@@ -49,6 +49,12 @@ matter most for a pull request:
 - **No silent changes.** A change that alters existing output says so in
   `CHANGELOG.md`, with how large the change is. Texture synthesis output stays
   bit for bit identical.
+- **Every claim says what it means.** A number or a finding in a design
+  document, gallery page or other doc defines its quantities and units,
+  names what was compared and how it was measured, and says what it means
+  for sonore, in plain sentences. A new design document opens with
+  "In short" and "Terms" sections. Details under "Writing" in the
+  philosophy.
 - **Readable names** and American English spelling, in code, comments and
   docs.
 - Gallery pages are built by `python docs/gallery/build.py`. Commit

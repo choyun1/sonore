@@ -165,6 +165,46 @@ meant to be readable without them.
   file names in other repositories, and outside API names such as
   matplotlib's `Greys_r` colormap and HTML's `aria-labelledby`.
 
+## Writing
+
+- **Every claim says what it means** (Cho, 2026-12-12, from the rule
+  sonore-infer adopted on 2026-12-04). This applies to design documents,
+  gallery page text, the README and the other files under `docs/`. Each
+  claim:
+  1. **Defines its quantities.** Say what a number is and its units: an
+     error in Hz or in % of the true formant, a level in dB relative to
+     what, a time in samples or in ms. Define a term the first time a page
+     uses it (tight frame, hop, ERB, partial).
+  2. **Names the comparison and the measure.** What was compared with
+     what, on which sounds and settings, by which measure, and where the
+     number comes from: a test, a script in `tools/`, a paper's section or
+     figure, or listening (by whom, on which sounds).
+  3. **Says what it means for sonore.** What the result changes, supports
+     or rules out here (a default, a decision, what a gallery page shows),
+     and its limits.
+  4. **Is plain.** No sentences written to sound like maxims, such as "a
+     view earns its place by what it shows". Say the concrete thing
+     instead: "a one-way view such as an F0 track is added when a gallery
+     page or a user needs it, and its docstring says what it drops."
+
+  Example. Not: "The tracker is accurate on female voices (11%)." But: which
+  error (the largest median distance between a tracked formant and the
+  formant used to synthesize the vowel, as a fraction of that formant), on
+  which sounds (synthesized vowels at F0 220 Hz), measured where (a test
+  or `tools/` script, named), and what follows (for example, which F0
+  range a gallery page uses the tracker for).
+- **A design document opens with a short summary and defines its terms.**
+  After the title and status come an "In short" section, a paragraph each
+  on the problem and on what is proposed or was decided, and a "Terms"
+  section listing the words a reader outside the topic would not know.
+  Once the work is built, "In short" gains a paragraph on what came of it
+  (what was built, what was measured, what changed from the plan), and each
+  decision says what came of it in a sentence. A document rewritten after
+  it was accepted links to the text as accepted, at its commit.
+- **Existing text is brought to the rule when it is edited for another
+  reason**, or when Cho asks. Design documents and gallery pages written
+  before 2026-12-12 are not rewritten wholesale.
+
 ## Verification and records
 
 - **Implement from the papers, and check every mathematical claim
