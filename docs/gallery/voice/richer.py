@@ -24,6 +24,19 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # are those of sonore's code; a symbol is used only where an equation needs one, and is defined
 # beside it.
 #
+# **In short.** On a synthetic vowel whose envelope and noise are known, CheapTrick's envelope
+# differs from the true one by 1.6 dB (the standard deviation of the difference from 200 Hz to
+# 4 kHz, at the female talker's pitch), where the power under a plain window three periods long
+# differs by 5.0 dB. At that pitch its formant peaks still come out 1.8 to 5.9 dB low, because they
+# fall between harmonics. The harmonic residual measures the share of noise to within 3.4 dB of the
+# truth from 300 Hz to 7 kHz, but needs the pitch to about 0.1%; D4C does not need an exact pitch,
+# and below 2 kHz reads 26 to 31 dB less noise than there is. Rebuilt with CheapTrick's envelope,
+# the recordings' unvoiced stretches come within 2 dB of their level relative to the voiced ones in
+# the recording, where the simple rebuild of the previous page had them 5 and 9 dB too loud. For
+# sonore this supports the paper's `q1` as `so.pitch_adaptive_envelope`'s default, and shows that
+# the choice of aperiodicity changes the distance of a rebuilt voice from the recording by less
+# than 1 dB.
+#
 # - [An envelope measured to the pitch period](#h-an-envelope-measured-to-the-pitch-period): why a
 #   fixed window ripples, STRAIGHT, TANDEM-STRAIGHT, and CheapTrick (`so.pitch_adaptive_envelope`)
 #   step by step.
@@ -330,12 +343,15 @@ for ax in (left, right):
     ax.grid(ls=":")
 
 # %% [markdown]
-# No length does well on both. The flicker over time falls from several decibels at one period
-# to a tenth of a decibel at three, while the spectrum departs from the envelope across frequency
-# as the harmonics are resolved, by about 16 dB at six periods. The one-period window departs from
-# it as well, because it smears the formants. The pitch-adaptive methods do not look for a
-# compromise length; each one removes one of the two ripples by construction and then smooths the
-# other away.
+# No length does well on both. At the male talker's pitch the flicker over time is
+# {{ f"{ripple['Male talker', 1][2]:.1f}" }} dB for a window one period long and
+# {{ f"{ripple['Male talker', 3][2]:.2f}" }} dB for one three periods long, while the departure
+# from the envelope across frequency grows to {{ f"{ripple['Male talker', 6][1]:.1f}" }} dB at
+# six periods, as the harmonics are resolved. The one-period window departs from the envelope too,
+# by {{ f"{ripple['Male talker', 1][1]:.1f}" }} dB, because it smears the formants. The female
+# talker's numbers are close to these (the table above; both measures are the standard deviations
+# defined before it). The pitch-adaptive methods do not look for a compromise length;
+# each one removes one of the two ripples by construction and then smooths the other away.
 #
 # ### STRAIGHT
 #
@@ -372,14 +388,19 @@ for label in talkers:
     print(f"{label + ', Blackman 2.5 periods':<34}{single:>12.2f}{pair:>13.2f}")
 
 # %% [markdown]
+# One Blackman window flickers by about 1 dB at both pitches; TANDEM's pair brings that to a few
+# hundredths of a decibel (the printout above, measured as in the first table).
+#
 # ### CheapTrick, step by step
 #
 # CheapTrick (Morise, 2015), `so.pitch_adaptive_envelope` in sonore, keeps TANDEM's idea of a
 # window steady over time, in its simplest form, and replaces STRAIGHT's smoothing by three short
 # steps.
 #
-# 1. **The window.** A Hann window three periods long: as the table above shows, its power hardly
-#    changes with its position in the period, so no second window is needed.
+# 1. **The window.** A Hann window three periods long: its power flickers by
+#    {{ f"{ripple['Male talker', 3][2]:.2f}" }} dB at the male talker's pitch and
+#    {{ f"{ripple['Female talker', 3][2]:.2f}" }} dB at the female talker's (the first table), so
+#    no second window is needed.
 # 2. **The smoothing.** A moving average across frequency over $2F_0/3$,
 #
 #    $$P_s(f) = \frac{3}{2F_0} \int_{-F_0/3}^{F_0/3} P(f + \nu)\, d\nu,$$
@@ -444,9 +465,11 @@ for name, step in steps.items():
     )
 
 # %% [markdown]
-# The steps as written here differ from the library's by a fraction of a decibel, because the
+# The steps as written here differ from the library's by at most 0.14 dB below 7 kHz, because the
 # library takes the moving average as an exact integral rather than on a finer grid. Each step
-# brings the curve closer to the true envelope.
+# brings the curve closer to the true envelope: the standard deviation of the difference from
+# 200 Hz to 4 kHz is 5.0 dB for the window's power, 2.1 dB after the moving average and 1.6 dB
+# after the lifters.
 
 # %% [about]
 # The three steps at one time window of the female talker's buzz, each shifted onto the true
@@ -497,12 +520,13 @@ for label in talkers:
         print(f"{label + f', q1 = {q1:g}':<38}" + "".join(f"{height:>7.1f}" for height in heights))
 
 # %% [markdown]
-# At the male talker's pitch `q1` = 0 leaves the peaks a decibel or so low, the paper's $-0.09$
-# puts them within about a decibel of the truth, and $-0.15$ overshoots F1 and F2. At the female
-# talker's pitch every peak comes out low, by a few decibels, whatever `q1` is. The formants'
-# bandwidths, 60 to 150 Hz, are narrower than that voice's harmonic spacing, so a true peak can
-# fall between two harmonics, where no time window has any power to measure. `q1` sharpens what
-# the harmonics sampled, but no envelope estimator can recover what they did not.
+# At the male talker's pitch `q1` = 0 leaves F1 to F3 0.7 to 1.6 dB low, the paper's $-0.09$
+# puts them within 0.9 dB of the true peaks, and $-0.15$ puts F1 and F2 1.5 and 1.6 dB too high.
+# That is why `so.pitch_adaptive_envelope` keeps the paper's value as its default. At the female
+# talker's pitch every peak comes out low whatever `q1` is, by 1.1 to 7.1 dB. The formants'
+# bandwidths, 60 to 150 Hz, are narrower than that voice's harmonic spacing of 183 Hz, so a true
+# peak can fall between two harmonics, where the spectrum has no power to measure. `q1` sharpens
+# the peaks the harmonics sampled; it cannot raise one that no harmonic sampled.
 
 # %% [about]
 # The envelope from F1 to F3 at the male talker's pitch, for three values of `q1`, against the
@@ -599,9 +623,12 @@ for ax, label in zip(fig.subplots(1, 2), talkers, strict=True):
     ax.grid(ls=":")
 
 # %% [markdown]
-# For both talkers CheapTrick's envelope follows the harmonic peaks more evenly than the lifter's
-# does, and the lifter's falls farther behind for the higher voice. CheapTrick's is the envelope
-# the rest of this page uses.
+# The harmonic peaks rise above the lifter's envelope by a median of 7.4 dB for the male talker
+# and 15.6 dB for the female talker. How evenly an envelope follows the peaks is the spread of
+# those heights across harmonics: 3.7 dB for the lifter and 1.8 dB for CheapTrick (male talker),
+# 5.1 dB and 1.5 dB (female talker). So CheapTrick's envelope follows the peaks two to three and a half
+# times more evenly, and the lifter falls farther behind for the higher voice. The rest of this
+# page uses CheapTrick's envelope.
 #
 # ## A source that is partly noise
 #
@@ -765,16 +792,19 @@ ax.set_title("The harmonic residual reads the vowel's aperiodicity (mean over ti
 ax.legend(loc="lower right", fontsize=8)
 
 # %% [markdown]
-# At both pitches the measure follows the truth to within a few decibels above 300 Hz (the
-# printout gives the range). At the female talker's pitch the cells, two harmonics wide, are
-# wider in hertz, so the curve is coarser: it reads too much noise around 1.2 kHz, where at the
-# male talker's pitch it reads too little.
+# From 300 Hz to 7 kHz the measure minus the truth stays between −3.1 and +1.0 dB at the male
+# talker's pitch and between −2.0 and +3.4 dB at the female talker's (the printout above). At the
+# female talker's pitch the cells, two harmonics wide, are wider in hertz, so the curve is
+# coarser: it reads too much noise around 1.2 kHz, where at the male talker's pitch it reads too
+# little.
 #
-# The measure is the definition, which makes it easy to explain and to check. It has one
-# weakness: it needs the pitch to about a tenth of a percent. A harmonic whose frequency is
+# The harmonic residual computes the definition of $A(f)$ directly, so it can be checked against a
+# vowel whose noise is known, as here. It has one weakness: it needs the pitch to about a tenth of
+# a percent (its docstring gives the reason). A harmonic whose frequency is
 # slightly wrong drifts out of phase with the fit over the window, and what the fit misses reads
 # as noise, more so the higher the harmonic. For the same reason it reads cycle-to-cycle
-# irregularity (jitter and shimmer) as noise.
+# irregularity of the period and the amplitude ([jitter and
+# shimmer](whatisavoice.html#h-cycle-to-cycle-irregularity)) as noise.
 #
 # ### What D4C reports
 #
@@ -809,10 +839,10 @@ ax.set_title("D4C at 16 kHz: one measured value at 3 kHz, joined to −60 dB at 
 ax.legend(loc="lower right", fontsize=8, ncol=2)
 
 # %% [markdown]
-# So the two answer different questions. The harmonic residual reports the share of noise. D4C
-# reports a value tuned so that WORLD's synthesis sounds natural, and below 3 kHz it is far from
-# the share of noise on this vowel, at both pitches, and its curve hardly changes with the pitch.
-# In exchange, D4C hardly cares whether the pitch is exact.
+# The harmonic residual reports the share of noise. D4C reports a value tuned so that WORLD's
+# synthesis sounds natural: below 2 kHz it reads 26 to 31 dB less noise than the vowel has, at
+# both pitches (the table below), and its curve hardly changes with the pitch. In exchange, D4C
+# does not depend on the pitch being exact.
 # Averaged over bands and time windows, at each talker's pitch, with the exact pitch track and
 # with one 1% too high:
 
@@ -841,9 +871,10 @@ for label, vowel in vowels.items():
             print(f"{row:<34}" + "".join(f"{value:>11.1f}" for value in 10 * np.log10(shares)))
 
 # %% [markdown]
-# With the wrong pitch, the harmonic residual's upper bands move toward 0 dB (all noise), as the
-# high harmonics drift out of phase with the fit; D4C's numbers do not change. At the female
-# talker's pitch the same error matters less. Over a window four periods long, a harmonic drifts
+# With the pitch 1% high, the harmonic residual's band from 4 to 7 kHz moves from −3.3 to −0.3 dB
+# at the male talker's pitch (0 dB is all noise), as the high harmonics drift out of phase with the
+# fit; D4C's numbers do not change in any band. At the female talker's pitch the same band moves
+# less, from −2.9 to −1.7 dB. Over a window four periods long, a harmonic drifts
 # out of phase in proportion to its number, and at a higher pitch a given frequency belongs to a
 # lower harmonic.
 #
@@ -868,9 +899,11 @@ for label in talkers:
         print(f"{row:<44}" + "".join(f"{value:>11.1f}" for value in 10 * np.log10(np.median(shares, axis=1))))
 
 # %% [markdown]
-# For both talkers, in voiced time windows the harmonic residual is lowest below 1 kHz, where the
-# harmonics are strong, and within a few decibels of 0 dB (all noise) above 2 kHz. D4C has the same
-# shape in every voiced time window, a single bend at 3 kHz, and reads far less noise below it.
+# For both talkers, in voiced time windows the harmonic residual is lowest below 1 kHz (−17.6 dB
+# for the male talker, −24.6 dB for the female talker), where the harmonics are strong, and within
+# 2.1 dB of 0 dB (all noise) above 2 kHz. D4C has the same shape in every voiced time window, a
+# single bend at 3 kHz, and reads about 30 dB less noise below 1 kHz (−53 dB for both). With no
+# truth for a recording, these numbers say how far apart the two measures are, not which is right.
 
 # %% [figure ap8] Envelope and aperiodicities of the sentence
 fig = plt.figure(figsize=(10, 7.2), layout="constrained")
@@ -957,6 +990,8 @@ sounds = {label: finish(snd) for label, snd in buzzes["random"].items()}
 fig, playhead = show_pair(sounds, titled("equal harmonics, random phase"), contours=tracks)
 
 # %% [markdown]
+# The crest factor (peak over RMS) is 17.0 in cosine phase for the male talker and 12.4 for the
+# female talker, 2.4 in Schroeder phase and 3.9 in random phase for both.
 # `so.source_filter_synthesize` uses cosine phase, so each period it makes is a pulse, peakier
 # than a voice's. Which choice sounds closest to a recorded voice is a question for listening;
 # the phase a voice really has is set by the shape of its glottal pulse and its vocal tract,
@@ -1048,9 +1083,11 @@ fig, playhead = show_pair(sounds, titled("with A = 1"), fmax=8000)
 # came out too loud against its voiced stretches. The cell rebuilds each sentence from the same
 # track four ways: that simple rebuild, CheapTrick's envelope with no aperiodicity, and CheapTrick's
 # envelope with each aperiodicity. It prints, for each, the unvoiced stretches' level relative to
-# the voiced ones, against the recording's, and the distance from the recording: the level-free
-# RMS difference in dB between their 40-band log mel spectrograms, the median over the voiced
-# time windows and over the unvoiced ones.
+# the voiced ones, against the recording's, and the distance from the recording: the RMS
+# difference in dB between their 40-band log mel spectrograms (the power in 40 bands spaced
+# evenly on the mel scale, in dB, as in [MFCCs: a cepstrum on the mel
+# scale](sourcefilter.html#h-mfccs-a-cepstrum-on-the-mel-scale)), with the overall level removed,
+# the median over the voiced time windows and over the unvoiced ones.
 
 
 # %%
@@ -1109,15 +1146,17 @@ for label, snd in talkers.items():
         )
 
 # %% [markdown]
-# CheapTrick's envelope is what fixes the balance: with it the unvoiced stretches sit within a
-# couple of decibels of the recording's level relative to the voiced ones, where the simple rebuild
-# had them 5 and 9 dB too loud, and the voiced distance falls from
+# CheapTrick's envelope is what fixes the balance: with it the unvoiced stretches sit 0.5 dB
+# (male talker) and 1.9 dB (female talker) from the recording's level relative to the voiced ones,
+# where the simple rebuild had them 4.6 and 9.0 dB too loud, and the voiced distance falls from
 # {{ f"{comparison['Male talker', 'simple (page 2)'][1]:.1f}" }} to
 # {{ f"{comparison['Male talker', 'CheapTrick, no aperiodicity'][1]:.1f}" }} dB for the male
 # talker and from {{ f"{comparison['Female talker', 'simple (page 2)'][1]:.1f}" }} to
 # {{ f"{comparison['Female talker', 'CheapTrick, no aperiodicity'][1]:.1f}" }} dB for the female
-# one. An aperiodicity then helps the male talker's voiced stretches a little more and the female
-# talker's not at all. In the unvoiced stretches the simple rebuild is the closer: there CheapTrick
+# one. An aperiodicity then brings the male talker's voiced distance down by another 0.85 dB with
+# D4C and 0.70 dB with the harmonic residual, and the female talker's not at all (it rises by 0.03
+# and 0.18 dB). In the unvoiced stretches the simple rebuild is the closer, by 0.6 and 0.9 dB:
+# there CheapTrick
 # analyzes the noise as if $F_0$ were 500 Hz, with a short window and wide smoothing, which
 # probably smooths away detail the 40 ms liftered spectrum keeps (an inference, not measured
 # here). These are distances between spectrograms,
@@ -1151,7 +1190,9 @@ fig, playhead = show_pair(sounds, titled("CheapTrick and D4C"), fmax=8000, conto
 # What settles the ambiguity of splitting a sound into a source and a filter ([The source-filter
 # model](sourcefilter.html)) is, for them, a prior learned from many hours of speech, where the
 # methods on this page have a few fixed constants (`q1`, the window of three periods, D4C's
-# tuning). The methods on this page show the parts that the learned ones hide.
+# tuning). On this page the envelope, the aperiodicity and the phase are each an array that can be
+# measured against a known vowel and changed on its own; in a learned vocoder they are not
+# separate arrays.
 
 # %% [markdown]
 # ## What this page leaves out
