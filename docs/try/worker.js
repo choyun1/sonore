@@ -4,7 +4,7 @@
 // Python wheel, installs from PyPI. Pyodide 314 runs only in a module worker.
 // The Colab tutorial's setup cell then runs, so its cells can be pasted in as they are.
 
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/";
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 // pyodide-http lets urllib download in the browser, for the tutorial's download().
 const PACKAGES = ["numpy", "scipy", "matplotlib", "soundfile", "micropip", "pyodide-http"];
 
