@@ -125,7 +125,7 @@ meant to be readable without them.
   sonore-infer). A comment, docstring or test that follows a design
   decision states the reason itself, so it reads without the design
   document. It may add the decision's label after the reason, with its
-  document named, as in "(filterbank.md, C5)", so a reader can find
+  document named, as in "(filterbanks.md, C5)", so a reader can find
   where it was decided. A bare label in place of a reason ("see D4") is
   rewritten when its file is next edited. The `tools/` checkers keep the
   labels of the document they check.
