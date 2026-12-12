@@ -16,6 +16,52 @@ D5 open: Cho is looking for measured stop spectra, so the organ page is a templa
 Patch plan steps 1–4 are built (timbre placeholder, helpers, Lissajous canvas, temperament
 page, organ template); step 5 waits. The checker covers C1–C10.
 
+This is the note rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/music/music-pages.md).
+
+## In short
+
+**The problem.** Cho asked for a musical acoustics group in the gallery:
+timbre, tuning and temperament (just intonation against equal
+temperament, and 432 Hz as one reference pitch among many), Lissajous
+figures, and the pipe organ, whose stops add harmonics to one note.
+
+**What was decided.** A Music group with three pages in the order Timbre,
+Tuning and temperament, The pipe organ (D1, D9). Three tuning helpers in
+the library (D2) and tuning tables kept as page code (D3). Lissajous
+figures that move with a tune played in four temperaments (D4). Organ
+sounds synthesized from published spectra, with recordings by Cho if Cho
+wants (D5, open), mutations tuned pure (D6), two gap registrations (D7), a
+paragraph on historical temperaments and one sentence on 432 Hz (D8).
+Timbre built on timbre spaces, with three descriptors as views (D9, D10).
+
+**What came of it.** The three pages exist; Tuning and temperament and
+Timbre are built in full (the descriptors are designed in
+`music/timbre-page.md`). The organ page is a template: D5 waits for
+measured stop spectra, and the page stays as a reminder (Cho). A fourth
+page, Pitch class and height, came later (`views/chroma.md`).
+
+## Terms
+
+- **Cent**: 1/1200 of an octave; an equal-tempered semitone is 100 cents.
+- **Just intonation**: intervals tuned to small whole-number ratios (a
+  fifth 3:2, 702.0 cents; a major third 5:4, 386.3 cents). **Equal
+  temperament**: every semitone 100 cents. **Pythagorean** and
+  **quarter-comma meantone**: historical tunings built from pure fifths or
+  from fifths narrowed so major thirds are pure.
+- **Lissajous figure**: one signal plotted against another (here the
+  bass against the melody), whose shape is steady when their frequencies
+  are in a small whole-number ratio.
+- **Stop**: one rank of organ pipes; its **footage** (8′, 4′, 2′, 1⅓′)
+  says which harmonic of the 8′ pitch it sounds. A **mutation** sounds a
+  harmonic other than an octave (such as the 1⅓′, the sixth harmonic).
+  A **registration** is the set of stops drawn; a **gap registration**
+  leaves some harmonics between the stops empty.
+- **Timbre space**: a map in which sounds that listeners rate as similar
+  sit close together, found by multidimensional scaling.
+
 ## How the claims are verified
 
 As in the other design notes, each claim is tagged:
@@ -150,6 +196,7 @@ Sections:
 - **D1. Placement.** A new fourth TOPICS group, "Music", folder `docs/gallery/music/`, with
   `timbre.html` ("Timbre"), `temperament.html` ("Tuning and temperament") and `organ.html`
   ("The pipe organ"), in that order (order per Cho, D9). Accepted. Recommended. Alternative: both pages in Stimuli.
+  *What came of it:* built.
 - **D2. Tuning helpers in the library.** `so.ratio_to_cents(ratio)`, `so.cents_to_ratio(cents)`
   and `so.note_to_freq(note, a4=440.0)` (note names like "A4", "C#3", "Bb2", equal temperament),
   in `core/utils.py` beside the ERB and mel converters. Recommended: three short functions the
@@ -158,8 +205,10 @@ Sections:
   `so.FrequencyScale` and adds a `cents_scale(reference=440.0)` helper there. These functions
   go next to it, and they share one cents formula with it rather than each keeping its own.
   ("Scale" in this note means a tuning table; the filterbank's is always `FrequencyScale`.)
+  *What came of it:* built in `core/utils.py`.
 - **D3. Scales stay page code.** Just, Pythagorean and meantone tables are a few lines each in
   the temperament script. Recommended: a scale class would be a large addition for one page. Accepted.
+  *What came of it:* page code.
 - **D4. Lissajous figures, animated.** Cho wants them to move with the sound. Two parts:
   `so.plot_lissajous(sound, ax=None, duration=None, start=0.0)` in `plotting.py` for a still
   figure (left channel against right over a short stretch), and a second kind of `live` canvas
@@ -173,6 +222,7 @@ Sections:
   all three exactly just (thirds 386.3 cents, fifths 702.0) [check C10], so the tune shows just
   intonation at its best; a short extra phrase with the ii chord (D minor) shows the cost, a
   fifth of 680.4 cents and a minor third of 294.1 [check C10]. Accepted as changed by Cho.
+  *What came of it:* `so.plot_lissajous` and the animated canvas, on Tuning and temperament.
 - **D5. Where the pipe sounds come from.** (a) Synthesis only: each stop a `harmonic_complex`
   with a spectrum per stop family, a chiff from filtered noise, a little wind noise. The
   spectra would come from published measurements where they exist and be labeled estimates
@@ -188,16 +238,19 @@ Sections:
   single stops on an instrument Cho plays, one note per stop and a few registrations, which the
   page analyzes next to the synthesis. Recommended: (a) for the page now, and (b) if Cho is
   willing, since recordings would replace the estimates with measurements Cho owns.
+  *What came of it:* open; the organ page is a template without sounds.
 - **D6. Mutations pure by default.** The organ page tunes mutations pure, and shows tempered
   mutations only as the contrast in section 3. Recommended, following the source. Accepted.
+  *What came of it:* the organ page's text says so; no sounds yet.
 - **D7. Which gap registrations.** 8′ + 2′ and 8′ + 1⅓′ as first examples; Cho to choose or add
-  the ones Cho uses. Accepted.
+  the ones Cho uses. Accepted. *What came of it:* waits with D5.
 - **D8. History and 432 Hz.** One paragraph on historical temperaments (Pythagorean,
   meantone, well temperaments, equal temperament), pointing readers to sources rather than
   arguing them; Haynes (2002) and a temperament history to be chosen and read before the page
   cites them. Then one sentence on 432 Hz: that it is one more reference pitch, that the
   health claims made for it rest on a small pilot study (Calamassi & Pomponi, 2019), and that
   readers should not take that study as establishing health effects. Accepted as changed by Cho.
+  *What came of it:* on Tuning and temperament.
 - **D9. Timbre page first, built on timbre spaces.** Cho wants timbre as the first page of the
   group, published first as a placeholder (a short introduction and a "to come" note) and
   filled in later. Its backbone would be the McGill/IRCAM timbre-space work: listeners rate how different
@@ -217,13 +270,17 @@ Sections:
   recordings of real instruments under a license the gallery can publish; McAdams et al.
   (2023) used the Vienna Symphonic Library and the McGill University Master Samples, neither
   of which is known to allow redistribution (not checked).
+  *What came of it:* the Timbre page has sections on attack time, brightness, spectral flux,
+  the three at once, onsets (Siedenburg's demonstration) and vowels as timbres; no recorded
+  instruments.
 - **D10. Timbre descriptors as views (accepted).** With D9: `log_attack_time`, `spectral_centroid` and
   `spectral_flux`, one-way views (philosophy.md "Views may discard information"), defined as
   McAdams et al. (1995) give them after Krimphoff et al. (1994): attack time from 2% of the
   envelope's maximum to the maximum, on a log scale; the mean over the tone of the
   instantaneous centroid in a running 12 ms window; flux as the mean correlation between
   amplitude spectra in adjacent windows. Not needed for the temperament or organ pages; decide
-  when D9 starts.
+  when D9 starts. *What came of it:* built in `views/timbre.py`, with the definitions fixed in
+  `music/timbre-page.md`.
 
 ## Patch plan, after the decisions
 
