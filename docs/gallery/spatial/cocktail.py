@@ -28,6 +28,13 @@ time it runs.
 # Every sound here is rendered through measured head-related impulse responses (HRIRs) of a
 # KEMAR manikin (Qu et al., 2009) with `so.move_sound`, as on [Moving talkers](moving.html),
 # which shows how the motion is rendered. Listen with headphones.
+#
+# **In short.** Two to six talkers, each reading an audiobook passage, walk around the listener for
+# 20 to 30 s, rendered through measured HRIRs as on [Moving talkers](moving.html). Their paths
+# follow rules chosen for this page, not fitted to how people move at a party: speeds of 0.9 to 1.3
+# m/s, inside the range of mean walking speeds Bohannon & Andrews (2011) report, headings that
+# drift, and turns away from the walls, the listener and each other. At 3 m such a walker changes
+# azimuth by at most 21° per second. The page says what the rendering leaves out.
 
 # %% [markdown]
 # ## How the talkers walk

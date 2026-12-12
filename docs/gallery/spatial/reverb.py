@@ -29,6 +29,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   with both talkers four times as far from the listener.
 # - [Rooms that break the rules](#h-rooms-that-break-the-rules): the paper's atypical rooms,
 #   each heard with the starter pistol and then with the sentence.
+#
+# **In short.** `so.synth_ir` builds a room's impulse response as Gaussian noise decaying
+# exponentially in ERB-spaced bands, with each band's decay time and starting level from the
+# regressions Traer & McDermott (2016) fitted to 271 measured everyday spaces, scaled to a chosen
+# broadband RT60 (the median over bands of the time to fall 60 dB). The page plays a starter pistol
+# and both talkers in such a room, moves the talkers four times farther (the direct sound falls 12
+# dB, by the inverse square law, and with the tail held fixed the direct-to-reverberant ratio falls
+# by the same 12 dB, measured on the IRs), and plays the paper's atypical rooms.
 
 # %% [markdown]
 # ## How a room is synthesized
