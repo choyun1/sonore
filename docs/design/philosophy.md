@@ -55,7 +55,12 @@ meant to be readable without them.
   pitch). They are welcome as displays and features. Every analysis is a
   frame's coefficients or a `View`, in the branches too (`InterauralCues`,
   `TextureStats`, `PVAnalysis`), and a test sorts every public class. A
-  plain number such as `rms` is a measurement, not a view.
+  plain number such as `rms` is a measurement, not a view. A view can keep
+  the sound and still not be a frame. The synchrosqueezed STFT sums back to
+  the sound exactly, but where its coefficients go depends on the sound, so
+  it has no frame bounds, and an edited picture goes back as the sum of what
+  is left, not as the least-squares signal
+  (`views/sharpened-resynthesis.md`).
 - **`synthesize` is exact; `to_sound` is a stated route back.** Only frames
   synthesize. Each view's `discards` sentence says what it dropped, and its
   `to_sound` takes exactly that as arguments: a spectrum takes a carrier
@@ -65,8 +70,8 @@ meant to be readable without them.
   A view gets `to_sound` only where a canonical route exists. Elsewhere it
   raises `NotInvertibleError` with the reason, and searching for a matching
   sound stays an experiment until a canonical method is found. Today
-  `Spectrum`, `Cepstrum`, `PVAnalysis`, `ModulationSpectrum` and
-  `TemporalEnvelope` have `to_sound`; the voice views (F0 track, spectral
+  `Spectrum`, `Cepstrum`, `PVAnalysis`, `ModulationSpectrum`,
+  `TemporalEnvelope` and `SynchrosqueezedSTFT` have `to_sound`; the voice views (F0 track, spectral
   envelope, aperiodicity) go back together through `source_filter_synthesize`,
   which their refusal names (`layout/sound-first.md`).
 - **"Envelope" means two things, and each has one class.** A *temporal*

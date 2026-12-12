@@ -1,6 +1,7 @@
 """Spectra and spectrograms that keep power and drop the phase: the spectrum
 of a sound, a TANDEM-STRAIGHT-style power spectrogram, and the reassigned
-spectrogram.
+spectrogram; and the synchrosqueezed STFT, which sharpens the picture as
+reassignment does but keeps the phase, so the sound comes back from it.
 
 A :class:`Spectrum`'s levels are a one-sided power spectral density in dB re
 1 per Hz, as Welch's method gives it, so :meth:`Spectrum.from_sound` and
@@ -15,10 +16,11 @@ from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 from scipy.signal import ShortTimeFFT, welch
+from scipy.special import i0, i1
 
 from sonore.core.sound import Sound
 from sonore.core.utils import RNG, db_to_power, n_samples, power_to_db
-from sonore.frames.gabor import _FLOOR_DB, GaborFrame, TVGaborFrame
+from sonore.frames.gabor import _FLOOR_DB, GaborFrame, TVGaborFrame, _bin_weights
 from sonore.views.view import View
 
 if TYPE_CHECKING:
@@ -31,6 +33,8 @@ __all__ = [
     "tandem_power",
     "ReassignedSpectrogram",
     "reassigned_spectrogram",
+    "SynchrosqueezedSTFT",
+    "synchrosqueeze",
 ]
 
 
@@ -327,12 +331,30 @@ def reassigned_spectrogram(
     an impulse and a linear chirp land on their true frequency, time and
     instantaneous-frequency line.
 
-    The derivative is taken from the window's formula, so only ``"hann"`` and
-    ``("gaussian", std)`` windows are accepted, ``std`` in samples as in
-    SciPy. Cells more than
+    The derivative is taken from the window's formula, so only ``"hann"``,
+    ``("gaussian", std)`` and ``("kaiser", beta)`` windows are accepted,
+    ``std`` in samples as in SciPy. A Kaiser window with ``beta`` 12 has
+    sidelobes about 90 dB down, against 31 dB for Hann, so a strong tone
+    makes no false peaks beside it (measured by
+    tools/check_synchrosqueeze_claims.py). Cells more than
     ``threshold_db`` below the maximum (per channel) are marked not kept:
     their positions are mostly noise.
     """
+    short_time_fft, X, X_dw, X_tw = _weighted_window_stfts(sound, frame, time_weighted=True)
+    power = np.abs(X) ** 2
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t_hat = short_time_fft.t(len(sound))[None, None, :] + np.real(X_tw * X.conj()) / power
+    f_hat = _reassigned_frequency(short_time_fft, X, X_dw)
+    peak = power.max(axis=(1, 2), keepdims=True)
+    keep = (power > peak * db_to_power(threshold_db)) & np.isfinite(t_hat) & np.isfinite(f_hat)
+    return ReassignedSpectrogram(t_hat, f_hat, power, keep)
+
+
+def _weighted_window_stfts(sound: Sound, frame: GaborFrame, *, time_weighted: bool):
+    """The STFT of ``sound`` with ``frame``'s window, with its derivative
+    ``w'(tau)`` and, if asked, with ``tau w(tau)``: the three transforms
+    reassignment reads (the last is ``None`` otherwise). Each is shaped
+    ``(n_channels, n_freqs, n_windows)``."""
     n_win, hop, n_fft = frame.lengths(sound.fs)
     window = frame.window_samples(sound.fs)
     tau, window_deriv = _window_tau_and_derivative(frame.window, n_win, sound.fs)
@@ -347,15 +369,16 @@ def reassigned_spectrogram(
         return short_time_fft, short_time_fft.stft(sound.data.T)
 
     short_time_fft, X = stft(window)
-    X_tw = stft(tau * window)[1]
     X_dw = stft(window_deriv)[1]
-    power = np.abs(X) ** 2
+    X_tw = stft(tau * window)[1] if time_weighted else None
+    return short_time_fft, X, X_dw, X_tw
+
+
+def _reassigned_frequency(short_time_fft: ShortTimeFFT, X: np.ndarray, X_dw: np.ndarray) -> np.ndarray:
+    """``f_hat = f - Im(X_dw conj X) / (2 pi |X|**2)`` [Hz] for every cell;
+    not finite where ``X`` is zero."""
     with np.errstate(divide="ignore", invalid="ignore"):
-        t_hat = short_time_fft.t(len(sound))[None, None, :] + np.real(X_tw * X.conj()) / power
-        f_hat = short_time_fft.f[None, :, None] - np.imag(X_dw * X.conj()) / power / (2 * np.pi)
-    peak = power.max(axis=(1, 2), keepdims=True)
-    keep = (power > peak * db_to_power(threshold_db)) & np.isfinite(t_hat) & np.isfinite(f_hat)
-    return ReassignedSpectrogram(t_hat, f_hat, power, keep)
+        return short_time_fft.f[None, :, None] - np.imag(X_dw * X.conj()) / np.abs(X) ** 2 / (2 * np.pi)
 
 
 def _window_from_formula(spec, n: int) -> np.ndarray:
@@ -365,8 +388,20 @@ def _window_from_formula(spec, n: int) -> np.ndarray:
             return 0.5 - 0.5 * np.cos(2 * np.pi * k / n)
         case tuple(("gaussian", std)):
             return np.exp(-0.5 * ((k - n / 2) / std) ** 2)
+        case tuple(("kaiser", beta)):
+            return i0(beta * _kaiser_root(k, n)) / i0(beta)
         case _:
-            raise ValueError(f"reassignment needs a 'hann' or ('gaussian', std) window, not {spec!r}")
+            raise ValueError(
+                f"reassignment needs a 'hann', ('gaussian', std) or ('kaiser', beta) window, not {spec!r}"
+            )
+
+
+def _kaiser_root(k: np.ndarray, n: int) -> np.ndarray:
+    """``sqrt(1 - r**2)`` with ``r = (k - n/2) / (n/2)``: the periodic Kaiser
+    window of ``n`` samples is the symmetric one of ``n + 1`` without its last
+    sample, as in SciPy."""
+    r = (k - n / 2) / (n / 2)
+    return np.sqrt(np.clip(1 - r**2, 0.0, None))
 
 
 def _window_tau_and_derivative(spec, n: int, fs: float) -> tuple[np.ndarray, np.ndarray]:
@@ -380,4 +415,150 @@ def _window_tau_and_derivative(spec, n: int, fs: float) -> tuple[np.ndarray, np.
             derivative = 0.5 * (2 * np.pi / n) * np.sin(2 * np.pi * k / n) * fs
         case ("gaussian", std):
             derivative = -(k - n / 2) / std**2 * window * fs
+        case ("kaiser", beta):
+            # w = I0(beta s) / I0(beta) with s = sqrt(1 - r**2), so
+            # dw/dk = beta I1(beta s) / I0(beta) * (-r / s) * 2 / n;
+            # I1(beta s) / s tends to beta / 2 where s = 0
+            root = _kaiser_root(k, n)
+            r = (k - n / 2) / (n / 2)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                i1_over_root = np.where(root > 0, i1(beta * root) / root, beta / 2)
+            derivative = -beta * i1_over_root * r * (2 / n) / i0(beta) * fs
     return tau, derivative
+
+
+# ---------------------------------------------------------------- synchrosqueezing
+@dataclass(frozen=True)
+class SynchrosqueezedSTFT(View):
+    """An STFT whose coefficients have been moved in frequency, each to the
+    bin nearest its reassigned frequency, in its own time window
+    (synchrosqueezing; Oberlin, Meignen & Perrier, 2014). Made by
+    :func:`synchrosqueeze`.
+
+    There is one time window per sample, centered on it. ``data`` has shape
+    ``(n_channels, n_freqs, n_samples)`` and already carries each stored
+    bin's weight (2, or 1 at 0 Hz and Nyquist), so a time window's
+    coefficients sum to ``norm`` times its center sample, whatever bins they
+    were moved to: :meth:`to_sound` is that sum. Summing only the bins of a
+    band gives the part of the sound in that band (:meth:`around`), and
+    because the picture is sharp, a narrow band holds one component almost
+    alone.
+
+    Its size is that of an STFT at a hop of one sample: about 66 MB per
+    second of sound at 16 kHz with a 512-sample window, 2.2 GB for 3 s at
+    44.1 kHz with a 2048-sample window (16 bytes per coefficient).
+    """
+
+    discards = (
+        "SynchrosqueezedSTFT discards which bin each coefficient came from. It keeps the sound: each "
+        "time window's coefficients sum to its center sample. Where a coefficient moves depends on the "
+        "sound, so it is not a frame, and an edited picture goes back as the sum of what is left, not as "
+        "a least-squares fit."
+    )
+    back_to_sound = (
+        "SynchrosqueezedSTFT.to_sound sums each time window's coefficients, which gives back the sound "
+        "exactly when nothing was changed."
+    )
+
+    data: np.ndarray
+    f: np.ndarray
+    fs: float
+    norm: float
+
+    @property
+    def t(self) -> np.ndarray:
+        """Center time of each time window [s]: every sample."""
+        return np.arange(self.data.shape[-1]) / self.fs
+
+    @property
+    def db(self) -> np.ndarray:
+        """``20*log10|data|``, floored like the other representations."""
+        return power_to_db(np.abs(self.data) ** 2, floor_db=_FLOOR_DB)
+
+    def __mul__(self, mask) -> SynchrosqueezedSTFT:
+        """The picture times ``mask`` (a number or an array that broadcasts to
+        ``data``), for example 0 and 1 to keep a region."""
+        return SynchrosqueezedSTFT(self.data * np.asarray(mask), self.f, self.fs, self.norm)
+
+    __rmul__ = __mul__
+
+    def to_sound(self) -> Sound:
+        """The sum over frequency of each time window, divided by ``norm``:
+        the original sound (to rounding) if nothing was changed, and the
+        sum of what is left otherwise (Oberlin, Meignen & Perrier, 2014)."""
+        return Sound(np.real(self.data.sum(axis=1)).T / self.norm, self.fs)
+
+    def around(self, freqs, half_width: float) -> Sound:
+        """The sound in a band ``half_width`` Hz either side of ``freqs``:
+        one frequency [Hz] per time window (an array of ``n_samples``, the
+        same for every channel), or one number. Where ``freqs`` is NaN (for
+        example an unvoiced stretch of an F0 track) nothing is kept."""
+        centers = np.broadcast_to(np.asarray(freqs, dtype=float), (self.data.shape[-1],))
+        with np.errstate(invalid="ignore"):
+            band = np.abs(self.f[:, None] - centers[None, :]) <= half_width
+        return (self * band).to_sound()
+
+    def plot(self, ax: Axes | None = None, *, channel: int = 0, max_columns: int = 1000, **kwargs) -> Axes:
+        """Squeezed power in dB, summed over groups of time windows so that at
+        most ``max_columns`` are drawn (see :func:`~sonore.plotting.plot_tf_db`)."""
+        from sonore.plotting import plot_tf_db
+
+        power = np.abs(self.data[channel]) ** 2
+        group = max(1, -(-power.shape[1] // max_columns))
+        n_groups = -(-power.shape[1] // group)
+        padded = np.zeros((power.shape[0], n_groups * group))
+        padded[:, : power.shape[1]] = power
+        grouped = padded.reshape(power.shape[0], n_groups, group).sum(axis=2)
+        times = (np.arange(n_groups) * group + (group - 1) / 2) / self.fs
+        kwargs.setdefault("title", "Synchrosqueezed STFT")
+        return plot_tf_db(power_to_db(grouped, floor_db=_FLOOR_DB), times, self.f, ax=ax, **kwargs)
+
+
+def synchrosqueeze(sound: Sound, frame: GaborFrame, *, threshold_db: float = -60.0) -> SynchrosqueezedSTFT:
+    """The synchrosqueezed STFT (Oberlin, Meignen & Perrier, 2014, 2015).
+
+    Each coefficient of ``frame``'s STFT is moved, in its own time window, to
+    the bin nearest its reassigned frequency ``f_hat`` (the one
+    :func:`reassigned_spectrogram` computes) and added there. Coefficients
+    more than ``threshold_db`` below the loudest one (per channel) stay in
+    their own bin, because their ``f_hat`` is mostly noise; the threshold
+    changes the picture, never the sound.
+
+    ``frame`` must have a hop of one sample (``hop_dur=1 / fs``): a time
+    window's coefficients sum to its center sample only, so the sound comes
+    back at every sample only if every sample is a center. Its window must be
+    one reassignment accepts (``"hann"``, ``("gaussian", std)`` or
+    ``("kaiser", beta)``).
+    """
+    hop = frame.lengths(sound.fs)[1]
+    if hop != 1:
+        raise ValueError(
+            f"synchrosqueeze needs a hop of one sample, so that every sample is a window center and the "
+            f"sound comes back; this frame's hop is {hop} samples. Use hop_dur=1 / fs, "
+            f"here {1 / sound.fs:.6g} s."
+        )
+    short_time_fft, X, X_dw, _ = _weighted_window_stfts(sound, frame, time_weighted=False)
+    f_hat = _reassigned_frequency(short_time_fft, X, X_dw)
+    n_fft = short_time_fft.mfft
+    first = -short_time_fft.p_min  # the time window centered on sample 0
+    X, f_hat = X[..., first : first + len(sound)], f_hat[..., first : first + len(sound)]
+    n_channels, n_freqs, n_windows = X.shape
+
+    weighted = X * _bin_weights(n_fft)[None, :, None]
+    own_bin = np.broadcast_to(np.arange(n_freqs)[None, :, None], X.shape)
+    magnitude = np.abs(X)
+    loudest = magnitude.max(axis=(1, 2), keepdims=True)
+    moves = (magnitude > loudest * 10 ** (threshold_db / 20)) & np.isfinite(f_hat)
+    destination = np.where(moves, np.rint(np.where(moves, f_hat, 0.0) * n_fft / sound.fs), own_bin)
+    destination = np.clip(destination, 0, n_freqs - 1).astype(np.intp)
+
+    # add each coefficient into its destination: one flat index per (channel, bin, window)
+    channel_index = np.arange(n_channels)[:, None, None]
+    window_index = np.arange(n_windows)[None, None, :]
+    flat = ((channel_index * n_freqs + destination) * n_windows + window_index).ravel()
+    size = n_channels * n_freqs * n_windows
+    squeezed = np.bincount(flat, weighted.real.ravel(), size)
+    squeezed = squeezed + 1j * np.bincount(flat, weighted.imag.ravel(), size)
+    window = frame.window_samples(sound.fs)
+    norm = n_fft * window[len(window) // 2]
+    return SynchrosqueezedSTFT(squeezed.reshape(X.shape), short_time_fft.f, sound.fs, float(norm))

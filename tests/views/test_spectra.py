@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 from helpers import FS
+from scipy.signal import ShortTimeFFT, get_window
 
 import sonore as so
 
@@ -136,6 +137,7 @@ _RT = np.arange(_RFS) / _RFS
 _REASSIGN_FRAMES = {
     "hann": so.GaborFrame(0.032, 0.004),
     "gaussian": so.GaborFrame(0.032, 0.004, window=("gaussian", 64)),
+    "kaiser": so.GaborFrame(0.032, 0.004, window=("kaiser", 12.0)),
 }
 
 
@@ -242,3 +244,127 @@ def test_binned_centers_follow_the_edges():
     np.testing.assert_allclose(grid.t, [0.05, 0.15])
     np.testing.assert_allclose(grid.f, [1000.0, 3000.0, 6000.0])
     assert grid.power.shape == (1, 3, 2)
+
+
+def test_kaiser_derivative_matches_the_fft_derivative():
+    """The closed form against the derivative of the periodic window's Fourier
+    series; they differ only through the window's jump where it wraps around,
+    which shrinks as beta grows."""
+    from sonore.views.spectra import _window_from_formula, _window_tau_and_derivative
+
+    n, fs = 512, 16000.0
+    for beta, tolerance in ((12.0, 3e-3), (8.0, 0.06)):
+        window = _window_from_formula(("kaiser", beta), n)
+        np.testing.assert_allclose(window, get_window(("kaiser", beta), n), atol=1e-15)
+        harmonic = np.fft.fftfreq(n, 1 / n)
+        from_fft = np.real(np.fft.ifft(np.fft.fft(window) * 2j * np.pi * harmonic / n)) * fs
+        derivative = _window_tau_and_derivative(("kaiser", beta), n, fs)[1]
+        assert np.abs(derivative - from_fft).max() < tolerance * np.abs(from_fft).max()
+
+
+# ---------------------------------------------------------------- synchrosqueezing
+_SFS = 8000
+_SQUEEZE_FRAME = so.GaborFrame(0.016, 1 / _SFS)
+
+
+def _squeeze_sounds():
+    t = np.arange(int(0.25 * _SFS)) / _SFS
+    vibrato = sum(np.cos(2 * np.pi * k * (200 * t + 3 * np.sin(2 * np.pi * 5 * t))) / k for k in range(1, 6))
+    return {
+        "noise": so.correlated_noise(0.25, _SFS, corr=0.2, rng=3),
+        "tones": so.Sound(vibrato, _SFS),
+        "vowel": so.klatt_synthesize(0.25, _SFS, F0=120, F1=730, F2=1090, F3=2440),
+    }
+
+
+@pytest.mark.parametrize("name", ["noise", "tones", "vowel"])
+@pytest.mark.parametrize("threshold_db", [-60.0, -np.inf, -20.0])
+def test_synchrosqueezed_stft_sums_back_to_the_sound(name, threshold_db):
+    sound = _squeeze_sounds()[name]
+    squeezed = so.synchrosqueeze(sound, _SQUEEZE_FRAME, threshold_db=threshold_db)
+    assert squeezed.data.shape[-1] == len(sound) and squeezed.data.shape[0] == sound.n_channels
+    np.testing.assert_allclose(squeezed.to_sound().data, sound.data, atol=1e-12 * np.abs(sound.data).max())
+
+
+def test_synchrosqueezed_bands_add_up_to_the_sound():
+    sound = _squeeze_sounds()["tones"]
+    squeezed = so.synchrosqueeze(sound, _SQUEEZE_FRAME)
+    edges = np.array([0.0, 300.0, 700.0, 1500.0, _SFS / 2 + 1])
+    bands = [
+        squeezed * ((squeezed.f >= lo) & (squeezed.f < hi))[:, None]
+        for lo, hi in zip(edges[:-1], edges[1:], strict=True)
+    ]
+    np.testing.assert_allclose(sum(band.to_sound().data for band in bands), sound.data, atol=1e-12)
+
+
+def test_synchrosqueezing_moves_each_cell_to_its_reassigned_frequency():
+    """Built cell by cell from reassigned_spectrogram's f_hat and keep, with the
+    same frame: coefficients above the threshold go to the bin nearest f_hat,
+    the rest stay where they are."""
+    sound = so.Sound(_squeeze_sounds()["vowel"].data[:400], _SFS)
+    squeezed = so.synchrosqueeze(sound, _SQUEEZE_FRAME, threshold_db=-40)
+    reassigned = so.reassigned_spectrogram(sound, _SQUEEZE_FRAME, threshold_db=-40)
+    n_win, _, n_fft = _SQUEEZE_FRAME.lengths(_SFS)
+    short_time_fft = ShortTimeFFT(_SQUEEZE_FRAME.window_samples(_SFS), hop=1, fs=_SFS, mfft=n_fft)
+    coefficients = short_time_fft.stft(sound.data[:, 0])
+    first = -short_time_fft.p_min
+    columns = slice(first, first + len(sound))
+    coefficients, f_hat, keep = (
+        coefficients[:, columns],
+        reassigned.f_hat[0][:, columns],
+        reassigned.keep[0][:, columns],
+    )
+    weights = np.full(coefficients.shape[0], 2.0)
+    weights[0] = weights[-1] = 1.0
+    expected = np.zeros_like(coefficients)
+    for column in range(coefficients.shape[1]):
+        for row in range(coefficients.shape[0]):
+            target = (
+                int(np.clip(np.rint(f_hat[row, column] * n_fft / _SFS), 0, n_fft // 2))
+                if keep[row, column]
+                else row
+            )
+            expected[target, column] += weights[row] * coefficients[row, column]
+    np.testing.assert_allclose(squeezed.data[0], expected, atol=1e-12 * np.abs(expected).max())
+    # at 0 dB nothing moves: the picture is the weighted STFT itself
+    unmoved = so.synchrosqueeze(sound, _SQUEEZE_FRAME, threshold_db=0.0)
+    np.testing.assert_allclose(unmoved.data[0], weights[:, None] * coefficients, atol=1e-12)
+
+
+def test_synchrosqueezing_gathers_a_tone_into_one_bin():
+    f_tone = 1000 + 0.37 * _SFS / 128
+    sound = so.Sound(np.cos(2 * np.pi * f_tone * np.arange(_SFS // 4) / _SFS), _SFS)
+    middle = slice(_SFS // 16, -_SFS // 16)
+    plain = np.abs(so.synchrosqueeze(sound, _SQUEEZE_FRAME, threshold_db=0.0).data[0][:, middle]) ** 2
+    sharp = np.abs(so.synchrosqueeze(sound, _SQUEEZE_FRAME).data[0][:, middle]) ** 2
+    # the share of each time window's power in its loudest bin
+    assert (sharp.max(axis=0) / sharp.sum(axis=0)).min() > 0.99
+    assert (plain.max(axis=0) / plain.sum(axis=0)).max() < 0.7
+
+
+def test_synchrosqueezed_around_follows_a_track_and_keeps_nothing_where_it_is_nan():
+    t = np.arange(_SFS // 4) / _SFS
+    low, high = np.cos(2 * np.pi * 500 * t), 0.5 * np.cos(2 * np.pi * 2000 * t)
+    squeezed = so.synchrosqueeze(so.Sound(low + high, _SFS), _SQUEEZE_FRAME)
+    track = np.full(len(t), 500.0)
+    track[: len(t) // 2] = np.nan
+    picked = squeezed.around(track, 60.0).data[:, 0]
+    middle = slice(3 * len(t) // 5, 4 * len(t) // 5)
+    assert np.abs(picked[: len(t) // 2]).max() == 0.0
+    assert np.sqrt(np.mean((picked[middle] - low[middle]) ** 2)) < 0.01
+    np.testing.assert_allclose(squeezed.around(500.0, 60.0).data[middle, 0], low[middle], atol=0.03)
+
+
+def test_synchrosqueeze_needs_a_hop_of_one_sample_and_a_known_window():
+    sound = so.gaussian_noise(0.05, _SFS, rng=0)
+    with pytest.raises(ValueError, match="hop of one sample"):
+        so.synchrosqueeze(sound, so.GaborFrame(0.016, 0.002))
+    with pytest.raises(ValueError, match="kaiser"):
+        so.synchrosqueeze(sound, so.GaborFrame(0.016, 1 / _SFS, window="hamming"))
+    squeezed = so.synchrosqueeze(sound, _SQUEEZE_FRAME)
+    assert (2 * squeezed).to_sound().data == pytest.approx(2 * sound.data)
+    np.testing.assert_allclose(squeezed.t, np.arange(len(sound)) / _SFS)
+    import matplotlib
+
+    matplotlib.use("Agg")
+    assert squeezed.plot(max_columns=50) is not None
