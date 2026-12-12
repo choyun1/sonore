@@ -1137,7 +1137,7 @@ in the repo.
 - Alternatives: LibriSpeech (CC BY 4.0, verified), VCTK (commonly given as
   CC BY 4.0, not verified), the Open Speech Repository's Harvard sentences
   (free for "any reasonable application" with credit, verified); or Cho
-  records one sentence himself and dedicates it CC0, the simplest license.
+  records one sentence and dedicates it CC0, the simplest license.
 - It goes in `docs/speech/` with a `SOURCES.md` like `docs/textures/`:
   source, license, the exact processing (mono, kept at its native rate,
   peak-normalized, 16-bit FLAC).

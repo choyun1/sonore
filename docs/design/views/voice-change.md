@@ -46,6 +46,52 @@ library, which `tests/views/test_voice_change.py` checks. The scripts measure wh
 the library's own analyses see; whether the changed voices sound right is
 for Cho to judge by listening, and nothing here claims it.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/views/voice-change.md).
+
+## In short
+
+**The problem.** Changing a recorded voice's pitch without moving its
+formants, or its formants without changing its pitch, needed a way that
+works whatever measured the voice (`so.f0_track`, Harvest, the cepstrum)
+and whatever puts it back together, and nothing said what happens to the
+aperiodicity when the envelope moves.
+
+**What was decided.** Two free functions on what every method shares, an
+F0 contour and an envelope read as `env(t, f)`: `so.scale_f0` multiplies
+the F0 by a ratio (D1, D5), and `so.warp_frequency` reads the envelope at
+f / ratio (D1, D6), holding the value at fs/2 (D7), with no level
+correction (D8). Envelopes are power on a grid (D2), a general grid
+envelope class holds any estimator's (D3), and the synthesizers adapt to
+any envelope on the way in (D4). The aperiodicity is kept as measured
+unless the caller warps it (D9), ratio 1 returns the view unchanged
+(D10), the method comparison is a script in `tools/` (D12), and a
+listening page comes later (D11).
+
+**What came of it.** Built, and later reshaped by two other changes: the
+grid envelope class became the one `SpectralEnvelope`
+(`views/spectral-envelope-classes.md`), and the WORLD synthesis port was
+replaced by sonore's own `so.source_filter_synthesize`
+(`views/world.md`). The gallery page Rebuilding and changing a voice
+plays the changes.
+
+## Terms
+
+- **F0 contour**: F0 in Hz at a list of times, 0 where unvoiced.
+- **Spectral envelope**: power as a function of time and frequency,
+  smoothed across the harmonics; read as `env(t, f)`.
+- **Ratio**: the factor of a change; a pitch ratio of 1.5 raises F0 by
+  half, and a formant ratio of 1.2 moves every formant up by 20%.
+  **Range factor**: scales the F0 contour's excursions about its median.
+- **Warp**: reading the envelope at f / ratio, which models a uniformly
+  shorter or longer vocal tract.
+- **Aperiodicity**: the share of noise at each time and frequency
+  (`views/world.md`).
+- **dB re its level**: the energy of the difference between two outputs
+  over the energy of the output, in dB.
+
 ## What exists already
 
 - `source_filter_synthesize` takes any F0 track, and its docstring already says a
@@ -422,6 +468,9 @@ large part of what separates bdl from slt.
 - *Keywords on `source_filter_synthesize`*: ties the change to one synthesizer,
   and `views/world.md` decided the WORLD-named functions reproduce WORLD.
 
+*What came of it:* the free functions `so.scale_f0` and
+`so.warp_frequency`.
+
 **D2. The envelope convention.**
 - *Grid, power: `env(t, f)` gives `(n_channels, len(f), len(t))`*
   (recommended): what `SpectralEnvelope` and `Aperiodicity` already do, so
@@ -431,6 +480,8 @@ large part of what separates bdl from slt.
   harmonic, but it would change both merged views.
 - Either way, the other side gets an adapter, not a second convention: in
   the recommendation, `harmonic_complex` recognizes a grid envelope (D4).
+
+*What came of it:* grid, power.
 
 **D3. A general grid envelope.**
 - *`so.GridEnvelope(power, t, f)`* (recommended; name open): power on any
@@ -445,6 +496,9 @@ large part of what separates bdl from slt.
 - *Leave it to the reader*: wrap the array in a function by hand, as the
   checker does. No new name, but every source needs its own wrapper, and
   dB interpolation is easy to get wrong.
+
+*What came of it:* `GridEnvelope` was built, then folded into
+`SpectralEnvelope` in 0.8.0; `MFCC` gained `envelope_view()`.
 
 **D4. Synthesizers that take any envelope.**
 - *Each synthesizer adapts on the way in* (recommended):
@@ -464,6 +518,9 @@ large part of what separates bdl from slt.
   `env.amplitude` for `harmonic_complex`: nothing implicit, at the cost of
   a step the reader must know about for each synthesizer.
 
+*What came of it:* each synthesizer adapts on the way in; the docstring
+asks for a smooth envelope rather than raising the FFT size.
+
 **D5. A named pitch change.**
 - *`so.scale_f0(contour, ratio, range=1.0)`* (recommended): the change is
   one line either way, but the function keeps the contour's type and the
@@ -475,6 +532,8 @@ large part of what separates bdl from slt.
   matches `so.pitch_shift(snd, semitones)`; but the formant warp has to be
   a ratio, and two units side by side invite mistakes. A ratio for both is
   recommended; the docstring gives `2 ** (st / 12)`.
+
+*What came of it:* `so.scale_f0`, with a ratio.
 
 **D6. The shape of the warp.**
 - *Linear, `f / ratio`* (recommended as the number form): the first-order
@@ -490,11 +549,15 @@ large part of what separates bdl from slt.
   With the callable form of `ratio` both alternatives are a function the
   reader passes, so no decision is needed beyond the default.
 
+*What came of it:* linear by default, any function accepted.
+
 **D7. Above fs/2 when lowering the formants.**
 - *Hold the value at fs/2* (recommended): what the view's interpolation
   already does; at 16 kHz and ratio 0.8 it affects 6.4–8 kHz (C4).
 - *Extrapolate the slope* of the top of the envelope: closer to a real
   tract, but a guess, and it can run away.
+
+*What came of it:* hold.
 
 **D8. The level.**
 - *Pure warp* (recommended): the envelope's values move, nothing else; the
@@ -503,6 +566,8 @@ large part of what separates bdl from slt.
 - *Keep the power of each time window*: the level stays, but the warp then
   also changes the envelope's values, and "the envelope read at f / ratio"
   is no longer exactly true.
+
+*What came of it:* pure warp.
 
 **D9. The aperiodicity.**
 - *Keep it as measured; warp it only when asked* (recommended): first-order
@@ -517,10 +582,13 @@ large part of what separates bdl from slt.
 - *A `change_voice` keyword* (`aperiodicity="keep" | "warp"`) if D1 adds
   the function.
 
+*What came of it:* kept as measured; `warp_frequency` also takes an
+aperiodicity.
+
 **D10. Ratio 1 is exact.** Return the view itself at ratio 1
 (recommended, C1), so identity settings give `source_filter_synthesize`'s output
 sample for sample and a test can say so; or accept 1e−16 and test with a
-tolerance.
+tolerance. *What came of it:* the view itself, tested.
 
 **D11. A listening gallery page, later.** Proposed, not part of this step:
 "Changing a voice", with the method comparison of C8–C11 as sounds to
@@ -529,6 +597,7 @@ formants × 1.2 (pitch kept), both, the bdl-to-slt numbers of C6 beside the
 real slt, the phase vocoder's pitch shift for contrast, and the
 aperiodicity kept and warped. Descriptions would say what the analyses
 measure, and nothing about how it sounds until Cho has listened.
+*What came of it:* the gallery page Rebuilding and changing a voice.
 
 **D12. Where the comparison lives.**
 - *A script in `tools/`* (recommended): `compare_voice_methods.py` as
@@ -541,6 +610,8 @@ measure, and nothing about how it sounds until Cho has listened.
 - *Part of the gallery page* (D11): tables and the sounds side by side,
   regenerated with the page. The script would still be where the numbers
   come from.
+
+*What came of it:* `tools/compare_voice_methods.py`.
 
 ## Order
 
