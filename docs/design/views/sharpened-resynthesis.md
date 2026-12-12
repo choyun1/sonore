@@ -330,6 +330,10 @@ whether reassigned peaks are cropped.
   waveform mismatch; whether they are audible was not listened to
   [untested]. Fitz & Haken note that their square-wave reconstructions
   with and without phase errors "sound identical" [paper, section 5].
+  McAulay & Quatieri (1988) report that speech rebuilt with integrated
+  phase from zero at each partial's birth was "very intelligible and free
+  of artifacts" but "somewhat mechanical", more so for talkers below about
+  100 Hz [paper].
 - **C10. On speech, partials give back 15 to 17 dB with cubic phase.**
   Compared on the male talker: resynthesis against the recording as SNR
   over the whole 2.5 s [measured]:
@@ -349,7 +353,10 @@ whether reassigned peaks are cropped.
   harmonic spacing, so neighboring harmonics merge; a longer window would
   separate them and blur onsets more [inference; not measured]. Serra &
   Smith suggest a window of about four periods for periodic sounds
-  [paper], about 40 ms for this talker. For
+  [paper], about 40 ms for this talker; McAulay & Quatieri (1988) use a
+  Hamming window at least 2.5 pitch periods long, set from the average
+  pitch, and note that it "doesn't completely eliminate" spurious
+  sidelobe peaks [paper], as C8 found for Hann. For
   sonore: partials model the voiced, tonal part, and the gallery should
   play the residual (recording minus partials) so the listener hears what
   was dropped (D8, D11).
@@ -639,6 +646,11 @@ Checked by lookup on 2026-12-12 unless marked.
   and Signal Processing* 34(4), 744–754. Volume and pages verified (MIT
   Lincoln Laboratory listing); DOI not verified. Not read; its linking
   rule, fades and cubic phase are taken from Fitz (1999)'s account of it.
+- McAulay, R. J. & Quatieri, T. F. (1988). Speech processing based on a
+  sinusoidal model. *The Lincoln Laboratory Journal* 1(2), 153–168
+  (pages from the copy's footers). Read
+  (copy supplied by Cho): their own overview of the 1986 model, which
+  refers to the 1986 paper for the tracker's details.
 - Oberlin, T., Meignen, S. & Perrier, V. (2014). The Fourier-based
   synchrosqueezing transform. *Proc. ICASSP 2014*, 315–319. Verified on
   an index record; the HAL preprint (hal-00916088) could not be fetched.
