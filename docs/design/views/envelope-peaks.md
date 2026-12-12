@@ -22,6 +22,45 @@ Status: D1 to D4 settled by Cho, 2026-10-14. D1: a `View` class under
 turned down `pop_tail` ("tail" also means a reverberant decay). D3 and D4
 as recommended. D6 as recommended. D5 settled by ear, 2026-10-14 (below).
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/views/envelope-peaks.md).
+
+## In short
+
+**The problem.** In sounds made of pops, such as a crackling fire, the
+sizes of the loud moments follow a power law. The texture model
+describes envelopes by their variance, skew and kurtosis, which for a
+heavy power law keep growing with the recording's length, so they
+describe the excerpt more than the sound, and nothing checked whether
+synthesis kept the pops.
+
+**What was decided.** A view, `so.envelope_peaks` returning
+`EnvelopePeaks` (D1, D2), that takes the envelope's maximum in each
+5 ms bin between 300 Hz and 2 kHz and fits a power law to the largest 5%
+(D3). A gallery section (D4). No change to synthesis; a recipe on the
+gallery page, background plus pops, judged by ear (D5).
+
+**What came of it (2026-12-12).** Built, with the section "How big the pops are" on
+the gallery page about events. A day later a synthesis started from
+noise with pops kept them without the recipe (`texture/pop-start.md`);
+the recipe stays for a background that needs turning down.
+
+## Terms
+
+- **Envelope**: the magnitude of a band's analytic signal, here of a band
+  between 300 Hz and 2 kHz. **Bin**: a 5 ms stretch; its peak is the
+  envelope's maximum there.
+- **Power law**: the share of peaks larger than x falls as x^(−α); α is
+  the **exponent**, fitted to the largest 5% of the bins. A smaller α
+  means heavier pops; below 2 the variance is infinite, below 4 the
+  kurtosis (see "Background").
+- **Survival plot**: the share of peaks above each size, on log axes, where
+  a power law is a straight line of slope −α.
+- **Moments**: mean, variance, skew and kurtosis, the statistics the
+  texture model imposes on envelopes.
+
 ## How the claims are verified
 
 - **[check]**: printed by `tools/check_envelope_peaks_claims.py`. It uses
@@ -212,19 +251,22 @@ def envelope_peaks(
 **D1. Where it lives. Settled: a view.** A `View` class under `views`, for
 any sound. The alternative, a class inside `TextureStats` measured per
 channel on the model's envelopes, would have measured where synthesis
-already does well (see "The pops are lost across channels").
+already does well (see "The pops are lost across channels"). *What
+came of it (2026-12-12):* built in `views/envelope_peaks.py`.
 
 **D2. Name. Settled: `so.envelope_peaks`, returning `EnvelopePeaks`.**
+*What came of it (2026-12-12):* built.
 
 **D3. Defaults. Settled:** cutoffs 300 Hz and 2 kHz, the maximum in each
 5 ms bin, the largest 5% fitted, with the uncertainty and the warning
-above.
+above. *What came of it (2026-12-12):* built with these defaults.
 
 **D4. A gallery section. Settled: yes, after the code.** On the Sound
 textures page: our fire recording and its synthesis with their survival
 plots side by side, and `event_train` with power-law levels at a few
 exponents to hear what the number means. The paper's recordings cannot be
-used (licences unknown).
+used (licences unknown). *What came of it (2026-12-12):* "How big the pops are", now
+on the gallery page about events rather than Sound textures.
 
 **D5. Imposing it. Settled by Cho, 2026-10-14, by ear: no change to
 synthesis; a recipe on the gallery page instead.** Texture synthesis of the
@@ -240,11 +282,12 @@ model's failures (rhythm). Imposing the alignment of extremes across
 channels stays an idea, not a plan. Later (2026-10-15): a synthesis started
 from noise that already has pops keeps them, with no change to the
 synthesis; see `texture/pop-start.md`. The recipe stays for a background
-that needs turning down.
+that needs turning down. *What came of it (2026-12-12):* the recipe is on the gallery
+page, beside the pop start.
 
 **D6. Roadmap. Settled:** the README's "Sparse pops" item points
 here now; once built, the view moves to `docs/roadmap-done.md`. With D5
-settled, the item is done too.
+settled, the item is done too. *What came of it (2026-12-12):* done.
 
 ## References
 

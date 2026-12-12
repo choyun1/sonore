@@ -13,6 +13,15 @@ version (0.x.y) only fixes bugs.
   with as many ticks as fit the axis and denser ticks on narrow ranges. The
   ticks are the same on every matplotlib release, including the 3.10 that
   Pyodide ships, and a range with no power of ten inside gets them too.
+- `so.synchrosqueeze(sound, frame)` → `so.SynchrosqueezedSTFT`: the STFT at a
+  hop of one sample with each coefficient moved to the bin of its reassigned
+  frequency (Oberlin, Meignen & Perrier). `to_sound()` gives back the sound
+  exactly when nothing was changed; `around(freqs, half_width)` keeps a band,
+  fixed or following a track; multiplying by a mask edits it
+  (docs/design/views/sharpened-resynthesis.md).
+- `reassigned_spectrogram` and `synchrosqueeze` accept a Kaiser window,
+  `GaborFrame(..., window=("kaiser", beta))`, whose sidelobes are far lower
+  than Hann's.
 
 ### Changed
 

@@ -12,6 +12,45 @@ Status: accepted 2026-10-01, with decisions D1–D7 as recommended below.
 Implemented in `src/sonore/views/cepstrum.py`, tested in
 `tests/views/test_cepstrum.py`.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/views/cepstrum.md).
+
+## In short
+
+**The problem.** sonore had spectrograms but no cepstrum, the view that
+separates a voice's smooth spectral envelope (low quefrencies) from its
+harmonic ripple (a peak at the period). The envelope work and any F0
+tracker to come needed one, with liftering and resynthesis.
+
+**What was decided.** A `Cepstrum` class built from an `STFT` or
+`TVSTFT` (D1), the real cepstrum only (D2), magnitudes floored at 200 dB
+below each channel's maximum before the log (D3), a rectangular lifter
+with a cutoff per time window (D4), resynthesis with the original or the
+minimum phase (D5), the classic cepstral F0 (D6), and a plot with no
+gallery section yet (D7).
+
+**What came of it (2026-12-12).** Built as decided, in `views/cepstrum.py` (the
+module moved from `analysis` in the reorganization). Later additions:
+`envelope_view`, a `reference=` level for streaming, and gallery
+sections, now on The source-filter model ("Measuring the source: pitch"
+and "Measuring the filter: the envelope").
+
+## Terms
+
+- **Real cepstrum**: the inverse DFT of the log magnitude spectrum of one
+  time window, c = IDFT(log|X|) (C1). Its index is **quefrency**, in
+  seconds.
+- **Liftering**: keeping some quefrencies and zeroing the rest; keeping
+  the low ones gives a smooth envelope, and a voice's period shows as a
+  peak at the quefrency 1/F0.
+- **Minimum phase**: the phase that makes each window's response start
+  at once and decay, computed from the real cepstrum by folding it (C3).
+- **Floor**: the smallest magnitude allowed before the log, so silent
+  windows do not give minus infinity.
+- **Time window**, **hop**: as in `philosophy.md`.
+
 ## How the claims are verified
 
 As in `frames/frames.md`, each claim is numbered and tagged:
@@ -122,26 +161,30 @@ built from (for their phase, frame and times) and stores `data` of shape
 seconds and `t` the window times. Recommended over methods on `STFT`
 (`stft.cepstrum()`): one way in, and `representations.py` (541 lines) does
 not grow. The module sits in the analysis layer and imports
-`representations`, not the other way round.
+`representations`, not the other way round. *What came of it (2026-12-12):* built;
+since the reorganization the module is `views/cepstrum.py`.
 
 **D2. Real cepstrum only. (accepted 2026-10-01)** The complex cepstrum needs phase unwrapping,
 which is fragile on real sounds, and nothing on the roadmap needs it: the
 minimum phase comes from the real cepstrum (C3), and the original phase is
 taken from the STFT. Natural log of the magnitude, as in the Setting.
+*What came of it (2026-12-12):* real cepstrum only.
 
 **D3. The floor. (accepted 2026-10-01)** Magnitudes are floored at 200 dB below the channel's
 maximum over all time windows before the log (C7). Relative, so scaling a sound
 only moves c[0] (C2); per channel rather than per time window, so a silent time window
 gets a flat log spectrum at the floor instead of amplified noise; −200 dB to
 match the floor sonore already uses for STFT displays. An all-zero channel
-gets a cepstrum of zeros apart from c[0].
+gets a cepstrum of zeros apart from c[0]. *What came of it (2026-12-12):* built as
+`floor_db=-200`.
 
 **D4. Liftering. (accepted 2026-10-01)** `cep.lifter(cutoff, keep="low")` returns a new
 `Cepstrum` with a rectangular lifter: `"low"` keeps quefrencies below
 `cutoff` (and their mirror images), `"high"` keeps the rest. `cutoff` [s]
 is a scalar or one value per time window, so a pitch-adaptive cutoff (half a
 period, as in C5) is one line from an F0 track. Smooth lifters, and
-CheapTrick's corrected one, are left for the envelope step.
+CheapTrick's corrected one, are left for the envelope step. *What came
+of it (2026-12-12):* built.
 
 **D5. Back to spectra and sound. (accepted 2026-10-01)** `cep.to_stft(phase="original")` returns
 coefficients of the same type and frame as the source. `"original"` puts the
@@ -153,7 +196,8 @@ magnitude array for plotting and for the later envelope work. With
 `"minimum"`, the response of each time window starts at its phase
 reference, the window's middle sample. That is the right convention for
 pulse-based synthesis later, but resynthesizing speech this way is not a
-goal of this step.
+goal of this step. *What came of it (2026-12-12):* built, with `envelope_view` added
+later to return a `SpectralEnvelope`.
 
 **D6. Cepstral F0. (accepted 2026-10-01)** `cep.f0(f_lo=75, f_hi=400, threshold=0.1)` returns
 `(t, f0, peak)`, with f0 = 0 where the peak is below `threshold`: the
@@ -162,12 +206,15 @@ checker. It raises if any time window is shorter than three periods of
 `f_lo` (C4), with a message saying how long the window must be. It is
 documented as the classic method (Noll, 1967), with C6's numbers, and not
 as a tracker. A `so.cepstral_f0(sound, ...)` shortcut that makes its own
-40 ms STFT is not recommended: it would hide C4's window rule.
+40 ms STFT is not recommended: it would hide C4's window rule. *What
+came of it (2026-12-12):* `Cepstrum.f0`, with no shortcut.
 
 **D7. Display and docs. (accepted 2026-10-01)** `cep.plot()` draws quefrency in ms against time,
 like `STFT.plot`, via `sonore.plotting`. The README gets a module-table row,
 a short recipe (envelope by liftering, F0 of the gallery sentence), and the
-roadmap item moves to Done. No gallery section in this step.
+roadmap item moves to Done. No gallery section in this step. *What
+came of it (2026-12-12):* as decided; gallery sections came later, now on The
+source-filter model.
 
 ## API sketch
 

@@ -55,7 +55,12 @@ meant to be readable without them.
   pitch). They are welcome as displays and features. Every analysis is a
   frame's coefficients or a `View`, in the branches too (`InterauralCues`,
   `TextureStats`, `PVAnalysis`), and a test sorts every public class. A
-  plain number such as `rms` is a measurement, not a view.
+  plain number such as `rms` is a measurement, not a view. A view can keep
+  the sound and still not be a frame. The synchrosqueezed STFT sums back to
+  the sound exactly, but where its coefficients go depends on the sound, so
+  it has no frame bounds, and an edited picture goes back as the sum of what
+  is left, not as the least-squares signal
+  (`views/sharpened-resynthesis.md`).
 - **`synthesize` is exact; `to_sound` is a stated route back.** Only frames
   synthesize. Each view's `discards` sentence says what it dropped, and its
   `to_sound` takes exactly that as arguments: a spectrum takes a carrier
@@ -65,8 +70,8 @@ meant to be readable without them.
   A view gets `to_sound` only where a canonical route exists. Elsewhere it
   raises `NotInvertibleError` with the reason, and searching for a matching
   sound stays an experiment until a canonical method is found. Today
-  `Spectrum`, `Cepstrum`, `PVAnalysis`, `ModulationSpectrum` and
-  `TemporalEnvelope` have `to_sound`; the voice views (F0 track, spectral
+  `Spectrum`, `Cepstrum`, `PVAnalysis`, `ModulationSpectrum`,
+  `TemporalEnvelope` and `SynchrosqueezedSTFT` have `to_sound`; the voice views (F0 track, spectral
   envelope, aperiodicity) go back together through `source_filter_synthesize`,
   which their refusal names (`layout/sound-first.md`).
 - **"Envelope" means two things, and each has one class.** A *temporal*
@@ -201,9 +206,21 @@ meant to be readable without them.
   (what was built, what was measured, what changed from the plan), and each
   decision says what came of it in a sentence. A document rewritten after
   it was accepted links to the text as accepted, at its commit.
+- **What came of a decision is dated, and later changes add a line.**
+  Each "What came of it" carries the date it was written, as in "*What
+  came of it (2026-12-12):*", so it stays true as a record of that day.
+  A later PR that changes what a decision built (renames it, replaces it,
+  removes it, or builds what was left out) adds a new dated line under
+  that decision, with the PR number, and leaves the old line as it was.
+  To find the lines a PR affects, search `docs/design` for the names it
+  changes. `tests/test_docs.py` checks that every sonore name, file and
+  tool cited in a dated line still exists, so a rename or removal that
+  misses a line fails CI and names the document.
 - **Existing text is brought to the rule when it is edited for another
-  reason**, or when Cho asks. Design documents and gallery pages written
-  before 2026-12-12 are not rewritten wholesale.
+  reason**, or when Cho asks. Cho asked for every design document, and
+  they were rewritten on 2026-12-12 (PR #306). Gallery pages written before
+  then are not rewritten wholesale; "A richer source-filter model" is the
+  first brought to the rule.
 
 ## Verification and records
 

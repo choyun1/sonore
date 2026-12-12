@@ -20,7 +20,46 @@ the rest. It adds no library code; the decisions at the end come first.
 
 Status: Cho accepted D1, D2, D5 and D6 as recommended on 2026-10-14. D4
 is Cho's ruling. D3 accepted by Cho the same day, with the spread over
-octaves as an option (below).
+octaves as an option (below). All built, with the gallery page Pitch
+class and height.
+
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/views/chroma.md).
+
+## In short
+
+**The problem.** Cho asked what sonore lacks for music analysis. Three
+pieces are about the sound rather than labels: a constant-Q filter bank
+that reconstructs exactly, chroma (energy per pitch class with the octave
+folded away), and Shepard tones, which have a pitch class and no octave
+height.
+
+**What was decided.** Chroma as a view, `so.chroma` returning `Chroma`
+(D1), with semitone bands from 55 Hz to 7040 Hz, A4 = 440 Hz and 0.05 s
+time windows (D2). `Chroma.to_sound` plays the chroma back as Shepard
+tones, with the spread over octaves as an option (D3). Shepard tones and
+the Risset glide are recipes for `harmonic_complex`, not new code (D4);
+the constant-Q bank is the semitone cosine bank, not a new function
+(D5). A Music page, "Pitch class and height" (D6).
+
+**What came of it (2026-12-12).** Built as decided. The decimated constant-Q transform
+that D5 left on the roadmap was built later as `so.DecimatedFilterbank`
+(`frames/decimated-filterbanks.md`).
+
+## Terms
+
+- **Pitch class**: one of the 12 note names (C, C♯, …, B), a pitch with
+  its octave ignored. **Octave height**: which octave it is in.
+- **Chroma**: the power in each pitch class per time window, summed over
+  octaves from the semitone bank's envelopes.
+- **Constant-Q**: filters whose bandwidth is a fixed fraction of their
+  center frequency; one semitone apart here, Q about 17.
+- **Shepard tone**: a sum of octave-spaced partials under a fixed bell of
+  level over log frequency, so it has a pitch class but an ambiguous
+  height. **Risset glide**: the continuous version, gliding without end.
+- **Bell**: the level as a function of log frequency in a Shepard tone.
 
 ## How the claims are verified
 
@@ -170,7 +209,7 @@ and the reference pitch. It also has `plot` (12 rows over time, named C to
 B) and the `discards` sentence: "octave height and everything within a
 semitone band". The alternative, a method on `Subbands`, would only work
 on a bank spaced in whole semitones, and the bank would have to know about
-pitch classes.
+pitch classes. *What came of it (2026-12-12):* built.
 
 **D2. Defaults. Accepted by Cho, as recommended (estimates, to settle when built):** one band
 per semitone from A1 (55 Hz) to A8 (7040 Hz), reference A4 = 440 Hz (an
@@ -178,7 +217,8 @@ argument, for recordings tuned elsewhere), 0.05 s time windows. Power is
 kept as measured, with no normalization per window. Normalizing hides how
 loud the window was, so `plot` can offer it and the data stays as measured.
 A tuning offset estimated from the sound is left out: it is a guess about
-the recording, not part of the view.
+the recording, not part of the view. *What came of it (2026-12-12):* built with these
+defaults.
 
 **D3. `Chroma.to_sound`. Accepted by Cho: yes, as Shepard tones by default,
 with the spread over octaves as an option.** One argument, `octaves`, says
@@ -214,17 +254,21 @@ of others. Reweighting partials by a level over log frequency is already
 `harmonic_complex`'s `amplitudes=`, and the Shepard recipe with a narrower
 bell picks an octave.
 
+*What came of it (2026-12-12):* `Chroma.to_sound(octaves=...)`, Shepard bell by
+default.
+
 **D4. Shepard and Risset recipes. Settled by Cho: recipes, no new code.**
 They live in the gallery page and in one line of `harmonic_complex`'s
 docstring that points to it. Proposed for that line: "octave-numbered
 harmonics with a bell-shaped level over log frequency make a Shepard tone;
-see the gallery".
+see the gallery". *What came of it (2026-12-12):* the line is in the docstring.
 
 **D5. Constant-Q. Accepted by Cho, as recommended: no new function.** The gallery shows that
 `cosine_filterbank(scale="cents", spacing=100)` is an exact constant-Q
 filter bank, gives its Q, and says what it costs (undecimated). A
 decimated exact version (nonstationary Gabor frames) stays where it already
-is, on the README roadmap, as separate work.
+is, on the README roadmap, as separate work. *What came of it (2026-12-12):* no new
+function; the decimated version came on 2026-10-28.
 
 **D6. Gallery. Accepted by Cho, as recommended: a new Music page, "Pitch class and height",
 after Tuning and temperament.** Sections:
@@ -239,6 +283,8 @@ after Tuning and temperament.** Sections:
 
 The Music group would then run Timbre, Tuning and temperament, Pitch class
 and height, Pipe organ.
+
+*What came of it (2026-12-12):* the page has all five sections, in that order.
 
 ## Not proposed
 

@@ -241,6 +241,18 @@ in that order, and then puts a voice back together from all three.</p>
 sentence, its equation with every symbol named, and what it does to one time window. The names
 are those of sonore's code; a symbol is used only where an equation needs one, and is defined
 beside it.</p>
+<p><strong>In short.</strong> On a synthetic vowel whose envelope and noise are known, CheapTrick's envelope
+differs from the true one by 1.6 dB (the standard deviation of the difference from 200 Hz to
+4 kHz, at the female talker's pitch), where the power under a plain window three periods long
+differs by 5.0 dB. At that pitch its formant peaks still come out 1.8 to 5.9 dB low, because they
+fall between harmonics. The harmonic residual measures the share of noise to within 3.4 dB of the
+truth from 300 Hz to 7 kHz, but needs the pitch to about 0.1%; D4C does not need an exact pitch,
+and below 2 kHz reads 26 to 31 dB less noise than there is. Rebuilt with CheapTrick's envelope,
+the recordings' unvoiced stretches come within 2 dB of their level relative to the voiced ones in
+the recording, where the simple rebuild of the previous page had them 5 and 9 dB too loud. For
+sonore this supports the paper's <code>q1</code> as <code>so.pitch_adaptive_envelope</code>'s default, and shows that
+the choice of aperiodicity changes the distance of a rebuilt voice from the recording by less
+than 1 dB.</p>
 <ul><li><a href="#h-an-envelope-measured-to-the-pitch-period">An envelope measured to the pitch period</a>: why a fixed window ripples, STRAIGHT, TANDEM-STRAIGHT, and CheapTrick (<code>so.pitch_adaptive_envelope</code>) step by step.</li><li><a href="#h-a-source-that-is-partly-noise">A source that is partly noise</a>: the aperiodicity, measured two ways.</li><li><a href="#h-phases-on-a-moving-pitch">Phases on a moving pitch</a>: three choices of phase, one spectrum.</li><li><a href="#h-putting-it-back">Putting it back</a>: <code>so.source_filter_synthesize</code> with all three views, and against the simple rebuild.</li><li><a href="#h-what-learned-vocoders-do">What learned vocoders do</a>.</li><li><a href="#h-what-this-page-leaves-out">What this page leaves out</a>.</li></ul>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
@@ -539,12 +551,15 @@ right.set(
 for ax in (left, right):
     ax.grid(ls=&quot;:&quot;)</code></pre></details>
 </article>
-<p>No length does well on both. The flicker over time falls from several decibels at one period
-to a tenth of a decibel at three, while the spectrum departs from the envelope across frequency
-as the harmonics are resolved, by about 16 dB at six periods. The one-period window departs from
-it as well, because it smears the formants. The pitch-adaptive methods do not look for a
-compromise length; each one removes one of the two ripples by construction and then smooths the
-other away.</p>
+<p>No length does well on both. At the male talker's pitch the flicker over time is
+7.7 dB for a window one period long and
+0.15 dB for one three periods long, while the departure
+from the envelope across frequency grows to 16.2 dB at
+six periods, as the harmonics are resolved. The one-period window departs from the envelope too,
+by 3.5 dB, because it smears the formants. The female
+talker's numbers are close to these (the table above; both measures are the standard deviations
+defined before it). The pitch-adaptive methods do not look for a compromise length;
+each one removes one of the two ripples by construction and then smooths the other away.</p>
 <h3 class="sub" id="h-straight">STRAIGHT</h3>
 <p>STRAIGHT (Kawahara, Masuda-Katsuse &amp; de Cheveigné, 1999) was the first to tie the analysis to the
 pitch. Its window is a Gaussian whose width is a fixed multiple of the period <span class="tex">T_0 = 1/F_0</span>,
@@ -571,12 +586,16 @@ for label in talkers:
     print(f&quot;{label + &#x27;, Blackman 2.5 periods&#x27;:&lt;34}{single:&gt;12.2f}{pair:&gt;13.2f}&quot;)</code></pre></details><pre class="out">Ripple over time [dB]               one window  TANDEM pair
 Male talker, Blackman 2.5 periods         0.96         0.01
 Female talker, Blackman 2.5 periods        1.03         0.02</pre></div>
+<p>One Blackman window flickers by about 1 dB at both pitches; TANDEM's pair brings that to a few
+hundredths of a decibel (the printout above, measured as in the first table).</p>
 <h3 class="sub" id="h-cheaptrick-step-by-step">CheapTrick, step by step</h3>
 <p>CheapTrick (Morise, 2015), <code>so.pitch_adaptive_envelope</code> in sonore, keeps TANDEM's idea of a
 window steady over time, in its simplest form, and replaces STRAIGHT's smoothing by three short
 steps.</p>
-<p>1. <strong>The window.</strong> A Hann window three periods long: as the table above shows, its power hardly
-   changes with its position in the period, so no second window is needed.
+<p>1. <strong>The window.</strong> A Hann window three periods long: its power flickers by
+   0.15 dB at the male talker's pitch and
+   0.17 dB at the female talker's (the first table), so
+   no second window is needed.
 2. <strong>The smoothing.</strong> A moving average across frequency over <span class="tex">2F_0/3</span>,</p>
 <p>   <span class="tex display">P_s(f) = \frac{3}{2F_0} \int_{-F_0/3}^{F_0/3} P(f + \nu)\, d\nu,</span></p>
 <p>   which fills the dips between harmonics, so that the logarithm can be taken, without yet
@@ -635,9 +654,11 @@ for name, step in steps.items():
 1. Hann, three periods       distance from the true envelope (SD, 200 Hz to 4 kHz): 5.0 dB
 2. smoothed over 2 F0 / 3    distance from the true envelope (SD, 200 Hz to 4 kHz): 2.1 dB
 3. liftered, q1 = −0.09      distance from the true envelope (SD, 200 Hz to 4 kHz): 1.6 dB</pre></div>
-<p>The steps as written here differ from the library's by a fraction of a decibel, because the
+<p>The steps as written here differ from the library's by at most 0.14 dB below 7 kHz, because the
 library takes the moving average as an exact integral rather than on a finer grid. Each step
-brings the curve closer to the true envelope.</p>
+brings the curve closer to the true envelope: the standard deviation of the difference from
+200 Hz to 4 kHz is 5.0 dB for the window's power, 2.1 dB after the moving average and 1.6 dB
+after the lifters.</p>
 
 <article class="still" id="d-ev2">
   <div class="about">
@@ -692,12 +713,13 @@ Male talker, q1 = -0.15                   1.5    1.6   -0.5
 Female talker, q1 = 0                    -7.1   -3.4   -2.8
 Female talker, q1 = -0.09                -5.9   -3.1   -1.8
 Female talker, q1 = -0.15                -5.2   -2.9   -1.1</pre></div>
-<p>At the male talker's pitch <code>q1</code> = 0 leaves the peaks a decibel or so low, the paper's <span class="tex">-0.09</span>
-puts them within about a decibel of the truth, and <span class="tex">-0.15</span> overshoots F1 and F2. At the female
-talker's pitch every peak comes out low, by a few decibels, whatever <code>q1</code> is. The formants'
-bandwidths, 60 to 150 Hz, are narrower than that voice's harmonic spacing, so a true peak can
-fall between two harmonics, where no time window has any power to measure. <code>q1</code> sharpens what
-the harmonics sampled, but no envelope estimator can recover what they did not.</p>
+<p>At the male talker's pitch <code>q1</code> = 0 leaves F1 to F3 0.7 to 1.6 dB low, the paper's <span class="tex">-0.09</span>
+puts them within 0.9 dB of the true peaks, and <span class="tex">-0.15</span> puts F1 and F2 1.5 and 1.6 dB too high.
+That is why <code>so.pitch_adaptive_envelope</code> keeps the paper's value as its default. At the female
+talker's pitch every peak comes out low whatever <code>q1</code> is, by 1.1 to 7.1 dB. The formants'
+bandwidths, 60 to 150 Hz, are narrower than that voice's harmonic spacing of 183 Hz, so a true
+peak can fall between two harmonics, where the spectrum has no power to measure. <code>q1</code> sharpens
+the peaks the harmonics sampled; it cannot raise one that no harmonic sampled.</p>
 
 <article class="still" id="d-ev3">
   <div class="about">
@@ -800,9 +822,12 @@ for ax, label in zip(fig.subplots(1, 2), talkers, strict=True):
     ax.legend(loc=&quot;upper right&quot;, fontsize=7)
     ax.grid(ls=&quot;:&quot;)</code></pre></details>
 </article>
-<p>For both talkers CheapTrick's envelope follows the harmonic peaks more evenly than the lifter's
-does, and the lifter's falls farther behind for the higher voice. CheapTrick's is the envelope
-the rest of this page uses.</p>
+<p>The harmonic peaks rise above the lifter's envelope by a median of 7.4 dB for the male talker
+and 15.6 dB for the female talker. How evenly an envelope follows the peaks is the spread of
+those heights across harmonics: 3.7 dB for the lifter and 1.8 dB for CheapTrick (male talker),
+5.1 dB and 1.5 dB (female talker). So CheapTrick's envelope follows the peaks two to three and a half
+times more evenly, and the lifter falls farther behind for the higher voice. The rest of this
+page uses CheapTrick's envelope.</p>
 </section>
 <section aria-labelledby="h-a-source-that-is-partly-noise">
 <h2 id="h-a-source-that-is-partly-noise">A source that is partly noise</h2>
@@ -998,15 +1023,18 @@ ax.set(xlabel=&quot;Frequency (Hz)&quot;, ylabel=&quot;Share of noise (dB)&quot;
 ax.set_title(&quot;The harmonic residual reads the vowel&#x27;s aperiodicity (mean over time windows)&quot;)
 ax.legend(loc=&quot;lower right&quot;, fontsize=8)</code></pre></details>
 </article>
-<p>At both pitches the measure follows the truth to within a few decibels above 300 Hz (the
-printout gives the range). At the female talker's pitch the cells, two harmonics wide, are
-wider in hertz, so the curve is coarser: it reads too much noise around 1.2 kHz, where at the
-male talker's pitch it reads too little.</p>
-<p>The measure is the definition, which makes it easy to explain and to check. It has one
-weakness: it needs the pitch to about a tenth of a percent. A harmonic whose frequency is
+<p>From 300 Hz to 7 kHz the measure minus the truth stays between −3.1 and +1.0 dB at the male
+talker's pitch and between −2.0 and +3.4 dB at the female talker's (the printout above). At the
+female talker's pitch the cells, two harmonics wide, are wider in hertz, so the curve is
+coarser: it reads too much noise around 1.2 kHz, where at the male talker's pitch it reads too
+little.</p>
+<p>The harmonic residual computes the definition of <span class="tex">A(f)</span> directly, so it can be checked against a
+vowel whose noise is known, as here. It has one weakness: it needs the pitch to about a tenth of
+a percent (its docstring gives the reason). A harmonic whose frequency is
 slightly wrong drifts out of phase with the fit over the window, and what the fit misses reads
 as noise, more so the higher the harmonic. For the same reason it reads cycle-to-cycle
-irregularity (jitter and shimmer) as noise.</p>
+irregularity of the period and the amplitude (<a href="whatisavoice.html#h-cycle-to-cycle-irregularity">jitter and
+shimmer</a>) as noise.</p>
 <h3 class="sub" id="h-what-d4c-reports">What D4C reports</h3>
 <p>WORLD's own measure is D4C (Morise, 2016); <code>so.band_aperiodicity</code> is written from its paper. It
 works from a "group delay" of the time window, smoothed over the harmonics, whose spectrum is
@@ -1042,10 +1070,10 @@ ax.set(xlabel=&quot;Frequency (Hz)&quot;, ylabel=&quot;Share of noise (dB)&quot;
 ax.set_title(&quot;D4C at 16 kHz: one measured value at 3 kHz, joined to −60 dB at 0 Hz&quot;)
 ax.legend(loc=&quot;lower right&quot;, fontsize=8, ncol=2)</code></pre></details>
 </article>
-<p>So the two answer different questions. The harmonic residual reports the share of noise. D4C
-reports a value tuned so that WORLD's synthesis sounds natural, and below 3 kHz it is far from
-the share of noise on this vowel, at both pitches, and its curve hardly changes with the pitch.
-In exchange, D4C hardly cares whether the pitch is exact.
+<p>The harmonic residual reports the share of noise. D4C reports a value tuned so that WORLD's
+synthesis sounds natural: below 2 kHz it reads 26 to 31 dB less noise than the vowel has, at
+both pitches (the table below), and its curve hardly changes with the pitch. In exchange, D4C
+does not depend on the pitch being exact.
 Averaged over bands and time windows, at each talker's pitch, with the exact pitch track and
 with one 1% too high:</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">band_edges = [0, 1000, 2000, 4000, 7000]
@@ -1082,9 +1110,10 @@ female talker&#x27;s pitch, 183 Hz
   harmonic residual, F0 1% high         -10.7       -7.3       -3.9       -1.7
   D4C, exact F0                         -43.4      -36.8       -5.1       -1.3
   D4C, F0 1% high                       -43.4      -36.8       -5.1       -1.3</pre></div>
-<p>With the wrong pitch, the harmonic residual's upper bands move toward 0 dB (all noise), as the
-high harmonics drift out of phase with the fit; D4C's numbers do not change. At the female
-talker's pitch the same error matters less. Over a window four periods long, a harmonic drifts
+<p>With the pitch 1% high, the harmonic residual's band from 4 to 7 kHz moves from −3.3 to −0.3 dB
+at the male talker's pitch (0 dB is all noise), as the high harmonics drift out of phase with the
+fit; D4C's numbers do not change in any band. At the female talker's pitch the same band moves
+less, from −2.9 to −1.7 dB. Over a window four periods long, a harmonic drifts
 out of phase in proportion to its number, and at a higher pitch a given frequency belongs to a
 lower harmonic.</p>
 <h3 class="sub" id="h-a-sentence">A sentence</h3>
@@ -1107,9 +1136,11 @@ Male talker, D4C                                  -53.3      -30.5       -2.8   
 Male talker, harmonic residual                    -17.6       -5.1       -1.9       -1.2
 Female talker, D4C                                -53.1      -29.0       -2.8        0.0
 Female talker, harmonic residual                  -24.6       -7.3       -2.1       -1.1</pre></div>
-<p>For both talkers, in voiced time windows the harmonic residual is lowest below 1 kHz, where the
-harmonics are strong, and within a few decibels of 0 dB (all noise) above 2 kHz. D4C has the same
-shape in every voiced time window, a single bend at 3 kHz, and reads far less noise below it.</p>
+<p>For both talkers, in voiced time windows the harmonic residual is lowest below 1 kHz (−17.6 dB
+for the male talker, −24.6 dB for the female talker), where the harmonics are strong, and within
+2.1 dB of 0 dB (all noise) above 2 kHz. D4C has the same shape in every voiced time window, a
+single bend at 3 kHz, and reads about 30 dB less noise below 1 kHz (−53 dB for both). With no
+truth for a recording, these numbers say how far apart the two measures are, not which is right.</p>
 
 <article class="still" id="d-ap8">
   <div class="about">
@@ -1248,7 +1279,9 @@ fig, playhead = show_pair(sounds, titled(&quot;equal harmonics, Schroeder phase&
   <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd) for label, snd in buzzes[&quot;random&quot;].items()}
 fig, playhead = show_pair(sounds, titled(&quot;equal harmonics, random phase&quot;), contours=tracks)</code></pre></details>
 </article>
-<p><code>so.source_filter_synthesize</code> uses cosine phase, so each period it makes is a pulse, peakier
+<p>The crest factor (peak over RMS) is 17.0 in cosine phase for the male talker and 12.4 for the
+female talker, 2.4 in Schroeder phase and 3.9 in random phase for both.
+<code>so.source_filter_synthesize</code> uses cosine phase, so each period it makes is a pulse, peakier
 than a voice's. Which choice sounds closest to a recorded voice is a question for listening;
 the phase a voice really has is set by the shape of its glottal pulse and its vocal tract,
 which none of the views here keeps.</p>
@@ -1400,9 +1433,11 @@ fig, playhead = show_pair(sounds, titled(&quot;with A = 1&quot;), fmax=8000)</co
 came out too loud against its voiced stretches. The cell rebuilds each sentence from the same
 track four ways: that simple rebuild, CheapTrick's envelope with no aperiodicity, and CheapTrick's
 envelope with each aperiodicity. It prints, for each, the unvoiced stretches' level relative to
-the voiced ones, against the recording's, and the distance from the recording: the level-free
-RMS difference in dB between their 40-band log mel spectrograms, the median over the voiced
-time windows and over the unvoiced ones.</p>
+the voiced ones, against the recording's, and the distance from the recording: the RMS
+difference in dB between their 40-band log mel spectrograms (the power in 40 bands spaced
+evenly on the mel scale, in dB, as in <a href="sourcefilter.html#h-mfccs-a-cepstrum-on-the-mel-scale">MFCCs: a cepstrum on the mel
+scale</a>), with the overall level removed,
+the median over the voiced time windows and over the unvoiced ones.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">def liftered_envelope(snd, track):
     &quot;&quot;&quot;The cepstrum of 40 ms Hann time windows every 5 ms, liftered below half the pitch period
     of each window (the track&#x27;s voiced F0, interpolated on a log scale across unvoiced gaps).&quot;&quot;&quot;
@@ -1466,15 +1501,17 @@ Female talker, the recording                                 -17.0 dB
   CheapTrick, no aperiodicity                                -18.9 dB           1.79 dB           4.20 dB
   CheapTrick and D4C                                         -18.9 dB           1.82 dB           4.20 dB
   CheapTrick and harmonic residual                           -18.8 dB           1.97 dB           4.20 dB</pre></div>
-<p>CheapTrick's envelope is what fixes the balance: with it the unvoiced stretches sit within a
-couple of decibels of the recording's level relative to the voiced ones, where the simple rebuild
-had them 5 and 9 dB too loud, and the voiced distance falls from
+<p>CheapTrick's envelope is what fixes the balance: with it the unvoiced stretches sit 0.5 dB
+(male talker) and 1.9 dB (female talker) from the recording's level relative to the voiced ones,
+where the simple rebuild had them 4.6 and 9.0 dB too loud, and the voiced distance falls from
 3.7 to
 2.6 dB for the male
 talker and from 5.4 to
 1.8 dB for the female
-one. An aperiodicity then helps the male talker's voiced stretches a little more and the female
-talker's not at all. In the unvoiced stretches the simple rebuild is the closer: there CheapTrick
+one. An aperiodicity then brings the male talker's voiced distance down by another 0.85 dB with
+D4C and 0.70 dB with the harmonic residual, and the female talker's not at all (it rises by 0.03
+and 0.18 dB). In the unvoiced stretches the simple rebuild is the closer, by 0.6 and 0.9 dB:
+there CheapTrick
 analyzes the noise as if <span class="tex">F_0</span> were 500 Hz, with a short window and wide smoothing, which
 probably smooths away detail the 40 ms liftered spectrum keeps (an inference, not measured
 here). These are distances between spectrograms,
@@ -1535,7 +1572,9 @@ filtered noise, close to the recipe above, with a network choosing the amplitude
 What settles the ambiguity of splitting a sound into a source and a filter (<a href="sourcefilter.html">The source-filter
 model</a>) is, for them, a prior learned from many hours of speech, where the
 methods on this page have a few fixed constants (<code>q1</code>, the window of three periods, D4C's
-tuning). The methods on this page show the parts that the learned ones hide.</p>
+tuning). On this page the envelope, the aperiodicity and the phase are each an array that can be
+measured against a known vowel and changed on its own; in a learned vocoder they are not
+separate arrays.</p>
 </section>
 <section aria-labelledby="h-what-this-page-leaves-out">
 <h2 id="h-what-this-page-leaves-out">What this page leaves out</h2>
@@ -1543,7 +1582,7 @@ tuning). The methods on this page show the parts that the learned ones hide.</p>
 </section>
 <section aria-labelledby="h-references">
 <h2 id="h-references">References</h2>
-<ul><li>Engel, Hantrakul, Gu &amp; Roberts (2020). DDSP: differentiable digital signal processing. <em>Proc. ICLR 2020</em>. <a href="https://arxiv.org/abs/2001.04643" target="_blank" rel="noopener">arXiv:2001.04643</a>.</li><li>Kawahara, Masuda-Katsuse &amp; de Cheveigné (1999). Restructuring speech representations using a pitch-adaptive time-frequency smoothing and an instantaneous-frequency-based F0 extraction. <em>Speech Communication</em> 27(3–4), 187–207. <a href="https://doi.org/10.1016/S0167-6393(98)00085-5" target="_blank" rel="noopener">doi:10.1016/S0167-6393(98)00085-5</a>. STRAIGHT.</li><li>Kawahara et al. (2011). Technical foundations of TANDEM-STRAIGHT, a speech analysis, modification and synthesis framework. <em>Sādhanā</em> 36(5), 713–727. <a href="https://doi.org/10.1007/s12046-011-0043-3" target="_blank" rel="noopener">doi:10.1007/s12046-011-0043-3</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectra.py#L230" target="_blank" rel="noopener"><code>spectra.tandem_power</code></a></li><li>Klatt (1980). Software for a cascade/parallel formant synthesizer. <em>J. Acoust. Soc. Am.</em> 67(3), 971–995. <a href="https://doi.org/10.1121/1.383940" target="_blank" rel="noopener">doi:10.1121/1.383940</a>. The glottal source.</li><li>Kominek &amp; Black (2004). The CMU Arctic speech databases. <em>Proc. 5th ISCA Speech Synthesis Workshop</em>, 223–224. <a href="https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html" target="_blank" rel="noopener">ISCA Archive</a>. The sentence, by speakers bdl and slt.</li><li>Kong, Kim &amp; Bae (2020). HiFi-GAN: generative adversarial networks for efficient and high fidelity speech synthesis. <em>Advances in Neural Information Processing Systems</em> 33. <a href="https://arxiv.org/abs/2010.05646" target="_blank" rel="noopener">arXiv:2010.05646</a>.</li><li>Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis. <em>Speech Communication</em> 67, 1–7. <a href="https://doi.org/10.1016/j.specom.2014.09.003" target="_blank" rel="noopener">doi:10.1016/j.specom.2014.09.003</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L342" target="_blank" rel="noopener"><code>spectral_envelope.pitch_adaptive_envelope</code></a></li><li>Morise (2016). D4C, a band-aperiodicity estimator for high-quality speech synthesis. <em>Speech Communication</em> 84, 57–65. <a href="https://doi.org/10.1016/j.specom.2016.09.001" target="_blank" rel="noopener">doi:10.1016/j.specom.2016.09.001</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/aperiodicity.py#L143" target="_blank" rel="noopener"><code>aperiodicity.band_aperiodicity</code></a></li><li>Morise (2017). Harvest: a high-performance fundamental frequency estimator from speech signals. <em>Proc. Interspeech 2017</em>, 2321–2325. <a href="https://doi.org/10.21437/Interspeech.2017-68" target="_blank" rel="noopener">doi:10.21437/Interspeech.2017-68</a>. The stored F0 tracks.</li><li>Morise, Yokomori &amp; Ozawa (2016). WORLD: a vocoder-based high-quality speech synthesis system for real-time applications. <em>IEICE Trans. Inf. &amp; Syst.</em> E99-D(7), 1877–1884. <a href="https://doi.org/10.1587/transinf.2015EDP7457" target="_blank" rel="noopener">doi:10.1587/transinf.2015EDP7457</a>.</li><li>Peterson &amp; Barney (1952). Control methods used in a study of the vowels. <em>J. Acoust. Soc. Am.</em> 24(2), 175–184. <a href="https://pubs.aip.org/asa/jasa/article/24/2/175/722376/Control-Methods-Used-in-a-Study-of-the-Vowels" target="_blank" rel="noopener">ASA</a>. The formants of "hod".</li><li>Schroeder (1970). Synthesis of low-peak-factor signals and binary sequences with low autocorrelation. <em>IEEE Trans. Inf. Theory</em> 16(1), 85–89. <a href="https://doi.org/10.1109/TIT.1970.1054411" target="_blank" rel="noopener">doi:10.1109/TIT.1970.1054411</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L374" target="_blank" rel="noopener"><code>waveforms.schroeder_complex</code></a></li><li>Valin &amp; Skoglund (2019). LPCNet: improving neural speech synthesis through linear prediction. <em>Proc. ICASSP 2019</em>, 5891–5895. <a href="https://arxiv.org/abs/1810.11846" target="_blank" rel="noopener">arXiv:1810.11846</a>.</li><li>van den Oord et al. (2016). WaveNet: a generative model for raw audio. <a href="https://arxiv.org/abs/1609.03499" target="_blank" rel="noopener">arXiv:1609.03499</a>.</li><li>Wang, Takaki &amp; Yamagishi (2020). Neural source-filter waveform models for statistical parametric speech synthesis. <em>IEEE/ACM Trans. Audio, Speech, Lang. Process.</em> 28, 402–415. <a href="https://arxiv.org/abs/1904.12088" target="_blank" rel="noopener">arXiv:1904.12088</a>.</li></ul>
+<ul><li>Engel, Hantrakul, Gu &amp; Roberts (2020). DDSP: differentiable digital signal processing. <em>Proc. ICLR 2020</em>. <a href="https://arxiv.org/abs/2001.04643" target="_blank" rel="noopener">arXiv:2001.04643</a>.</li><li>Kawahara, Masuda-Katsuse &amp; de Cheveigné (1999). Restructuring speech representations using a pitch-adaptive time-frequency smoothing and an instantaneous-frequency-based F0 extraction. <em>Speech Communication</em> 27(3–4), 187–207. <a href="https://doi.org/10.1016/S0167-6393(98)00085-5" target="_blank" rel="noopener">doi:10.1016/S0167-6393(98)00085-5</a>. STRAIGHT.</li><li>Kawahara et al. (2011). Technical foundations of TANDEM-STRAIGHT, a speech analysis, modification and synthesis framework. <em>Sādhanā</em> 36(5), 713–727. <a href="https://doi.org/10.1007/s12046-011-0043-3" target="_blank" rel="noopener">doi:10.1007/s12046-011-0043-3</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectra.py#L234" target="_blank" rel="noopener"><code>spectra.tandem_power</code></a></li><li>Klatt (1980). Software for a cascade/parallel formant synthesizer. <em>J. Acoust. Soc. Am.</em> 67(3), 971–995. <a href="https://doi.org/10.1121/1.383940" target="_blank" rel="noopener">doi:10.1121/1.383940</a>. The glottal source.</li><li>Kominek &amp; Black (2004). The CMU Arctic speech databases. <em>Proc. 5th ISCA Speech Synthesis Workshop</em>, 223–224. <a href="https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html" target="_blank" rel="noopener">ISCA Archive</a>. The sentence, by speakers bdl and slt.</li><li>Kong, Kim &amp; Bae (2020). HiFi-GAN: generative adversarial networks for efficient and high fidelity speech synthesis. <em>Advances in Neural Information Processing Systems</em> 33. <a href="https://arxiv.org/abs/2010.05646" target="_blank" rel="noopener">arXiv:2010.05646</a>.</li><li>Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis. <em>Speech Communication</em> 67, 1–7. <a href="https://doi.org/10.1016/j.specom.2014.09.003" target="_blank" rel="noopener">doi:10.1016/j.specom.2014.09.003</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L342" target="_blank" rel="noopener"><code>spectral_envelope.pitch_adaptive_envelope</code></a></li><li>Morise (2016). D4C, a band-aperiodicity estimator for high-quality speech synthesis. <em>Speech Communication</em> 84, 57–65. <a href="https://doi.org/10.1016/j.specom.2016.09.001" target="_blank" rel="noopener">doi:10.1016/j.specom.2016.09.001</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/aperiodicity.py#L143" target="_blank" rel="noopener"><code>aperiodicity.band_aperiodicity</code></a></li><li>Morise (2017). Harvest: a high-performance fundamental frequency estimator from speech signals. <em>Proc. Interspeech 2017</em>, 2321–2325. <a href="https://doi.org/10.21437/Interspeech.2017-68" target="_blank" rel="noopener">doi:10.21437/Interspeech.2017-68</a>. The stored F0 tracks.</li><li>Morise, Yokomori &amp; Ozawa (2016). WORLD: a vocoder-based high-quality speech synthesis system for real-time applications. <em>IEICE Trans. Inf. &amp; Syst.</em> E99-D(7), 1877–1884. <a href="https://doi.org/10.1587/transinf.2015EDP7457" target="_blank" rel="noopener">doi:10.1587/transinf.2015EDP7457</a>.</li><li>Peterson &amp; Barney (1952). Control methods used in a study of the vowels. <em>J. Acoust. Soc. Am.</em> 24(2), 175–184. <a href="https://pubs.aip.org/asa/jasa/article/24/2/175/722376/Control-Methods-Used-in-a-Study-of-the-Vowels" target="_blank" rel="noopener">ASA</a>. The formants of "hod".</li><li>Schroeder (1970). Synthesis of low-peak-factor signals and binary sequences with low autocorrelation. <em>IEEE Trans. Inf. Theory</em> 16(1), 85–89. <a href="https://doi.org/10.1109/TIT.1970.1054411" target="_blank" rel="noopener">doi:10.1109/TIT.1970.1054411</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L374" target="_blank" rel="noopener"><code>waveforms.schroeder_complex</code></a></li><li>Valin &amp; Skoglund (2019). LPCNet: improving neural speech synthesis through linear prediction. <em>Proc. ICASSP 2019</em>, 5891–5895. <a href="https://arxiv.org/abs/1810.11846" target="_blank" rel="noopener">arXiv:1810.11846</a>.</li><li>van den Oord et al. (2016). WaveNet: a generative model for raw audio. <a href="https://arxiv.org/abs/1609.03499" target="_blank" rel="noopener">arXiv:1609.03499</a>.</li><li>Wang, Takaki &amp; Yamagishi (2020). Neural source-filter waveform models for statistical parametric speech synthesis. <em>IEEE/ACM Trans. Audio, Speech, Lang. Process.</em> 28, 402–415. <a href="https://arxiv.org/abs/1904.12088" target="_blank" rel="noopener">arXiv:1904.12088</a>.</li></ul>
 </section>
 <footer>This page is the script <code>docs/gallery/voice/richer.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/voice/richer.py</code>, or a cell at a time.<div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
 </main>

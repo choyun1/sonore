@@ -4,14 +4,51 @@ Status: accepted by Cho, 2026-10-18 (all of D1 to D8), built as one change for
 0.8.0. Cho asked what the relationship is between
 `Envelope`, `Envelopes` and `SpectralEnvelope`, whether there should be a
 `SpectralEnvelopes`, and whether an envelope isn't spectral anyway, and
-suggested unifying the concepts. He accepted three points, written up here
+suggested unifying the concepts. Cho accepted three points, written up here
 before any code: one `SpectralEnvelope` class that absorbs `GridEnvelope`
 and that every estimator returns; `Envelope` and `Envelopes` kept, with the
 two meanings of "envelope" named in the docs; and `SpectralEnvelope.to_world`
-dropped. He also asked whether all of these are just time-frequency
+dropped. Cho also asked whether all of these are just time-frequency
 representations under one `TFRepresentation` base that `STFT` and the rest
 inherit from. This note works out the details and lists what is left to
 decide.
+
+This is the note rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/views/spectral-envelope-classes.md).
+
+## In short
+
+**The problem.** sonore had `Envelope`, `Envelopes`, `SpectralEnvelope`
+and `GridEnvelope`, and each spectral envelope estimator returned a
+different one of the last two, so a reader could not tell how they were
+related or why there was no `SpectralEnvelopes`.
+
+**What was decided.** One `SpectralEnvelope` class that every estimator
+returns, with its settings in a dict (D1) and `n_fft` only where the grid
+is an FFT grid (D2). `Aperiodicity` stays its own class on a shared
+private base (D3), `to_world` goes from both (D4), `Aperiodicity.bands`
+reads an envelope on its own grid (D5), and one `discards` text (D6). No
+`TFRepresentation` base class, but a public Protocol for "values on a
+time-frequency grid" (D7). `Envelope` and `Envelopes` become one
+`TemporalEnvelope` with an optional filterbank (D8).
+
+**What came of it (2026-12-12).** Built on 2026-10-18 for 0.8.0, as one change. The
+Protocol is `TimeFrequencyGrid`, and the module `envelopes.py` became
+`temporal_envelope.py`.
+
+## Terms
+
+- **Temporal envelope**: smoothed along time within one band (the Hilbert
+  envelope of a filterbank band); it drops the fine structure.
+- **Spectral envelope**: smoothed across frequency within one time window;
+  it drops the harmonics, that is the source.
+- **Grid**: the times `t` and frequencies `f` at which a view holds
+  values; an **FFT grid** has `f = arange(len(f)) fs / n_fft`.
+- **Protocol**: a Python `typing.Protocol`, a named list of attributes
+  that any class can satisfy without inheriting from it.
+- **`discards`**: the sentence each view carries saying what it dropped.
 
 ## Two meanings of "envelope"
 
@@ -163,14 +200,14 @@ None for other methods). Recommend the dict, with `method` as its own
 attribute: it covers every estimator without growing the class. Outside
 the class, `.q1` is read in one place, `tools/check_voice_change_claims.py`
 line 58, which builds a `SpectralEnvelope` by hand and would pass the
-settings through instead.
+settings through instead. *What came of it (2026-12-12):* the dict, as `settings`.
 
 D2. `n_fft` on an arbitrary grid. Recommend `n_fft` as a property that gives
 `2 (len(f) - 1)` when `fs` is set and `f` equals the FFT grid
 `arange(len(f)) fs / n_fft` (to floating-point tolerance), and None
 otherwise. The FFT-size test keeps working, and nobody gets a wrong `n_fft`
 for an MFCC or LPC envelope read on its own frequencies. The alternative is
-to drop `n_fft` from the envelope.
+to drop `n_fft` from the envelope. *What came of it (2026-12-12):* the property.
 
 D3. What `Aperiodicity` shares. `Aperiodicity` stays its own class, on the
 FFT grid with `fs`, `n_fft` and `method`. Recommend a small private base
@@ -178,31 +215,34 @@ holding `data`, `t`, `f` and the grid reading (`__call__` on any `f`),
 which both classes use; `_FrequencyView` and its bin-position reading go.
 `warp_frequency`'s grid test then checks that base. The alternative,
 folding `_FrequencyView` into `Aperiodicity` alone, duplicates the reading
-code.
+code. *What came of it (2026-12-12):* the private base `_GridView`.
 
 D4. `to_world` on `Aperiodicity`. It is defined on the shared base, so
 `Aperiodicity` has it too, and the tool calls it. Recommend dropping it
 there as well and writing `np.ascontiguousarray(x.data[0].T)` in the test
-and the tool; keeping it on one class only would be inconsistent.
+and the tool; keeping it on one class only would be inconsistent. *What
+came of it (2026-12-12):* dropped from both.
 
 D5. `Aperiodicity.bands(envelope=)` weights by `envelope.data` and assumes
 the envelope is on the aperiodicity's grid. Once any estimator's envelope
 can be passed, recommend reading it at the aperiodicity's `t` and `f` when
 the grids differ, as `source_filter_synthesize` already does, rather than
-silently misaligning.
+silently misaligning. *What came of it (2026-12-12):* built.
 
 D6. The `discards` text. `GridEnvelope` and `SpectralEnvelope` say the
 same thing; recommend keeping that one text. An MFCC envelope also drops
 detail finer than the mel bands and an LPC one models only peaks, which
 the estimators' own docstrings already say, so the class need not.
+*What came of it (2026-12-12):* one text.
 
 D7. A `TFRepresentation` base class. Recommend none, for the reasons
 above. Instead, name a public Protocol for "power or ratio held on a grid"
 (`t`, `f`, `data`, and `__call__(t, f)`) as part of this change, and type
 the five parameters above with it, or with it or `EnvelopeFunction` where a
 plain function is also accepted. The Protocol's name is Cho's choice;
-`TimeFrequencyGrid` is one option, and is the name built, pending his word. A method like `amplitude` stays outside
+`TimeFrequencyGrid` is one option, and is the name built, pending Cho's word. A method like `amplitude` stays outside
 it, since only `harmonic_complex` reads it and falls back to calling.
+*What came of it (2026-12-12):* `TimeFrequencyGrid`, in `views/view.py`.
 
 D8. One `TemporalEnvelope`. Today `Envelope` (one band, acts on a sound:
 `env * snd`, `env.to_sound(carrier)`) and `Envelopes` (one envelope per band
@@ -217,7 +257,7 @@ dispatch is one `match` on whether a filterbank is held, negligible next to
 the filtering. `Envelopes * Sound` is not defined today, so this adds a
 meaning and breaks no call. Cho (2026-10-18) declined renaming `Envelopes` to
 `Cochleagram`: a cochleagram is only the cochlea-like case, and sonore takes
-the envelopes of any filterbank.
+the envelopes of any filterbank. *What came of it (2026-12-12):* `so.TemporalEnvelope`.
 
 ## Work, once agreed
 

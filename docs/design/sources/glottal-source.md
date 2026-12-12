@@ -14,6 +14,49 @@ Status: D1–D7 accepted by Cho 2026-10-02, all as recommended. Built as
 the "Voice quality" section of the Formant synthesis gallery page
 (`docs/gallery/voice/formants.py`).
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/sources/glottal-source.md).
+
+## In short
+
+**The problem.** `so.klatt_synthesize` had one voiced source, Klatt's
+(1980) impulse train through a fixed low-pass, so its spectrum fell by
+the same 6 dB per octave at the lips for every voice. Pressed, modal and
+breathy voices differ mostly in the source, and there was nothing to
+turn.
+
+**What was decided.** The Liljencrants–Fant (LF) pulse, made from its
+harmonics so it does not alias (D1), with Fant's single parameter Rd as
+the control and `ra`, `rg`, `rk` for experts (D2). In
+`klatt_synthesize`, KLSYN88's switch `SS` (3 = LF) and a parameter `RD`
+that can change over time (D3, D4). Three public functions (D5), default
+Rd 0.7 (D6), and the pulse's own phases (D7).
+
+**What came of it (2026-12-12).** Built as decided, with every earlier output of
+`harmonic_complex` and `klatt_synthesize` bit for bit unchanged. An LF
+vowel at the default Rd is 11.8 dB lower at 3 kHz than the old source
+(C6). The Formant synthesis page has a "Voice quality" section.
+
+## Terms
+
+- **Glottal flow**: the volume velocity of air through the vocal folds
+  over one period; **pulse**: its derivative, which excites the vocal
+  tract. The LF model writes the pulse in pieces from five times in the
+  period (opening, peak flow tp, main excitation te, return ta, closure).
+- **Rd**: Fant's (1995) single control of voice quality; its main range
+  runs from 0.3, tight (adducted) phonation, to 2.7, breathy; it fixes the shape parameters `ra`,
+  `rg` and `rk` by regression formulas.
+- **Ee**: the size of the negative peak of the pulse at te; here
+  normalized so E(te) = −1.
+- **H1–H2**: the level of the first harmonic minus the second, in dB, a
+  common measure of how breathy a voice is.
+- **KLGLOTT88** and **KLSYN88**: the polynomial pulse and the synthesizer
+  of Klatt & Klatt (1990); `SS` is KLSYN88's name for the choice of
+  source.
+- **Crest factor**: peak over RMS, here in dB (C9).
+
 ## Why
 
 `sources/klatt.md` left the glottal pulse shape for later (its D4). The voiced
@@ -375,10 +418,12 @@ default source (C6), and the `SS` errors.
   it, and KLSYN88 itself offers LF), LF and KLGLOTT88, or KLGLOTT88 only?
   KLGLOTT88 is simpler (a polynomial) and was KLSYN88's main source, but it
   needs its tilt filter to stop sounding bright, and KLSYN88's tilt
-  resonator mapping was not found in the parts read.
+  resonator mapping was not found in the parts read. *What came of it (2026-12-12):*
+  LF only; `SS = 2` raises an error naming KLGLOTT88.
 - **D2.** Controls: Rd as the one public knob, with `ra`, `rg`, `rk` as an
   expert alternative in `lf_harmonics` only (recommended), or all four
-  everywhere, including `klatt_synthesize`?
+  everywhere, including `klatt_synthesize`? *What came of it (2026-12-12):* as
+  recommended, with `ra`, `rg` and `rk` keyword-only and given together.
 - **D3.** In `klatt_synthesize`: KLSYN88's switch `SS` (1 = Klatt 1980,
   default; 3 = LF) plus a table parameter `RD` (recommended: it keeps
   Klatt's names as `sources/klatt.md` D5 chose, and every existing call
@@ -386,23 +431,28 @@ default source (C6), and the `SS` errors.
   `RD` alone with 0 meaning Klatt's source (this document's first
   proposal, before Klatt & Klatt was read), or a keyword
   `glottal="klatt"|"lf"`? KLSYN88's own LF takes OQ, SQ and TL rather than
-  Rd; Rd is recommended because it is one control (D2).
+  Rd; Rd is recommended because it is one control (D2). *What came of
+  it (2026-12-12):* `SS` and `RD`, as recommended.
 - **D4.** Time-varying Rd: (a) let `harmonic_complex`'s amplitude function
   return complex gains (level and phase) and take the harmonic number as a
   third argument when it accepts one (recommended: small, and the real-gain
   path is untouched); (b) a fixed Rd per call for now; (c) a separate
   summing loop inside `glottal_source` that does not go through
-  `harmonic_complex`.
+  `harmonic_complex`. *What came of it (2026-12-12):* (a), with existing outputs
+  hashed against main and unchanged.
 - **D5.** Public names `lf_harmonics`, `lf_pulse`, `glottal_source`
   (recommended), or fewer: only `glottal_source` public and the rest
-  private?
+  private? *What came of it (2026-12-12):* all three public, now in
+  `sources/waveforms.py`.
 - **D6.** Default Rd: 0.7, close to Fant's typical male values
   (recommended, as `klatt_synthesize`'s defaults are an adult male), or
   1.0, the middle of the range in round numbers? (The Rd formulas
-  themselves are now checked against Fant (1995), see C2.)
+  themselves are now checked against Fant (1995), see C2.) *What came of
+  it (2026-12-12):* 0.7.
 - **D7.** Phases: the LF pulse's own (recommended: it is the model, and
   `lf_pulse` then matches what is heard), or cosine phase like the current
-  source? C9 says the difference is about 1 dB of crest factor.
+  source? C9 says the difference is about 1 dB of crest factor. *What
+  came of it (2026-12-12):* the LF pulse's own phases.
 
 ## Listening examples
 

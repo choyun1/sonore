@@ -42,6 +42,49 @@ now `test_spectral_envelope.py` and `test_aperiodicity.py`,
 `tools/make_world_fixtures.py` is `tools/make_pyworld_fixtures.py`. The rest
 of this document is the record of the earlier design, with its old names.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/views/world.md).
+
+## In short
+
+**The problem.** sonore could track F0 and synthesize from formants, but
+could not take a recording apart into an F0 track, a smooth spectral
+envelope and an aperiodicity, change them, and put it back together, as
+the WORLD vocoder (Morise, Yokomori & Ozawa, 2016) does.
+
+**What was decided (2026-10-02).** Reproduce WORLD without depending on
+pyworld: port CheapTrick, D4C and WORLD's synthesis exactly, with WORLD's
+names and numbers by default (D1–D6, D8), take the F0 track as a required
+argument (D7), add the harmonic residual as sonore's own measure of
+aperiodicity (D3), and explain aperiodicity on a gallery page (D9).
+
+**What came of it (2026-12-12).** The ports were built and matched pyworld to within
+2e-15 of the peak, then renamed and finally replaced on 2026-10-18 (Cho):
+the envelope and aperiodicity were rewritten from the papers as
+`so.pitch_adaptive_envelope` and `so.band_aperiodicity`, measured against
+pyworld as a distance (median 0.007 to 0.026 dB for the envelope), and
+the synthesis port was removed in favor of sonore's own
+`so.source_filter_synthesize`. Aperiodicity is explained on A richer
+source-filter model.
+
+## Terms
+
+- **F0 track**: F0 in Hz every 5 ms, 0 where unvoiced (`views/f0.md`).
+- **Spectral envelope**: power per frequency in each time window,
+  smoothed so the harmonics are gone; **CheapTrick** (Morise, 2015) is
+  WORLD's estimator, with a parameter q1 (written q̃₁ below) that sharpens
+  the peaks.
+- **Aperiodicity**: the share of the power at each frequency that is
+  noise rather than harmonics, from 0 to 1. **D4C** (Morise, 2016) is
+  WORLD's estimator; the **harmonic residual** fits harmonics at the given
+  F0 and measures what is left.
+- **pyworld**: the Python wrapper of WORLD's C++ code, used here only to
+  make reference outputs, never as a dependency.
+- **Port**: a reimplementation that reproduces another program's output
+  sample for sample.
+
 ## Why
 
 With the Klatt synthesizer, sonore can build speech from numbers set by
@@ -594,6 +637,27 @@ is a requirement (above). As a new gallery page, "Source, filter and
 aperiodicity" (recommended), with the vocoder's other demos (pitch
 change, formant shift, breathiness), or as a section of the Formant
 synthesis page, which already has the breathy vowel (C9) but no analysis.
+
+### What came of the decisions (as of 2026-12-12)
+
+- **D1.** CheapTrick was ported with q̃₁ = −0.15 by default; since the
+  2026-10-18 rewrite from the paper, `so.pitch_adaptive_envelope`
+  defaults to the paper's −0.09.
+- **D2.** Its own windowing at the track's times, not the frame's
+  coefficients; the rewrite windows each time of the F0 track directly too.
+- **D3.** D4C, now `so.band_aperiodicity`, and `so.harmonic_aperiodicity`.
+- **D4.** WORLD's arrays, in `SpectralEnvelope` and `Aperiodicity` (the
+  one-class change of `views/spectral-envelope-classes.md`).
+- **D5.** The exact port was built and matched pyworld, then removed on
+  2026-10-18; `so.source_filter_synthesize` is now harmonics plus shaped
+  noise, close to the option this decision deferred.
+- **D6.** WORLD's names, replaced on 2026-10-18 by the names above.
+- **D7.** The F0 track stays a required argument.
+- **D8.** Went with the synthesis port; `so.source_filter_synthesize` takes
+  an `rng` like the rest of sonore.
+- **D9.** A gallery page on aperiodicity was built; when the voice pages
+  were rearranged (`layout/voices-gallery.md`) it became the section "A
+  source that is partly noise" of A richer source-filter model.
 
 ## Amendment, 2026-10-18 (audit sitting 13)
 
