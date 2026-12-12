@@ -1,6 +1,6 @@
 # Back to sound from a sharpened picture: synchrosqueezing and partials
 
-Status: **proposed 2026-12-12; decisions D1 to D12 open for Cho.** This
+Status: **accepted by Cho 2026-12-12: D1 to D12 as recommended.** Not built yet. This
 note covers the roadmap item "routes back to sound from a sharpened
 time-frequency picture: a synchrosqueezed STFT (the coefficients moved in
 frequency only, so it stays exactly invertible) and partials tracked on the
@@ -81,7 +81,8 @@ things.
   phase; with integrated phase, reassigned and cropped Kaiser peaks give
   13.4 dB and parabolic Hann peaks 2.8 dB (C10).
 
-**What came of it.** Nothing yet: the decisions are open.
+**What came of it.** Cho accepted D1 to D12 as recommended on
+2026-12-12. Nothing is built yet.
 
 **How sources are marked.** [measured]: printed by
 `tools/check_synchrosqueeze_claims.py` on 2026-12-12 on the cloud
@@ -477,20 +478,20 @@ roadmap's "channel oscillator bank"), where partials play one per peak.
 
 ## Decisions at a glance
 
-| Decision | Recommended | What came of it |
+| Decision | Accepted (as recommended) | What came of it |
 |---|---|---|
-| D1. Build both routes, or partials only | Both, in two code PRs: synchrosqueezing first | Open |
-| D2. The McAulay & Quatieri roadmap item | Fold it into partials as `peaks="parabolic"` | Open |
-| D3. Hop for synchrosqueezing | Take a `GaborFrame` and require a hop of one sample | Open |
-| D4. What kind of object | A `View` with an exact `to_sound()`, and a new sentence in philosophy.md | Open |
-| D5. Memory | complex128, cost stated in the docstring, no size limit | Open |
-| D6. Threshold | −60 dB below the loudest coefficient | Open |
-| D7. Partials' defaults | Reassigned peaks, Kaiser window, cropped; cubic phase unless time or frequency is changed | Open |
-| D8. Noise and residual | Neither in the first version | Open |
-| D9. Out of scope | Ridge extraction, second-order squeezing, filterbank squeezing, breaking partials at transients, morphing, streaming | Open |
-| D10. Tests | Listed under D10 | Open |
-| D11. Gallery | A section on the Analysis and resynthesis page | Open |
-| D12. Kaiser windows in reassignment | `reassigned_spectrogram` accepts `("kaiser", beta)` | Open |
+| D1. Build both routes, or partials only | Both, in two code PRs: synchrosqueezing first | Accepted 2026-12-12; not built yet |
+| D2. The McAulay & Quatieri roadmap item | Fold it into partials as `peaks="parabolic"` | Accepted 2026-12-12; not built yet |
+| D3. Hop for synchrosqueezing | Take a `GaborFrame` and require a hop of one sample | Accepted 2026-12-12; not built yet |
+| D4. What kind of object | A `View` with an exact `to_sound()`, and a new sentence in philosophy.md | Accepted 2026-12-12; not built yet |
+| D5. Memory | complex128, cost stated in the docstring, no size limit | Accepted 2026-12-12; not built yet |
+| D6. Threshold | −60 dB below the loudest coefficient | Accepted 2026-12-12; not built yet |
+| D7. Partials' defaults | Reassigned peaks, Kaiser window, cropped; cubic phase unless time or frequency is changed | Accepted 2026-12-12; not built yet |
+| D8. Noise and residual | Neither in the first version | Accepted 2026-12-12; not built yet |
+| D9. Out of scope | Ridge extraction, second-order squeezing, filterbank squeezing, breaking partials at transients, morphing, streaming | Accepted 2026-12-12; not built yet |
+| D10. Tests | Listed under D10 | Accepted 2026-12-12; not built yet |
+| D11. Gallery | A section on the Analysis and resynthesis page | Accepted 2026-12-12; not built yet |
+| D12. Kaiser windows in reassignment | `reassigned_spectrogram` accepts `("kaiser", beta)` | Accepted 2026-12-12; not built yet |
 
 ## Decisions
 
