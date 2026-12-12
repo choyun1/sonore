@@ -1,6 +1,6 @@
 # Back to sound from a sharpened picture: synchrosqueezing and partials
 
-Status: **proposed 2026-12-12; decisions D1 to D11 open for Cho.** This
+Status: **proposed 2026-12-12; decisions D1 to D12 open for Cho.** This
 note covers the roadmap item "routes back to sound from a sharpened
 time-frequency picture: a synchrosqueezed STFT (the coefficients moved in
 frequency only, so it stays exactly invertible) and partials tracked on the
@@ -10,6 +10,11 @@ sinusoidal modeling (McAulay & Quatieri, 1986) alongside the channel
 oscillator bank". AI-assisted (Claude). It is written to the writing rule
 "every claim says what it means" (sonore-infer `docs/README.md`).
 
+Revised the same day after reading Fitz & Haken (2002), which Cho
+supplied: the partials now follow the paper (a Kaiser window, "cropping"
+of peaks with large time corrections), replacing a frequency check the
+first draft had made up.
+
 ## In short
 
 **The problem.** `so.reassigned_spectrogram` draws a sharper picture of a
@@ -17,54 +22,66 @@ sound than the STFT does: it moves each cell's power to the time and
 frequency that the cell's phase points to. It has no way back to sound,
 and its docstring says why: moving power is not a linear operation, and
 the picture drops the phase and which cell each point came from. So
-sonore can show a sharpened picture but cannot play it, edit it and hear
-the edit, or pull one component out of it.
+sonore can show a sharpened picture but cannot edit it and hear the
+edit, or pull one component out of it.
 
 **What is proposed.** Two published ways back, which keep different
 things.
 
 - A *synchrosqueezed STFT* (Oberlin, Meignen & Perrier, 2014, 2015): each
   complex STFT coefficient, phase included, is moved in frequency only, to
-  its reassigned frequency. The sound comes back exactly, at every sample,
-  if every sample is a window center (a hop of one sample). A band of the
-  squeezed picture around one component gives that component back alone.
-  Proposed as a `View` called `SynchrosqueezedSTFT` (D3 to D6).
+  its reassigned frequency. Unedited, it gives back exactly the original
+  sound, at every sample, if every sample is a window center (a hop of one
+  sample): it does not make the sound sharper, only the picture. Its use
+  is editing: because each component sits in one or two bins, a band of
+  the squeezed picture around one component gives that component back
+  alone, much more cleanly than the same band of the plain STFT. Proposed
+  as a `View` called `SynchrosqueezedSTFT` (D3 to D6), if Cho keeps it
+  (D1).
 - *Partials* (McAulay & Quatieri, 1986; Fitz & Haken, 2002): in each time
   window keep only the spectral peaks, link them across windows into
   partials, and play each partial with one oscillator. Few numbers per
   partial, easy to edit (shift a partial, stretch time), and it drops
-  everything that is not a steady sinusoid. Proposed as a `View` called
+  everything that is not a steady sinusoid. Fitz & Haken take each peak's
+  frequency and time from reassignment, analyze with a Kaiser window
+  whose sidelobes are about 90 dB down, and drop ("crop") peaks whose time
+  correction is larger than the hop. Proposed as a `View` called
   `PartialTracks`, with the McAulay & Quatieri item folded in as one
-  choice of how a peak is read (D2, D7, D8).
+  choice of how a peak is read (D2, D7, D8, D12).
 
 **What the measurements say** (all from
 `tools/check_synchrosqueeze_claims.py`; details in "Claims").
 
 - The squeezed STFT gives the sound back to within 1e-15 (rounding), but
-  only at a hop of one sample. With a hop of 4 samples the samples
-  between window centers are lost, and filling them by straight lines
-  gives an SNR of 12 dB (C1 to C3).
-- At a hop of one sample it takes about 66 MB per second of sound at
-  16 kHz with a 512-sample window (C6).
+  only at a hop of one sample. With a hop of 4 samples the samples between
+  window centers are lost, and filling them by straight lines gives an
+  SNR of 12 dB (C1 to C3). At a hop of one sample it takes about 66 MB per
+  second of sound at 16 kHz with a 512-sample window (C6).
 - Pulling a vibrato tone out of a two-component sound by summing a ±31 Hz
   band around its true frequency gives 50 dB SNR from the squeezed STFT
   and 14 dB from the plain STFT (C5).
-- Partials resynthesize a harmonic complex with vibrato at 27 to 32 dB SNR
-  and a male talker's sentence at about 14 dB. Breakpoint times taken from
-  reassignment put no sound before an abrupt onset; window-center times
-  put about 2% of the onset's energy in the 20 ms before it (C8 to C10).
-- Reading peaks by reassignment only works with a consistency check that
-  drops side-lobe peaks. The check is sonore's own, not from a paper, and
-  raises the harmonic complex from 15 to 32 dB SNR (C8, C9).
+- The window decides whether reassigned peaks work. With a Hann window,
+  whose sidelobes are only 31 dB down, sidelobe peaks enter the partials
+  and a harmonic complex with vibrato comes back at 15 dB SNR. With Fitz &
+  Haken's Kaiser window it comes back at 37 dB (C8, C9).
+- Cropping, as Fitz & Haken argue, makes the simple phase rule work: with
+  the frequency integrated between breakpoints (the rule that survives
+  time stretching and pitch shifting), the harmonic complex comes back at
+  29.6 dB cropped against 20.7 dB uncropped, and at 1.5 dB from parabolic
+  peaks (C9).
+- Reassigned times put no sound before an abrupt onset; window-center
+  times put 1% to 2% of the onset's energy in the 20 ms before it (C9).
+- On a male talker's sentence every variant gives about 14 dB with cubic
+  phase; with integrated phase, reassigned and cropped Kaiser peaks give
+  11.9 dB and parabolic Hann peaks 2.8 dB (C10).
 
 **What came of it.** Nothing yet: the decisions are open.
 
 **How sources are marked.** [measured]: printed by
 `tools/check_synchrosqueeze_claims.py` on 2026-12-12 on the cloud
 container. [arithmetic]: computed from sizes, not run. [paper]: stated in
-the cited paper and read there. [abstract]: from a paper's abstract or
-listing only, because the paper was not read. [inference]: my reasoning,
-with its basis given. [untested]: not checked here.
+the cited paper and read there. [inference]: my reasoning, with its basis
+given. [untested]: not checked here.
 
 ## Terms
 
@@ -77,13 +94,21 @@ with its basis given. [untested]: not checked here.
   sample.
 - **Frame.** In sonore only the mathematical frame: a linear analysis with
   frame bounds 0 < A ≤ B, and so a stable exact inverse (philosophy.md).
-- **Reassigned frequency `f_hat(m, k)`.** The frequency that the phase of
-  cell `(m, k)` points to: `f_hat = k fs / K − Im(V_dw conj V) / (2 pi
-  |V|²)`, where `V_dw` is the STFT taken with the window's time
-  derivative. For a steady tone, every cell near it has `f_hat` equal to
-  the tone's frequency. It is the `f_hat` that `reassigned_spectrogram`
-  computes. The *reassigned time* `t_hat` is the time the phase points to,
-  defined the same way with the time-weighted window.
+- **Reassigned frequency `f_hat(m, k)` and time correction.** The
+  frequency that the phase of cell `(m, k)` points to: `f_hat = k fs / K −
+  Im(V_dw conj V) / (2 pi |V|²)`, where `V_dw` is the STFT taken with the
+  window's time derivative. For a steady tone, every cell near it has
+  `f_hat` equal to the tone's frequency. It is the `f_hat` that
+  `reassigned_spectrogram` computes, and Fitz & Haken's equation (8)
+  [paper]. The *time correction* is `Re(V_tw conj V) / |V|²`, with `V_tw`
+  the STFT taken with the time-weighted window (their equation (7)); the
+  *reassigned time* `t_hat` is the window's center plus it.
+- **Sidelobes.** A window's Fourier transform has a main lobe and smaller
+  lobes beside it. The highest sidelobe, in dB below the main lobe's peak,
+  says how loud a false peak a strong tone can make in neighboring bins:
+  −31.5 dB for the Hann window, −89.9 dB for a Kaiser window with shape
+  parameter 12, whose main lobe is about twice as wide (half width 3.95
+  bins of the window length against 2) [measured].
 - **Column sum.** The sum of a time window's coefficients over all bins of
   both signs of frequency. For a real sound, stored as one-sided bins, it
   counts every bin except 0 Hz and Nyquist twice (`GaborFrame`'s bin
@@ -99,11 +124,18 @@ with its basis given. [untested]: not checked here.
 - **Peak.** A bin whose magnitude is above both neighbors and within a
   floor (here −60 dB) of the loudest cell. A *parabolic peak* takes its
   frequency and amplitude from a parabola through the dB magnitudes of the
-  bin and its two neighbors, and its time from the window center (McAulay
-  & Quatieri, 1986; the parabola is Serra & Smith, 1990). A *reassigned
-  peak* takes its frequency from `f_hat` and its time from `t_hat` (Fitz &
-  Haken, 2002). A *checked* reassigned peak is one whose `f_hat` lies
-  within one bin of its own bin's frequency.
+  bin and its two neighbors, and its time from the window center
+  (McAulay & Quatieri, 1986; the parabola is Serra & Smith, 1990). A
+  *reassigned peak* takes its frequency from `f_hat` and its time from
+  `t_hat` (Fitz & Haken, 2002).
+- **Cropping.** Dropping a reassigned peak whose time correction is larger
+  than the hop. Fitz & Haken: such "off-center components" come from a
+  transient near the edge of the window, "introduce unreliable spectral
+  parameter estimates", and the same information is "more reliably
+  represented" in windows centered nearer the transient; "typically, data
+  having time corrections greater than the time between consecutive
+  analysis window centers is considered to be unreliable, and is removed,
+  or cropped" [paper, section 4].
 - **Breakpoint, partial.** A breakpoint is one peak's time, frequency,
   amplitude and phase. A partial is a sequence of breakpoints in
   successive time windows, joined by *linking*: each partial continues to
@@ -112,10 +144,12 @@ with its basis given. [untested]: not checked here.
   peak end (McAulay & Quatieri's rule).
 - **Oscillator bank; integrated and cubic phase.** Each partial is played
   as one cosine whose amplitude is linear between breakpoints. With
-  *integrated phase*, its frequency is linear between breakpoints and the
-  phase is the running sum of that frequency. With *cubic phase*, the
-  phase between two breakpoints is the cubic polynomial that meets both
-  breakpoints' measured phase and frequency (McAulay & Quatieri, 1986).
+  *integrated phase*, the frequency is linear between breakpoints and the
+  phase is its running sum, starting from the phase measured at the
+  partial's first breakpoint; this is Fitz & Haken's rule (their
+  equation (10)) [paper]. With *cubic phase*, the phase between two
+  breakpoints is the cubic polynomial that meets both breakpoints'
+  measured phase and frequency (McAulay & Quatieri, 1986).
 - **SNR.** Signal-to-noise ratio of a reconstruction: 10 log10 of the
   original's energy over the energy of (original − reconstruction), over a
   stated stretch of samples, in dB. 20 dB means the error has 1% of the
@@ -129,9 +163,11 @@ with its basis given. [untested]: not checked here.
 
 All at 16 kHz. Synchrosqueezing: a 512-sample (32 ms) periodic Hann
 window, `K` = 512, threshold −60 dB. Partials: a 480-sample (30 ms) Hann
-window, `K` = 960, a 5 ms hop, a −60 dB floor, and a largest jump of
-`fs / 480` = 33 Hz (about half a Hann main lobe). These settings were
-chosen once and not tuned: no number below was searched over.
+or Kaiser (shape 12) window, `K` = 960, a 5 ms hop, a −60 dB floor, and a
+largest jump of `fs / 480` = 33 Hz. These settings were chosen once and
+not tuned: no number below was searched over. Fitz & Haken chose the
+window for each sound (10 ms for a bongo roll, 53 ms for a flute, 71 ms
+for a cello) [paper, appendix A], so a single default is a compromise.
 
 - *Two-component sound* (1 s): a 500 Hz tone with ±40 Hz vibrato at 3 Hz,
   plus a 1200 to 2000 Hz linear chirp at half its amplitude.
@@ -145,6 +181,8 @@ chosen once and not tuned: no number below was searched over.
 
 Each claim says what was compared, by which measure, and what it means for
 sonore.
+
+### Synchrosqueezing
 
 - **C1. The plain STFT at a hop of one sample gives the sound back by
   column sums.** Compared: each time window's column sum, divided by `K`
@@ -161,8 +199,8 @@ sonore.
   sound, 7.8e-16 [measured]. Nothing leaves its column, so this holds
   whatever the threshold and wherever `f_hat` points [inference, from the
   definition]. For sonore: `to_sound()` on an unedited squeezed STFT is
-  exact to rounding, and the threshold changes the picture, never the
-  sound.
+  the original sound to rounding (so it does not change the sound), and
+  the threshold changes the picture, never the sound.
 - **C3. At a hop longer than one sample, only the window centers come
   back.** Compared on the two-component sound: the column sums against the
   samples at the window centers (largest difference 7.8e-16 or less at
@@ -197,17 +235,19 @@ sonore.
   the tone. Five bands covering 0 to 8 kHz without overlap sum to the
   sound with a largest difference of 6.7e-16 [measured]. The checker was
   given the true instantaneous frequency; finding it from the picture
-  (ridge extraction) is not part of this proposal (D9). For sonore: a band
-  can follow a known track, such as 3 × an F0 track for the third harmonic
-  of a voice, and give that harmonic as a sound.
+  (ridge extraction) is not part of this proposal (D9). For sonore: this
+  is the reason to have synchrosqueezing at all. A band can follow a known
+  track, such as 3 × an F0 track for the third harmonic of a voice, and
+  give that harmonic as a sound; with wide bands the plain STFT does
+  nearly as well.
 - **C6. A hop of one sample is costly in memory.** Squeezed coefficients
   stored one-sided as complex128 (16 bytes each): 65.8 MB per second of
   sound at 16 kHz with a 512-sample window; 197 MB for 3 s; 2.17 GB for
   3 s at 44.1 kHz with a 2048-sample window [arithmetic]. The checker's
   analysis and squeezing of 1 s at 16 kHz took 0.56 s in one run on the
   cloud container [measured; timings vary by machine and run]. For sonore:
-  a gallery example of a few seconds at 16 kHz fits in memory; a song at
-  44.1 kHz does not fit on a typical laptop [inference] (D5).
+  a gallery example of a few seconds at 16 kHz fits in memory; a
+  three-minute song at 44.1 kHz would need about 130 GB [arithmetic] (D5).
 - **C7. First-order squeezing blurs fast glides.** Compared: bins for 90%
   of the energy of the squeezed STFT for linear chirps around 1500 Hz
   rising at 0, 800 and 8000 Hz per second: 1, 1 and 4 [measured]. A
@@ -215,33 +255,39 @@ sonore.
   harmonic glides ten times as fast as its F0 [inference]. Oberlin et al.
   (2015) correct the blur with a second-order frequency estimate [paper].
   For sonore: left out of the first version (D9).
-- **C8. Partial frequencies are close to the truth, but reassigned peaks
-  need a check.** Compared on the vibrato harmonic complex, in its steady
-  part (0.4 to 0.9 s): each breakpoint's frequency against the true
-  frequency of the nearest harmonic at its time, the error divided by the
-  harmonic number so that it reads as an error in F0, median over
-  breakpoints; and the number of partials with at least two breakpoints
-  over the whole sound (the sound has 10 harmonics) [measured]:
+
+### Partials
+
+All on the same tracker and oscillator bank; the variants differ in how a
+peak is read (parabolic or reassigned), the window (Hann or Kaiser), and
+whether reassigned peaks are cropped.
+
+- **C8. With a Hann window, reassigned peaks let sidelobes into the
+  partials; with Fitz & Haken's Kaiser window they do not.** Compared on
+  the vibrato harmonic complex, in its steady part (0.4 to 0.9 s): each
+  breakpoint's frequency against the true frequency of the nearest
+  harmonic at its time, the error divided by the harmonic number so that
+  it reads as an error in F0, median over breakpoints; and the number of
+  partials with at least two breakpoints over the whole sound (the sound
+  has 10 harmonics) [measured]:
 
   | Peaks | median error, Hz of F0 | partials |
   |---|---|---|
-  | parabolic | 0.064 | 114 |
-  | reassigned | 0.14 | 141 |
-  | reassigned, checked | 0.052 | 19 |
+  | parabolic, Hann | 0.064 | 114 |
+  | reassigned, Hann | 0.14 | 141 |
+  | parabolic, Kaiser | 0.019 | 13 |
+  | reassigned, Kaiser | 0.024 | 13 |
+  | reassigned, Kaiser, cropped | 0.024 | 12 |
 
-  Unchecked reassigned peaks include side-lobe peaks of the Hann window
-  whose `f_hat` points far from their own bin, and linking joins them into
-  the harmonics' partials. Evidence: on a 1 s version of the complex
-  without the onset, keeping only partials longer than 20 breakpoints
-  left the unchecked SNR at 15.4 dB, so the damage is inside the long
-  partials, not in short extra ones [measured in a side run of the
-  checker's functions, not printed by the checker]. The one-bin check is
-  written for this note, not taken from a paper. A published test of
-  whether a cell is a sinusoid, the mixed second derivative of the phase
-  (reviewed by Fulop & Fitz, 2006), was not tried [untested]. For sonore:
-  reassigned peaks are checked by default (D7), and the docstring says
-  the check is sonore's own.
-- **C9. Cubic phase is needed for the waveform, and reassigned times keep
+  The Hann window's highest sidelobe is 31.5 dB down, above the −60 dB
+  floor, so each strong harmonic makes false peaks beside it; the Kaiser
+  window's is 89.9 dB down, below the floor [measured]. That the extra
+  Hann partials are sidelobe peaks is an inference from these levels and
+  from the Kaiser rows. Fitz & Haken use Kaiser windows with 80 to 90 dB
+  sidelobe rejection throughout [paper, Figure 1 and appendix A]. For
+  sonore: partials are analyzed with a Kaiser window by default (D7), and
+  `reassigned_spectrogram` has to accept one (D12).
+- **C9. Cropping makes integrated phase work, and reassigned times keep
   the onset sharp.** Compared on the vibrato harmonic complex: the
   resynthesis against the original as SNR over 0.4 to 0.9 s; and the
   energy the resynthesis puts in the 20 ms before the 0.3 s onset, divided
@@ -249,44 +295,93 @@ sonore.
 
   | Peaks | SNR, integrated phase | SNR, cubic phase | energy before onset (integrated, cubic) |
   |---|---|---|---|
-  | parabolic | 3.9 dB | 26.7 dB | 0.018, 0.022 (about −17 dB) |
-  | reassigned | 3.3 dB | 14.9 dB | 0, 0 |
-  | reassigned, checked | 16.7 dB | 32.3 dB | 0, 0 |
+  | parabolic, Hann | 3.9 dB | 26.7 dB | 0.018, 0.022 |
+  | reassigned, Hann | 3.3 dB | 14.9 dB | 0, 0 |
+  | parabolic, Kaiser | 1.5 dB | 38.4 dB | 0.013, 0.017 |
+  | reassigned, Kaiser | 20.7 dB | 37.0 dB | 0, 0 |
+  | reassigned, Kaiser, cropped | 29.6 dB | 37.0 dB | 0, 0 |
 
-  Parabolic peaks are timed at window centers, so a window centered up to
-  15 ms before the onset already finds the partials and starts them early;
-  reassigned times point to the onset itself [inference, from the
-  definitions]. The low SNR with integrated phase measures waveform
-  mismatch; whether the mismatch is audible was not listened to
-  [untested]. For sonore: `to_sound()` uses cubic phase when nothing is
-  changed, and integrated phase only when time or frequency is changed,
-  where measured phases no longer fit (D7).
-- **C10. On speech, partials give back about 14 dB.** Compared on the male
-  talker: resynthesis against the recording as SNR over the whole 2.5 s.
-  Cubic phase: 14.9 dB (parabolic), 13.8 dB (reassigned), 14.0 dB
-  (reassigned, checked). Integrated phase: 2.8, 2.6 and 6.1 dB
-  [measured]. What is missing is the part of speech that is not a steady
-  sinusoid over 30 ms, such as breath, frication and bursts [inference;
-  the residual was not analyzed]. For sonore: partials model the voiced,
-  tonal part, and the gallery should play the residual (recording minus
-  partials) so the listener hears what was dropped (D8, D11).
+  Three things follow. Cubic phase gives the best waveform match when
+  nothing is changed, whatever the peaks (37 to 38 dB with the Kaiser
+  window). Integrated phase, which is the rule that still applies after
+  time stretching or pitch shifting, needs reassigned, cropped peaks:
+  29.6 dB, against 1.5 dB for parabolic peaks with the same window. This
+  matches Fitz & Haken's claim that removing off-center components
+  "preserves phase in modified and unmodified reconstruction, and thus
+  obviates cubic phase interpolation" [paper, section 5]; here it narrows
+  the gap rather than closing it. And parabolic peaks, timed at window
+  centers, start partials before the onset, because a window centered up
+  to 15 ms before it already contains it; reassigned times point to the
+  onset itself [inference, from the definitions; Fitz & Haken show the
+  same on a square wave, their Figures 6 to 8]. The low SNRs measure
+  waveform mismatch; whether they are audible was not listened to
+  [untested]. Fitz & Haken note that their square-wave reconstructions
+  with and without phase errors "sound identical" [paper, section 5].
+- **C10. On speech, partials give back about 14 dB with cubic phase.**
+  Compared on the male talker: resynthesis against the recording as SNR
+  over the whole 2.5 s [measured]:
+
+  | Peaks | integrated phase | cubic phase |
+  |---|---|---|
+  | parabolic, Hann | 2.8 dB | 14.9 dB |
+  | reassigned, Hann | 2.6 dB | 13.8 dB |
+  | parabolic, Kaiser | 7.6 dB | 14.3 dB |
+  | reassigned, Kaiser | 11.7 dB | 13.8 dB |
+  | reassigned, Kaiser, cropped | 11.9 dB | 13.8 dB |
+
+  What is missing is the part of speech that is not a steady sinusoid over
+  30 ms, such as breath, frication and bursts [inference; the residual was
+  not analyzed]. The Kaiser window's main lobe at 30 ms is about ±130 Hz
+  wide [arithmetic, from C8's half width], wider than this talker's
+  harmonic spacing, so neighboring harmonics merge; a longer window would
+  separate them and blur onsets more [inference; not measured]. For
+  sonore: partials model the voiced, tonal part, and the gallery should
+  play the residual (recording minus partials) so the listener hears what
+  was dropped (D8, D11).
 - **C11. Partials are small next to the squeezed STFT, but not next to
-  the sound.** Counted on the same speech: 2236 to 2403 partials with at
-  least two breakpoints, and 7458 to 7629 breakpoints per second
-  [measured]. At four numbers per breakpoint that is about 30 000 numbers
-  per second, about twice the 16 000 samples per second, against 16 000 ×
-  257 complex numbers per second for the squeezed STFT [arithmetic]. Most
-  partials are short ones on noise peaks above the −60 dB floor
-  [inference: their number is far above the talker's harmonics]; a higher
-  floor or a minimum partial length would cut them [untested]. For
-  sonore: partials are not described as a compression of speech.
+  the sound.** Counted on the same speech: 2317 to 2666 partials with at
+  least two breakpoints, and 6113 to 7629 breakpoints per second
+  [measured]. At four numbers per breakpoint that is 24 000 to 30 000
+  numbers per second, 1.5 to 1.9 times the 16 000 samples per second,
+  against 16 000 × 257 complex numbers per second for the squeezed STFT
+  [arithmetic]. Most partials are short ones on noise peaks above the
+  −60 dB floor [inference: their number is far above the talker's
+  harmonics]. Fitz & Haken also set a minimum frequency separation of
+  partials, about 85% of the harmonic spacing [paper, appendix A]; with
+  the Kaiser window it did not change the harmonic complex's numbers in a
+  side run [measured in a side run, not printed by the checker], and on
+  speech it was not measured [untested]. For sonore: partials are not
+  described as a compression of speech.
+
+## Next to what sonore already has
+
+Cho asked (2026-12-12) whether sonore's WORLD-style analyses already do
+this for harmonic sources. For one voice they do most of it:
+`pitch_adaptive_envelope`, `band_aperiodicity` and an F0 track go back
+together through `source_filter_synthesize`, and changing F0, the
+envelope or the aperiodicity changes pitch, formants and breathiness. What
+they assume, and the new routes do not [inference, from the definitions;
+none of this was measured]:
+
+| | WORLD-style | Phase vocoder (`PVAnalysis`) | Partials | Synchrosqueezed STFT |
+|---|---|---|---|---|
+| Sources | one, with one F0 | any | any | any |
+| Inharmonic partials (bells, gongs) | no: harmonics are multiples of F0 | yes, one per bin | yes | yes |
+| One harmonic's own amplitude and phase | no: amplitude from the smoothed envelope, phase synthesized | spread over its bins | yes, as one partial | yes, as one band (C5) |
+| Unedited sound back | a new waveform with the same F0, envelope and aperiodicity | close for tonal sounds | about 14 dB on speech (C10) | exact (C2) |
+| Edit one component, leave the rest | no | no | yes | yes, by masking |
+
+So the case for the new routes is mixtures, inharmonic sounds and editing
+one component at a time, not single voices, which WORLD already serves.
+This bears most on D1: if the gallery's use is mainly single voices, it
+weakens the case for synchrosqueezing more than for partials.
 
 ## The proposed design
 
 ```python
 frame = so.GaborFrame(win_dur=0.032, hop_dur=1 / snd.fs)
 squeezed = so.synchrosqueeze(snd, frame)           # SynchrosqueezedSTFT
-squeezed.to_sound()                                # the sound, to rounding
+squeezed.to_sound()                                # the original sound, to rounding
 harmonic_3 = squeezed.around(3 * f0_values, 40)    # one component, as a Sound
 squeezed.plot()
 
@@ -313,9 +408,10 @@ So it is a `View`, with
   its center sample. Where a coefficient moves depends on the sound, so it
   is not a frame, and an edited picture goes back as the sum of what is
   left, not as a least-squares fit."
-- `to_sound()` with no arguments: the column sums. Exact for an unedited
-  picture (C2). For a masked picture, the sum of the kept bins, which is
-  how Oberlin et al. recover one component [paper, their formula (8)].
+- `to_sound()` with no arguments: the column sums. The original sound for
+  an unedited picture (C2). For a masked picture, the sum of the kept
+  bins, which is how Oberlin et al. recover one component [paper, their
+  formula (8)].
 - `around(freqs, half_width)`: the sound in a band of `±half_width` Hz that
   follows a frequency track, given as one frequency per time window. A
   recipe: a mask, then `to_sound` (C5).
@@ -333,19 +429,21 @@ A view holding one table of breakpoints, each with its partial number,
 time, frequency, amplitude and phase, as flat arrays (a list of partials of
 different lengths is easy to read but slow to edit and plot). It is built
 by `so.partial_tracks(sound, *, win_dur=0.03, hop_dur=0.005,
-peaks="reassigned", floor_db=-60, max_jump=None)` in a new
-`views/partials.py`, as `so.f0_track` builds an `F0Track`.
+peaks="reassigned", window=("kaiser", 12.0), crop=True, floor_db=-60,
+max_jump=None)` in a new `views/partials.py`, as `so.f0_track` builds an
+`F0Track`.
 
-- `peaks="reassigned"`: checked reassigned peaks (C8, C9).
-  `peaks="parabolic"`: McAulay & Quatieri's peaks, which is the roadmap's
-  peak-based sinusoidal model.
+- `peaks="reassigned"`: Fitz & Haken's peaks, cropped at the hop when
+  `crop=True` (C8, C9). `peaks="parabolic"`: McAulay & Quatieri's peaks,
+  which is the roadmap's peak-based sinusoidal model; `crop` does not
+  apply to them.
 - `discards`: "PartialTracks keeps only spectral peaks that link into
   partials and assumes each changes smoothly between breakpoints; noise,
   breath, frication and clicks are dropped."
 - `to_sound(*, time_scale=1.0, freq_map=None)`, with the same arguments as
   `PVAnalysis.to_sound`. With neither, cubic phase meets every measured
-  phase (C9). With either, integrated phase, as `PVAnalysis.to_sound`
-  does today.
+  phase (C9). With either, integrated phase from each partial's first
+  breakpoint, as Fitz & Haken do and as `PVAnalysis.to_sound` does today.
 - `plot`: one line per partial, shaded by level.
 
 `PVAnalysis.to_sound` stays as it is: it plays one oscillator per bin (the
@@ -355,24 +453,30 @@ roadmap's "channel oscillator bank"), where partials play one per peak.
 
 | Decision | Recommended | What came of it |
 |---|---|---|
-| D1. How the work is split | One note, two code PRs: synchrosqueezing first, partials second | Open |
+| D1. Build both routes, or partials only | Both, in two code PRs: synchrosqueezing first | Open |
 | D2. The McAulay & Quatieri roadmap item | Fold it into partials as `peaks="parabolic"` | Open |
 | D3. Hop for synchrosqueezing | Take a `GaborFrame` and require a hop of one sample | Open |
 | D4. What kind of object | A `View` with an exact `to_sound()`, and a new sentence in philosophy.md | Open |
 | D5. Memory | complex128, cost stated in the docstring, no size limit | Open |
 | D6. Threshold | −60 dB below the loudest coefficient | Open |
-| D7. Partials' defaults | Checked reassigned peaks; cubic phase unless time or frequency is changed | Open |
+| D7. Partials' defaults | Reassigned peaks, Kaiser window, cropped; cubic phase unless time or frequency is changed | Open |
 | D8. Noise and residual | Neither in the first version | Open |
-| D9. Out of scope | Ridge extraction, second-order squeezing, filterbank squeezing, morphing, streaming | Open |
+| D9. Out of scope | Ridge extraction, second-order squeezing, filterbank squeezing, breaking partials at transients, morphing, streaming | Open |
 | D10. Tests | Listed under D10 | Open |
 | D11. Gallery | A section on the Analysis and resynthesis page | Open |
+| D12. Kaiser windows in reassignment | `reassigned_spectrogram` accepts `("kaiser", beta)` | Open |
 
 ## Decisions
 
-- **D1. One design note for both routes, built in two code PRs:
-  synchrosqueezing first, partials second.** Synchrosqueezing is smaller
-  and shares `f_hat` with the reassigned spectrogram; partials need peak
-  picking, linking and two phase rules. Recommended.
+- **D1. Build both routes, in two code PRs, synchrosqueezing first.**
+  Unedited, synchrosqueezing gives back the original sound and does not
+  sharpen it (C2); its value is separating components by masking the
+  sharp picture (C5: 50 dB against 14 dB for a ±31 Hz band). Partials give
+  an editable model on their own (C8 to C10). Alternative: partials only,
+  dropping synchrosqueezing from the roadmap, which removes C1 to C7, D3
+  to D6 and about half of the code [estimate]. Recommended: both, because
+  the gallery can then show the same sound kept exactly and modeled
+  lossily, and pull a harmonic out of a voice; Cho's call.
 - **D2. Fold the McAulay & Quatieri roadmap item into partials, as
   `peaks="parabolic"`.** The two differ only in how a peak's frequency,
   amplitude and time are read (C8, C9); linking and the oscillator bank
@@ -380,15 +484,14 @@ roadmap's "channel oscillator bank"), where partials play one per peak.
   Alternative: keep it as its own roadmap item and class. Recommended:
   fold it in.
 - **D3. Synchrosqueezing takes a `GaborFrame` whose hop must be one
-  sample.** At a longer hop the sound does not come back (C3), and getting
-  the sound back is the reason for the method. A longer hop raises an
-  error that says how to write the hop (`hop_dur=1 / fs`). Alternatives:
-  (a) take `win_dur`, `window` and `n_fft` and always use a hop of one
-  sample, so the user never writes the hop, but then it does not take a
-  frame as `reassigned_spectrogram` does; (b) allow any hop and have
-  `to_sound` refuse unless it is one sample, which gives a picture without
-  a way back, as the reassigned spectrogram already is. Recommended: the
-  frame and the error.
+  sample.** At a longer hop the sound does not come back (C3). A longer
+  hop raises an error that says how to write the hop
+  (`hop_dur=1 / fs`). Alternatives: (a) take `win_dur`, `window` and
+  `n_fft` and always use a hop of one sample, so the user never writes the
+  hop, but then it does not take a frame as `reassigned_spectrogram` does;
+  (b) allow any hop and have `to_sound` refuse unless it is one sample,
+  which gives a picture without a way back, as the reassigned spectrogram
+  already is. Recommended: the frame and the error.
 - **D4. A `View`, not a `Frame`, with an exact `to_sound()`, and a new
   sentence in philosophy.md.** The sentence: "A view can keep the sound
   and still not be a frame. The synchrosqueezed STFT sums back to the
@@ -404,31 +507,49 @@ roadmap's "channel oscillator bank"), where partials play one per peak.
 - **D6. Default threshold −60 dB below the loudest coefficient,** the same
   default as `reassigned_spectrogram`. It changes the picture, never the
   sound (C2). Recommended.
-- **D7. Partials: checked reassigned peaks by default; cubic phase when
-  nothing is changed, integrated phase under `time_scale` or `freq_map`.**
-  Checked reassigned peaks gave the highest SNR on the harmonic complex
-  (32.3 dB against 26.7 dB for parabolic peaks), no sound before the onset
-  (C9), and the same SNR as parabolic peaks on speech to within 1 dB
-  (C10). Default analysis: 30 ms window, 5 ms hop, −60 dB floor, largest
-  jump `fs / n_win`, the settings measured here, not tuned. Recommended.
-- **D8. No noise model and no residual method in the first version.**
-  Loris gives each partial a noise bandwidth so that breathy sounds
-  resynthesize as breathy [abstract]; Serra & Smith model the residual as
-  filtered noise [not checked]. Either is a third way back and would need
-  its own measurements. The residual is one subtraction (`snd -
-  partials.to_sound()`), shown on the gallery page rather than given a
-  method. Recommended.
+- **D7. Partials: reassigned peaks, a Kaiser window (shape 12) and
+  cropping at the hop by default; cubic phase when nothing is changed,
+  integrated phase under `time_scale` or `freq_map`.** This is Fitz &
+  Haken's analysis [paper]. It gave the sharp onset (C9), the highest
+  integrated-phase SNR, which is what matters once the sound is changed
+  (29.6 dB on the harmonic complex, 11.9 dB on speech; C9, C10), and
+  cubic-phase SNR within 1.4 dB of the best (C9). Fitz & Haken use
+  integrated phase even for unchanged sounds; here cubic phase still
+  gains 7 dB on the complex and 2 dB on speech when nothing is changed,
+  so it is kept for that case, and Fitz & Haken's point that cubic phase
+  makes wild frequency excursions under modification [paper, section 5]
+  is why it is not used there. Default analysis: 30 ms window, 5 ms hop,
+  −60 dB floor, largest jump `fs / n_win`, the settings measured here and
+  not tuned; the docstring says the window should be chosen for the
+  sound, as Fitz & Haken do. Alternatives: Hann (sonore's usual window)
+  with a frequency-separation rule, which also removed the sidelobe
+  partials on the complex in a side run [measured in a side run, not
+  printed by the checker]; or integrated phase always, as Loris does.
+  Recommended: as stated.
+- **D8. No bandwidth enhancement and no residual method in the first
+  version.** Fitz & Haken give each partial a noise amplitude as well as a
+  sinusoidal one, `y(n) = Ã(n) [sqrt(1 − κ(n)) + sqrt(2 κ(n)) ζ(n)]
+  cos θ(n)`, with `ζ` lowpass noise and the "bandwidth" `κ` the fraction of
+  the partial's energy that is noise, assigned by a process their paper
+  cites but does not describe [paper, equation (11)]. Serra & Smith model
+  the residual as filtered noise. Either is a third way back and would
+  need its own source and measurements. The residual is one subtraction
+  (`snd - partials.to_sound()`), shown on the gallery page rather than
+  given a method. Recommended.
 - **D9. Out of scope for now:** ridge extraction (finding a component's
   track from the picture), second-order synchrosqueezing (C7),
-  synchrosqueezing of wavelets or filterbanks, morphing between two sets
-  of partials (a Loris feature), and streaming either view. Each waits for
-  a use. Recommended.
+  synchrosqueezing of wavelets or filterbanks, breaking partials at peaks
+  with large time corrections so each transient starts new partials (Fitz
+  & Haken's section 6, for sounds such as a bongo roll), morphing between
+  two sets of partials (a Loris feature), and streaming either view. Each
+  waits for a use. Recommended.
 - **D10. Tests.** Synchrosqueezing: `to_sound` exact on noise, speech and
   tones at the default threshold and at the extremes; bands covering all
   frequencies sum to the sound (C5); `f_hat` equal to
   `reassigned_spectrogram`'s cell by cell; the error for a longer hop.
-  Partials: a steady tone and the harmonic complex come back above an SNR
+  Partials: a steady tone and the harmonic complex come back above SNRs
   taken from C9, rounded down; no energy before an abrupt onset;
+  cropping removes every peak with a time correction above the hop;
   `time_scale=2` doubles the duration; `freq_map` moves every breakpoint's
   frequency; silence gives no partials; a sound shorter than one window.
   Recommended.
@@ -440,6 +561,16 @@ roadmap's "channel oscillator bank"), where partials play one per peak.
   version from the partials. Each sound with a plain explanation and a
   "Listen for" line, and a private listening page for Cho before the
   section is written. Recommended.
+- **D12. `reassigned_spectrogram` accepts Kaiser windows.** Today it takes
+  only `"hann"` and `("gaussian", std)`, because it needs the window's
+  derivative from a formula. A Kaiser window's derivative has a closed
+  form (through the Bessel function I1) [inference, not derived here]; the
+  checker instead takes it through the FFT, as Fitz & Haken compute their
+  frequency-weighted window [paper, section 1]. SciPy's periodic Kaiser
+  window (`get_window(("kaiser", 12.0), n)`) equals the checker's
+  [measured in a side run]. The change adds a window and changes no
+  existing output. Recommended: the closed form, checked against the FFT
+  derivative in a test.
 
 ## References
 
@@ -453,9 +584,8 @@ Checked by lookup on 2026-12-12 unless marked.
 - Fitz, K. & Haken, L. (2002). On the use of time-frequency reassignment
   in additive sound modeling. *Journal of the Audio Engineering Society*
   50(11), 879–893 (correction in 51(1/2), 62). Verified on the AES
-  E-Library listing. The paper is behind a paywall and was not read; what
-  this note says of it comes from its abstract and from the reassignment
-  it builds on.
+  E-Library listing. Read in a manuscript copy Cho supplied on
+  2026-12-12; section, equation and figure numbers above are that copy's.
 - Fulop, S. A. & Fitz, K. (2006). Algorithms for computing the
   time-corrected instantaneous frequency (reassigned) spectrogram, with
   applications. *JASA* 119(1), 360–371. As cited in `frames/frames.md`.

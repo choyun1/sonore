@@ -25,6 +25,7 @@ import time
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import resample_poly
+from scipy.signal.windows import kaiser
 
 FS = 16000.0
 RNG = np.random.default_rng(0)
@@ -39,13 +40,23 @@ def snr_db(reference, estimate):
 
 
 # ------------------------------------------------------------------ windows
-def window_and_derivative(n_win, fs):
-    """Periodic Hann window, its derivative [1/s] and the time of each sample
-    from the middle sample [s]."""
+def window_and_derivative(n_win, fs, kind="hann"):
+    """A window peaking at its middle sample, its derivative [1/s] and the
+    time of each sample from the middle sample [s]. ``kind`` "hann": the
+    periodic Hann window, derivative from its formula. "kaiser": a Kaiser
+    window with shape 12 (sidelobes about 90 dB down), as in Fitz & Haken's
+    Figure 1, its derivative taken through the FFT, as their
+    frequency-weighted window is."""
     k = np.arange(n_win)
-    window = 0.5 - 0.5 * np.cos(2 * np.pi * k / n_win)
-    derivative = 0.5 * (2 * np.pi / n_win) * np.sin(2 * np.pi * k / n_win) * fs
     tau = (k - n_win // 2) / fs
+    match kind:
+        case "hann":
+            window = 0.5 - 0.5 * np.cos(2 * np.pi * k / n_win)
+            derivative = 0.5 * (2 * np.pi / n_win) * np.sin(2 * np.pi * k / n_win) * fs
+        case "kaiser":
+            window = kaiser(n_win + 1, 12.0)[:-1]
+            cycles = np.fft.fftfreq(n_win) * n_win
+            derivative = np.real(np.fft.ifft(np.fft.fft(window) * 2j * np.pi * cycles / n_win)) * fs
     return window, derivative, tau
 
 
@@ -65,8 +76,8 @@ def stft_columns(x, n_win, n_fft, hop, window_values, centers=None):
     return np.fft.rfft(buffer, axis=1)  # (n_windows, n_bins)
 
 
-def stft_and_reassignment(x, n_win, n_fft, hop, fs, centers=None):
-    window, derivative, tau = window_and_derivative(n_win, fs)
+def stft_and_reassignment(x, n_win, n_fft, hop, fs, centers=None, window_kind="hann"):
+    window, derivative, tau = window_and_derivative(n_win, fs, window_kind)
     X = stft_columns(x, n_win, n_fft, hop, window, centers)
     X_dw = stft_columns(x, n_win, n_fft, hop, derivative, centers)
     X_tw = stft_columns(x, n_win, n_fft, hop, tau * window, centers)
@@ -140,13 +151,16 @@ def harmonic_with_onset(fs, f0=200.0, n_harmonics=10, onset=0.3, offset=1.0, dur
 
 
 # ---------------------------------------------------------- partial tracking
-def find_peaks(X, f_hat, t_shift, centers, n_win, n_fft, fs, window, floor_db, method):
+def find_peaks(X, f_hat, t_shift, centers, n_win, n_fft, fs, window, floor_db, method, crop_s=None):
     """Local maxima of each column's magnitude within ``floor_db`` of the
     loudest cell. Each peak: time [s], frequency [Hz], amplitude, phase
     at that time. ``method`` "parabolic" reads frequency and amplitude from a
     parabola through the dB magnitudes at the peak bin and its neighbors and
     keeps the window center as the time; "reassigned" takes frequency and
-    time from reassignment (Fitz & Haken, 2002)."""
+    time from reassignment (Fitz & Haken, 2002). With ``crop_s``, a reassigned
+    peak whose time correction is larger than ``crop_s`` seconds is dropped:
+    Fitz & Haken's "cropping" of off-center components, which they apply at
+    the time between window centers (their section 4)."""
     magnitude = np.abs(X)
     floor = magnitude.max() * 10 ** (floor_db / 20)
     amplitude_scale = 2 / window.sum()  # a cosine of amplitude a peaks at a * sum(w) / 2
@@ -165,10 +179,10 @@ def find_peaks(X, f_hat, t_shift, centers, n_win, n_fft, fs, window, floor_db, m
                     amp = 10 ** ((middle - 0.25 * (left - right) * offset) / 20) * amplitude_scale
                     time_ = center_time
                     phase = np.angle(X[column, k])
-                case "reassigned" | "reassigned-checked":
-                    freq = f_hat[column, k]
-                    if method == "reassigned-checked" and abs(freq - k * fs / n_fft) > fs / n_fft:
+                case "reassigned":
+                    if crop_s is not None and abs(t_shift[column, k]) > crop_s:
                         continue
+                    freq = f_hat[column, k]
                     amp = mag[k] * amplitude_scale  # at the bin, not interpolated
                     time_ = center_time + t_shift[column, k]
                     # carry the phase from the window center to the reassigned time
@@ -255,15 +269,26 @@ def synthesize_partials(partials, n, fs, phase_rule, min_breakpoints=2):
     return out
 
 
-def track_and_play(x, fs, *, win_dur, hop_dur, method, phase_rule, floor_db=-60.0, max_jump_hz=None):
+# label: (peak reading, window, cropping), as reported in C8-C11
+PARTIAL_SETUPS = {
+    "parabolic, Hann": ("parabolic", "hann", False),
+    "reassigned, Hann": ("reassigned", "hann", False),
+    "parabolic, Kaiser": ("parabolic", "kaiser", False),
+    "reassigned, Kaiser": ("reassigned", "kaiser", False),
+    "reassigned, Kaiser, cropped": ("reassigned", "kaiser", True),
+}
+
+
+def track_and_play(x, fs, *, win_dur, hop_dur, setup, phase_rule, floor_db=-60.0):
+    method, window_kind, crop = PARTIAL_SETUPS[setup]
     n_win = 2 * int(round(win_dur * fs / 2))
     hop = int(round(hop_dur * fs))
     n_fft = 2 * n_win
     centers = np.arange(0, len(x), hop)
-    X, f_hat, t_shift, window = stft_and_reassignment(x, n_win, n_fft, hop, fs, centers)
-    peaks = find_peaks(X, f_hat, t_shift, centers, n_win, n_fft, fs, window, floor_db, method)
-    if max_jump_hz is None:
-        max_jump_hz = fs / n_win  # about half a Hann main lobe
+    X, f_hat, t_shift, window = stft_and_reassignment(x, n_win, n_fft, hop, fs, centers, window_kind)
+    crop_s = hop / fs if crop else None
+    peaks = find_peaks(X, f_hat, t_shift, centers, n_win, n_fft, fs, window, floor_db, method, crop_s)
+    max_jump_hz = fs / n_win  # about half a Hann main lobe
     partials = link_peaks(peaks, max_jump_hz)
     return partials, synthesize_partials(partials, len(x), fs, phase_rule)
 
@@ -399,11 +424,18 @@ def main():
         )
 
     # C8-C9: partials on a harmonic complex with vibrato and an abrupt onset
+    for kind in ("hann", "kaiser"):
+        window_values = window_and_derivative(480, FS, kind)[0]
+        response = 20 * np.log10(np.abs(np.fft.rfft(window_values, 480 * 64)) + 1e-300)
+        response -= response.max()
+        first_null = np.argmax(np.diff(response) > 0)
+        report("C8", f"{kind} window: highest sidelobe [dB re main lobe peak]", response[first_null:].max())
+        report("C8", f"{kind} window: main lobe half width [bins of the window length]", first_null / 64)
     x, f0_track, gate = harmonic_with_onset(FS)
     onset_sample = int(0.3 * FS)
     steady = slice(int(0.4 * FS), int(0.9 * FS))
-    for method in ("parabolic", "reassigned", "reassigned-checked"):
-        partials, _ = track_and_play(x, FS, win_dur=0.03, hop_dur=0.005, method=method, phase_rule="cubic")
+    for setup in PARTIAL_SETUPS:
+        partials, _ = track_and_play(x, FS, win_dur=0.03, hop_dur=0.005, setup=setup, phase_rule="cubic")
         errors = []
         for partial in partials:
             for time_, freq, _, _ in partial:
@@ -412,18 +444,18 @@ def main():
                     harmonic = max(1, round(freq / f0_track[sample]))
                     errors.append(abs(freq - harmonic * f0_track[sample]) / harmonic)
         report(
-            "C8", f"{method}: breakpoint frequency error per harmonic number, median [Hz]", np.median(errors)
+            "C8", f"{setup}: breakpoint frequency error per harmonic number, median [Hz]", np.median(errors)
         )
         report(
             "C8",
-            f"{method}: number of partials with at least 2 breakpoints",
+            f"{setup}: number of partials with at least 2 breakpoints",
             sum(len(partial) >= 2 for partial in partials),
         )
         for phase_rule in ("integrated", "cubic"):
-            _, y = track_and_play(x, FS, win_dur=0.03, hop_dur=0.005, method=method, phase_rule=phase_rule)
+            _, y = track_and_play(x, FS, win_dur=0.03, hop_dur=0.005, setup=setup, phase_rule=phase_rule)
             report(
                 "C9",
-                f"{method} peaks, {phase_rule} phase: SNR [dB] in the steady part",
+                f"{setup} peaks, {phase_rule} phase: SNR [dB] in the steady part",
                 snr_db(x[steady], y[steady]),
             )
             before = y[onset_sample - int(0.02 * FS) : onset_sample]
@@ -440,20 +472,20 @@ def main():
         speech = data.astype(float) / np.max(np.abs(data))
         if file_fs != int(FS):
             speech = resample_poly(speech, int(FS), file_fs)
-        for method in ("parabolic", "reassigned", "reassigned-checked"):
+        for setup in PARTIAL_SETUPS:
             for phase_rule in ("integrated", "cubic"):
                 partials, y = track_and_play(
-                    speech, FS, win_dur=0.03, hop_dur=0.005, method=method, phase_rule=phase_rule
+                    speech, FS, win_dur=0.03, hop_dur=0.005, setup=setup, phase_rule=phase_rule
                 )
-                report("C10", f"speech, {method} peaks, {phase_rule} phase: SNR [dB]", snr_db(speech, y))
+                report("C10", f"speech, {setup} peaks, {phase_rule} phase: SNR [dB]", snr_db(speech, y))
             report(
                 "C11",
-                f"speech, {method}: partials with at least 2 breakpoints",
+                f"speech, {setup}: partials with at least 2 breakpoints",
                 sum(len(partial) >= 2 for partial in partials),
             )
             report(
                 "C11",
-                f"speech, {method}: breakpoints per second",
+                f"speech, {setup}: breakpoints per second",
                 sum(len(partial) for partial in partials if len(partial) >= 2) / (len(speech) / FS),
             )
         report("C11", "speech: seconds of sound", len(speech) / FS)
