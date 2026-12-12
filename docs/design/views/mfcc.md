@@ -21,6 +21,52 @@ librosa: `tools/make_mfcc_fixtures.py` stores librosa's output in
 `tests/data/librosa_mfcc_reference.npz`, and C9 and D9 say how the tests
 use it.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/views/mfcc.md).
+
+## In short
+
+**The problem.** MFCCs are the most widely used summary of a speech
+spectrum, and sonore had none: no mel scale, mel filterbank or DCT
+feature. A reader who meets "MFCC" in a paper could not compute one in
+sonore or compare it with the envelopes sonore has.
+
+**What was decided.** One view, `so.MFCC`, from a sound (with the speech
+recipe: 25 ms Hamming window, 10 ms hop) or from any STFT (D1). Defaults
+follow the speech recipe, and stated settings reproduce librosa and
+python_speech_features (D2). No pre-emphasis inside the view (D3); a log
+floored relative to each channel's loudest band (D4); triangles on exact
+frequencies (D5); c0 kept, an optional lifter, deltas, and no `to_sound`
+(D6). A gallery section (D8). Tests against stored librosa output (D9)
+and, since HTK's site was down, against Kaldi's feature code as the
+primary reference, whose window and triangles became the defaults (D10,
+D11).
+
+**What came of it.** Built. `so.MFCC` matches kaldi-native-fbank to 1e-6
+of the largest value and librosa's MFCCs to 1e-8, from stored fixtures,
+so the tests need neither library. The gallery section "MFCCs: a
+cepstrum on the mel scale" is now on The source-filter model.
+
+## Terms
+
+- **Mel scale**: a frequency scale roughly linear below 1 kHz and
+  logarithmic above, after listeners' judgments of equal pitch steps;
+  HTK's and Slaney's formulas differ.
+- **Mel filterbank**: triangular weights on the power spectrum, one per
+  band, evenly spaced on the mel scale; **mel power**: the power in each
+  band.
+- **MFCC**: the DCT-II of the log mel power of a time window; the first
+  13 coefficients summarize the spectral envelope. **c0** is the first,
+  proportional to the mean log band power.
+- **Lifter**: a gain per coefficient; HTK's is 1 + (L/2) sin(π n / L).
+- **Deltas**: the slope of each coefficient over neighboring time
+  windows, by a regression over ±2 windows or librosa's Savitzky–Golay
+  filter.
+- **Fixture**: a library's output stored in `tests/data/` once, so the
+  tests compare with it without installing the library.
+
 ## Why
 
 MFCCs are the most widely used description of a speech spectrum: speech
@@ -303,6 +349,8 @@ Alternatives, at their best:
   differs per band and it reproduces no published MFCC. Worth adding on
   its own if wanted for displays; not the MFCC route.
 
+*What came of it:* built, in `views/mfcc.py` since the reorganization.
+
 **D2. Defaults follow the speech recipe; parameters reproduce librosa
 and python_speech_features. (accepted 2026-10-02)** Defaults: 25 ms Hamming, 10 ms hop, power,
 `n_mels=26`, `n_mfcc=13`, `f_lo=0`, `f_hi=fs/2`, `mel_scale="htk"`,
@@ -314,7 +362,8 @@ WORLD. The alternative, librosa's defaults, is what many Python users
 will compare with; but 128 bands and 2048-point windows at 16 kHz (128 ms)
 are a music-analysis choice, and its log floor makes coefficients depend
 on the whole sound (C7). A recipe for "the librosa numbers" goes in the
-docstring.
+docstring. *What came of it:* built; the window and triangle axis
+defaults changed under D11.
 
 **D3. Pre-emphasis is not an argument. (accepted 2026-10-02)** It is a fixed first-order
 filter on the sound, y[n] = x[n] − 0.97 x[n−1], so it is applied to the
@@ -322,21 +371,23 @@ sound (one `scipy.signal.lfilter` line in the docstring's recipe; sonore
 has no filter method on `Sound` today), and the class analyzes what it is
 given. Alternative: a `preemphasis=0.97` argument as in
 python_speech_features. Convenient, but it hides a change to the sound
-inside a view, and librosa does without it.
+inside a view, and librosa does without it. *What came of it:* no
+argument; the docstring has the line.
 
 **D4. Natural log with a floor relative to each channel's loudest band
 power, −200 dB by default, as in `Cepstrum` (D3 there). (accepted 2026-10-02)** Scaling the
 sound then moves only c0, and silent time windows get flat, finite
 coefficients. `.db` gives the dB version (C7). `floor_db=-80` reproduces
 librosa's clipping when that is wanted. Alternative: librosa's 80 dB clip
-as the default; not recommended because of C7.
+as the default; not recommended because of C7. *What came of it:*
+built.
 
 **D5. Triangles on exact frequencies, not rounded to FFT bins; straight
 in mel by default. (accepted 2026-10-02; the default axis amended by D11)** That is
 the definition and librosa's construction. python_speech_features' bin
 rounding changes c1..c12 by 13% rms (C8); it is listed as a difference in
 the docstring and reproducible in the crosscheck, not offered as an
-option.
+option. *What came of it:* exact frequencies, straight in mel by default.
 
 **D6. c0, lifter, deltas, and no `to_sound`. (accepted 2026-10-02)**
 
@@ -359,10 +410,13 @@ option.
   envelope; its docstring says it is a display, not a spectrum estimate
   (C4).
 
+*What came of it:* built as listed.
+
 **D7. Display. (accepted 2026-10-02)** `mfcc.plot()` draws coefficient index against time;
 `mfcc.plot(kind="mel")` draws the log mel spectrogram with band centers
 labeled in Hz. Both via `sonore.plotting`. README: a module-table row,
-a short recipe, Davis & Mermelstein (1980) in the references.
+a short recipe, Davis & Mermelstein (1980) in the references. *What came
+of it:* built.
 
 **D8. Gallery. (accepted 2026-10-02; built 2026-10-02, all three parts)** A section "MFCCs: a
 cepstrum on the mel scale" on the cepstral analysis page
@@ -384,7 +438,9 @@ the page prints C5's distances (median 5.6 dB, largest 9.2, against 1.9 and
 powers the 13 coefficients keep (`envelope` at the band centers). Part 3
 uses a different random direction in the null space from the checker's, so
 30% of the bins change by more than 3 dB (median 1.9 dB) instead of 43%;
-the MFCCs still agree to 9e-16.
+the MFCCs still agree to 9e-16. *What came of it:* the cepstrum page was
+later merged into The source-filter model, which keeps the section under
+the same anchor.
 
 **D9. Tests match librosa. (accepted 2026-10-02, at Cho's request)** The tests compare
 `so.MFCC` with librosa's own output, stored by
@@ -409,6 +465,7 @@ always tests the installed version, but CI would have to install
 librosa (and its numba dependency) to run the tests at all, and a test
 that is usually skipped protects nothing. The fixture records which
 librosa version it came from, and regenerating it is one command.
+*What came of it:* built as described.
 
 **D10. HTK was to be the primary reference; dropped. (Cho's decisions,
 2026-10-02)** HTK's HCopy fixed the MFCC recipe that speech recognition
@@ -419,7 +476,7 @@ the afternoon (a web fetch from here loaded it once, at 18:47), and Cho
 dropped it: the tests compare with Kaldi, which follows HTK closely
 (D11, C10), and with librosa (D9, C9). How HCopy itself differs from
 `so.MFCC` is not checked; the HTK column of the variants table is from
-memory.
+memory. *What came of it:* no HTK comparison exists.
 
 **D11. Kaldi stands in for HTK; the defaults follow it. (Cho's decision,
 2026-10-02)** HTK's site returned 502 errors, so Cho chose Kaldi, the
@@ -444,7 +501,7 @@ which leaves about seven and four times C10's float32 differences. Kaldi's
 DC removal, in-window pre-emphasis and energy in place of c0 are not
 reproduced (D3, D6). A `kaldi_front_end` option that would add the three
 was offered; Cho declined it on 2026-10-02, so they stay a documented,
-measured difference.
+measured difference. *What came of it:* built as described.
 
 ## API sketch
 
