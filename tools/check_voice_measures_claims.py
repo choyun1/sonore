@@ -474,6 +474,18 @@ if __name__ == "__main__":
             result["track"].voiced[0].mean(),
         )
 
+    print()
+    print("HNR [dB] of a 150 Hz vowel with jitter and no noise (three voices per setting):")
+    for jitter_sd in (0.0025, 0.005, 0.01, 0.02):
+        mine, praat = [], []
+        for _ in range(3):
+            periods, _ = perturbed_cycles(300, 150.0, jitter_sd, 0.0)
+            x, _ = vowel(periods, np.ones(300))
+            mine.append(ours(x, FS)["hnr"])
+            praat.append(praat_report(x, FS)["hnr"])
+        report("C3", f"jitter sd {100 * jitter_sd:.2f}%: prototype (score), mean HNR", np.mean(mine))
+        report("C3", f"jitter sd {100 * jitter_sd:.2f}%:   Praat (cc), mean HNR", np.mean(praat))
+
     # ---------------------------------------------------- C4: CPP
     print()
     print("CPP [dB] vs noise, steady 150 Hz vowel; prototype CPP (median), prototype CPPS, Praat CPPS:")

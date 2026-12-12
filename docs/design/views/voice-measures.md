@@ -47,9 +47,11 @@ in a `tools/` script:
   2.7% where the prototype gives 1.2%, and this note could not tell which
   is right (C5, D10).
 - HNR from the tracker's score agrees with Praat's within 0.3 dB, and both
-  with the set HNR within 0.6 dB, from 0 to 30 dB (C3).
-- The prototype's CPPS is within 0.4 dB of Praat's CPPS from 0 to 20 dB
-  HNR, and 2.6 dB below it at 30 dB, for reasons not found (C4).
+  with the set HNR within 0.6 dB, from 0 to 30 dB (C3). Jitter lowers both
+  by about 6 dB per doubling, as Boersma (1993) predicts: 1% jitter with
+  no noise reads about 22 dB (C3).
+- The prototype's CPPS is within 0.5 dB of Praat's CPPS from 0 to 20 dB
+  HNR, and about 2.6 dB below it at 30 dB, for reasons not found (C4).
 - Shimmer is the weak one. The amplitude of a cycle in the waveform is not
   the amplitude of the excitation that made it, because each cycle rings
   into the next, so neither sonore's prototype nor Praat returns the true
@@ -59,9 +61,10 @@ in a `tools/` script:
 **How sources are marked.** [measured]: printed by
 `tools/check_voice_measures_claims.py` on 2026-12-12 on the cloud container
 (NumPy 2.x, parselmouth 0.4.7 with Praat 6.1.38). [paper]: stated in the
-cited work and read there. [manual]: stated in the Praat manual's pages,
-read on 2026-12-12. [memory]: a published result cited from memory, not
-read here; each is named in D9's list of what to check. [inference]: my
+cited work and read there; Boersma (1993) and Hillenbrand, Cleveland &
+Erickson (1994) were read in full from copies Cho supplied on 2026-12-12,
+the others only in their abstracts where marked. [manual]: stated in the
+Praat manual's pages, read on 2026-12-12. [inference]: my
 reasoning, with its basis given. [proof]: a short argument given here.
 
 ## Terms
@@ -139,22 +142,50 @@ checker tries two: the largest absolute sample between two marks,
 refined by a parabola through it and its neighbors ("peak"), and the RMS
 between two marks ("RMS").
 
-**HNR** (Boersma, 1993) [memory]: for a periodic sound plus independent
-noise, the normalized autocorrelation at one period is `r = P_H / (P_H +
-P_N)`, so `HNR = 10 log10(P_H / P_N) = 10 log10(r / (1 − r))`. The Praat
-manual's page "Harmonicity" gives the same relation in an example: 99%
-periodic energy is 10 log10(99 / 1), about 20 dB [manual]. The F0
-tracker's docstring already states that its score is about `s / (1 + s)`
-for a periodic-to-noise power ratio `s`.
+**HNR** (Boersma, 1993, equations 3 and 4) [paper]: for a periodic sound
+`H` plus uncorrelated white noise `N`, the autocorrelation normalized by
+its value at lag 0 has a local maximum at the period `T0` of height `r =
+r_H(0) / r_x(0)`, the periodic part's share of the power, and `1 − r` is
+the noise's share, so
 
-**CPP** is defined on the gallery page "What is a voice": the cepstrum
-of one time window in dB, `C(q)`; a straight line `Ĉ(q)` fitted to it by
-least squares over quefrencies above 1 ms; and `CPP = C(q*) − Ĉ(q*)` at
-the largest peak `q*` between `1/F_max` and `1/F_min`. **CPPS** smooths
-`C` first, over time windows and over quefrency. The checker uses Praat's
-documented defaults for both smoothing widths, 20 ms and 0.5 ms [manual,
-the "Get CPPS" command's argument list as parselmouth shows it], because
-Hillenbrand & Houde's (1996) own settings were not read for this note.
+`HNR = 10 log10(r / (1 − r))` dB.
+
+Boersma estimates `r` from a Hanning-windowed stretch, dividing the
+stretch's autocorrelation by the window's own (his equation 9), and says
+the window should hold at least six periods of the lowest F0 for HNR (80
+ms at 75 Hz) and three for pitch; with six periods the worst-case HNR his
+method can report for a perfectly periodic pulse train is 29 dB (his
+Table 1) [paper]. This is the method Praat's `To Harmonicity (ac)` is
+named for; the checker uses `To Harmonicity (cc)`, which the manual calls
+the preferred one [manual]. sonore's F0 tracker scores each candidate the
+same way in principle but not in detail: the normalized correlation
+between a stretch two periods long and the same stretch one period later,
+with no window, so a perfectly periodic sound scores 1 whatever the number
+of periods (`views/f0.md`). Its docstring already states that the score
+is about `s / (1 + s)` for a periodic-to-noise power ratio `s`, which is
+Boersma's relation. Hillenbrand, Cleveland & Erickson (1994) used the same
+quantity under another name, RPK: the Pearson correlation between the
+signal and a copy delayed by the autocorrelation peak's lag, in 30 ms
+windows every 10 ms, with the period searched from 3.3 to 16.7 ms
+[paper].
+
+**CPP** (Hillenbrand, Cleveland & Erickson, 1994, p. 772–773) [paper]: a
+linear regression line relating quefrency to cepstral magnitude, computed
+between 1 ms and the largest quefrency, and the CPP is the difference
+between the cepstral peak and the line's value directly below it. They
+made it every 10 ms with a 25.6 ms window on signals sampled at 20 kHz,
+averaged it over all analysis windows of a signal, and did not check that
+the peak was at the true period ("fully automatic"). The text read does
+not say over which quefrencies the peak is searched or which log the
+cepstrum takes. The gallery page "What is a voice" writes the same
+measure as a formula: the cepstrum of one time window in dB, `C(q)`; the
+least-squares line `Ĉ(q)` over quefrencies above 1 ms; and `CPP = C(q*) −
+Ĉ(q*)` at the largest peak `q*` between `1/F_max` and `1/F_min`.
+**CPPS** smooths `C` first, over time windows and over quefrency
+(Hillenbrand & Houde, 1996). That paper was not read for this note, so
+the checker uses Praat's defaults for both smoothing widths, 20 ms and
+0.5 ms [manual, the "Get CPPS" command's argument list as parselmouth
+shows it].
 
 ## How the prototype marks periods
 
@@ -308,6 +339,23 @@ limit: the score's window is two periods long, so this is a short-time HNR
 that follows the voice window by window, and a mean over a recording is a
 mean of those, not Yumoto's average over many periods (C6).
 
+**C3, with jitter** [measured]. The same vowel with jitter (cycle-length
+sd as in C1) and no noise, three voices each, mean HNR in dB:
+
+| jitter sd | from the score | Praat (cc) |
+|---|---|---|
+| 0.25% | 33.97 | 34.85 |
+| 0.5% | 27.97 | 28.83 |
+| 1% | 22.06 | 22.88 |
+| 2% | 16.09 | 16.87 |
+
+Both fall by about 6 dB for each doubling of the jitter, a slope of about
+−1 in dB per dB of jitter, which Boersma (1993, section 7) gives as the
+theoretical value and measured as −0.95 for pulse trains [paper]. The
+score reads 0.8 to 0.9 dB below Praat throughout. What this means: an HNR
+counts jitter as noise, so a voice with 1% jitter and no breath noise at
+all has an HNR of about 22 dB, and HNR alone cannot tell the two apart.
+
 **C4. CPP and CPPS** [measured]. The same vowels, the prototype's CPP
 (median over time windows, 40 ms Hann windows every 5 ms, peak searched
 from 60 to 330 Hz), its CPPS (mean, smoothed over 20 ms and 0.5 ms), and
@@ -315,19 +363,18 @@ Praat's CPPS, in dB:
 
 | HNR | CPP | CPPS | Praat CPPS |
 |---|---|---|---|
-| 0 dB | 15.41 | 7.97 | 8.00 |
-| 5 dB | 16.86 | 11.19 | 10.88 |
-| 10 dB | 18.02 | 13.20 | 12.85 |
-| 20 dB | 20.54 | 15.83 | 16.19 |
-| 30 dB | 22.30 | 15.92 | 18.52 |
+| 0 dB | 15.45 | 8.01 | 8.10 |
+| 5 dB | 16.85 | 11.15 | 10.94 |
+| 10 dB | 18.09 | 13.31 | 12.89 |
+| 20 dB | 20.46 | 15.78 | 16.14 |
+| 30 dB | 22.27 | 15.92 | 18.54 |
 
 Unsmoothed CPP changes by 7 dB over 30 dB of HNR, CPPS by 8 to 10 dB. The
-prototype's CPPS is within 0.4 dB of Praat's up to 20 dB HNR and levels
+prototype's CPPS is within 0.5 dB of Praat's up to 20 dB HNR and levels
 off above it, where Praat's keeps rising; the cause was not found. Praat
 fits its line by a robust method and sonore's prototype by least squares,
 which is one candidate [inference, untested]. What this means: a CPPS in
-sonore can be compared with Praat's on moderately noisy voices, the range
-clinical studies care about, but values above about 16 dB should not be
+sonore can be compared with Praat's up to about 20 dB HNR, but values above about 16 dB should not be
 compared across the two.
 
 **C5. FDA laryngograph** [measured]. Prototype marks on the speech,
@@ -379,7 +426,13 @@ one number each per stretch and drop the order in which cycles varied
 jitter only if their neighbor differences match). HNR from the score keeps
 one number per time window and drops where in frequency the noise is;
 `harmonic_aperiodicity` keeps that. CPP keeps one number per time window
-and drops both the pitch and the spectrum.
+and drops both the pitch and the spectrum. Hillenbrand, Cleveland &
+Erickson (1994, p. 773) left jitter, shimmer and HNR out of their study
+for reasons that apply here too: they are dominated by the low
+frequencies, which carry most of a voice's energy, while breathy noise is
+strongest at mid and high frequencies; jitter is heard as roughness
+rather than breathiness; and the landmarks they need are hard to find
+automatically in noisy voices [paper].
 
 **C7. Cost** [measured once by hand on the cloud container, not in the
 checker]. On the FDA sentence rl001 (1.5 s at 20 kHz), `so.f0_track` took
@@ -501,8 +554,11 @@ so.Cepstrum(stft).peak_prominence(smooth_time=0.02, smooth_quefrency=0.0005)  # 
   *, smooth_time=None, smooth_quefrency=None)` returning one value per
   channel and time window, the line fitted by least squares above 1 ms.
   Setting both smoothing widths gives CPPS. Defaults `f_lo` and `f_hi` are
-  Praat's CPPS peak search range [manual]; the gallery page uses 60 to 400
-  Hz and would pass its own. Alternative: a robust line fit as Praat
+  Praat's CPPS peak search range [manual], since Hillenbrand, Cleveland &
+  Erickson (1994) do not state theirs; the gallery page uses 60 to 400 Hz
+  and would pass its own. The method returns every time window, voiced or
+  not; how to summarize is the caller's, and the docstring says that the
+  paper took the mean over all windows. Alternative: a robust line fit as Praat
   offers, which may explain C4's gap above 20 dB HNR; not tried.
 - **D8. Tests.** Recommended: jitter on synthetic vowels against the
   closure-to-closure truth (within 5% at 110 Hz, from C1); jitter 0 within
@@ -519,8 +575,7 @@ so.Cepstrum(stft).peak_prominence(smooth_time=0.02, smooth_quefrency=0.0005)  # 
   correction of H1–H2 (Hanson, 1997; Iseli, Shue & Alwan, 2007), which
   needs F1 and its bandwidth per time window and is its own item; voice
   breaks, which are runs of unvoiced windows in an `F0Track`; streaming.
-  Papers to read before the code PR if Cho can supply them: Boersma
-  (1993), cited here from memory, and Hillenbrand & Houde (1996), whose
+  One paper is still unread: Hillenbrand & Houde (1996), whose CPPS
   smoothing settings this note took from Praat instead.
 - **D10. Gallery, and the female laryngograph.** Recommended: a second PR
   for "What is a voice": its "Not in sonore" for jitter and shimmer
@@ -535,13 +590,14 @@ so.Cepstrum(stft).peak_prominence(smooth_time=0.02, smooth_quefrency=0.0005)  # 
 
 - Boersma, P. (1993). Accurate short-term analysis of the fundamental
   frequency and the harmonics-to-noise ratio of a sampled sound. *IFA
-  Proceedings* 17, 97–110. Cited from memory for the HNR formula.
+  Proceedings* 17, 97–110. Read in full (copy supplied by Cho).
 - Boersma, P. & Weenink, D. Praat: doing phonetics by computer. Manual
   pages "Voice 2. Jitter", "Voice 3. Shimmer" and "Harmonicity", read
   2026-12-12 at fon.hum.uva.nl/praat/manual/.
 - Hillenbrand, J., Cleveland, R. A. & Erickson, R. L. (1994). Acoustic
   correlates of breathy vocal quality. *J. Speech Hear. Res.* 37(4),
-  769–778. doi:10.1044/jshr.3704.769.
+  769–778. doi:10.1044/jshr.3704.769. Read in full (copy supplied by
+  Cho).
 - Hillenbrand, J. & Houde, R. A. (1996). Acoustic correlates of breathy
   vocal quality: dysphonic voices and continuous speech. *J. Speech Hear.
   Res.* 39(2), 311–321. doi:10.1044/jshr.3902.311 (from the publisher's
