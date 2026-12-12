@@ -28,6 +28,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # Random spectrograms with the coarse correlations of natural sounds are on
 # [Hearing a modulation spectrum](modtargets.html#h-random-spectrograms), beside the other
 # envelopes drawn from a modulation spectrum.
+#
+# **In short.** Each stimulus here is built from a handful of numbers, and each figure shows what
+# those numbers make: noise whose third-octave spectrum matches three recorded sentences to within
+# 1 dB, two tones whose spacing decides whether they beat, sound rough or separate, tone
+# sequences spaced evenly in ERB number, and a sawtooth glide drawn with and without the
+# harmonics above half the sampling rate. What a listener hears in each is reported from the
+# cited studies, not measured here.
 
 # %% [setup]
 import os
@@ -87,11 +94,18 @@ sentences = [
 ltass = so.long_term_spectrum(sentences)
 ssn = ltass.to_sound(3, sentences[0].fs, rng=0)
 
+# Both spectra smoothed to a third of an octave and drawn re their own maximum, as in the figure
+speech_db = ltass.smooth(1 / 3).relative()
+noise_db = so.long_term_spectrum(ssn).smooth(1 / 3).relative()
+in_band = (speech_db.f >= 100) & (speech_db.f <= 7000)
+largest_gap = np.abs(speech_db.level - noise_db.level)[in_band].max()
+
 # %% [about]
 # The long-term spectrum of the three sentences (smoothed to a third of an octave), and the
-# measured spectrum of 3 s of noise made from it. They agree within 1 dB from 100 Hz to 7 kHz.
-# The level is highest from about 100 to 500 Hz, where the talkers' voice pitch and first
-# formants lie, and is about 16 dB lower by 1 kHz.
+# measured spectrum of 3 s of noise made from it, each in dB re its own maximum. From 100 Hz to
+# 7 kHz the two curves are never more than {{ f"{largest_gap:.1f}" }} dB apart. The level is
+# highest from about 100 to 500 Hz, where the talkers' voice pitch and first formants lie, and at
+# 1 kHz it is {{ f"{-speech_db.level_at(1000):.0f}" }} dB below the maximum.
 
 # %% [figure k0] Long-term spectra
 fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
@@ -129,9 +143,12 @@ fig, playhead = show(sound, fmax=8000, win_dur=20e-3)
 # When the difference is a few hertz the ear follows the envelope and hears a single tone that
 # waxes and wanes. When it is faster, the fluctuation is no longer heard as a wobble but as
 # roughness. When the two tones are farther apart than an auditory filter is wide, they are heard
-# as two smooth tones again. Plomp & Levelt (1965) found two pure tones sound most dissonant at
-# about a quarter of a critical bandwidth apart. At 440 Hz an ERB (Glasberg & Moore, 1990) is
-# about 72 Hz wide. Each example pairs 440 Hz with a second tone. The same beating between
+# as two smooth tones again. Plomp & Levelt (1965) found that listeners rated two pure tones most
+# dissonant at about a quarter of a critical bandwidth apart. The critical bandwidth is the width
+# of one auditory filter, the band of frequencies the ear sums together; one measure of it is the
+# equivalent rectangular bandwidth (ERB) of Glasberg & Moore (1990),
+# $24.7\,(4.37 f/1000 + 1)$ Hz, which is {{ f"{24.7 * (4.37 * 440 / 1000 + 1):.0f}" }} Hz at
+# 440 Hz. Each example pairs 440 Hz with a second tone. The same beating between
 # partials is what tells a tuned interval from a mistuned one on [Tuning and
 # temperament](temperament.html#d-tt8).
 
@@ -153,8 +170,10 @@ sound = finish(beating_pair(4))
 fig, playhead = show(sound, fmax=2000, win_dur=50e-3)
 
 # %% [about]
-# 440 and 480 Hz: a 40 Hz fluctuation, too fast to follow as loudness, and too fast to see in
-# the waveform at this scale. It sounds rough. The spectrum just separates the two tones.
+# 440 and 480 Hz: a 40 Hz fluctuation, too fast to see in the waveform at this scale. The 40 Hz
+# spacing is a little over half an ERB, near the spacing Plomp & Levelt found most dissonant,
+# and is the range usually described as roughness. The spectrum, with a 50 ms window, just
+# separates the two tones.
 
 # %% [demo b2] Roughness, 40 Hz
 sound = finish(beating_pair(40))
@@ -172,7 +191,9 @@ fig, playhead = show(sound, fmax=2000, win_dur=50e-3)
 # %% [about]
 # The same wobble made the other way: a 1 kHz tone, amplitude-modulated at 4 Hz with full depth
 # by `so.amplitude_modulate`. Its spectrum is the carrier and two sidebands 4 Hz either side,
-# each 6 dB down, so a modulated tone and a set of beating tones are one and the same.
+# each with half the carrier's amplitude, so 6 dB below it:
+# $(1 + \cos 2\pi f_m t)\cos 2\pi f_c t = \cos 2\pi f_c t + \tfrac12\cos 2\pi (f_c - f_m) t
+# + \tfrac12\cos 2\pi (f_c + f_m) t$. A fully modulated tone is three beating tones.
 
 # %% [demo a1] Amplitude modulation, 4 Hz
 sound = finish(so.amplitude_modulate(so.pure_tone(3, FS, 1000), f_mod=4, depth=1))
@@ -220,8 +241,9 @@ fig, playhead = show(sound, fmax=5000, win_dur=20e-3)
 # unrelated to the pitch. sonore's `so.square_wave`, `so.sawtooth_wave` and `so.pulse_train` are
 # band-limited unless asked otherwise: each is a sum of harmonics, and each harmonic fades out as
 # it nears `f_max` (by default 0.45 of the sampling rate). The difference is easiest to hear on a
-# glide. A sawtooth rising four octaves, from 110 to 1760 Hz at a 16 kHz sampling rate, has 72
-# harmonics below Nyquist at the start and 4 at the end. Band-limited, its harmonics leave one by
+# glide. A sawtooth rising four octaves, from 110 to 1760 Hz at a 16 kHz sampling rate, has
+# {{ int(8000 // 110) }} harmonics below the 8 kHz Nyquist frequency at the start and
+# {{ int(8000 // 1760) }} at the end. Band-limited, its harmonics leave one by
 # one as they rise. Computed sample by sample from the running phase, every harmonic that crosses
 # Nyquist folds back as a tone that falls while the pitch rises.
 

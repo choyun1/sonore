@@ -13,8 +13,16 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # # Iterated rippled noise
 #
 # Add noise to a copy of itself delayed by $d$, and do it again to the result, many times over.
-# What comes out is still noise, with no tones in it, yet it has a pitch at $1/d$ (Yost, 1996).
-# It is a classic stimulus for pitch because its strength can be turned up step by step.
+# What comes out is still noise, with no tones in it, yet listeners hear a pitch at $1/d$
+# (Yost, 1996). It is a classic stimulus for pitch because the strength of that pitch can be
+# turned up step by step, by adding iterations.
+#
+# **In short.** With an 8 ms delay, every sound on this page has spectral peaks at multiples of
+# 125 Hz (or, when the copy is subtracted, at odd multiples of 62.5 Hz). The normalized
+# autocorrelation at the 8 ms lag, read from the figure below, is 0.47 after one iteration,
+# 0.75 after four and 0.88 after sixteen. Yost (1996) reports that the pitch grows stronger with
+# the number of iterations; this page shows the stimuli and these two measures of them, not
+# listeners' judgments.
 #
 # - [How it is made](#h-how-it-is-made): the delay-and-add network, and what it does to the
 #   spectrum and the autocorrelation.
@@ -36,7 +44,9 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #
 # whose peaks, with $g = 1$, sit at multiples of $1/d$ and grow sharper with each iteration. In
 # time, the noise becomes partly correlated with itself $d$ later: its autocorrelation has a peak
-# at lag $d$, and its height, which grows with $n$, goes with how strong the pitch is. sonore
+# at lag $d$. Here the autocorrelation is normalized, $r(\tau)/r(0)$, so 1 means the sound equals
+# its copy $\tau$ later and 0 means no correlation. The peak's height grows with $n$, and Yost
+# (1996) relates it to how strong the pitch is. sonore
 # computes the network exactly in the frequency domain, so the delay need not be a whole number
 # of samples, and drops a warm-up stretch so that the noise is stationary from the start.
 
@@ -81,11 +91,12 @@ def show(snd):
 # ## Pitch from delay
 
 # %% [about]
-# Noise added to an 8 ms delayed copy of itself, sixteen times over. A 125 Hz pitch rises out
-# of the hiss; the spectrum ripples at multiples of 125 Hz and the modulation spectrum peaks at
-# 8 cycles/kHz, the delay in milliseconds, and at zero rate, since the ripple does not move. How
-# this ripple differs from a [moving ripple](ripples.html#d-01), and why only this one has a
-# pitch, is on [Spectrotemporal ripples](ripples.html#h-ripples-and-rippled-noise).
+# Noise added to an 8 ms delayed copy of itself, sixteen times over, which Yost (1996) reports is
+# heard as a 125 Hz pitch over the hiss. The spectrum ripples at multiples of 125 Hz and the
+# modulation spectrum peaks at 8 cycles/kHz, the delay in milliseconds, and at zero rate, since the
+# ripple does not move. How this ripple differs from a [moving ripple](ripples.html#d-01), and why
+# only this one has a pitch, is on [Spectrotemporal
+# ripples](ripples.html#h-ripples-and-rippled-noise).
 
 # %% [demo 09] Iterated rippled noise
 sound = finish(so.iterated_ripple_noise(2, FS, delay=8e-3, iterations=16, rng=0))
@@ -95,18 +106,20 @@ fig, playhead = show(sound)
 # ## Fewer iterations
 #
 # The same delay and the same noise, with fewer iterations. The ripple in the spectrum is
-# shallower and the autocorrelation peak at 8 ms lower, and the pitch is weaker.
+# shallower and the autocorrelation peak at 8 ms lower, and Yost (1996) reports a weaker pitch.
 
 # %% [about]
-# One iteration: noise plus a single delayed copy. The spectrum is a gentle cosine ripple, and
-# the pitch is faint, a coloring of the hiss rather than a note.
+# One iteration: noise plus a single delayed copy. The spectrum is one cosine ripple,
+# $|1 + e^{-i 2\pi f d}|^2 = 2 + 2\cos 2\pi f d$, whose dips go to zero but whose peaks are
+# broad.
 
 # %% [demo i1] One iteration
 sound = finish(so.iterated_ripple_noise(2, FS, delay=8e-3, iterations=1, rng=0))
 fig, playhead = show(sound)
 
 # %% [about]
-# Four iterations: the peaks at multiples of 125 Hz are sharper, and the pitch is clear.
+# Four iterations: the same peaks at multiples of 125 Hz, sharper, since the comb is raised to
+# the fourth power.
 
 # %% [demo i4] Four iterations
 sound = finish(so.iterated_ripple_noise(2, FS, delay=8e-3, iterations=4, rng=0))
@@ -114,7 +127,8 @@ fig, playhead = show(sound)
 
 # %% [about]
 # The normalized autocorrelation of each sound over its first 30 ms. The peak at 8 ms grows
-# with the number of iterations (0.47, 0.75 and 0.88), and so do the peaks at its multiples.
+# with the number of iterations (0.47, 0.75 and 0.88 for 1, 4 and 16), and so do the peaks at
+# its multiples.
 
 # %% [figure i0] Autocorrelation and iterations
 fig, axes = plt.subplots(3, 1, figsize=(10, 4.8), sharex=True, layout="constrained")
@@ -133,8 +147,8 @@ axes[-1].set(xlabel="Lag [ms]", xlim=(0, 30))
 # %% [about]
 # Sixteen iterations with gain $g = -1$: the delayed copy is subtracted. The spectral peaks
 # move to odd multiples of 62.5 Hz, halfway between the ones above, and the autocorrelation at
-# 8 ms turns negative, with the first positive peak at 16 ms. The pitch is ambiguous: neither
-# simply 125 Hz nor an octave below (Yost, 1996).
+# 8 ms turns negative, with the first positive peak at 16 ms. Yost (1996) reports that its pitch
+# is ambiguous: listeners match it to neither simply 125 Hz nor an octave below.
 
 # %% [demo in] Negative gain
 sound = finish(so.iterated_ripple_noise(2, FS, delay=8e-3, gain=-1, iterations=16, rng=0))
@@ -143,6 +157,6 @@ fig, playhead = show(sound)
 # %% [markdown]
 # ## References
 #
-# - Yost (1996). Pitch of iterated rippled noise. *J. Acoust. Soc. Am.* 100(1), 511–518.
-#   [JASA (PDF)](https://pubs.aip.org/asa/jasa/article-pdf/100/1/511/11401642/511_1_online.pdf).
+# - Yost (1996). Pitch of iterated rippled noise. *J. Acoust. Soc. Am.* 100(1), 511–518. [JASA
+#   (PDF)](https://pubs.aip.org/asa/jasa/article-pdf/100/1/511/11401642/511_1_online.pdf).
 #   [`waveforms.iterated_ripple_noise`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L611)
