@@ -15,6 +15,45 @@ with. Every number below is what it printed on 2026-10-28 in the cloud
 container, for 3 s of white noise at 44.1 kHz, unless stated otherwise.
 Timings are from that container's CPU. None were measured in a browser.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/streaming.md).
+
+## In short
+
+**The problem.** sonore's views analyzed only a finished sound. A live page,
+and sonore-infer's live cochleagram, need analysis that takes sound a block
+at a time as it arrives and keeps up with it.
+
+**What was decided.** A view that streams is three pure functions, `start`,
+`step` and `finish`, with an immutable state; `so.stream` runs them over
+blocks, and blocks are `Sound`s. The contract is equality: joining what a
+stream returns gives the batch view, bit for bit where the checker measured
+it (STFT, cepstrum and MFCC with a fixed floor, time-domain gammatone, F0
+track with a decision delay) and within 1e-12 of the peak for the
+modulation spectrogram. Every batch result that existed stays as it was;
+`F0Track.candidates` alone moves, by rounding.
+
+**What came of it.** All twelve decisions were built in four PRs (#275,
+#277, #279, #281) and shipped in sonore 0.10.0, with `so.live_blocks` for
+microphone input and the live page (`live-page.md`) on top.
+
+## Terms
+
+- **Block:** a consecutive slice of a sound handed to a stream in one step;
+  blocks have no gaps or overlap and need not be equal in length.
+- **Time window:** one analysis slice of the sound (an STFT column, one
+  pooled envelope value); its spacing is the hop.
+- **State:** a frozen record of what a view still needs from earlier blocks.
+- **Batch:** today's call on the whole sound, such as `so.STFT(snd)`.
+- **Bit for bit:** `np.array_equal` holds between streamed and batch.
+- **Latency:** how long after a sample arrives the time windows that need
+  it come out.
+- **Decision delay:** how far past a time window the F0 tracker looks
+  before it commits to that window's F0.
+- **Causal:** depending only on samples at or before the present.
+
 ## Why
 
 Two reasons, from the thread "Explore what to do with sonore" (2026-10-28):
@@ -259,6 +298,9 @@ use them and sonore-infer can't branch them.
 *Recommended: D1 as stated.* C7 shows that building new states costs under 1% of
 real time.
 
+*What came of it:* built in `core/stream.py`: `Streamable`, `so.stream`,
+`so.blocks`.
+
 **D2. The step lives with the batch view, and both use one copy of each
 formula. (accepted 2026-10-29, with the mixin below)** `GaborFrame.start/step/finish` sit in `frames/gabor.py`, next to
 `analyze`. The modulation spectrogram's sit in `views/modspectrogram.py`,
@@ -292,6 +334,10 @@ in the view's source. A decorator form mypy accepts would still need the
 class to name the methods itself (`start, step, finish = ...`), which is
 clumsier than inheriting.
 
+*What came of it:* the mixin `SlidingWindowStream` is in `core/stream.py`;
+`GaborFrame`, `EnvelopePooling` and the modulation spectrogram's stream
+use it.
+
 **D3. A step returns ordinary views of the new time windows. (accepted 2026-10-29)** Each output
 is an `STFT`, `Cepstrum`, `MFCC`, `TemporalEnvelope` or
 `ModulationSpectrogram` holding only the time windows that block completed,
@@ -304,12 +350,19 @@ display and simpler, but every stage of a pipeline would need to know
 array layouts, and a user couldn't plot a part. *Recommended: views.* A
 live page can still read `.data`.
 
+*What came of it:* `STFT`, `Subbands`, `TemporalEnvelope`, `Cepstrum`,
+`MFCC`, `ModulationSpectrogram` and `F0Track` each have a `concatenate`
+class method.
+
 **D4. The contract is equality, tested bit for bit where measured. (accepted 2026-10-29)**
 C1–C3 are bit for bit, so the tests assert `np.array_equal`, not a
 tolerance. Each test cuts the sound at random, including into one-sample
 blocks and empty blocks. Any later view that cannot be bit for bit (one
 whose batch path groups FFTs differently, for example) says so in its
 docstring, with the measured worst difference and a tolerance in the test.
+
+*What came of it:* as decided; the modulation spectrogram is the one view
+with a tolerance (D7).
 
 **D5. A time-domain gammatone, batch and streamed. (accepted 2026-10-29)** For banks of
 `Gammatone(phase="causal")` filters, a second analysis path runs each band
@@ -331,6 +384,8 @@ earlier gammatone notebook). (C) A truncated FIR. It is exact
 only up to its truncation, and much slower at low frequencies.
 *Recommended: the exact IIR, as an option of `analyze`.*
 
+*What came of it:* built as `Filterbank.analyze(snd, domain="time")`.
+
 **D6. Lower envelope rates by FIR filters, so they stream too. (accepted 2026-10-29)** Today
 `TemporalEnvelope.lowpass` is zero-phase and `resample` extends the ends
 along a line. Neither has a causal form. Any FIR rate change (a polyphase
@@ -341,6 +396,10 @@ streams the same way (C1). Proposed: `TemporalEnvelope.pooled(win_dur,
 hop_dur)`, Hann-weighted power in each time window, and a causal option for
 `resample`, with zeros rather than edge extension at the ends. Today's
 `lowpass` and `resample` stay as they are.
+
+*What came of it:* `TemporalEnvelope.pooled` and its stream
+`EnvelopePooling` were built. The causal `resample` option was not: the
+cochleagram needed only pooling.
 
 **D7. The modulation spectrogram streams as already designed. (accepted 2026-10-29, option (b))** Its
 accepted D6 (2026-10-01) set the rule: keep the last `L_k - 1` envelope
@@ -365,6 +424,8 @@ and D6. Four adaptations:
   the sliding sums of C12, about three times faster, which keep (b)'s
   1e-12 tolerance.
 
+*What came of it:* built with the sliding sums (PR #279).
+
 **D8. The F0 track gets a decision delay, and each time window's candidates
 are computed on their own. (accepted 2026-10-29)** Two changes, both measured on 16 recordings:
 (a) the refinement's window length depends only on the candidate itself, not
@@ -384,6 +445,11 @@ set by the candidate (rounded up to a multiple of 32 samples) instead of by
 512 at a time, and pad the rows with zeros the windows give no weight. The
 streamed track equals `f0_track(sound, delay=...)` bit for bit.
 
+*What came of it:* as stated above (PR #281). With 10 ms blocks at 16 kHz
+the F0 stream takes 6.2 ms per 10 ms of sound in CPython and 11.8 ms in
+Pyodide on the cloud machine, so the live page uses 50 ms blocks
+(`live-page.md`).
+
 **D9. Order of work. (accepted 2026-10-29)** One PR per stage, each with its tests and docs:
 1. `core/stream.py` (D1), the STFT, cepstrum and MFCC steps (C1, C2).
 2. The time-domain gammatone and pooled envelopes (D5, D6): the cochleagram
@@ -394,11 +460,16 @@ streamed track equals `f0_track(sound, delay=...)` bit for bit.
 A live microphone page is a separate design after these. It needs a Pyodide
 timing check first (C6 has container numbers only).
 
+*What came of it:* done in this order, PRs #275, #277, #279, #281; the
+live page followed with its own timing (`live-page.md`).
+
 **D10. Tests and checker. (accepted 2026-10-29)** A generic test helper takes any `Streamable`
 and a batch function, and asserts equality over random cuts, one-sample
 blocks, empty blocks, and a sound shorter than one time window. This checker
 stays as the record of the measurements above. Target: under 1 s added to
 the suite per stage.
+
+*What came of it:* as decided.
 
 **D11. Blocks are Sounds. (accepted 2026-10-29)** (Cho asked 2026-10-29.) `step` takes a `Sound`,
 the same type every batch analysis takes, so a block can be listened to,
@@ -417,6 +488,8 @@ is one call anyway.
 *Recommended: Sounds only.* That keeps "a sound is a value" and one input
 type, and inputs match D3's views-out.
 
+*What came of it:* as decided; `so.live_blocks` yields `Sound`s too.
+
 **D12. A fixed floor for streamed cepstra and MFCCs. (accepted 2026-10-29)** (Found after D1–D11
 were accepted; C2.) A stream can't know the whole sound's peak in advance.
 Proposed: `Cepstrum` and `MFCC` take `reference=None`. `None` is today's
@@ -429,6 +502,9 @@ arrives, so early time windows would disagree with batch. (B) No relative
 floor in streams, only the smallest positive number: on silence that gives
 values near log(1e-308), which swamp a plot or a distance.
 *Accepted: `reference`.*
+
+*What came of it:* `Cepstrum(..., reference=)` and `MFCC(..., reference=)`
+are built.
 
 ## API sketch
 

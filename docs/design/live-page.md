@@ -3,6 +3,49 @@
 Status: accepted by Cho 2026-10-29; the page is built in docs/live/ and
 checked with tools/live_page/check.js.
 
+This is the note rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no decision, measurement or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/live-page.md).
+
+## In short
+
+**The problem.** sonore's streaming views take sound one block at a time.
+Cho wanted to see them run on a live microphone, in the browser, with
+nothing installed, and needed to know whether Python in the browser is fast
+enough.
+
+**What was decided.** A hand-written page, `docs/live/`, runs sonore in
+Pyodide on the visitor's microphone at 16 kHz, in 50 ms blocks, and draws a
+scrolling cochleagram with the F0 track over it (L1 to L7). Timing on the
+cloud machine said this pair keeps up in Pyodide with 50 ms blocks (8.0 ms
+of computing per 10 ms of sound, where under 10 keeps up) but not with 10 ms
+blocks (14.0).
+
+**What came of it.** The page went live with sonore 0.10.0. On the
+fake-microphone check its 1,969 F0s equal the batch `f0_track(...,
+delay=0.05)` exactly over 10 s, at 8.1 ms per 10 ms. After Cho used it on a
+laptop and a phone, the picture was redrawn in sonore's own colors, a 32 or
+64 band switch and a 5 to 60 s view were added, and the page now explains
+why a whistle reads an octave low ("As built" below).
+
+## Terms
+
+- **Stream:** a view that takes a sound one block at a time and gives what
+  the batch analysis of the whole sound gives (`docs/design/streaming.md`).
+- **Block:** the samples handed to a stream in one step; 50 ms is 800
+  samples at 16 kHz.
+- **Keeps up:** computing one block takes less time than the block lasts,
+  that is, under 10 ms of computing per 10 ms of sound.
+- **Cochleagram:** the envelopes of a gammatone filterbank's bands, pooled
+  to one value per 10 ms, drawn against time.
+- **Pyodide:** CPython compiled to WebAssembly, so Python runs inside a web
+  page (see `landing-page.md`).
+- **AudioWorklet:** the browser's audio-thread hook; here it only copies
+  the microphone's samples out.
+- **Backlog:** samples the microphone has delivered that the streams have
+  not yet analyzed.
+
 The streaming views (docs/design/streaming.md) take sound one block at a
 time and give exactly what the batch analysis gives. This note proposes a
 page that runs them on the visitor's microphone, in Pyodide, the way the
@@ -56,6 +99,9 @@ changing sound" and from the landing page. Gallery pages are built by
 hand-written HTML and JavaScript, like the landing page, because nothing
 on it can be rendered ahead of time.
 
+*What came of it:* as decided; the gallery menu and the landing page both
+link to `live/`.
+
 **L2. Audio path.** An `AudioContext` at 16 kHz (the browser resamples the
 microphone), an `AudioWorklet` that copies each 128-sample buffer to a
 Pyodide worker, and the worker gathers 50 ms blocks (800 samples), steps
@@ -67,6 +113,9 @@ F0 track's 50 ms decision delay, about 0.1 s.
 behind (table). 48 kHz: the browser's usual rate, but every stream costs
 about three times more.
 
+*What came of it:* as decided, except that the worklet sends its buffers
+straight to the worker ("As built").
+
 **L3. What it shows.** A scrolling cochleagram (32 gammatone bands over
 `gammatone_filterbank`'s default range, pooled to 10 ms) over the last 5 s, with the F0 track drawn on
 it where it is voiced, and the current F0 as a number. One "Start
@@ -74,12 +123,18 @@ microphone" button; nothing is recorded or sent anywhere, and the page
 says so. The modulation spectrogram is left for later: with the other two
 it would not keep up in Pyodide on this machine.
 
+*What came of it:* built, then changed after Cho's use: sonore's magma
+colors over 40 dB, a 32 or 64 band switch, a 5, 10, 30 or 60 s view
+("As built"). The modulation spectrogram is still not on the page.
+
 **L4. What the browser does to the sound.** The page asks for the
 microphone with `echoCancellation`, `noiseSuppression` and
 `autoGainControl` off, so the analysis sees the signal rather than the
 browser's speech cleanup; browsers may still apply some. The page says
 that this is a demonstration of the streams and not a calibrated
 measurement.
+
+*What came of it:* as decided.
 
 **L5. Falling behind.** The worker counts the samples the worklet sent
 against those it has analyzed. If the backlog passes 1 s (the page cannot
@@ -89,6 +144,9 @@ restarted. That is the browser counterpart of `DroppedSamplesError` in
 `so.live_blocks`: a gap is never analyzed as if it were continuous sound,
 but a page restarts instead of stopping.
 
+*What came of it:* as decided; a gap in the browser's audio restarts the
+streams too ("As built").
+
 **L6. Which sonore it runs.** The landing page's worker installs sonore from
 PyPI, and 0.9.0 has no streams. The page goes live with the next release
 (0.10.0), and is developed against a wheel of the working tree, as the
@@ -96,6 +154,9 @@ timing harness does.
 *Alternative.* Ship the wheel with the Pages site. That would make the page
 work before a release but adds a second way of installing sonore to keep
 working.
+
+*What came of it:* the page installs `sonore>=0.10` from PyPI, and
+`?wheel=<url>` installs a given wheel for development.
 
 **L7. Testing.** A Playwright test (local, like the timing harness, not in
 CI, which has no Pyodide download) opens the page in Chromium with a fake
@@ -105,6 +166,10 @@ that the F0s it shows equal `f0_track(..., delay=0.05)` on the samples the
 worker received, which the worker keeps for the test. Then Cho opens it on
 a laptop with a real microphone and reads off the timing line the page
 shows (computing time per 10 ms of sound).
+
+*What came of it:* the check is `tools/live_page/check.js`. Cho used the
+page on a real microphone on 2026-10-30 and 2026-12-07; the changes that
+led to are in "As built".
 
 ## Out of scope
 
