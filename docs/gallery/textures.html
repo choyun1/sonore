@@ -239,6 +239,15 @@ synthesizes a new sample by imposing those statistics on noise.</p>
 <ul><li><a href="#h-the-model-and-its-statistics">The model and its statistics</a>: cochlear bands, their envelopes, and what is measured from them.</li><li><a href="#h-originals-and-syntheses">Originals and syntheses</a>: each recording followed by its synthesis, which shares no waveform with it, only statistics.</li><li><a href="#h-what-the-statistics-do">What the statistics do</a>: the same textures synthesized from only some of the statistics.</li></ul>
 <p><a href="events.html">Events and pops</a> builds a texture from one event copied many times, and measures
 the sizes of a fire's pops, and what a synthesis from these statistics keeps of them.</p>
+<p><strong>In short.</strong> Each synthesis here starts from Gaussian noise and is adjusted until 1515
+time-averaged statistics of a cochlear model match those of a recording (McDermott &amp; Simoncelli,
+2011); it shares no waveform with the recording. Beside each synthesis is its average <em>statistic
+SNR</em>: for each class of statistics, <span class="tex">10\log_{10}</span> of the summed squared target values over the
+summed squared differences from them, in dB, averaged over the classes, so higher is a closer
+match. The statistics of every recording here come out matched, but the fire's pops do not: from
+noise the iterations never grow sharp pops aligned across bands. Starting instead from noise with
+pops in it (<code>pop_start</code>, sonore's own variation, not the paper's) keeps them. Syntheses from fewer
+statistics show what each class adds.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/textures.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/textures.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>

@@ -26,6 +26,16 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #
 # [Events and pops](events.html) builds a texture from one event copied many times, and measures
 # the sizes of a fire's pops, and what a synthesis from these statistics keeps of them.
+#
+# **In short.** Each synthesis here starts from Gaussian noise and is adjusted until 1515
+# time-averaged statistics of a cochlear model match those of a recording (McDermott & Simoncelli,
+# 2011); it shares no waveform with the recording. Beside each synthesis is its average *statistic
+# SNR*: for each class of statistics, $10\log_{10}$ of the summed squared target values over the
+# summed squared differences from them, in dB, averaged over the classes, so higher is a closer
+# match. The statistics of every recording here come out matched, but the fire's pops do not: from
+# noise the iterations never grow sharp pops aligned across bands. Starting instead from noise with
+# pops in it (`pop_start`, sonore's own variation, not the paper's) keeps them. Syntheses from fewer
+# statistics show what each class adds.
 
 # %% [markdown]
 # ## Code the examples share

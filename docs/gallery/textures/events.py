@@ -21,6 +21,16 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   spreads do.
 # - [How big the pops are](#h-how-big-the-pops-are): the sizes of a fire's pops follow a power
 #   law, measured by its exponent, and what a synthesis keeps of it.
+#
+# **In short.** `so.event_train` builds a texture from one 30 ms chirp copied at random onsets: at
+# 3, 30 and 300 events a second the long-term spectrum stays the chirp's while the envelope's
+# variance over its squared mean falls toward that of Gaussian noise. Spreads in level, pitch and
+# timing change that measure and the spectrum in the ways the figures show. A fire's pop sizes
+# follow a power law whose exponent, measured with the Hill estimator by `so.envelope_peaks`, stays
+# put as the recording gets longer, while the envelope kurtosis the texture model matches keeps
+# growing; the texture model's synthesis gets about the right exponent but the wrong spread of
+# sizes. A recipe of sonore's own, background synthesis plus pops added back, is described with the
+# single listener's comparison that is its only test.
 
 # %% [markdown]
 # ## Code the examples share
