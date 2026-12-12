@@ -120,6 +120,15 @@ meant to be readable without them.
   symbols a docstring defines as the notation of a formula, used in the code
   that implements it. A rename sweep leaves all of these alone. A new
   exception is written down here or in the docstring that uses it.
+- **Code says its reasons in words; a design decision's label is only a
+  pointer** (Cho, 2026-12-12, the same rule in sonore, sonore-sketch and
+  sonore-infer). A comment, docstring or test that follows a design
+  decision states the reason itself, so it reads without the design
+  document. It may add the decision's label after the reason, with its
+  document named, as in "(filterbank.md, C5)", so a reader can find
+  where it was decided. A bare label in place of a reason ("see D4") is
+  rewritten when its file is next edited. The `tools/` checkers keep the
+  labels of the document they check.
 - **"Frame" means only the mathematical frame.** A frame is an analysis
   with frame bounds 0 < A ≤ B and so a stable exact inverse: `Frame`,
   `GaborFrame`, `TVGaborFrame`, a filterbank seen as a frame, the frame

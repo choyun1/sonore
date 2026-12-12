@@ -33,10 +33,13 @@ A change is done when these pass and every new claim has its test or
 
 ## Rules not written down elsewhere
 
-- **No design-doc numbers in code.** Code, docstrings and tests never cite
-  a design document's claim or decision labels (C3, D4). Say the reason in
-  plain words, so the code reads without the design docs. The `tools/`
-  checkers may keep the labels of the doc they check.
+- **Reasons in words; a decision's label is only a pointer.** Code,
+  docstrings and tests state the reason for a design choice in plain
+  words. A design document's label (C5, D4) may follow the reason as a
+  pointer, with its document named: "(filterbank.md, C5)". A bare label in
+  place of a reason is rewritten when its file is next edited. The rule is
+  in philosophy.md under "Code"; the `tools/` checkers keep the labels of
+  the document they check.
 - **Never copy or port GPL code** (Praat, parselmouth, Loris, LTFAT). Write
   from the published papers, and say so where it matters. GPL tools may be
   run as outside references in cross-checks, never copied.
