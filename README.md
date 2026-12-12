@@ -129,7 +129,7 @@ cd sonore
 pip install -e ".[notebook]"
 ```
 
-Requires Python ≥ 3.11, numpy, scipy ≥ 1.12, matplotlib, and soundfile.
+Requires Python ≥ 3.11, numpy, scipy ≥ 1.15, matplotlib, and soundfile.
 
 A first cell in a notebook:
 

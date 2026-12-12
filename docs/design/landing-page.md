@@ -46,7 +46,7 @@ nothing the new page needs. The landing page links to the gallery; the gallery's
 navigation is unchanged for now. A later step could give gallery cells their own Run
 buttons through the same worker (not done here).
 
-**D2. Pyodide from its CDN (jsDelivr), pinned to 314.0.7.** The full Pyodide release is
+**D2. Pyodide from its CDN (jsDelivr), pinned to 314.0.7.** (Moved to 314.0.8 on 2026-12-12, which ships the same NumPy, SciPy and matplotlib.) The full Pyodide release is
 337 MB, too much to commit or deploy; the CDN serves the same files. Pinning means a
 new Pyodide (new numpy, scipy, matplotlib) can't change the page without a commit.
 Pyodide 314 runs only in a module worker, which `worker.js` is.
