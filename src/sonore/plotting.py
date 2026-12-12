@@ -93,10 +93,14 @@ def log_frequency_axis(ax: Axes, axis: Literal["x", "y", "both"] = "y") -> Axes:
             low, high = sorted((vmin, vmax))
             room = max(self.axis.get_tick_space() if self.axis is not None else 9, 3)
             sets, counts = [], []
+            if not low > 0:
+                return super().tick_values(vmin, vmax)
+            # each set is built here rather than by LogLocator, whose answer for a
+            # range narrower than a decade differs between matplotlib releases
+            decades = np.arange(np.floor(np.log10(low)) - 1, np.ceil(np.log10(high)) + 1)
             for subs in _PLAIN_SUBS:
-                self.set_params(subs=subs)
-                sets.append(super().tick_values(vmin, vmax))
-                values = np.asarray(sets[-1])
+                values = np.sort(np.outer(10.0**decades, subs).ravel())
+                sets.append(values.tolist())
                 counts.append(np.count_nonzero((values >= low) & (values <= high)))
             # the 1-2-5 set or the first denser one with three ticks, coarser while it does not fit
             pick = next((k for k in range(1, len(sets)) if counts[k] >= 3), len(sets) - 1)

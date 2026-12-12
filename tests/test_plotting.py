@@ -280,6 +280,7 @@ def test_per_band_cues_label_every_band_by_its_center():
         ((20, 20000), [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]),
         ((55, 420), [100, 200, 300]),
         ((800, 1800), [800, 1000, 1500]),
+        ((300, 510), [300, 400, 500]),  # no power of ten inside
     ],
 )
 def test_log_frequency_axis_labels_plain_numbers(limits, expected):
