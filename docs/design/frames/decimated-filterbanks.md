@@ -14,6 +14,47 @@ printed on 2026-10-28 (rerun after a fix: the first version rounded a few
 signed bin indices down, moving a few response values by one bin; no
 conclusion changed) for 3 s of white noise at 44.1 kHz, unless stated.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number
+changed. The text as accepted is kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/frames/decimated-filterbanks.md).
+
+## In short
+
+**The problem.** sonore's filterbanks keep every band at the full
+sampling rate, so a semitone bank of 85 filters stores 85 numbers per
+sample of sound. A constant-Q transform that reconstructs exactly with
+about as many numbers as samples was on the roadmap.
+
+**What was decided.** A new frame, `DecimatedFilterbank(bank)`, that
+holds any `Filterbank` and keeps each band only over the frequencies
+where its filter is nonzero, sampled at a rate that fits that band (D1,
+D3). Coefficients are complex, positive frequencies only, scaled so a
+tight bank stays tight (D2). Filters that never reach zero are cut at
+−100 dB (D5). A first version with the frame operations only (D6), the
+tests of D8, and a gallery section (D9).
+
+**What came of it.** Built in `frames/filterbank.py` (PR #260) and shown
+in the section "Keeping fewer numbers" of Analysis and resynthesis (PR
+#261), linked from Seeing speech and Pitch class and height. An audit
+found Morlet filters left uncut and fixed it (see the amendment).
+
+## Terms
+
+- **Decimated**: a band kept at fewer samples than the sound has. Band k
+  keeps **M_k** samples, the length of its **support**, the range of DFT
+  bins where its filter is nonzero.
+- **N**: the number of samples of the (padded) sound. Storage is given
+  in real numbers per sample, so "2 N" means two real numbers for every
+  sample of sound.
+- **Constant-Q**: filters whose bandwidth is a fixed fraction of their
+  center frequency, here semitone cosines.
+- **Parseval frame**: a tight frame with bound 1, so the coefficients'
+  energy equals the sound's.
+- **Nonstationary Gabor frame**: Balazs et al.'s (2011) name for frames
+  whose windows change over time or, as here, over frequency.
+- **Frame**, **tight**, **painless**: as in `frames/frames.md`.
+
 ## Why
 
 `cosine_filterbank(scale="cents", spacing=100)` is already an exact
@@ -152,11 +193,12 @@ rate set by its bandwidth unless it is complex.
   `ConstantQTransform` (too narrow: the same class decimates an ERB or a
   gammatone bank). No new factory: the constant-Q transform is the
   semitone cosine bank decimated, as chroma's D5 made the undecimated one
-  a cosine bank rather than a new function. Accepted.
+  a cosine bank rather than a new function. Accepted. *What came of
+  it:* built, in `frames/filterbank.py`.
 - **D2. Complex coefficients, the positive half only, scaled by
   `sqrt(M_k / N)`.** A tight bank then gives a Parseval frame with the
   same bound (C2), and a real signal is held in about 2 N real numbers
-  (C3, C4). Accepted.
+  (C3, C4). Accepted. *What came of it:* built.
 - **D3. Each band keeps its support, rounded up to a fast FFT length.**
   It costs 0.28% more numbers (C5) and makes every inverse FFT fast. Hops
   are then not whole samples in general; each band reports its own times,
@@ -164,11 +206,12 @@ rate set by its bandwidth unless it is complex.
   twice the numbers (4.29 N), and that matrix is close to what
   `Subbands` already offers. Whole-sample hops for every band (each `M_k`
   a divisor of the padded length) are possible but not measured here.
-  Accepted: fast lengths.
+  Accepted: fast lengths. *What came of it:* built.
 - **D4. Padding as `Filterbank` does it.** `pad="auto"` pads by at least
   the filters' ringing, the padding travels with the coefficients and is
   removed on the way back, and `pad=0` makes it circular. Not measured
-  here; it is the same padding as today's. Accepted.
+  here; it is the same padding as today's. Accepted. *What came of it:*
+  built.
 - **D5. Filters that never reach zero are cut at `floor_db`, default
   −100 dB.** Analysis and synthesis both use the cut filters, so the frame
   is exact for them (C7); a cut filter differs from the true one by less
@@ -176,27 +219,32 @@ rate set by its bandwidth unless it is complex.
   numbers instead of 62 N and a Morlet bank 7.17 N instead of 56 N, and a
   cosine bank is not changed at all. The cut also makes a causal gammatone
   very slightly noncausal, at about that level (an estimate, not
-  measured). Accepted.
+  measured). Accepted. *What came of it:* built; the first version left
+  Morlet filters uncut, fixed in the amendment below.
 - **D6. First version: the `Frame` contract and little else.**
   `analyze`, `synthesize`, `adjoint`, `energy`, measured `frame_bounds`
   and `is_tight`; `DecimatedSubbands.to_sound`, `cfs`, the times of each
   band, `plot`, and multiplication by one gain per band, as `Subbands`
   has. Masks on this ragged grid, and envelopes, come later, each when a
-  page or an experiment needs it. Accepted.
+  page or an experiment needs it. Accepted. *What came of it:* built;
+  no masks or envelopes on the decimated grid yet.
 - **D7. Out of scope.** Writing `GaborFrame` and `TVGaborFrame` as special
   cases of the same code (one copy of the frame algebra, but no use needs
   it yet); windows that vary over time and frequency at once (not painless
   in general, so no exact inverse to promise); the sliced, real-time
   constant-Q transform of Holighaus et al. (2013); rebuilding chroma or
-  the texture model on it. Accepted.
+  the texture model on it. Accepted. *What came of it:* none of these
+  were built.
 - **D8. Tests.** Exact reconstruction and measured tightness for cosine
   banks on every scale, with uniform and random centers, and for gammatone
   and Morlet banks; C6 as an oracle (a decimated band is the undecimated
   band sampled); the real-signal storage (C3); and the extremes: one band,
   a sound shorter than the lowest band's hop, a band whose support is a
-  single bin. Accepted.
+  single bin. Accepted. *What came of it:* built.
 - **D9. Gallery: a section on "Analysis and resynthesis", with links
-  from two pages.** See below. Accepted.
+  from two pages.** See below. Accepted. *What came of it:* the section
+  "Keeping fewer numbers", with a link from each of the two pages; the
+  Seeing speech panel was not redrawn.
 
 ## Where it goes in the gallery
 
