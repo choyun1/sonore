@@ -1,7 +1,8 @@
 # Back to sound from a sharpened picture: synchrosqueezing and partials
 
-Status: **accepted by Cho 2026-12-12: D1 to D12 as recommended.** Synchrosqueezing
-and Kaiser windows in reassignment are built (`so.synchrosqueeze`); partials are not yet. This
+Status: **accepted by Cho 2026-12-12: D1 to D12 as recommended.** Synchrosqueezing,
+Kaiser windows in reassignment (`so.synchrosqueeze`) and partials (`so.partial_tracks`)
+are built; the gallery section (D11) is not yet. This
 note covers the roadmap item "routes back to sound from a sharpened
 time-frequency picture: a synchrosqueezed STFT (the coefficients moved in
 frequency only, so it stays exactly invertible) and partials tracked on the
@@ -481,16 +482,16 @@ roadmap's "channel oscillator bank"), where partials play one per peak.
 
 | Decision | Accepted (as recommended) | What came of it (2026-12-12) |
 |---|---|---|
-| D1. Build both routes, or partials only | Both, in two code PRs: synchrosqueezing first | Accepted 2026-12-12; synchrosqueezing built, partials not yet |
-| D2. The McAulay & Quatieri roadmap item | Fold it into partials as `peaks="parabolic"` | Accepted 2026-12-12; not built yet |
+| D1. Build both routes, or partials only | Both, in two code PRs: synchrosqueezing first | Accepted 2026-12-12; both built (`so.synchrosqueeze`, `so.partial_tracks`) |
+| D2. The McAulay & Quatieri roadmap item | Fold it into partials as `peaks="parabolic"` | Accepted 2026-12-12; built as `peaks="parabolic"`; roadmap item removed |
 | D3. Hop for synchrosqueezing | Take a `GaborFrame` and require a hop of one sample | Accepted 2026-12-12; built in `so.synchrosqueeze` |
-| D4. What kind of object | A `View` with an exact `to_sound()`, and a new sentence in philosophy.md | Accepted 2026-12-12; built for `SynchrosqueezedSTFT`; `PartialTracks` not yet |
+| D4. What kind of object | A `View` with an exact `to_sound()`, and a new sentence in philosophy.md | Accepted 2026-12-12; built for `SynchrosqueezedSTFT` and `PartialTracks` |
 | D5. Memory | complex128, cost stated in the docstring, no size limit | Accepted 2026-12-12; built in `so.synchrosqueeze` |
 | D6. Threshold | −60 dB below the loudest coefficient | Accepted 2026-12-12; built in `so.synchrosqueeze` |
-| D7. Partials' defaults | Reassigned peaks, Kaiser window, cropped; cubic phase unless time or frequency is changed | Accepted 2026-12-12; not built yet |
-| D8. Noise and residual | Neither in the first version | Accepted 2026-12-12; not built yet |
-| D9. Out of scope | Ridge extraction, second-order squeezing, filterbank squeezing, breaking partials at transients, morphing, streaming | Accepted 2026-12-12; not built yet |
-| D10. Tests | Listed under D10 | Accepted 2026-12-12; synchrosqueezing and Kaiser tests written, partials' not yet |
+| D7. Partials' defaults | Reassigned peaks, Kaiser window, cropped; cubic phase unless time or frequency is changed | Accepted 2026-12-12; built in `so.partial_tracks`; matches the checker's C9 and C10 SNRs |
+| D8. Noise and residual | Neither in the first version | Accepted 2026-12-12; nothing to build |
+| D9. Out of scope | Ridge extraction, second-order squeezing, filterbank squeezing, breaking partials at transients, morphing, streaming | Accepted 2026-12-12; nothing to build |
+| D10. Tests | Listed under D10 | Accepted 2026-12-12; written |
 | D11. Gallery | A section on the Analysis and resynthesis page | Accepted 2026-12-12; not built yet |
 | D12. Kaiser windows in reassignment | `reassigned_spectrogram` accepts `("kaiser", beta)` | Accepted 2026-12-12; built in `reassigned_spectrogram` |
 

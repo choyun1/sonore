@@ -10,6 +10,7 @@ VIEW_NAMES = [
     "TFPower",
     "ReassignedSpectrogram",
     "SynchrosqueezedSTFT",
+    "PartialTracks",
     "TemporalEnvelope",
     "ModulationSpectrum",
     "ModulationSpectrogram",
@@ -122,6 +123,7 @@ ROUTES_BACK = {
     "TemporalEnvelope",
     "Chroma",
     "SynchrosqueezedSTFT",
+    "PartialTracks",
 }
 
 

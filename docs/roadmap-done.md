@@ -259,3 +259,11 @@ release are in [CHANGELOG.md](../CHANGELOG.md).
   illusion) and Bregman & Ahad's Demonstration 40 (fusion by interaural
   correlation), all two-channel, for headphones (pull request #298). The
   additions to the Music pages are still on the roadmap. Done 2026-12-08.
+- **Routes back to sound from a sharpened time-frequency picture.** Design in
+  `docs/design/views/sharpened-resynthesis.md`: `so.synchrosqueeze`, the
+  synchrosqueezed STFT, which sums back to the sound exactly and lets one
+  component be kept by a band that follows it (pull request #307), and
+  `so.partial_tracks`, partials tracked on reassigned peaks with a Kaiser
+  window and played by an oscillator bank, as in Fitz & Haken's Loris. The
+  roadmap's peak-based sinusoidal model (McAulay & Quatieri, 1986) is its
+  `peaks="parabolic"`. Done 2026-12-12.
