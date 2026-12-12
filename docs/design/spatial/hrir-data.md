@@ -3,6 +3,35 @@
 sonore spatializes with measured HRIRs but ships none. This note covers how
 it fetches them.
 
+This is the note rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); nothing it describes changed. The earlier
+text is kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/spatial/hrir-data.md).
+
+## In short
+
+**The problem.** sonore needs measured HRIRs to place sounds around a
+listener, but PKU-IOA, the set it uses, publishes no terms of use, so
+sonore cannot bundle or rehost it.
+
+**What is done.** `so.load_hrirs("pku-ioa")` downloads one SOFA file per
+distance from sofacoustics.org on first use, checks it against a pinned
+SHA-256 and caches it. The SOFA copy is the mirror image of the original
+files, and the loader flips its azimuth back; checked against Cho's copy
+of the original files, every response then matches exactly.
+
+## Terms
+
+- **HRIR** (head-related impulse response): the response measured at one
+  ear to a click from one direction and distance.
+- **SOFA**: the AES69 file format for such measurements, read here with
+  `h5py`.
+- **Azimuth**: the horizontal angle of a source, 0° straight ahead.
+  PKU-IOA counts it clockwise (90° is the right), SOFA counter-clockwise
+  (90° is the left).
+- **SHA-256**: a checksum of a file's bytes; a file whose checksum differs
+  from the pinned one is not the file that was checked.
+
 ## Which database
 
 PKU-IOA (Qu et al., 2009): KEMAR, 8 distances from 20 to 160 cm, elevation

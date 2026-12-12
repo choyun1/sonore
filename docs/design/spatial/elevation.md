@@ -8,6 +8,49 @@ would show. It ends with the decisions for Cho.
 Status: D1–D3 accepted by Cho 2026-10-14, all as recommended, and built
 (see "As built" below).
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no decision, option or number changed. The
+text as accepted is kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/spatial/elevation.md).
+
+## In short
+
+**The problem.** sonore could already place a sound above or below the
+horizontal plane, but no gallery demo did, so nothing showed or checked
+it. Below −40°, where PKU-IOA has no measurements, `HRIRSet.at` blended
+HRIRs from directions up to 100° apart in azimuth without a warning.
+
+**What was decided.** Raise `ValueError` for a direction that falls only
+in the wide triangles that close the hole under the lowest ring (D1).
+Add an "Up and down" section to the Binaural cues page (D2). Keep the
+current interpolation across elevation (D3).
+
+**What came of it (2026-12-12).** Built as decided. 62 of the 1582 triangles at 1 m
+are marked wide, all on the bottom face, and every direction above −40°
+gives the same HRIR to the bit as before. The gallery section plays
+noise at four elevations and a sweep over the head, and states the
+interaural numbers measured below.
+
+## Terms
+
+- **HRIR** (head-related impulse response): the response measured at one
+  ear to a click from one direction and distance. Here from PKU-IOA, one
+  KEMAR manikin (`spatial/hrir-data.md`).
+- **Elevation and azimuth**: angles in head-centered coordinates. 0°
+  elevation is the horizontal plane through the ears, 90° straight
+  overhead; azimuth 0° is straight ahead and 90° to the right.
+- **Median plane**: the vertical plane through the nose and the back of
+  the head, where a source is equally far from both ears.
+- **Ring**: the measured directions at one elevation.
+- **ITD and ILD**: the interaural time difference (in µs, how much earlier
+  the nearer ear's response starts) and level difference (in dB, broadband
+  RMS of one ear's response over the other's).
+- **Convex hull**: the smallest closed surface around the measured
+  directions on the sphere, made of triangles; `HRIRSet` interpolates
+  inside the triangle that holds the asked direction.
+- **Spectral difference**: below, the RMS over 1–16 kHz of the difference
+  between two magnitude spectra in dB, over both ears.
+
 ## Why
 
 Cho asked (2026-10-14) whether sonore can do elevation cues. It mostly
@@ -55,9 +98,12 @@ the interpolation from the rings 10° above and below misses it by
 1.5–4.1 dB (median per ring; the larger misses are below the horizontal
 plane). Using the measured ring 10° below instead, with no interpolation,
 misses by 3.1–4.5 dB. With every other azimuth left out (a 10° gap in
-azimuth), interpolation misses by 1.4 dB. So interpolation across
-elevation helps, but less than across azimuth, and real gaps on PKU-IOA
-are 10° in elevation, half the gap tested here. The cause is probably
+azimuth), interpolation misses by 1.4 dB. All are the spectral difference
+defined in Terms, between the interpolated and the measured responses. So
+interpolation across elevation does better than taking the nearest ring,
+by about 1 dB, but misses by more than interpolation across azimuth.
+The gap tested here is 20°; the gaps a path meets on PKU-IOA are 10°,
+so the real misses should be smaller, though this was not measured. The cause is probably
 that spectral notches move in frequency with elevation and a weighted
 sum of two spectra cannot move a notch, only blend two; this was not
 measured.
@@ -117,15 +163,20 @@ it download the 1 m PKU-IOA file, as Moving talkers does.
   it. *Recommended: (a).* The rule names no database, so it also catches
   holes in other sets. A path that dips below fails loudly instead of
   picking up the far side of the head. It changes nothing above −40°;
-  it changes, by raising, results that were wrong.
+  below, it raises where the old code returned a blend of distant
+  directions.
+  *What came of it (2026-12-12):* built; 62 triangles marked at 1 m.
 - **D2. Where the gallery section goes.** (a) The Binaural cues page, as
   above. (b) The Moving talkers page, with a talker rising instead of
   noise. *Recommended: (a)*, since the point is the cue, and the Binaural
   cues page holds the other cues one at a time.
+  *What came of it (2026-12-12):* the section "Up and down" is on the Binaural cues
+  page.
 - **D3. Better interpolation in elevation.** Not now. The gaps are 10°,
   and the measured shortfall (about 1 dB better than the nearest ring) is
   a reason to say so on the page, not yet a reason to build a different
   interpolation.
+  *What came of it (2026-12-12):* nothing built; interpolation is unchanged.
 
 ## As built
 

@@ -4,6 +4,46 @@ Status: accepted by Cho (2026-10-18), all decisions as recommended; the library 
 (PRs #240 to #242) and the pages are being built in the order below. This is the second draft.
 The first proposed nine pages, and Cho replaced it with the arc below.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/layout/voices-gallery.md).
+
+## In short
+
+**The problem.** After the gallery rewrite, the Voices group had seven
+pages (about 3,700 lines of gallery source) that each explained the source
+and the filter in passing, and two of them used WORLD's synthesis, ported
+code that sonore was leaving.
+
+**What was decided.** Four pages as one arc: What is a voice, The
+source-filter model, A richer source-filter model, and Rebuilding and
+changing a voice. Before any page changed, CheapTrick and D4C were
+rewritten from the papers, WORLD's code was removed, and its synthesis was
+replaced by a library function, `so.source_filter_synthesize`.
+
+**What came of it (2026-12-12).** The library steps merged on 2026-10-18 (PRs #238,
+#240, #241, #242) and the four pages were built (PRs #245 to #248); they
+are the Voices group's menu on 2026-12-12. Page 1 later gained a formula
+for every concept and measure (PR #253), and page 3 was brought to the
+writing rule on 2026-12-12.
+
+## Terms
+
+- **Source-filter model:** a voice as a source (the vocal folds' buzz, or
+  noise) shaped by a filter (the vocal tract's resonances).
+- **Spectral envelope:** the smooth curve through a spectrum that the
+  filter imposes, without the harmonics.
+- **Aperiodicity:** the share of the power in each frequency band that is
+  noise rather than harmonics.
+- **CheapTrick, D4C:** the spectral envelope and aperiodicity methods of the
+  WORLD vocoder (Morise); sonore's versions are written from the papers as
+  `so.pitch_adaptive_envelope` and `so.band_aperiodicity`.
+- **Port:** code translated line by line from another program; here, from
+  WORLD's source.
+- **Clean-room rewrite:** code written only from the papers and public
+  signatures, by a worker that never opened the port or WORLD's source.
+
 ## The arc
 
 Four pages, each one building on the last:
@@ -303,23 +343,45 @@ reviews the rewrite instead of the port.
 ## Decisions
 
 - **D1. Four pages in the order of "The arc".** Accepted (2026-10-18).
+
+  *What came of it (2026-12-12):* built in that order; `whatisavoice.html`, `sourcefilter.html`,
+  `richer.html`, `voice.html`.
 - **D2. The recipe is a library function, `so.source_filter_synthesize`, in `sources`.** Accepted by
   Cho (2026-10-18), in place of the first recommendation (keeping it in the gallery), so that the
   gallery and the tools share one copy.
+
+  *What came of it (2026-12-12):* `sources/source_filter.py`, PR #241.
 - **D3. Page 1 measures only what sonore already computes**, in one small table: F0, H1–H2, CPP,
   noise share, formant scaling. Jitter, shimmer and HNR are defined but not computed.
   Accepted (2026-10-18). The alternative was adding period marking for jitter and shimmer, which
   is new library work.
+
+  *What came of it (2026-12-12):* as decided; CPP and the others are defined on page 1 with
+  their formulas.
 - **D4. STRAIGHT in prose and math only, no code.** Accepted (2026-10-18).
+
+  *What came of it (2026-12-12):* page 3 has a STRAIGHT section with no STRAIGHT code.
 - **D5. `views/world.py` goes whole** (Cho, 2026-10-18), since the analyses are no longer ports;
   see What leaves the library.
+
+  *What came of it (2026-12-12):* removed in PR #241; the repository has only `LICENSE` (MIT).
 - **D6. Exactness of the analyses follows D8.** They stay exact if they stay ports. If rewritten,
   they report their distance to WORLD.
+
+  *What came of it (2026-12-12):* rewritten (D8), so `views/world.md` reports their
+  distance to pyworld.
 - **D7. The noise-band examples he2 and he3 move to the Vocoder page.** Accepted (2026-10-18).
+
+  *What came of it (2026-12-12):* moved; the old links forward to `vocoder.html#d-ci16` and
+  `vocoder.html#d-he3`.
 - **D8. Rewrite CheapTrick and D4C from the papers**, retiring `LICENSE-WORLD`. Accepted by Cho
   (2026-10-18), to be done before the gallery changes.
+
+  *What came of it (2026-12-12):* PR #240, merged 2026-10-18, before any page changed.
 - **D9. The cuts on page 2** as listed in its sections: fw3, fp1, fq4, fq5, hp1, hp3, ft2, ft3
   and m3. Accepted (2026-10-18).
+
+  *What came of it (2026-12-12):* none of these examples is on page 2.
 
 ## References
 

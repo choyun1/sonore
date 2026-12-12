@@ -3,12 +3,43 @@
 Status: decided, 2026-10-05 (audit sitting 9). Cho accepted the recommended
 option of every decision, D1-D5.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/layout/plotting.md).
+
+## In short
+
+**The problem.** Some of sonore's classes have a `.plot()` method and some
+do not, and the rule for which ones was written nowhere. A missing method
+gave an `AttributeError` that said nothing about why.
+
+**What was decided.** The entry point stays a method on each class, not one
+`so.plot(x)` function. Every view and every analysis result that is not a
+view (`Sound`, `STFT`, `TVSTFT`, `Subbands`) promises a `.plot()`. A view
+with no single picture refuses with one sentence naming what to plot instead.
+The drawing code stays in `plotting.py`.
+
+**What came of it (2026-12-12).** All five decisions are in the code: `View.plot`
+refuses with the class's `no_plot` sentence, `tests/views/test_view.py`
+checks that every view either draws or has one, and
+`DescriptorTrack.plot` calls `plot_descriptor_track` in `plotting.py`.
+
+## Terms
+
+- **View:** a one-way analysis of a sound, a subclass of `so.View` that
+  says what it `discards`.
+- **Analysis result that is not a view:** an object that holds a sound or
+  an invertible analysis of it (`Sound`, `STFT`, `TVSTFT`, `Subbands`).
+- **Refuse:** raise an error whose message says why there is no picture and
+  what to plot instead.
+
 Cho asked, while reading `Spectrum.plot` in the views sitting, why a class
 carries a plotting method when `plotting.py` exists, and whether every class
 should have one. This doc sets out what sonore does now, what a user sees
 under each choice, and what each choice means for classes added later.
 
-## What there is now
+## What there was on 2026-10-05
 
 Counted by `python tools/count_plot_methods.py` on this branch:
 
@@ -72,12 +103,17 @@ matplotlib and `librosa.display` are functions.
   one name to learn and room for multi-object plots, at the cost of
   rewriting about 95 calls and one long docstring. (c) Both, `so.plot(x)`
   calling `x.plot()`: two names for one thing, so not recommended.
+
+  *What came of it (2026-12-12):* (a). No `so.plot` exists; on 2026-12-12
+  `tools/count_plot_methods.py` counts 20 of 20 views with `.plot`.
 - **D2. Which classes promise a `.plot`.** (a) Every view, plus every
   analysis result that is not a view: `Sound`, `STFT`, `TVSTFT`, `Subbands`
   (recommended). They already have one, so the promise is a test, not new
   code, and no new base class is needed. Tools and data (`FrequencyScale`,
   `HRIRSet`, the modulation filterbanks...) promise nothing. (b) Every
   public class: a refusing method on things nobody would think to plot.
+
+  *What came of it (2026-12-12):* (a); the tools and data classes still have no `.plot`.
 - **D3. How a view with no picture refuses.** `View.plot` raises
   `NotImplementedError` with a class attribute `no_plot`, one sentence
   naming what to plot instead, as `discards` names what was dropped. The
@@ -92,11 +128,21 @@ matplotlib and `librosa.display` are functions.
 
   Alternative: give `PVAnalysis` a magnitude image. It would repeat
   `STFT.plot`, so not recommended.
+
+  *What came of it (2026-12-12):* as proposed. `View.no_plot` is set on
+  `ReassignedSpectrogram`, `PVAnalysis` and `TextureStats`, and
+  `tests/views/test_view.py` checks it.
 - **D4. `DescriptorTrack`.** Its drawing moves into `plotting.py` as
   `plot_descriptor_track`, under any choice above.
+
+  *What came of it (2026-12-12):* done; `plot_descriptor_track` is in `plotting.py`.
 - **D5. The `plot_*` functions.** They stay public: they draw things with no
   class (`overview`, `plot_lissajous`, `plot_tf_db` for any array), and
   they are what the methods call.
+
+  *What came of it (2026-12-12):* they stay public. Two are called by no class method:
+  `plot_lissajous` and `log_frequency_axis` (added later for plain-Hz
+  frequency axes).
 
 ## Out of scope
 

@@ -53,7 +53,9 @@ matter most for a pull request:
   document, gallery page or other doc defines its quantities and units,
   names what was compared and how it was measured, and says what it means
   for sonore, in plain sentences. A new design document opens with
-  "In short" and "Terms" sections. Details under "Writing" in the
+  "In short" and "Terms" sections. A PR that changes what a design
+  decision built adds a dated "What came of it" line under that decision.
+  Details under "Writing" in the
   philosophy.
 - **Readable names** and American English spelling, in code, comments and
   docs.

@@ -12,6 +12,49 @@ would lose part of the sound without saying so. The claims are checked by
 SciPy, with every scale and filter written out from its formula, so it
 shares no code with the implementation it will later test.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number
+changed. The text as accepted is kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/frames/filterbanks.md).
+
+## In short
+
+**The problem.** `frames/filterbank.py` had seven classes for one idea,
+a set of filters whose squared responses sum to something between two
+bounds. The scale, the filter type and the edge filters were classes
+instead of arguments, `f_lo` and `f_hi` meant different things for cosine
+and bandpass banks, and tightness was a flag each class declared, not
+something the code checked.
+
+**What was decided.** One `Filterbank` class holding a scale, centers on
+that scale and a filter type (D1, D3, D4), built by three factories
+(D2); tightness measured from the summed squared responses on the grid
+the coefficients live on (D5), and tested on many kinds of bank so that a
+bank that is not tight cannot be reported tight (D13); one meaning for
+`f_lo` and `f_hi` (D7); `Subbands.to_sound` (D9); masks as views (D10).
+
+**What came of it (2026-12-12).** Built as decided. Texture synthesis, cochleagrams,
+ripples and modulation spectra stayed bit for bit identical. The scales
+are the public `so.FrequencyScale`, and the decimated constant-Q
+transform that D12 left out was built later as `so.DecimatedFilterbank`
+(`frames/decimated-filterbanks.md`).
+
+## Terms
+
+- **Filterbank**: a set of filters applied to the same sound; each
+  filter's output is a **subband**. Here every filter is applied on the
+  DFT grid, without decimation.
+- **s(f)**: the sum over filters of |H_k(f)|², the squared responses
+  summed at each frequency. The bank is a frame when s lies between two
+  bounds 0 < A ≤ B, and **tight** when s is constant.
+- **Scale**: a map from Hz to a position (ERB number, octaves, mel,
+  linear) on which centers are spaced evenly.
+- **Edge filters**: a lowpass below the lowest bandpass center and a
+  highpass above the highest, so the bank covers 0 Hz to Nyquist.
+- **Envelope peak delay**: the time from a click to the peak of a
+  filter's output envelope.
+- **Frame**, **canonical dual**, **painless**: as in `frames/frames.md`.
+
 ## Why
 
 The file was discussed in the audit (issue #48, sitting 8) out of order.
@@ -293,36 +336,48 @@ Each has a recommendation.
   a filter type; `CosineFilterbank`, `ERBFilterbank`, `OctaveFilterbank`,
   `BandpassFilterbank`, `GammatoneFilterbank` and `MorletFilterbank` are
   removed, with no aliases. Recommended.
+  *What came of it (2026-12-12):* built; filter types are `Cosine`, `Gammatone` and
+  `Morlet`.
 - **D2. Factories** `so.cosine_filterbank`, `so.gammatone_filterbank`,
   `so.morlet_filterbank`, each with a `scale=` argument (defaults: ERB,
-  ERB, octave). Recommended.
+  ERB, octave). Recommended. *What came of it (2026-12-12):* built.
 - **D3. Scales** as small objects named by a string (`"erb"`, `"octave"`,
   `"mel"`, `"linear"`), built from the `core/utils` conversions.
   Recommended. The alternative, passing two functions, is more general
   but loses the name and unit that ripples and modulation spectra need.
+  *What came of it (2026-12-12):* built, later made public as `so.FrequencyScale`,
+  with `so.cents_scale` added for music.
 - **D4. Centers stored on the scale** (C4); uniform centers use today's
   formula and others the gap formula (C2, C3). Recommended; needed for
-  bit-identity.
+  bit-identity. *What came of it (2026-12-12):* built; outputs stayed bit for bit
+  identical.
 - **D5. Tightness measured** with a relative tolerance of 1e-12 on a
   constant `s`, cached per grid; the `tight` attribute goes. Recommended.
+  *What came of it (2026-12-12):* `Filterbank.is_tight(n_samples, fs)`.
 - **D6. Cosine width** as an argument, `width=1` by default, with the
   bank reporting `s = width` when `2 * width` is a whole number (C5).
   Optional; recommended only because it costs one argument and makes the
   redundant cosine banks used in later texture work a one-liner. Say no
-  and it stays out.
+  and it stays out. *What came of it (2026-12-12):* built, `width=1.0` by default.
 - **D7. `f_lo` and `f_hi` mean the same for every filter type**: where the edge
   filters' flat part ends, bandpass centers inside. Recommended.
+  *What came of it (2026-12-12):* built.
 - **D8. `envelope_peak_delay` measured** for every bank, the gammatone
-  formula kept as a test. Recommended.
+  formula kept as a test. Recommended. *What came of it (2026-12-12):* built, as a
+  `Filterbank` property.
 - **D9. `Subbands.synthesize` renamed `to_sound`**, no alias.
-  Recommended (Cho asked for it, sitting 7).
+  Recommended (Cho asked for it, sitting 7). *What came of it (2026-12-12):* built.
 - **D10. `Mask` becomes a `View`** in `views/mask.py`, applies to `STFT`,
   `TVSTFT` and `Subbands`, uses Hilbert-envelope power for subbands, and
   loses the dead `__mul__`. Recommended (Cho approved the idea, sitting 7).
+  *What came of it (2026-12-12):* `so.Mask` in `views/mask.py`.
 - **D11. Citations** as in the table above, after the open ones are
-  checked. Recommended.
+  checked. Recommended. *What came of it (2026-12-12):* the table records what was
+  checked; one origin, of the cosine construction, is still open.
 - **D12. Out of scope now**: the nonstationary Gabor transform, a
   per-band hop, and moving the modulation banks. Recommended.
+  *What came of it (2026-12-12):* the nonstationary Gabor transform, with a hop per
+  band, was built on 2026-10-28 as `so.DecimatedFilterbank`.
 - **D13. Tightness is tested widely, and a wrong "tight" cannot pass
   silently** (Cho, 2026-10-03). Three guards:
   1. `is_tight` and the tight path are decided only from `s` measured on
@@ -339,6 +394,8 @@ Each has a recommendation.
      the gap formula) must report so.
   3. Synthesis refuses when the bank is not a frame on that grid, as
      today (`A <= 1e-12 B`), naming the bounds. Analysis still works.
+
+  *What came of it (2026-12-12):* all three guards are in `tests/frames/`.
 
 ## Plan
 

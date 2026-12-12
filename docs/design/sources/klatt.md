@@ -10,6 +10,50 @@ Status: D1–D6 accepted by Cho 2026-10-02, all as recommended. Built as
 `so.resonator`, `so.antiresonator` and `so.klatt_synthesize` (see "As
 built" below), with the gallery page `docs/gallery/voice/formants.py` (Formant synthesis).
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
+kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/sources/klatt.md).
+
+## In short
+
+**The problem.** With a harmonic source that follows an F0 track, sonore
+was close to a formant synthesizer in the manner of Klatt (1980), the
+classic way to make speech stimuli whose acoustics are set exactly, but
+it had no resonators, no noise source for frication and aspiration, and
+no table of parameter tracks.
+
+**What was decided.** Build it before the WORLD envelope work (D1), with
+filter coefficients interpolated at every sample (D2) from tracks given
+as times and values (D3), Klatt's own glottal spectrum first and a pulse
+model later (D4), Klatt's parameter names (D5), and no formant tracking
+for now (D6).
+
+**What came of it (2026-12-12).** Built as `so.resonator`, `so.antiresonator` and
+`so.klatt_synthesize`, with the Formant synthesis gallery page. A vowel
+matches source × formants × radiation to 1e-6 dB (C6). The LF pulse came
+next (`sources/glottal-source.md`), and formant tracking later with LPC
+(`views/lpc.md`).
+
+## Terms
+
+- **Formant**: a resonance of the vocal tract, given by its frequency
+  (F1, F2, …, in Hz) and bandwidth (B1, B2, …, in Hz).
+- **Resonator** and **antiresonator**: the second-order filters with one
+  pole pair or one zero pair that Klatt uses for formants and nasal zeros
+  (C1).
+- **Cascade** and **parallel**: formant resonators in series (for vowels,
+  where the formant levels follow from their frequencies) or side by side
+  with a level each, `A1`–`A6` (for fricatives).
+- **Radiation**: the lips' effect on the spectrum, a first difference,
+  rising 6 dB per octave.
+- **RGP**: Klatt's low-pass that shapes the impulse-train voicing into a
+  glottal spectrum; **KLGLOTT88** and **LF**: later pulse models.
+- **AV**, **AF**, **AH**: the levels of voicing, frication and
+  aspiration, in dB, where 60 dB gives each source RMS 1 at the lips.
+- **KlattGrid**: Praat's version of the Klatt synthesizer, whose
+  time–value tracks D3 follows.
+
 ## Why
 
 Cho's observation: once the time-varying harmonic source
@@ -205,20 +249,26 @@ by hand), only on the harmonic source.
 All six were accepted as recommended (Cho, 2026-10-02).
 
 - **D1.** Do it, as a part of roadmap item 2 placed before the WORLD
-  envelope work (recommended), or after it?
+  envelope work (recommended), or after it? *What came of it (2026-12-12):* built
+  first.
 - **D2.** Hold coefficients for 5 ms time windows as Klatt did, or interpolate
   per sample (recommended: per sample, C3 shows it costs nothing in sound
-  and avoids a fixed hop in the API)?
+  and avoids a fixed hop in the API)? *What came of it (2026-12-12):* per sample,
+  with `lfilter` when the values are constant.
 - **D3.** Parameter tracks as Klatt-style 5 ms tables, or as time–value
   points like KlattGrid (recommended: time–value points, sampled to the
-  sample rate, which also accept a 5 ms table)?
+  sample rate, which also accept a 5 ms table)? *What came of it (2026-12-12):*
+  `(times, values)` pairs.
 - **D4.** Glottal source: RGP-shaped harmonics first, with KLGLOTT88 or LF
-  later (recommended), or a pulse shape from the start?
+  later (recommended), or a pulse shape from the start? *What came of
+  it (2026-12-12):* RGP first; LF added as `SS = 3` (`sources/glottal-source.md`);
+  KLGLOTT88 was not built.
 - **D5.** Keep Klatt's parameter names (F1, B1, AV, AF…) as the public
   names (recommended: they are what the literature and Praat use), or
-  descriptive names?
+  descriptive names? *What came of it (2026-12-12):* Klatt's names.
 - **D6.** Leave formant tracking (copy synthesis) out for now
-  (recommended)?
+  (recommended)? *What came of it (2026-12-12):* left out here; `so.formant_track`
+  came later with LPC (`views/lpc.md`).
 
 ## As built
 

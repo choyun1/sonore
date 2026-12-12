@@ -27,6 +27,64 @@ claim in this whole file. The plan as first written:
 The principles behind these choices, in plain words, are in
 `docs/design/philosophy.md`.
 
+This is the document rewritten on 2026-12-12 to the writing rule (see
+"Writing" in `philosophy.md`); no claim, decision, option or number
+changed. The text as accepted, with its later amendments, is kept at
+[commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/frames/frames.md).
+
+## In short
+
+**The problem.** sonore had two transforms, cosine filterbanks and the
+STFT, each with its own idea of what analysis and synthesis meant, and
+no shared statement of when synthesis returns the sound exactly. New
+analyses (gammatone and Morlet banks, windows that follow the pitch) and
+a gallery section comparing them on speech needed that statement first.
+
+**What was decided.** Step 1: a `Frame` base class whose `analyze`,
+`synthesize` and `frame_bounds` have one meaning for every transform,
+with synthesis by the canonical dual (D1), a shared coefficient energy
+(D2), bounds that depend on the signal length (D3), and analysis that
+always works while synthesis refuses a transform that is not a frame
+(D4). Step 2: gammatone and Morlet banks with real subbands (D5), causal
+gammatone phase (D6), edge filters that make every bank a frame on the
+whole band (D7), a fix to the Nyquist bin (D8), Gabor frames whose window
+changes over time (D9), and an adjoint for every frame (D10); unions of
+frames deferred (D11). Step 3: a "Seeing speech" gallery section on one
+ARCTIC sentence (D12, D20), with pitch-adaptive windows (D15), a
+TANDEM-style power spectrum (D16), a reassigned spectrogram (D17), shared
+axes (D18) and gammatone delay compensation for display only (D19).
+
+**What came of it (2026-12-12).** All three steps are built, and each step below ends
+with what came of its decisions. The F0 track came from Harvest, not the
+EGG channel D13 preferred, because the ARCTIC files used have none. The
+gammatone and Morlet subclasses of step 2 were later folded into one
+`Filterbank` class (`frames/filterbanks.md`).
+
+## Terms
+
+- **Frame**: a linear analysis T from a sound to coefficients for which
+  constants 0 < A ≤ B exist with A‖x‖² ≤ ‖Tx‖² ≤ B‖x‖² for every sound x.
+  A and B are the **frame bounds**; a frame is **tight** when A = B. Only
+  a frame can be inverted stably.
+- **Analysis** and **synthesis**: `analyze` computes the coefficients;
+  `synthesize` turns coefficients back into a sound, here by the
+  **canonical dual**, the least-squares inverse, which returns the sound
+  exactly when the coefficients are unedited.
+- **Frame operator** S = T*T, and **adjoint** T*: the transpose of the
+  analysis for the coefficient inner product (C3), used for gradients.
+- **Subbands**: the real-valued output of a filterbank, one row per
+  filter. **Edge filters**: a lowpass and a highpass added to a bank so
+  that it covers 0 Hz to the Nyquist frequency.
+- **Gabor frame**: the STFT seen as a frame: one window, shifted by a hop
+  and modulated. **Painless**: the case where the FFT is at least as long
+  as the window, so the dual is a window divided by a sum (C5, C12).
+- **Pitch-adaptive window**: a window a fixed number of F0 periods long.
+  **TANDEM-STRAIGHT**: Kawahara's method of averaging two such spectra half
+  a period apart, which cancels the flicker at the period rate.
+- **Reassignment**: moving each STFT cell's power to the time and
+  frequency its phase says it came from; not a frame, not invertible.
+- **Time window** and **hop**: as in `philosophy.md`.
+
 ## Step 1: the interface and its contract
 
 Status: accepted 2026-09-30, with decisions D1–D4 as recommended below. Step 1 is
@@ -266,6 +324,15 @@ that rate (`GaborFrame.sft(fs)`, cached). A coverage gap raises there, with
 the bounds computed from s(t). A hop longer than the window raises when the
 `GaborFrame` itself is constructed. `frame_bounds` never needs SciPy's object,
 so it reports A = 0 for a gap frame.
+
+### What came of it (step 1, as of 2026-12-12)
+
+- **D1.** (a), as decided: synthesis is the circular dual on the padded
+  grid, and the CG option of (b) was never needed.
+- **D2.** `Frame.energy`, used by bounds, tests and SNRs.
+- **D3.** `frame_bounds(n_samples, fs)`, with `pad=` on filterbanks.
+- **D4.** As amended on 2026-10-03: analysis works for any window and
+  hop; synthesis refuses with the bounds.
 
 ### API sketch
 
@@ -642,6 +709,19 @@ makes it nearly free later. STRAIGHT and WORLD combine frames only as power
 spectra after phase is discarded, and resynthesize parametrically, so they
 don't need it either. A shared time-frequency grid for plotting several
 magnitudes side by side belongs with the step 3 plotting work.
+
+### What came of it (step 2, as of 2026-12-12)
+
+- **D5.** Subbands stay real; complex-coefficient synthesis has not been
+  needed.
+- **D6.** `phase="causal"` is the default, `phase="zero"` the option.
+- **D7.** Edge filters on by default, `edges=False` for the bare bank.
+- **D8.** Built; the cosine banks and texture synthesis stayed bit for
+  bit unchanged.
+- **D9.** `TVGaborFrame` with `from_function`, and the coefficient type
+  `TVSTFT`.
+- **D10.** `adjoint` on every frame.
+- **D11.** Still deferred: sonore has no unions of frames.
 
 ### API sketch
 
@@ -1057,7 +1137,7 @@ in the repo.
 - Alternatives: LibriSpeech (CC BY 4.0, verified), VCTK (commonly given as
   CC BY 4.0, not verified), the Open Speech Repository's Harvard sentences
   (free for "any reasonable application" with credit, verified); or Cho
-  records one sentence himself and dedicates it CC0, the simplest license.
+  records one sentence and dedicates it CC0, the simplest license.
 - It goes in `docs/speech/` with a `SOURCES.md` like `docs/textures/`:
   source, license, the exact processing (mono, kept at its native rate,
   peak-normalized, 16-bit FLAC).
@@ -1205,6 +1285,26 @@ entry and tests: `TVGaborFrame.pitch_adaptive`, `tandem_power`,
 `reassigned_spectrogram`, `TVSTFT.plot`, the `align` option, and the
 gammatone latency property. Figure layout stays in `docs/gallery/build.py`.
 The sentence and its F0 track live under `docs/`, not in the package.
+
+### What came of it (step 3, as of 2026-12-12)
+
+- **D12.** ARCTIC `bdl_arctic_a0131`, in `docs/speech/` with
+  `SOURCES.md`; a female talker (`slt`) was added later.
+- **D13.** The track is stored beside the sentence, but from Harvest
+  (option b): the single-channel ARCTIC files carry no EGG channel. sonore
+  later got its own tracker, `so.f0_track` (`views/f0.md`).
+- **D14–D17.** Built as described: the fixed windows,
+  `TVGaborFrame.pitch_adaptive`, `so.tandem_power` and
+  `so.reassigned_spectrogram`.
+- **D18.** Shared axes, linear 0–5 kHz.
+- **D19.** `align="peak"`, from the bank's `envelope_peak_delay`, which
+  after the filterbank redesign is a `Filterbank` property rather than a
+  gammatone one.
+- **D20.** The section became its own page, Seeing speech, with the four
+  articles and two more ("One window, two views" and "The same plane,
+  tiled four ways").
+- **D21.** Not measured again after the build.
+- **D22.** All public, as recommended.
 
 ### Tests (target: under 1 s added)
 
