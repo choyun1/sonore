@@ -12,8 +12,9 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Tuning and temperament
 #
-# Two notes sound smooth together when their partials fall on one another, which happens when
-# their frequencies stand in a ratio of small whole numbers. Twelve notes to the octave cannot
+# Two notes' partials fall on one another when their frequencies stand in a ratio of small whole
+# numbers; when they nearly do, they beat ([Beats and roughness](classic.html#h-beats-and-roughness)
+# on Tones and noises). Twelve notes to the octave cannot
 # all do that at once, so every keyboard tuning is a compromise, and the compromises have
 # names. This page plays them, and draws each pair of notes as a Lissajous figure, which stands
 # still when the ratio is exact and turns when it is not.
@@ -27,6 +28,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   intonation fixed on C cannot tune.
 # - [A reference pitch is a choice](#h-a-reference-pitch-is-a-choice): the tune at
 #   A4 = 440 Hz and at 432 Hz, and a short history.
+#
+# **In short.** Every note is a harmonic complex of eight partials, and every interval is measured
+# in cents, $1200\log_2 r$ for a frequency ratio $r$. A just interval's partials coincide and its
+# Lissajous figure stands still; a tempered one's nearly coincide, so they beat and the figure turns
+# at the beat rate. The page shows why twelve notes cannot keep every fifth and third just (the
+# commas), plays one tune in equal temperament, just intonation, Pythagorean tuning and
+# quarter-comma meantone with each note's distance in cents from equal temperament drawn under it,
+# and plays the tune at A4 = 440 and 432 Hz.
 
 # %% [markdown]
 # ## Code the examples share

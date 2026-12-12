@@ -27,6 +27,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # - [The Risset glide](#h-the-risset-glide): the same tone gliding without end.
 # - [Back from chroma](#h-back-from-chroma): a tune's chroma played as Shepard tones, with no
 #   height and then at two chosen octaves.
+#
+# **In short.** `so.chroma` folds a constant-Q filter bank with one band per semitone into twelve
+# pitch classes per 50 ms time window, so one chord in two voicings gives one chroma: it keeps the
+# pitch class and drops the height, and the page says so with each figure. Shepard tones and the
+# Risset glide are built the other way, with partials an octave apart under a fixed bell from below
+# 8 Hz to Nyquist, so they have a pitch class and no definite height; a tune's chroma is played back
+# as Shepard tones and then at two chosen octaves.
 
 # %% [markdown]
 # ## Code the examples share

@@ -30,6 +30,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # - [Onsets](#h-onsets): partials starting together, building up at different rates, and with
 #   a burst of noise.
 # - [Vowels are timbres](#h-vowels-are-timbres): three vowels sung on one note.
+#
+# **In short.** Synthetic tones at E♭4, each 20 harmonics with amplitudes $n^{-s}$, move along one
+# of the three properties that later timbre spaces correlated with (McAdams et al., 1995): attack
+# time from 5 to 300 ms, brightness through five slopes $s$, and spectral flux. Each tone is
+# measured with sonore's descriptors, written from Peeters et al. (2011), and every tone is placed
+# by its three numbers in one figure. The tones are set to equal RMS, which is not equal loudness;
+# what listeners rated is reported from the cited studies.
 
 # %% [markdown]
 # ## Code the examples share
@@ -39,7 +46,8 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # slope $s$, the faster the partials fall and the duller the tone. Each partial rises linearly
 # over its attack time and fades out over the last 100 ms. Tones are 1 s long, half a second
 # apart, and set to the same RMS level. Equal RMS is not equal loudness: sonore has no loudness
-# model, and a bright tone at the same RMS as a dull one usually sounds louder.
+# model, and loudness depends on frequency as well as on RMS, so the tones here are matched in
+# RMS only.
 #
 # The three descriptors are those of Peeters et al. (2011), written from the paper's equations
 # (`docs/design/music/timbre-page.md` says where sonore's defaults differ from the paper's, and
