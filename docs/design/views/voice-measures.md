@@ -81,6 +81,15 @@ where the prototype averaged the preceding windows, and leaves out windows
 of digital silence (NaN); its CPPS is within 0.4 dB of Praat's from 0 to
 20 dB HNR and 0.8 dB below at 30 dB (C4).
 
+**What came of it (2026-12-21, PR #316).** The gallery page "What is a
+voice" now measures jitter, shimmer and HNR on both talkers, takes its CPP
+from `Cepstrum.peak_prominence`, and plays the vowel of "hod" at three
+jitter levels. On that vowel at 200 Hz with 60 Hz F1 bandwidth, 3% jitter
+reads 1.95% and the tracker voices 77% of the time windows; with F1 and F2
+widened to 250 and 375 Hz it reads 2.98% for 2.99% set, so the formants'
+ringing, which lasts about one period, is what lowers it. At 110 Hz the
+same level reads 2.74% for 3.02% set.
+
 **How sources are marked.** [measured]: printed by
 `tools/check_voice_measures_claims.py` on 2026-12-12 on the cloud container
 (NumPy 2.x, parselmouth 0.4.7 with Praat 6.1.38). [paper]: stated in the
@@ -529,7 +538,7 @@ so.Cepstrum(stft).peak_prominence(smooth_time=0.02, smooth_quefrency=0.0005)  # 
 | D7. CPP | `Cepstrum.peak_prominence`, smoothing optional | Accepted 2026-12-21; `Cepstrum.peak_prominence` |
 | D8. Tests | Against synthetic truth, never against Praat | Accepted 2026-12-21; built |
 | D9. Out of scope | Composite indices, GNE, MDVP's NHR, corrected H1–H2, streaming | Accepted 2026-12-21 |
-| D10. Gallery and the female laryngograph | A second PR; the female talker stays out of every bound | Accepted 2026-12-21; gallery not done yet |
+| D10. Gallery and the female laryngograph | A second PR; the female talker stays out of every bound | Accepted 2026-12-21; gallery in PR #316 |
 
 ## Decisions
 
