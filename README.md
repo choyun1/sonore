@@ -424,6 +424,7 @@ Every release is archived on Zenodo. The all-versions DOI
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23086165.svg)](https://doi.org/10.5281/zenodo.23086165)
 always points to the latest version. Each version also has its own DOI; cite the version you used.
 
+- 0.11.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25502777.svg)](https://doi.org/10.5281/zenodo.25502777)
 - 0.10.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23770426.svg)](https://doi.org/10.5281/zenodo.23770426)
 - 0.9.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23745468.svg)](https://doi.org/10.5281/zenodo.23745468)
 - 0.8.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23463707.svg)](https://doi.org/10.5281/zenodo.23463707)
