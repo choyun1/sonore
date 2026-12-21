@@ -238,15 +238,17 @@ whose one sentence every speech page in this gallery analyzes. It is mostly pros
 figures and sounds; the model itself is built on <a href="sourcefilter.html">The source-filter model</a>,
 refined on <a href="richer.html">A richer source-filter model</a>, and used to change a voice on
 <a href="voice.html">Rebuilding and changing a voice</a>.</p>
-<ul><li><a href="#h-what-makes-a-voice">What makes a voice</a>: lungs, vocal folds and vocal tract, in one diagram and one product of spectra.</li><li><a href="#h-the-two-talkers">The two talkers</a>: the sentence, read twice.</li><li><a href="#h-how-voices-differ">How voices differ</a>: pitch, irregularity, noise, phonation type, effort and size, each as what it is in the source or the filter, and each measure with its formula.</li><li><a href="#h-a-few-indicators-measured">A few indicators, measured</a>: what sonore can already compute, on both talkers, in one table.</li><li><a href="#h-what-this-page-leaves-out">What this page leaves out</a>.</li></ul>
+<ul><li><a href="#h-what-makes-a-voice">What makes a voice</a>: lungs, vocal folds and vocal tract, in one diagram and one product of spectra.</li><li><a href="#h-the-two-talkers">The two talkers</a>: the sentence, read twice.</li><li><a href="#h-how-voices-differ">How voices differ</a>: pitch, irregularity, noise, phonation type, effort and size, each as what it is in the source or the filter, and each measure with its formula.</li><li><a href="#h-a-few-indicators-measured">A few indicators, measured</a>: what sonore computes, on both talkers, in one table.</li><li><a href="#h-what-this-page-leaves-out">What this page leaves out</a>.</li></ul>
 <p><strong>In short.</strong> A voice is a source, the vocal folds' buzz at the fundamental frequency <span class="tex">F_0</span> or a
 hiss of turbulent air, shaped by the vocal tract's resonances, the formants. The page writes that
 as a product of spectra, introduces the male and the female talker whose sentence every speech
 page uses, and lists the ways voices differ (pitch, cycle-to-cycle irregularity, noise, phonation
-type, effort and size), each with the formula of the measure used for it. It computes only the
-measures sonore already has (F0, H1–H2, cepstral peak prominence, the share of noise, formant
-scaling) for both talkers in one table; jitter, shimmer and the harmonics-to-noise ratio are
-defined but not computed.</p>
+type, effort and size), each with the formula of the measure used for it. A synthetic vowel at
+three levels of jitter lets you hear cycle-to-cycle irregularity and checks that sonore measures
+the jitter it was given. One table gives, for both talkers, F0, jitter, shimmer, the
+harmonics-to-noise ratio, H1–H2, cepstral peak prominence, the share of noise and the formant
+scaling. On a read sentence, jitter, shimmer and the harmonics-to-noise ratio mostly reflect where
+voicing starts and stops, not the voice; clinics measure them on a sustained vowel.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/whatisavoice.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/whatisavoice.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
@@ -511,11 +513,137 @@ S = \frac{\frac{1}{N-1} \sum_{i=2}^{N} |A_i - A_{i-1}|}{\frac{1}{N} \sum_{i=1}^{
 <p>usually given in percent, and shimmer is also given in decibels, as the mean of
 <span class="tex">|20 \log_{10}(A_i / A_{i-1})|</span>. Both are read from marks on each individual cycle of the
 waveform. Clinical reports give them for a sustained vowel, where the voice is meant to be
-steady. <strong>Not in sonore:</strong> <code>so.f0_track</code> reads a time window several
-periods long at a time and cannot see single cycles, so sonore marks no periods and computes
-neither. What jitter and
-shimmer do to the analyses here is read as noise (<a href="richer.html#h-fit-the-harmonics-keep-the-rest">Fit the harmonics, keep the
-rest</a>).</p>
+steady. The other variants in Praat's report average over more neighbors: RAP over three periods
+and PPQ5 over five for jitter, APQ3, APQ5 and APQ11 for shimmer.</p>
+<p><strong>In sonore.</strong> <code>so.period_marks</code> puts one mark on each glottal cycle along the voiced stretches of
+a <code>so.f0_track</code> track: from each mark it steps one tracked period ahead and moves the next mark
+to where the period's waveform best matches the one before it (waveform matching, Titze &amp; Liang,
+1993). <code>PeriodMarks.jitter</code> and <code>PeriodMarks.shimmer</code> then give the variants above, written from
+the Praat manual's definitions and with its rules for which periods count. A period's amplitude
+is read over one period centered on its mark, as the peak or, with <code>amplitude=&quot;rms&quot;</code>, as the
+RMS. The checks against Praat and against synthetic vowels whose cycles are known are in the
+design note
+<a href="https://github.com/choyun1/sonore/blob/main/docs/design/views/voice-measures.md" target="_blank" rel="noopener">voice-measures.md</a>.
+Elsewhere in the gallery, what jitter and shimmer do to an analysis is read as noise (<a href="richer.html#h-fit-the-harmonics-keep-the-rest">Fit the
+harmonics, keep the rest</a>).</p>
+<p>The vowel of "hod" below is held for a second at a steady pitch, three times, with the cycle
+lengths drawn at random so that the local jitter is about 0.3%, 1% and 3%. The pulse is an LF
+pulse at <span class="tex">R_d = 1</span> (<code>so.glottal_source</code>), each cycle stretched to its own length, through the
+five formant resonators of "hod". A stretched pulse closes at the same fraction <span class="tex">t_e</span> of its
+length, so the interval between two closures, which is what a mark on the waveform sees, is
+<span class="tex">(1 - t_e) T_i + t_e T_{i+1}</span>; the jitter set below is the jitter of those intervals.</p>
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">JITTERS = (0.003, 0.01, 0.03)
+VOWEL_PITCH = {&quot;Male talker&quot;: 110, &quot;Female talker&quot;: 200}
+pulse_phase = np.linspace(0, 1, 100_001)[:-1]
+CLOSURE = pulse_phase[np.argmin(so.lf_pulse(pulse_phase, 1.0))]  # t_e of the Rd 1 pulse, 0.65
+
+
+def local_jitter(periods):
+    &quot;&quot;&quot;Local jitter: mean absolute difference between neighboring periods, over the mean period.&quot;&quot;&quot;
+    return np.mean(np.abs(np.diff(periods))) / np.mean(periods)
+
+
+def jittered_vowel(label, jitter, seed, duration=1.0, formants=None):
+    &quot;&quot;&quot;The vowel of &quot;hod&quot; at a talker&#x27;s formants (or the given (frequency, bandwidth) pairs) and a
+    steady pitch whose closure-to-closure intervals have about the given local jitter. Returns the
+    sound and the jitter of those intervals as set.&quot;&quot;&quot;
+    rng = np.random.default_rng(seed)
+    f0 = VOWEL_PITCH[label]
+    # Independent Gaussian cycle lengths with standard deviation sd have a local jitter of
+    # 2 sd / sqrt(pi). Mixing neighbors into closure intervals shrinks it by this factor.
+    mixing = np.sqrt(CLOSURE**2 + (1 - 2 * CLOSURE) ** 2 + (1 - CLOSURE) ** 2) / np.sqrt(2)
+    spread = jitter * np.sqrt(np.pi) / 2 / mixing
+    cycle_lengths = (1 + spread * rng.standard_normal(int(1.2 * duration * f0))) / f0
+    starts = np.concatenate([[0.0], np.cumsum(cycle_lengths)])
+    starts = starts[starts &lt; duration - 1e-3]
+    # An F0 contour that holds each cycle&#x27;s own F0 from its start to the next one&#x27;s.
+    times = np.concatenate([[0.0], np.repeat(starts[1:], 2), [duration]])
+    times[1::2] -= 1e-6
+    contour = (times, np.repeat(1 / cycle_lengths[: len(starts)], 2))
+    snd = so.glottal_source(duration, FS, contour, rd=1.0)
+    for frequency, bandwidth in formants or HOD[label]:
+        snd = so.resonator(snd, frequency, bandwidth)
+    closures = starts[:-1] + CLOSURE * np.diff(starts)
+    return snd.ramp(0.02), local_jitter(np.diff(closures))
+
+
+vowels = {
+    label: [jittered_vowel(label, jitter, seed) for seed, jitter in enumerate(JITTERS)] for label in talkers
+}
+vowel_jitter = {}  # label -&gt; (jitter set, jitter measured) per level, in percent
+print(f&quot;{&#x27;&#x27;:&lt;16}{&#x27;jitter set&#x27;:&gt;12}{&#x27;measured&#x27;:&gt;10}{&#x27;shimmer&#x27;:&gt;10}{&#x27;HNR [dB]&#x27;:&gt;10}{&#x27;voiced&#x27;:&gt;8}&quot;)
+for label, made in vowels.items():
+    vowel_jitter[label] = []
+    for snd, jitter_set in made:
+        vowel_track = so.f0_track(snd)
+        marks = so.period_marks(snd, vowel_track)
+        vowel_jitter[label].append((100 * jitter_set, 100 * marks.jitter()[0]))
+        print(
+            f&quot;{label:&lt;16}{100 * jitter_set:&gt;11.2f}%{100 * marks.jitter()[0]:&gt;9.2f}%&quot;
+            f&quot;{100 * marks.shimmer()[0]:&gt;9.2f}%{np.nanmedian(vowel_track.hnr[0]):&gt;10.1f}&quot;
+            f&quot;{100 * vowel_track.voiced[0].mean():&gt;7.0f}%&quot;
+        )
+
+# The 3% vowel at 200 Hz again, with the first two formants&#x27; bandwidths widened so that they ring
+# for a shorter time than a period.
+BROAD = [(850, 250), (1220, 375)] + HOD[&quot;Female talker&quot;][2:]
+broad, broad_set = jittered_vowel(&quot;Female talker&quot;, JITTERS[2], 2, formants=BROAD)
+broad_track = so.f0_track(broad)
+broad_measured = 100 * so.period_marks(broad, broad_track).jitter()[0]
+print(
+    f&quot;{&#x27;Broad F1 and F2&#x27;:&lt;16}{100 * broad_set:&gt;11.2f}%{broad_measured:&gt;9.2f}%{&#x27;&#x27;:&gt;10}{&#x27;&#x27;:&gt;10}&quot;
+    f&quot;{100 * broad_track.voiced[0].mean():&gt;7.0f}%&quot;
+)
+(male_set, male_measured), (female_set, female_measured) = (vowel_jitter[label][2] for label in talkers)</code></pre></details><pre class="out">                  jitter set  measured   shimmer  HNR [dB]  voiced
+Male talker            0.30%     0.30%     1.57%      25.5    100%
+Male talker            0.93%     0.94%     4.03%      16.3    100%
+Male talker            3.02%     2.74%     8.26%       7.3     94%
+Female talker          0.28%     0.26%     2.65%      24.8    100%
+Female talker          0.98%     0.88%     8.69%      15.3    100%
+Female talker          2.99%     1.95%    15.07%       7.1     77%
+Broad F1 and F2        2.99%     2.98%                        100%</pre></div>
+
+<article class="sound pair" id="d-jt1">
+  <div class="about">
+    <h3>One vowel, three jitters</h3>
+    <div class="desc"><p>The vowel of "hod" held for a second, three times, with the cycle lengths jittered by about
+0.3%, 1% and 3% and nothing else changed: the same pulse shape, the same strength on every
+cycle, no added noise. The table above gives the jitter set and the jitter <code>so.period_marks</code>
+measures on each.</p><p><strong>Listen for:</strong> the buzz growing rougher from the first vowel to the third, at the same pitch
+and the same vowel.</p></div>
+    <div class="players">
+    <div><p class="track">Male talker</p>
+    <audio controls preload="metadata" src="audio/jt1_one_vowel_three_jitters_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio>
+    <p class="file">jt1_one_vowel_three_jitters_male_talker.flac, 3.4 s, mono</p></div>
+    <div><p class="track">Female talker</p>
+    <audio controls preload="metadata" src="audio/jt1_one_vowel_three_jitters_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio>
+    <p class="file">jt1_one_vowel_three_jitters_female_talker.flac, 3.4 s, mono</p></div>
+    </div>
+  </div>
+  <figure class="plot"><div class="plate">
+    <img src="img/jt1_one_vowel_three_jitters.png" width="1000" height="440" alt="Plots of the one vowel, three jitters sounds" loading="lazy">
+    <div class="heads" aria-hidden="true"></div>
+  </div></figure>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {
+    label: finish(so.concat([part for snd, _ in made for part in (snd, so.silence(0.2, FS))][:-1]))
+    for label, made in vowels.items()
+}
+fig, playhead = show_pair(sounds, &quot;jitter 0.3%, 1%, 3%&quot;)</code></pre></details>
+</article>
+<p>At the lowest level the measured jitter is within a few hundredths of a percent of the jitter set
+for both pitches. It reads lower than the jitter set as the jitter grows, a little at the male
+pitch, 110 Hz (2.74% for 3.02% set), and by about a third at
+the female pitch, 200 Hz (1.95% for 2.99% set).
+At that level the tracker also calls fewer time windows voiced ("voiced" column), so fewer periods
+are marked. The formants' ringing is the cause: the first formant's 60 Hz bandwidth decays by a
+factor of <span class="tex">e</span> in about 5 ms, as long as a period at 200 Hz, so each period's waveform carries the
+cycles before it. With the first two bandwidths widened
+to 250 and 375 Hz (last row), the same vowel reads 2.98% for
+2.99% set. The shimmer is not
+zero although every cycle is equally strong: each cycle's peak sits on the formants' ringing from the
+cycles before it, which a cycle of a different length catches at a different phase. The design note
+measures this: no way of reading a cycle's amplitude, Praat's included, returns the shimmer that was put
+in. The harmonics-to-noise ratio, defined next, counts all of the jitter as noise.</p>
 <h3 class="sub" id="h-noise-in-the-voice">Noise in the voice</h3>
 <p><strong>In the source.</strong> Turbulence at the glottis adds a hiss to the buzz, which is heard as
 breathiness; irregular vibration adds a rougher kind of noise, heard as hoarseness. Two
@@ -533,6 +661,11 @@ power that is noise, <span class="tex">a^2 = P_N / (P_H + P_N)</span> for harmon
 Where the share is <span class="tex">a^2</span>, the HNR is</p>
 <div class="tex display">\mathrm{HNR} = 10 \log_{10} \frac{1 - a^2}{a^2} \ \text{dB},</div>
 <p>so a noise share of -20 dB (1% of the power) is an HNR of about 20 dB.</p>
+<p><code>F0Track.hnr</code> reads a broadband HNR in every time window from the score <span class="tex">r</span> that <code>so.f0_track</code>
+already computes, the correlation between a stretch of the sound and the same stretch one
+period later. For a periodic sound plus independent noise, <span class="tex">r</span> is the periodic part's share of
+the power, <span class="tex">P_H / (P_H + P_N)</span>, so (Boersma, 1993)</p>
+<div class="tex display">\mathrm{HNR} = 10 \log_{10} \frac{r}{1 - r} \ \text{dB}.</div>
 <p><strong>Cepstral peak prominence</strong> (CPP; Hillenbrand, Cleveland &amp; Erickson, 1994) is the height of the
 cepstrum's pitch peak above the trend of the rest of the cepstrum. With the cepstrum of a time
 window <span class="tex">c(q) = \mathcal{F}^{-1}\{\ln |X(f)|\}(q)</span> (<a href="sourcefilter.html#h-pitch-from-the-cepstrum">Pitch from the
@@ -543,7 +676,8 @@ q^* = \arg\max_{1/F_{\max} \,\le\, q \,\le\, 1/F_{\min}} C(q),</div>
 <p>in dB, the peak searched for among the periods a voice can have. A regular voice with strong
 harmonics has a tall peak, and noise and irregularity both flatten it. It needs no pitch track,
 and it is among the acoustic measures clinical studies most often report against ratings of
-breathiness and overall dysphonia. Both measures are computed in the table below.</p>
+breathiness and overall dysphonia. <code>Cepstrum.peak_prominence</code> computes it in every time window,
+and both measures are in the table below.</p>
 <h3 class="sub" id="h-phonation-type">Phonation type</h3>
 <p><strong>In the source.</strong> How the vocal folds are held changes the shape of each glottal pulse.
 Pressed together they close abruptly, and the sharp closure makes strong high harmonics; held
@@ -713,10 +847,10 @@ ax.legend(loc=&quot;upper right&quot;, fontsize=8)</code></pre></details>
 </section>
 <section aria-labelledby="h-a-few-indicators-measured">
 <h2 id="h-a-few-indicators-measured">A few indicators, measured</h2>
-<p>Of the measures above, sonore already computes the parts that these five need, so the cell
-measures them on both recordings. Each is defined in the code, over the voiced time windows of
-the <code>so.f0_track</code> track, and each leaves something out:</p>
-<ul><li><strong>F0</strong>: the median <span class="tex">\tilde F_0</span> and the middle 90% range, <span class="tex">P_5</span> to <span class="tex">P_{95}</span>, from above.</li><li><strong>H1–H2</strong>: <span class="tex">L_1 - L_2</span> as defined above, in each 40 ms Hann time window; the median over time windows. Uncorrected for the vocal tract: a first formant near either harmonic raises it (Hanson, 1997, corrects for that), so on running speech this is the raw difference, not the source's.</li><li><strong>CPP</strong>: <span class="tex">C(q^*) - \hat C(q^*)</span> as defined above, from <code>so.Cepstrum</code> of the same time windows, with the line <span class="tex">\hat C</span> fitted from 1 ms up to half the window and the peak searched for from 2.5 to 16.7 ms (<span class="tex">F_{\min} = 60</span> Hz, <span class="tex">F_{\max} = 400</span> Hz); the median over time windows. Hillenbrand et al. (1994) defined it on the cepstrum of the log power spectrum of a sustained vowel, so these values compare the two talkers with each other, not with clinical software's.</li><li><strong>Noise share</strong>: the share <span class="tex">a^2(t, f)</span> from <code>so.harmonic_aperiodicity</code>, averaged over each of four bands <span class="tex">B</span> with the envelope's power as weight, <span class="tex">\sum_{f \in B} a^2 P \big/ \sum_{f \in B} P</span>, which is the band's noise power over its total power; the median over time windows, in dB (0 dB is all noise). Jitter and shimmer count as noise here; D4C's measure, which <a href="richer.html#h-what-d4c-reports">What D4C reports</a> explains, would give different numbers below 3 kHz.</li><li><strong>Formant scaling</strong>: <code>so.formant_track</code>'s median F1, F2 and F3 (ceiling 5000 Hz for the male talker, 5500 Hz for the female one, as Praat advises), their ratios, and the geometric mean of the three, <span class="tex">s = \bigl(\prod_{k=1}^{3} \tilde F_k^{\mathrm{F}} / \tilde F_k^{\mathrm{M}}\bigr)^{1/3}</span>, to set beside the envelope warp above. In the uniform tube, <span class="tex">s</span> is the ratio of the tract lengths, <span class="tex">\ell_{\mathrm{M}} / \ell_{\mathrm{F}}</span>.</li></ul>
+<p>The cell measures eight indicators on both recordings. Each is defined in the code, over the
+voiced time windows or the marked periods of the <code>so.f0_track</code> track, and each leaves something
+out:</p>
+<ul><li><strong>F0</strong>: the median <span class="tex">\tilde F_0</span> and the middle 90% range, <span class="tex">P_5</span> to <span class="tex">P_{95}</span>, from above.</li><li><strong>Jitter and shimmer</strong>: local, as defined above, from <code>so.period_marks</code> over the whole sentence, shimmer from peak amplitudes. Praat's rules leave out a period that is shorter than 0.1 ms, longer than 20 ms, or more than 1.3 times longer or shorter than its neighbor, and a pair of amplitudes more than 1.6 times apart. Clinical values are for a sustained vowel; on a read sentence the onsets and ends of voicing and any creaky stretches add to both.</li><li><strong>HNR</strong>: <code>F0Track.hnr</code>, the median over voiced time windows.</li><li><strong>H1–H2</strong>: <span class="tex">L_1 - L_2</span> as defined above, in each 40 ms Hann time window; the median over time windows. Uncorrected for the vocal tract: a first formant near either harmonic raises it (Hanson, 1997, corrects for that), so on running speech this is the raw difference, not the source's.</li><li><strong>CPP</strong>: <span class="tex">C(q^*) - \hat C(q^*)</span> as defined above, by <code>Cepstrum.peak_prominence</code> on the cepstrum of the same time windows, with the line <span class="tex">\hat C</span> fitted from 1 ms up to the largest quefrency, as Hillenbrand et al. (1994) did, and the peak searched for from 2.5 to 16.7 ms (<span class="tex">F_{\min} = 60</span> Hz, <span class="tex">F_{\max} = 400</span> Hz); the median over voiced time windows. Their cepstrum is of the log power spectrum and sonore's of the log magnitude, which differ by a constant factor and so give the same prominence; but they measured sustained vowels, so these values compare the two talkers with each other, not with clinical software's.</li><li><strong>Noise share</strong>: the share <span class="tex">a^2(t, f)</span> from <code>so.harmonic_aperiodicity</code>, averaged over each of four bands <span class="tex">B</span> with the envelope's power as weight, <span class="tex">\sum_{f \in B} a^2 P \big/ \sum_{f \in B} P</span>, which is the band's noise power over its total power; the median over time windows, in dB (0 dB is all noise). Jitter and shimmer count as noise here; D4C's measure, which <a href="richer.html#h-what-d4c-reports">What D4C reports</a> explains, would give different numbers below 3 kHz.</li><li><strong>Formant scaling</strong>: <code>so.formant_track</code>'s median F1, F2 and F3 (ceiling 5000 Hz for the male talker, 5500 Hz for the female one, as Praat advises), their ratios, and the geometric mean of the three, <span class="tex">s = \bigl(\prod_{k=1}^{3} \tilde F_k^{\mathrm{F}} / \tilde F_k^{\mathrm{M}}\bigr)^{1/3}</span>, to set beside the envelope warp above. In the uniform tube, <span class="tex">s</span> is the ratio of the tract lengths, <span class="tex">\ell_{\mathrm{M}} / \ell_{\mathrm{F}}</span>.</li></ul>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">band_edges = [0, 1000, 2000, 4000, 8000]
 CEILINGS = {&quot;Male talker&quot;: 5000, &quot;Female talker&quot;: 5500}
 indicators = {}
@@ -740,15 +874,8 @@ for label, snd in talkers.items():
     ]
     h1_h2 = harmonic_levels[0] - harmonic_levels[1]
 
-    quefrency = cepstrum.q
-    pitch_range = (quefrency &gt;= 1 / 400) &amp; (quefrency &lt;= 1 / 60)
-    trend_range = (quefrency &gt;= 1e-3) &amp; (quefrency &lt;= quefrency.max() / 2)
-    cpp = []
-    for j in np.nonzero(voiced)[0]:
-        cepstrum_db = 20 * np.log10(np.abs(cepstrum.data[0][:, j]) + 1e-12)
-        slope, intercept = np.polyfit(quefrency[trend_range], cepstrum_db[trend_range], 1)
-        peak = np.argmax(np.where(pitch_range, cepstrum_db, -np.inf))
-        cpp.append(cepstrum_db[peak] - (slope * quefrency[peak] + intercept))
+    cpp = cepstrum.peak_prominence(f_lo=60, f_hi=400)[0][voiced]
+    marks = so.period_marks(snd, track)
 
     aperiodicity = so.harmonic_aperiodicity(snd, track)
     voiced_windows = np.interp(aperiodicity.t, track.t, track.voiced[0].astype(float)) &gt; 0.5
@@ -759,8 +886,11 @@ for label, snd in talkers.items():
     formants = np.nanmedian(formant_tracks.frequencies[0][:, voiced_formants], axis=1)
 
     indicators[label] = dict(
+        jitter=100 * marks.jitter()[0],
+        shimmer=100 * marks.shimmer()[0],
+        hnr=np.nanmedian(track.hnr[0]),
         h1_h2=np.median(h1_h2),
-        cpp=np.median(cpp),
+        cpp=np.nanmedian(cpp),
         shares=10 * np.log10(np.median(shares, axis=1)),
         formants=formants,
     )
@@ -781,7 +911,13 @@ for name, key, fmt in ((&quot;F0 median [Hz]&quot;, &quot;median&quot;, &quot;.0
                 for i, label in enumerate(talkers)
             )
         )
-for name, key in ((&quot;H1-H2 [dB]&quot;, &quot;h1_h2&quot;), (&quot;CPP [dB]&quot;, &quot;cpp&quot;)):
+for name, key in (
+    (&quot;Jitter, local [%]&quot;, &quot;jitter&quot;),
+    (&quot;Shimmer, local [%]&quot;, &quot;shimmer&quot;),
+    (&quot;HNR [dB]&quot;, &quot;hnr&quot;),
+    (&quot;H1-H2 [dB]&quot;, &quot;h1_h2&quot;),
+    (&quot;CPP [dB]&quot;, &quot;cpp&quot;),
+):
     print(
         f&quot;{name:&lt;30}&quot;
         + &quot;&quot;.join(f&quot;{indicators[label][key]:&gt;{14 + 2 * i}.1f}&quot; for i, label in enumerate(talkers))
@@ -800,33 +936,45 @@ formant_ratios = indicators[&quot;Female talker&quot;][&quot;formants&quot;] / i
 scaling = float(np.exp(np.mean(np.log(formant_ratios))))
 ratios_text = &quot;, &quot;.join(f&quot;{r:.2f}&quot; for r in formant_ratios)
 print(f&quot;{&#x27;Female / male formants&#x27;:&lt;30}{ratios_text:&gt;14}  geometric mean {scaling:.2f}&quot;)
-h1_h2_difference = indicators[&quot;Female talker&quot;][&quot;h1_h2&quot;] - indicators[&quot;Male talker&quot;][&quot;h1_h2&quot;]</code></pre></details><pre class="out">                                 Male talker   Female talker
+h1_h2_difference = indicators[&quot;Female talker&quot;][&quot;h1_h2&quot;] - indicators[&quot;Male talker&quot;][&quot;h1_h2&quot;]
+male, female = indicators[&quot;Male talker&quot;], indicators[&quot;Female talker&quot;]</code></pre></details><pre class="out">                                 Male talker   Female talker
 F0 median [Hz]                           119             183
 F0 middle 90% [Hz]                 95 to 144      164 to 210
+Jitter, local [%]                        2.0             1.1
+Shimmer, local [%]                       9.7             8.3
+HNR [dB]                                11.5            18.3
 H1-H2 [dB]                              -4.2             8.0
-CPP [dB]                                22.8            21.9
+CPP [dB]                                22.5            21.9
 Noise share [dB], band [Hz]       0-1000 1000-2000 2000-4000 4000-8000
   Male talker                      -21.3      -7.9      -2.4      -1.1
   Female talker                    -28.7     -10.8      -3.5      -1.6
 Median F1, F2, F3 [Hz]        385, 1388, 2643 490, 1677, 2996
 Female / male formants        1.27, 1.21, 1.13  geometric mean 1.20</pre></div>
-<p>Two of the five tell the two talkers apart, and three do not. The pitch does, as above. The formants scale
+<p>The pitch tells the two talkers apart, as above. The formants scale
 by 1.20 on the median tracks, close to the 1.22 that moved the whole
 envelope. In the first approximation that is a male tract 20% longer than
 the female one, or a female tract 17% shorter, within the range the
 literature gives for adult men against adult women. H1–H2 differs by 12 dB in
 the direction of a breathier female voice, but uncorrected for the vocal tract that number is not the
 source's alone. The CPPs are within a decibel of each other, and the noise shares within a few decibels in
-every band: by these measures the two recordings are equally regular and equally clean, which is what two
-unremarkable voices reading a sentence should show.</p>
+every band: by the measures that average over many cycles, the two recordings are about equally regular
+and equally clean.</p>
+<p>The cycle-to-cycle measures disagree. The male talker's jitter is 2.0% against
+1.1%, the shimmer 9.7% against
+8.3%, and the HNR 7 dB lower. On a
+read sentence these numbers come mostly from the cycles where voicing starts and stops and from stretches
+of irregular voicing, not from the steady voice: on sentences recorded with a laryngograph, the design
+note found that the jitter of a male talker's normal voice reads 2 to 3% from the speech, from Praat and
+from the laryngograph alike. So the difference says more about how the two read this sentence than
+about their voices.</p>
 </section>
 <section aria-labelledby="h-what-this-page-leaves-out">
 <h2 id="h-what-this-page-leaves-out">What this page leaves out</h2>
-<ul><li><strong>Jitter, shimmer and HNR as clinical software reports them.</strong> They need period marks, which sonore does not make, and a sustained vowel, which the recordings do not contain.</li><li><strong>A corrected H1–H2.</strong> The correction for the first formant's boost (Hanson, 1997; Iseli, Shue &amp; Alwan, 2007) needs F1 and its bandwidth in each time window.</li><li><strong>Vocal effort</strong>, which needs the same talker at two levels.</li><li><strong>Vocal tract length itself.</strong> The formant ratio is its first approximation; the tract is a tube of varying shape, and the formants of a vowel depend on that shape as much as on length.</li><li><strong>The anatomy.</strong> The diagram is of spectra, not of the larynx and tract; the folds' tissue layers, the registers (modal, falsetto, fry) and the nasal branch are named nowhere here.</li><li><strong>Children's voices</strong>, and anyone but these two talkers.</li></ul>
+<ul><li><strong>Jitter, shimmer and HNR on a sustained vowel</strong>, which is where clinics measure them: the recordings contain none.</li><li><strong>A corrected H1–H2.</strong> The correction for the first formant's boost (Hanson, 1997; Iseli, Shue &amp; Alwan, 2007) needs F1 and its bandwidth in each time window.</li><li><strong>Vocal effort</strong>, which needs the same talker at two levels.</li><li><strong>Vocal tract length itself.</strong> The formant ratio is its first approximation; the tract is a tube of varying shape, and the formants of a vowel depend on that shape as much as on length.</li><li><strong>The anatomy.</strong> The diagram is of spectra, not of the larynx and tract; the folds' tissue layers, the registers (modal, falsetto, fry) and the nasal branch are named nowhere here.</li><li><strong>Children's voices</strong>, and anyone but these two talkers.</li></ul>
 </section>
 <section aria-labelledby="h-references">
 <h2 id="h-references">References</h2>
-<ul><li>Boersma &amp; Weenink. Praat: doing phonetics by computer (computer program). Manual pages <a href="https://www.fon.hum.uva.nl/praat/manual/Voice_2__Jitter.html" target="_blank" rel="noopener">Voice 2. Jitter</a> and <a href="https://www.fon.hum.uva.nl/praat/manual/Voice_3__Shimmer.html" target="_blank" rel="noopener">Voice 3. Shimmer</a>. Local jitter and shimmer.</li><li>Fant (1960). <em>Acoustic Theory of Speech Production</em>. Mouton, The Hague. The quarter-wave tube.</li><li>Fant (1995). The LF-model revisited. Transformations and frequency domain analysis. <em>STL-QPSR</em> 36(2–3), 119–156. The Rd parameter and its fit to H1–H2. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L888" target="_blank" rel="noopener"><code>waveforms.glottal_source</code></a></li><li>Fitch &amp; Giedd (1999). Morphology and development of the human vocal tract: a study using magnetic resonance imaging. <em>J. Acoust. Soc. Am.</em> 106(3), 1511–1522. <a href="https://doi.org/10.1121/1.427148" target="_blank" rel="noopener">doi:10.1121/1.427148</a>.</li><li>Hanson (1997). Glottal characteristics of female speakers: acoustic correlates. <em>J. Acoust. Soc. Am.</em> 101(1), 466–481. <a href="https://doi.org/10.1121/1.417991" target="_blank" rel="noopener">doi:10.1121/1.417991</a>. H1–H2 and H1–A3, and their correction for the formants.</li><li>Hillenbrand, Cleveland &amp; Erickson (1994). Acoustic correlates of breathy vocal quality. <em>J. Speech Hear. Res.</em> 37(4), 769–778. <a href="https://doi.org/10.1044/jshr.3704.769" target="_blank" rel="noopener">doi:10.1044/jshr.3704.769</a>. Cepstral peak prominence.</li><li>Hirano (1981). <em>Clinical Examination of Voice</em>. Springer. The GRBAS scale.</li><li>Iseli, Shue &amp; Alwan (2007). Age, sex, and vowel dependencies of acoustic measures related to the voice source. <em>J. Acoust. Soc. Am.</em> 121(4), 2283–2295. <a href="https://doi.org/10.1121/1.2697522" target="_blank" rel="noopener">doi:10.1121/1.2697522</a>.</li><li>Kempster, Gerratt, Verdolini Abbott, Barkmeier-Kraemer &amp; Hillman (2009). Consensus auditory-perceptual evaluation of voice: development of a standardized clinical protocol. <em>Am. J. Speech-Lang. Pathol.</em> 18(2), 124–132. <a href="https://doi.org/10.1044/1058-0360(2008/08-0017)" target="_blank" rel="noopener">doi:10.1044/1058-0360(2008/08-0017)</a>. CAPE-V.</li><li>Klatt (1980). Software for a cascade/parallel formant synthesizer. <em>J. Acoust. Soc. Am.</em> 67(3), 971–995. <a href="https://doi.org/10.1121/1.383940" target="_blank" rel="noopener">doi:10.1121/1.383940</a>. The resonator.</li><li>Klatt &amp; Klatt (1990). Analysis, synthesis, and perception of voice quality variations among female and male talkers. <em>J. Acoust. Soc. Am.</em> 87(2), 820–857. <a href="https://doi.org/10.1121/1.398894" target="_blank" rel="noopener">doi:10.1121/1.398894</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/sources/klatt.py#L104" target="_blank" rel="noopener"><code>klatt.klatt_synthesize</code></a></li><li>Kominek &amp; Black (2004). The CMU Arctic speech databases. <em>Proc. 5th ISCA Speech Synthesis Workshop</em>, 223–224. <a href="https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html" target="_blank" rel="noopener">ISCA Archive</a>. The sentence, by speakers bdl and slt.</li><li>Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis. <em>Speech Communication</em> 67, 1–7. <a href="https://doi.org/10.1016/j.specom.2014.09.003" target="_blank" rel="noopener">doi:10.1016/j.specom.2014.09.003</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L342" target="_blank" rel="noopener"><code>spectral_envelope.pitch_adaptive_envelope</code></a></li><li>Peterson &amp; Barney (1952). Control methods used in a study of the vowels. <em>J. Acoust. Soc. Am.</em> 24(2), 175–184. <a href="https://pubs.aip.org/asa/jasa/article/24/2/175/722376/Control-Methods-Used-in-a-Study-of-the-Vowels" target="_blank" rel="noopener">ASA</a>. The formants of "hod".</li><li>Titze (1989). Physiologic and acoustic differences between male and female voices. <em>J. Acoust. Soc. Am.</em> 85(4), 1699–1707. <a href="https://doi.org/10.1121/1.397959" target="_blank" rel="noopener">doi:10.1121/1.397959</a>.</li><li>Traunmüller &amp; Eriksson (2000). Acoustic effects of variation in vocal effort by men, women, and children. <em>J. Acoust. Soc. Am.</em> 107(6), 3438–3451. <a href="https://doi.org/10.1121/1.429414" target="_blank" rel="noopener">doi:10.1121/1.429414</a>.</li><li>Yumoto, Gould &amp; Baer (1982). Harmonics-to-noise ratio as an index of the degree of hoarseness. <em>J. Acoust. Soc. Am.</em> 71(6), 1544–1550. <a href="https://doi.org/10.1121/1.387808" target="_blank" rel="noopener">doi:10.1121/1.387808</a>.</li></ul>
+<ul><li>Boersma &amp; Weenink. Praat: doing phonetics by computer (computer program). Manual pages <a href="https://www.fon.hum.uva.nl/praat/manual/Voice_2__Jitter.html" target="_blank" rel="noopener">Voice 2. Jitter</a> and <a href="https://www.fon.hum.uva.nl/praat/manual/Voice_3__Shimmer.html" target="_blank" rel="noopener">Voice 3. Shimmer</a>. Local jitter and shimmer.</li><li>Boersma (1993). Accurate short-term analysis of the fundamental frequency and the harmonics-to-noise ratio of a sampled sound. <em>IFA Proceedings</em> 17, 97–110. <a href="https://www.fon.hum.uva.nl/paul/papers/Proceedings_1993.pdf" target="_blank" rel="noopener">Institute of Phonetic Sciences, Amsterdam</a>. The HNR from the periodicity score. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/f0.py#L130" target="_blank" rel="noopener"><code>f0.F0Track.hnr</code></a></li><li>Fant (1960). <em>Acoustic Theory of Speech Production</em>. Mouton, The Hague. The quarter-wave tube.</li><li>Fant (1995). The LF-model revisited. Transformations and frequency domain analysis. <em>STL-QPSR</em> 36(2–3), 119–156. The Rd parameter and its fit to H1–H2. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L888" target="_blank" rel="noopener"><code>waveforms.glottal_source</code></a></li><li>Fitch &amp; Giedd (1999). Morphology and development of the human vocal tract: a study using magnetic resonance imaging. <em>J. Acoust. Soc. Am.</em> 106(3), 1511–1522. <a href="https://doi.org/10.1121/1.427148" target="_blank" rel="noopener">doi:10.1121/1.427148</a>.</li><li>Hanson (1997). Glottal characteristics of female speakers: acoustic correlates. <em>J. Acoust. Soc. Am.</em> 101(1), 466–481. <a href="https://doi.org/10.1121/1.417991" target="_blank" rel="noopener">doi:10.1121/1.417991</a>. H1–H2 and H1–A3, and their correction for the formants.</li><li>Hillenbrand, Cleveland &amp; Erickson (1994). Acoustic correlates of breathy vocal quality. <em>J. Speech Hear. Res.</em> 37(4), 769–778. <a href="https://doi.org/10.1044/jshr.3704.769" target="_blank" rel="noopener">doi:10.1044/jshr.3704.769</a>. Cepstral peak prominence. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/cepstrum.py#L265" target="_blank" rel="noopener"><code>cepstrum.Cepstrum.peak_prominence</code></a></li><li>Hirano (1981). <em>Clinical Examination of Voice</em>. Springer. The GRBAS scale.</li><li>Iseli, Shue &amp; Alwan (2007). Age, sex, and vowel dependencies of acoustic measures related to the voice source. <em>J. Acoust. Soc. Am.</em> 121(4), 2283–2295. <a href="https://doi.org/10.1121/1.2697522" target="_blank" rel="noopener">doi:10.1121/1.2697522</a>.</li><li>Kempster, Gerratt, Verdolini Abbott, Barkmeier-Kraemer &amp; Hillman (2009). Consensus auditory-perceptual evaluation of voice: development of a standardized clinical protocol. <em>Am. J. Speech-Lang. Pathol.</em> 18(2), 124–132. <a href="https://doi.org/10.1044/1058-0360(2008/08-0017)" target="_blank" rel="noopener">doi:10.1044/1058-0360(2008/08-0017)</a>. CAPE-V.</li><li>Klatt (1980). Software for a cascade/parallel formant synthesizer. <em>J. Acoust. Soc. Am.</em> 67(3), 971–995. <a href="https://doi.org/10.1121/1.383940" target="_blank" rel="noopener">doi:10.1121/1.383940</a>. The resonator.</li><li>Klatt &amp; Klatt (1990). Analysis, synthesis, and perception of voice quality variations among female and male talkers. <em>J. Acoust. Soc. Am.</em> 87(2), 820–857. <a href="https://doi.org/10.1121/1.398894" target="_blank" rel="noopener">doi:10.1121/1.398894</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/sources/klatt.py#L104" target="_blank" rel="noopener"><code>klatt.klatt_synthesize</code></a></li><li>Kominek &amp; Black (2004). The CMU Arctic speech databases. <em>Proc. 5th ISCA Speech Synthesis Workshop</em>, 223–224. <a href="https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html" target="_blank" rel="noopener">ISCA Archive</a>. The sentence, by speakers bdl and slt.</li><li>Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis. <em>Speech Communication</em> 67, 1–7. <a href="https://doi.org/10.1016/j.specom.2014.09.003" target="_blank" rel="noopener">doi:10.1016/j.specom.2014.09.003</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L342" target="_blank" rel="noopener"><code>spectral_envelope.pitch_adaptive_envelope</code></a></li><li>Peterson &amp; Barney (1952). Control methods used in a study of the vowels. <em>J. Acoust. Soc. Am.</em> 24(2), 175–184. <a href="https://pubs.aip.org/asa/jasa/article/24/2/175/722376/Control-Methods-Used-in-a-Study-of-the-Vowels" target="_blank" rel="noopener">ASA</a>. The formants of "hod".</li><li>Titze &amp; Liang (1993). Comparison of F0 extraction methods for high-precision voice perturbation measurements. <em>J. Speech Hear. Res.</em> 36(6), 1120–1133. <a href="https://doi.org/10.1044/jshr.3606.1120" target="_blank" rel="noopener">doi:10.1044/jshr.3606.1120</a>. Waveform matching. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/periods.py#L247" target="_blank" rel="noopener"><code>periods.period_marks</code></a></li><li>Titze (1989). Physiologic and acoustic differences between male and female voices. <em>J. Acoust. Soc. Am.</em> 85(4), 1699–1707. <a href="https://doi.org/10.1121/1.397959" target="_blank" rel="noopener">doi:10.1121/1.397959</a>.</li><li>Traunmüller &amp; Eriksson (2000). Acoustic effects of variation in vocal effort by men, women, and children. <em>J. Acoust. Soc. Am.</em> 107(6), 3438–3451. <a href="https://doi.org/10.1121/1.429414" target="_blank" rel="noopener">doi:10.1121/1.429414</a>.</li><li>Yumoto, Gould &amp; Baer (1982). Harmonics-to-noise ratio as an index of the degree of hoarseness. <em>J. Acoust. Soc. Am.</em> 71(6), 1544–1550. <a href="https://doi.org/10.1121/1.387808" target="_blank" rel="noopener">doi:10.1121/1.387808</a>.</li></ul>
 </section>
 <footer>This page is the script <code>docs/gallery/voice/whatisavoice.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/voice/whatisavoice.py</code>, or a cell at a time.<div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
 </main>
