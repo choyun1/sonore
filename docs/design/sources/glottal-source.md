@@ -108,9 +108,10 @@ What was read (all four papers from PDFs Cho supplied):
 - **Klatt & Klatt (1990)**: read the KLSYN88 source sections (pp.
   838–840), the synthesis-procedure steps for OQ and TL, the summary, the
   parameter table and the abstract; the perception study was read only
-  through its abstract and summary. Praat's manual and source code
-  (KlattGrid, read in the praat-parselmouth 0.4.7 source distribution) are
-  used only for Praat's own tilt filter.
+  through its abstract and summary. An earlier version of the checker
+  modeled its tilt filter on Praat's KlattGrid, which is GPL; since
+  2026-12-21 the checker derives that filter from TL's definition above
+  (its docstring shows the algebra), and nothing from Praat remains.
 
 ## The LF model in brief [source]
 
@@ -178,8 +179,8 @@ at 3 kHz, applied by a low-pass resonator whose frequency and bandwidth
 depend on TL (the mapping is not given in the parts read); FL, a slow
 flutter of F0, Δf0 = (FL/50)(F0/100)[sin(2π 12.7 t) + sin(2π 7.1 t) +
 sin(2π 4.7 t)] Hz; DI, diplophonic double pulsing; and AH, aspiration.
-Praat's KlattGrid implements its own version of TL as a one-pole low-pass
-down TL dB at 3 kHz, and generalizes the flow to x^p1 − x^p2.
+The simplest filter that meets TL's definition is a one-pole low-pass
+down TL dB at 3 kHz; the checker derives one from that definition.
 
 Their perception study bears on what a listener hears (abstract and
 summary): aspiration noise was the perceptually most important cue to
@@ -228,9 +229,9 @@ spectrum's change follows it to within 0.22 dB of spread, with ta = 0.6 ms
 within 1.1 dB, apart from an overall level shift (1.7 and 4.8 dB, because
 at fixed Ee a longer return phase carries more flow). The polynomial pulse
 (OQ 0.6) falls 6.0 dB/octave: it has no return phase,
-which is why KLSYN88 needs a separate tilt filter (Praat's version is down
-exactly TL at 3 kHz: 20.0 dB for TL = 20; KLSYN88's is a resonator, not
-checked here). At the lips at 100 Hz, from
+which is why KLSYN88 needs a separate tilt filter (a one-pole low-pass
+derived from TL's definition is down exactly TL at 3 kHz: 20.0 dB for
+TL = 20; KLSYN88's is a resonator, not checked here). At the lips at 100 Hz, from
 400 to 3200 Hz, the current RGP source falls 5.8 dB/octave; LF falls 9.6
 (Rd 0.5), 10.8 (Rd 0.7), 11.5 (Rd 1) and 12.5 (Rd 2.5).
 
@@ -487,5 +488,3 @@ prototype for the pulse spectra and the library's `harmonic_complex` and
   Klatt (1990).
 - Brookes, M. VOICEBOX: speech processing toolbox for MATLAB, `v_glotlf.m`
   (version 10865, 2018). Read: code and comments.
-- Boersma, P., & Weenink, D. Praat (as packaged in praat-parselmouth
-  0.4.7): `KlattGrid.cpp`. Read: the spectral tilt filter.
