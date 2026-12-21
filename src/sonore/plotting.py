@@ -538,7 +538,7 @@ def plot_subbands(
     import matplotlib.pyplot as plt
 
     n_samples = sb.data.shape[0]
-    band_idx = np.arange(sb.data.shape[1]) if bands is None else np.asarray(list(bands))
+    band_idx = np.arange(sb.data.shape[1]) if bands is None else np.asarray(list(bands), dtype=np.intp)
     n_shown = len(band_idx)
     t = time_axis(n_samples, sb.fs)
     data = sb.data[:, band_idx, channel]
