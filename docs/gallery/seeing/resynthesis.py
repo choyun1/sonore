@@ -404,7 +404,7 @@ def show_squeezed(pictures, track=None):
 # its error {{ f"{band_snrs['squeezed']:.0f}" }} dB below it; kept from the plain STFT, only
 # {{ f"{band_snrs['plain']:.0f}" }} dB, because the tone's energy spills past the band.
 
-# %% [demo sq1] One component from a sharp picture
+# %% [demo sy1] One component from a sharp picture
 sounds = {
     "The mixture": finish(two_tones),
     "The tone, from the squeezed picture": finish(squeezed.around(vibrato_freq, HALF_WIDTH)),
@@ -442,15 +442,16 @@ for label, picture in (
 del picture
 
 # %% [markdown]
-# Partials take the other route. The male talker's sentence becomes a few thousand partials,
-# each a list of breakpoints (time, frequency, amplitude, phase).
+# Partials take the other route. A sentence by a third talker, another male voice from CMU ARCTIC
+# (`rms`), becomes a few thousand partials, each a list of breakpoints (time, frequency,
+# amplitude, phase).
 
 # %%
-male = talkers["Male talker"]
-partials = so.partial_tracks(male)
+sentence = finish(so.load(fetch("docs/speech/rms_arctic_a0132.flac")))
+partials = so.partial_tracks(sentence)
 from_partials = partials.to_sound()
-residual = male - from_partials
-partial_snr = 10 * np.log10(np.sum(male.data**2) / np.sum(residual.data**2))
+residual = sentence - from_partials
+partial_snr = 10 * np.log10(np.sum(sentence.data**2) / np.sum(residual.data**2))
 print(
     f"{partials.n_partials} partials, {len(partials.time)} breakpoints; "
     f"played back, the error is {partial_snr:.1f} dB below the sentence"
@@ -467,35 +468,40 @@ def show_partials(tracks, title, fmax=5000):
 
 
 # %% [about]
-# The male talker's sentence as {{ f"{partials.n_partials:,}" }} partials, darker where louder.
-# Played back with McAulay & Quatieri's cubic phase, which meets every measured phase, it differs
-# from the sentence by an error {{ f"{partial_snr:.0f}" }} dB below it. The residual is what the
-# partials miss: breath, frication and the clicks of stops. Multiplying every frequency by 1.26
-# raises the voice four semitones, formants included (WORLD's route, on
+# The sentence as {{ f"{partials.n_partials:,}" }} partials, darker where louder. Played back
+# with McAulay & Quatieri's cubic phase, which meets every measured phase, it differs from the
+# sentence by an error {{ f"{partial_snr:.0f}" }} dB below it. The residual is what the partials
+# miss: breath, frication and the clicks of stops. Multiplying every frequency by 1.26 raises
+# the voice four semitones, formants included (WORLD's route, on
 # [Rebuilding and changing a voice](voice.html), moves the pitch alone).
 
-# %% [demo sq2] A sentence as partials
+# %% [demo sy2] A sentence as partials
 sounds = {
+    "The sentence": sentence,
     "Played from the partials": finish(from_partials),
     "The residual": finish(residual),
     "Four semitones higher": finish(partials.to_sound(freq_map=2 ** (4 / 12))),
 }
-fig, axes = show_partials(partials, "Male talker: partials")
+fig, axes = show_partials(partials, "Partials")
 playhead = {label: axes for label in sounds}
 
-# %% [about]
-# The partials played 1.5 times slower: each breakpoint's time is scaled and each sinusoid's
-# phase is the running sum of its frequency. Beside it, the [phase vocoder](pv.html)'s
-# `time_stretch` by the same factor. The partials keep the pitch and smooth vowels; short noise
-# partials, stretched too, can sound watery, which is why Fitz & Haken add noise to the model.
+# %%
+other_sentence = finish(so.load(fetch("docs/speech/rms_arctic_a0133.flac")))
+other_partials = so.partial_tracks(other_sentence)
 
-# %% [demo sq3] Slower, from partials and from the phase vocoder
-slower = partials.to_sound(time_scale=1.5)
+# %% [about]
+# Another sentence by the same talker, played 1.5 times slower from its partials (each
+# breakpoint's time is scaled and each sinusoid's phase is the running sum of its frequency) and
+# by the [phase vocoder](pv.html)'s `time_stretch`. Listen for how each treats the noisy parts:
+# the partials stretch short noise partials along with the voice, which is why Fitz & Haken add
+# a noise model.
+
+# %% [demo sy3] Slower, from partials and from the phase vocoder
 sounds = {
-    "Partials, 1.5 times slower": finish(slower),
-    "Phase vocoder, 1.5 times slower": finish(so.time_stretch(male, 1.5)),
+    "Partials, 1.5 times slower": finish(other_partials.to_sound(time_scale=1.5)),
+    "Phase vocoder, 1.5 times slower": finish(so.time_stretch(other_sentence, 1.5)),
 }
-fig, axes = show_partials(partials, "Male talker: partials (drawn at the original speed)")
+fig, axes = show_partials(other_partials, "Partials (drawn at the original speed)")
 playhead = {label: axes for label in sounds}
 
 # %% [markdown]
@@ -542,7 +548,7 @@ def show_readings(readings):
 # put {{ f"{early['Parabolic peaks, Hann window']:.0e}" }} of the first 20 ms's energy into the 20 ms
 # before the onset, against {{ f"{early['Reassigned peaks, Kaiser window']:.0e}" }}.
 
-# %% [demo sq4] Reading the peaks at an onset
+# %% [demo sy4] Reading the peaks at an onset
 sounds = {label: finish(tracks.to_sound()) for label, tracks in readings.items()}
 fig, axes = show_readings(readings)
 playhead = dict(zip(sounds, ([ax] for ax in axes), strict=True))
