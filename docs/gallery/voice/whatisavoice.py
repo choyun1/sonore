@@ -24,18 +24,21 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # - [The two talkers](#h-the-two-talkers): the sentence, read twice.
 # - [How voices differ](#h-how-voices-differ): pitch, irregularity, noise, phonation type, effort
 #   and size, each as what it is in the source or the filter, and each measure with its formula.
-# - [A few indicators, measured](#h-a-few-indicators-measured): what sonore can already compute,
-#   on both talkers, in one table.
+# - [A few indicators, measured](#h-a-few-indicators-measured): what sonore computes, on both
+#   talkers, in one table.
 # - [What this page leaves out](#h-what-this-page-leaves-out).
 #
 # **In short.** A voice is a source, the vocal folds' buzz at the fundamental frequency $F_0$ or a
 # hiss of turbulent air, shaped by the vocal tract's resonances, the formants. The page writes that
 # as a product of spectra, introduces the male and the female talker whose sentence every speech
 # page uses, and lists the ways voices differ (pitch, cycle-to-cycle irregularity, noise, phonation
-# type, effort and size), each with the formula of the measure used for it. It computes only the
-# measures sonore already has (F0, H1–H2, cepstral peak prominence, the share of noise, formant
-# scaling) for both talkers in one table; jitter, shimmer and the harmonics-to-noise ratio are
-# defined but not computed.
+# type, effort and size), each with the formula of the measure used for it. A synthetic vowel at
+# three levels of jitter, and again at three levels of shimmer, lets you hear cycle-to-cycle
+# irregularity and checks that sonore measures what it was given. One table gives, for both
+# talkers, F0, jitter, shimmer, the harmonics-to-noise ratio, H1–H2, cepstral peak prominence, the
+# share of noise and the formant scaling. On a read sentence, jitter, shimmer and the
+# harmonics-to-noise ratio mostly reflect where voicing starts and stops, not the voice; clinics
+# measure them on a sustained vowel.
 
 # %% [markdown]
 # ## What makes a voice
@@ -309,11 +312,199 @@ right.set_xticks([])
 # usually given in percent, and shimmer is also given in decibels, as the mean of
 # $|20 \log_{10}(A_i / A_{i-1})|$. Both are read from marks on each individual cycle of the
 # waveform. Clinical reports give them for a sustained vowel, where the voice is meant to be
-# steady. **Not in sonore:** `so.f0_track` reads a time window several
-# periods long at a time and cannot see single cycles, so sonore marks no periods and computes
-# neither. What jitter and
-# shimmer do to the analyses here is read as noise ([Fit the harmonics, keep the
-# rest](richer.html#h-fit-the-harmonics-keep-the-rest)).
+# steady. The other variants in Praat's report average over more neighbors: RAP over three periods
+# and PPQ5 over five for jitter, APQ3, APQ5 and APQ11 for shimmer.
+#
+# **In sonore.** `so.period_marks` puts one mark on each glottal cycle along the voiced stretches of
+# a `so.f0_track` track: from each mark it steps one tracked period ahead and moves the next mark
+# to where the period's waveform best matches the one before it (waveform matching, Titze & Liang,
+# 1993). `PeriodMarks.jitter` and `PeriodMarks.shimmer` then give the variants above, written from
+# the Praat manual's definitions and with its rules for which periods count. A period's amplitude
+# is read over one period centered on its mark, as the peak or, with `amplitude="rms"`, as the
+# RMS. The checks against Praat and against synthetic vowels whose cycles are known are in the
+# design note
+# [voice-measures.md](https://github.com/choyun1/sonore/blob/main/docs/design/views/voice-measures.md).
+# Elsewhere in the gallery, what jitter and shimmer do to an analysis is read as noise ([Fit the
+# harmonics, keep the rest](richer.html#h-fit-the-harmonics-keep-the-rest)).
+#
+# The vowel of "hod" below is held for a second at a steady pitch, three times, with the cycle
+# lengths drawn at random so that the local jitter is about 0.3%, 1% and 3%. The pulse is an LF
+# pulse at $R_d = 1$ (`so.glottal_source`), each cycle stretched to its own length, through the
+# five formant resonators of "hod". A stretched pulse closes at the same fraction $t_e$ of its
+# length, so the interval between two closures, which is what a mark on the waveform sees, is
+# $(1 - t_e) T_i + t_e T_{i+1}$; the jitter set below is the jitter of those intervals.
+
+# %%
+JITTERS = (0.003, 0.01, 0.03)
+VOWEL_PITCH = {"Male talker": 110, "Female talker": 200}
+pulse_phase = np.linspace(0, 1, 100_001)[:-1]
+CLOSURE = pulse_phase[np.argmin(so.lf_pulse(pulse_phase, 1.0))]  # t_e of the Rd 1 pulse, 0.65
+
+
+def local_jitter(periods):
+    """Local jitter: mean absolute difference between neighboring periods, over the mean period."""
+    return np.mean(np.abs(np.diff(periods))) / np.mean(periods)
+
+
+def jittered_vowel(label, jitter, seed, duration=1.0, formants=None):
+    """The vowel of "hod" at a talker's formants (or the given (frequency, bandwidth) pairs) and a
+    steady pitch whose closure-to-closure intervals have about the given local jitter. Returns the
+    sound and the jitter of those intervals as set."""
+    rng = np.random.default_rng(seed)
+    f0 = VOWEL_PITCH[label]
+    # Independent Gaussian cycle lengths with standard deviation sd have a local jitter of
+    # 2 sd / sqrt(pi). Mixing neighbors into closure intervals shrinks it by this factor.
+    mixing = np.sqrt(CLOSURE**2 + (1 - 2 * CLOSURE) ** 2 + (1 - CLOSURE) ** 2) / np.sqrt(2)
+    spread = jitter * np.sqrt(np.pi) / 2 / mixing
+    cycle_lengths = (1 + spread * rng.standard_normal(int(1.2 * duration * f0))) / f0
+    starts = np.concatenate([[0.0], np.cumsum(cycle_lengths)])
+    starts = starts[starts < duration - 1e-3]
+    # An F0 contour that holds each cycle's own F0 from its start to the next one's.
+    times = np.concatenate([[0.0], np.repeat(starts[1:], 2), [duration]])
+    times[1::2] -= 1e-6
+    contour = (times, np.repeat(1 / cycle_lengths[: len(starts)], 2))
+    snd = so.glottal_source(duration, FS, contour, rd=1.0)
+    for frequency, bandwidth in formants or HOD[label]:
+        snd = so.resonator(snd, frequency, bandwidth)
+    closures = starts[:-1] + CLOSURE * np.diff(starts)
+    return snd.ramp(0.02), local_jitter(np.diff(closures))
+
+
+vowels = {
+    label: [jittered_vowel(label, jitter, seed) for seed, jitter in enumerate(JITTERS)] for label in talkers
+}
+vowel_jitter = {}  # label -> (jitter set, jitter measured) per level, in percent
+print(f"{'':<16}{'jitter set':>12}{'measured':>10}{'shimmer':>10}{'HNR [dB]':>10}{'voiced':>8}")
+for label, made in vowels.items():
+    vowel_jitter[label] = []
+    for snd, jitter_set in made:
+        vowel_track = so.f0_track(snd)
+        marks = so.period_marks(snd, vowel_track)
+        vowel_jitter[label].append((100 * jitter_set, 100 * marks.jitter()[0]))
+        print(
+            f"{label:<16}{100 * jitter_set:>11.2f}%{100 * marks.jitter()[0]:>9.2f}%"
+            f"{100 * marks.shimmer()[0]:>9.2f}%{np.nanmedian(vowel_track.hnr[0]):>10.1f}"
+            f"{100 * vowel_track.voiced[0].mean():>7.0f}%"
+        )
+
+# The 3% vowel at 200 Hz again, with the first two formants' bandwidths widened so that they ring
+# for a shorter time than a period.
+BROAD = [(850, 250), (1220, 375)] + HOD["Female talker"][2:]
+broad, broad_set = jittered_vowel("Female talker", JITTERS[2], 2, formants=BROAD)
+broad_track = so.f0_track(broad)
+broad_measured = 100 * so.period_marks(broad, broad_track).jitter()[0]
+print(
+    f"{'Broad F1 and F2':<16}{100 * broad_set:>11.2f}%{broad_measured:>9.2f}%{'':>10}{'':>10}"
+    f"{100 * broad_track.voiced[0].mean():>7.0f}%"
+)
+(male_set, male_measured), (female_set, female_measured) = (vowel_jitter[label][2] for label in talkers)
+
+# %% [about]
+# The vowel of "hod" held for a second, three times, with the cycle lengths jittered by about
+# 0.3%, 1% and 3% and nothing else changed: the same pulse shape, the same strength on every
+# cycle, no added noise. The table above gives the jitter set and the jitter `so.period_marks`
+# measures on each.
+#
+# **Listen for:** the buzz growing rougher from the first vowel to the third, at the same pitch
+# and the same vowel.
+
+# %% [demo jt1] One vowel, three jitters
+sounds = {
+    label: finish(so.concat([part for snd, _ in made for part in (snd, so.silence(0.2, FS))][:-1]))
+    for label, made in vowels.items()
+}
+fig, playhead = show_pair(sounds, "jitter 0.3%, 1%, 3%")
+
+# %% [markdown]
+# At the lowest level the measured jitter is within a few hundredths of a percent of the jitter set
+# for both pitches. It reads lower than the jitter set as the jitter grows, a little at the male
+# pitch, 110 Hz ({{ f"{male_measured:.2f}" }}% for {{ f"{male_set:.2f}" }}% set), and by about a third at
+# the female pitch, 200 Hz ({{ f"{female_measured:.2f}" }}% for {{ f"{female_set:.2f}" }}% set).
+# At that level the tracker also calls fewer time windows voiced ("voiced" column), so fewer periods
+# are marked. The formants' ringing is the cause: the first formant's 60 Hz bandwidth decays by a
+# factor of $e$ in about 5 ms, as long as a period at 200 Hz, so each period's waveform carries the
+# cycles before it. With the first two bandwidths widened
+# to 250 and 375 Hz (last row), the same vowel reads {{ f"{broad_measured:.2f}" }}% for
+# {{ f"{100 * broad_set:.2f}" }}% set. The shimmer is not
+# zero although every cycle is equally strong: each cycle's peak sits on the formants' ringing from the
+# cycles before it, which a cycle of a different length catches at a different phase. The design note
+# measures this: no way of reading a cycle's amplitude, Praat's included, returns the shimmer that was put
+# in. The harmonics-to-noise ratio, defined next, counts all of the jitter as noise.
+#
+# Shimmer can be heard the same way. The vowel below keeps every cycle the same length and instead
+# scales each cycle's pulse by a random gain, so that the local shimmer of the gains is about 2%, 6%
+# and 15%.
+
+# %%
+SHIMMERS = (0.02, 0.06, 0.15)
+
+
+def local_shimmer(amplitudes):
+    """Local shimmer: mean absolute difference between neighboring amplitudes, over the mean."""
+    return np.mean(np.abs(np.diff(amplitudes))) / np.mean(amplitudes)
+
+
+def shimmered_vowel(label, shimmer, seed, duration=1.0):
+    """The vowel of "hod" at a talker's formants and a steady pitch, each cycle's pulse scaled by
+    its own gain so that the gains have about the given local shimmer. Returns the sound and the
+    shimmer of the gains as set."""
+    rng = np.random.default_rng(seed)
+    f0 = VOWEL_PITCH[label]
+    n_cycles = int(duration * f0)
+    # Log-normal gains stay positive; for small spreads their local shimmer is 2 sd / sqrt(pi).
+    gains = np.exp(shimmer * np.sqrt(np.pi) / 2 * rng.standard_normal(n_cycles + 1))
+    source = so.glottal_source(duration, FS, f0, rd=1.0)
+    # Cycle k runs from k / f0 to (k + 1) / f0; its gain holds over the whole cycle.
+    cycle = np.floor(np.arange(source.data.shape[0]) / FS * f0).astype(int)
+    snd = so.Sound(source.data * gains[cycle][:, None], FS)
+    for frequency, bandwidth in HOD[label]:
+        snd = so.resonator(snd, frequency, bandwidth)
+    return snd.ramp(0.02), local_shimmer(gains[:n_cycles])
+
+
+loud_vowels = {
+    label: [shimmered_vowel(label, shimmer, seed) for seed, shimmer in enumerate(SHIMMERS)]
+    for label in talkers
+}
+vowel_shimmer = {}  # label -> (shimmer set, peak shimmer measured, RMS shimmer measured), in percent
+print(f"{'':<16}{'shimmer set':>12}{'peak':>8}{'RMS':>8}{'jitter':>8}{'HNR [dB]':>10}")
+for label, made in loud_vowels.items():
+    vowel_shimmer[label] = []
+    for snd, shimmer_set in made:
+        vowel_track = so.f0_track(snd)
+        marks = so.period_marks(snd, vowel_track)
+        peak, rms = 100 * marks.shimmer()[0], 100 * marks.shimmer(amplitude="rms")[0]
+        vowel_shimmer[label].append((100 * shimmer_set, peak, rms))
+        print(
+            f"{label:<16}{100 * shimmer_set:>11.2f}%{peak:>7.2f}%{rms:>7.2f}%"
+            f"{100 * marks.jitter()[0]:>7.2f}%{np.nanmedian(vowel_track.hnr[0]):>10.1f}"
+        )
+(_, male_peak, male_rms), (_, female_peak, female_rms) = (vowel_shimmer[label][2] for label in talkers)
+male_high_set, female_high_set = (vowel_shimmer[label][2][0] for label in talkers)
+
+# %% [about]
+# The vowel of "hod" held for a second, three times, with each glottal cycle's strength scaled at
+# random by about 2%, 6% and 15% from one cycle to the next and nothing else changed: every cycle
+# the same length, the same pulse shape, no added noise. The table above gives the shimmer set
+# and the shimmer `so.period_marks` measures on each.
+#
+# **Listen for:** the level flickering from cycle to cycle, from not at all in the first vowel to
+# a rough, uneven buzz in the third, at the same pitch and the same vowel.
+
+# %% [demo sh1] One vowel, three shimmers
+sounds = {
+    label: finish(so.concat([part for snd, _ in made for part in (snd, so.silence(0.2, FS))][:-1]))
+    for label, made in loud_vowels.items()
+}
+fig, playhead = show_pair(sounds, "shimmer 2%, 6%, 15%")
+
+# %% [markdown]
+# Here the peak shimmer follows the shimmer set within about 7% at the male pitch
+# ({{ f"{male_peak:.1f}" }}% for {{ f"{male_high_set:.1f}" }}% set at the highest level) and reads lower at
+# the female pitch ({{ f"{female_peak:.1f}" }}% for {{ f"{female_high_set:.1f}" }}%), probably for the same
+# reason as the jitter above, the ringing of the cycles before [not measured]. The RMS reading is lower again
+# ({{ f"{male_rms:.1f}" }}% and {{ f"{female_rms:.1f}" }}%). The jitter measured stays below 0.4%, though
+# every cycle has the same length.
 #
 # ### Noise in the voice
 #
@@ -339,6 +530,13 @@ right.set_xticks([])
 #
 # so a noise share of -20 dB (1% of the power) is an HNR of about 20 dB.
 #
+# `F0Track.hnr` reads a broadband HNR in every time window from the score $r$ that `so.f0_track`
+# already computes, the correlation between a stretch of the sound and the same stretch one
+# period later. For a periodic sound plus independent noise, $r$ is the periodic part's share of
+# the power, $P_H / (P_H + P_N)$, so (Boersma, 1993)
+#
+# $$\mathrm{HNR} = 10 \log_{10} \frac{r}{1 - r} \ \text{dB}.$$
+#
 # **Cepstral peak prominence** (CPP; Hillenbrand, Cleveland & Erickson, 1994) is the height of the
 # cepstrum's pitch peak above the trend of the rest of the cepstrum. With the cepstrum of a time
 # window $c(q) = \mathcal{F}^{-1}\{\ln |X(f)|\}(q)$ ([Pitch from the
@@ -351,7 +549,8 @@ right.set_xticks([])
 # in dB, the peak searched for among the periods a voice can have. A regular voice with strong
 # harmonics has a tall peak, and noise and irregularity both flatten it. It needs no pitch track,
 # and it is among the acoustic measures clinical studies most often report against ratings of
-# breathiness and overall dysphonia. Both measures are computed in the table below.
+# breathiness and overall dysphonia. `Cepstrum.peak_prominence` computes it in every time window,
+# and both measures are in the table below.
 #
 # ### Phonation type
 #
@@ -531,19 +730,27 @@ ax.legend(loc="upper right", fontsize=8)
 # %% [markdown]
 # ## A few indicators, measured
 #
-# Of the measures above, sonore already computes the parts that these five need, so the cell
-# measures them on both recordings. Each is defined in the code, over the voiced time windows of
-# the `so.f0_track` track, and each leaves something out:
+# The cell measures eight indicators on both recordings. Each is defined in the code, over the
+# voiced time windows or the marked periods of the `so.f0_track` track, and each leaves something
+# out:
 #
 # - **F0**: the median $\tilde F_0$ and the middle 90% range, $P_5$ to $P_{95}$, from above.
+# - **Jitter and shimmer**: local, as defined above, from `so.period_marks` over the whole sentence,
+#   shimmer from peak amplitudes. Praat's rules leave out a period that is shorter than 0.1 ms,
+#   longer than 20 ms, or more than 1.3 times longer or shorter than its neighbor, and a pair of
+#   amplitudes more than 1.6 times apart. Clinical values are for a sustained vowel; on a read
+#   sentence the onsets and ends of voicing and any creaky stretches add to both.
+# - **HNR**: `F0Track.hnr`, the median over voiced time windows.
 # - **H1–H2**: $L_1 - L_2$ as defined above, in each 40 ms Hann time window; the median over time windows.
 #   Uncorrected for the vocal tract: a first formant near either harmonic raises it (Hanson, 1997, corrects
 #   for that), so on running speech this is the raw difference, not the source's.
-# - **CPP**: $C(q^*) - \hat C(q^*)$ as defined above, from `so.Cepstrum` of the same time windows, with the
-#   line $\hat C$ fitted from 1 ms up to half the window and the peak searched for from 2.5 to 16.7 ms
-#   ($F_{\min} = 60$ Hz, $F_{\max} = 400$ Hz); the median over time windows. Hillenbrand et al. (1994) defined
-#   it on the cepstrum of the log power spectrum of a sustained vowel, so these values compare the two talkers
-#   with each other, not with clinical software's.
+# - **CPP**: $C(q^*) - \hat C(q^*)$ as defined above, by `Cepstrum.peak_prominence` on the cepstrum of
+#   the same time windows, with the line $\hat C$ fitted from 1 ms up to the largest quefrency, as
+#   Hillenbrand et al. (1994) did, and the peak searched for from 2.5 to 16.7 ms ($F_{\min} = 60$ Hz,
+#   $F_{\max} = 400$ Hz); the median over voiced time windows. Their cepstrum is of the log power
+#   spectrum and sonore's of the log magnitude, which differ by a constant factor and so give the same
+#   prominence; but they measured sustained vowels, so these values compare the two talkers with each
+#   other, not with clinical software's.
 # - **Noise share**: the share $a^2(t, f)$ from `so.harmonic_aperiodicity`, averaged over each of
 #   four bands $B$ with the envelope's power as weight, $\sum_{f \in B} a^2 P \big/ \sum_{f \in B}
 #   P$, which is the band's noise power over its total power; the median over time windows, in dB
@@ -580,15 +787,8 @@ for label, snd in talkers.items():
     ]
     h1_h2 = harmonic_levels[0] - harmonic_levels[1]
 
-    quefrency = cepstrum.q
-    pitch_range = (quefrency >= 1 / 400) & (quefrency <= 1 / 60)
-    trend_range = (quefrency >= 1e-3) & (quefrency <= quefrency.max() / 2)
-    cpp = []
-    for j in np.nonzero(voiced)[0]:
-        cepstrum_db = 20 * np.log10(np.abs(cepstrum.data[0][:, j]) + 1e-12)
-        slope, intercept = np.polyfit(quefrency[trend_range], cepstrum_db[trend_range], 1)
-        peak = np.argmax(np.where(pitch_range, cepstrum_db, -np.inf))
-        cpp.append(cepstrum_db[peak] - (slope * quefrency[peak] + intercept))
+    cpp = cepstrum.peak_prominence(f_lo=60, f_hi=400)[0][voiced]
+    marks = so.period_marks(snd, track)
 
     aperiodicity = so.harmonic_aperiodicity(snd, track)
     voiced_windows = np.interp(aperiodicity.t, track.t, track.voiced[0].astype(float)) > 0.5
@@ -599,8 +799,11 @@ for label, snd in talkers.items():
     formants = np.nanmedian(formant_tracks.frequencies[0][:, voiced_formants], axis=1)
 
     indicators[label] = dict(
+        jitter=100 * marks.jitter()[0],
+        shimmer=100 * marks.shimmer()[0],
+        hnr=np.nanmedian(track.hnr[0]),
         h1_h2=np.median(h1_h2),
-        cpp=np.median(cpp),
+        cpp=np.nanmedian(cpp),
         shares=10 * np.log10(np.median(shares, axis=1)),
         formants=formants,
     )
@@ -621,7 +824,13 @@ for name, key, fmt in (("F0 median [Hz]", "median", ".0f"), ("F0 middle 90% [Hz]
                 for i, label in enumerate(talkers)
             )
         )
-for name, key in (("H1-H2 [dB]", "h1_h2"), ("CPP [dB]", "cpp")):
+for name, key in (
+    ("Jitter, local [%]", "jitter"),
+    ("Shimmer, local [%]", "shimmer"),
+    ("HNR [dB]", "hnr"),
+    ("H1-H2 [dB]", "h1_h2"),
+    ("CPP [dB]", "cpp"),
+):
     print(
         f"{name:<30}"
         + "".join(f"{indicators[label][key]:>{14 + 2 * i}.1f}" for i, label in enumerate(talkers))
@@ -641,23 +850,33 @@ scaling = float(np.exp(np.mean(np.log(formant_ratios))))
 ratios_text = ", ".join(f"{r:.2f}" for r in formant_ratios)
 print(f"{'Female / male formants':<30}{ratios_text:>14}  geometric mean {scaling:.2f}")
 h1_h2_difference = indicators["Female talker"]["h1_h2"] - indicators["Male talker"]["h1_h2"]
+male, female = indicators["Male talker"], indicators["Female talker"]
 
 # %% [markdown]
-# Two of the five tell the two talkers apart, and three do not. The pitch does, as above. The formants scale
+# The pitch tells the two talkers apart, as above. The formants scale
 # by {{ f"{scaling:.2f}" }} on the median tracks, close to the {{ f"{warp:.2f}" }} that moved the whole
 # envelope. In the first approximation that is a male tract {{ f"{100 * (scaling - 1):.0f}" }}% longer than
 # the female one, or a female tract {{ f"{100 * (1 - 1 / scaling):.0f}" }}% shorter, within the range the
 # literature gives for adult men against adult women. H1–H2 differs by {{ f"{h1_h2_difference:.0f}" }} dB in
 # the direction of a breathier female voice, but uncorrected for the vocal tract that number is not the
 # source's alone. The CPPs are within a decibel of each other, and the noise shares within a few decibels in
-# every band: by these measures the two recordings are equally regular and equally clean, which is what two
-# unremarkable voices reading a sentence should show.
+# every band: by the measures that average over many cycles, the two recordings are about equally regular
+# and equally clean.
+#
+# The cycle-to-cycle measures disagree. The male talker's jitter is {{ f"{male['jitter']:.1f}" }}% against
+# {{ f"{female['jitter']:.1f}" }}%, the shimmer {{ f"{male['shimmer']:.1f}" }}% against
+# {{ f"{female['shimmer']:.1f}" }}%, and the HNR {{ f"{female['hnr'] - male['hnr']:.0f}" }} dB lower. On a
+# read sentence these numbers come mostly from the cycles where voicing starts and stops and from stretches
+# of irregular voicing, not from the steady voice: on sentences recorded with a laryngograph, the design
+# note found that the jitter of a male talker's normal voice reads 2 to 3% from the speech, from Praat and
+# from the laryngograph alike. So the difference says more about how the two read this sentence than
+# about their voices.
 
 # %% [markdown]
 # ## What this page leaves out
 #
-# - **Jitter, shimmer and HNR as clinical software reports them.** They need period marks, which
-#   sonore does not make, and a sustained vowel, which the recordings do not contain.
+# - **Jitter, shimmer and HNR on a sustained vowel**, which is where clinics measure them: the
+#   recordings contain none.
 # - **A corrected H1–H2.** The correction for the first formant's boost (Hanson, 1997; Iseli,
 #   Shue & Alwan, 2007) needs F1 and its bandwidth in each time window.
 # - **Vocal effort**, which needs the same talker at two levels.
@@ -674,6 +893,11 @@ h1_h2_difference = indicators["Female talker"]["h1_h2"] - indicators["Male talke
 #   [Voice 2. Jitter](https://www.fon.hum.uva.nl/praat/manual/Voice_2__Jitter.html) and
 #   [Voice 3. Shimmer](https://www.fon.hum.uva.nl/praat/manual/Voice_3__Shimmer.html). Local jitter
 #   and shimmer.
+# - Boersma (1993). Accurate short-term analysis of the fundamental frequency and the
+#   harmonics-to-noise ratio of a sampled sound. *IFA Proceedings* 17, 97–110.
+#   [Institute of Phonetic Sciences, Amsterdam](https://www.fon.hum.uva.nl/paul/papers/Proceedings_1993.pdf).
+#   The HNR from the periodicity score.
+#   [`f0.F0Track.hnr`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/f0.py#L130)
 # - Fant (1960). *Acoustic Theory of Speech Production*. Mouton, The Hague. The quarter-wave tube.
 # - Fant (1995). The LF-model revisited. Transformations and frequency domain analysis. *STL-QPSR*
 #   36(2–3), 119–156. The Rd parameter and its fit to H1–H2.
@@ -687,6 +911,7 @@ h1_h2_difference = indicators["Female talker"]["h1_h2"] - indicators["Male talke
 # - Hillenbrand, Cleveland & Erickson (1994). Acoustic correlates of breathy vocal quality.
 #   *J. Speech Hear. Res.* 37(4), 769–778.
 #   [doi:10.1044/jshr.3704.769](https://doi.org/10.1044/jshr.3704.769). Cepstral peak prominence.
+#   [`cepstrum.Cepstrum.peak_prominence`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/cepstrum.py#L265)
 # - Hirano (1981). *Clinical Examination of Voice*. Springer. The GRBAS scale.
 # - Iseli, Shue & Alwan (2007). Age, sex, and vowel dependencies of acoustic measures related to
 #   the voice source. *J. Acoust. Soc. Am.* 121(4), 2283–2295.
@@ -712,6 +937,10 @@ h1_h2_difference = indicators["Female talker"]["h1_h2"] - indicators["Male talke
 #   24(2), 175–184.
 #   [ASA](https://pubs.aip.org/asa/jasa/article/24/2/175/722376/Control-Methods-Used-in-a-Study-of-the-Vowels).
 #   The formants of "hod".
+# - Titze & Liang (1993). Comparison of F0 extraction methods for high-precision voice
+#   perturbation measurements. *J. Speech Hear. Res.* 36(6), 1120–1133.
+#   [doi:10.1044/jshr.3606.1120](https://doi.org/10.1044/jshr.3606.1120). Waveform matching.
+#   [`periods.period_marks`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/periods.py#L247)
 # - Titze (1989). Physiologic and acoustic differences between male and female voices. *J. Acoust.
 #   Soc. Am.* 85(4), 1699–1707. [doi:10.1121/1.397959](https://doi.org/10.1121/1.397959).
 # - Traunmüller & Eriksson (2000). Acoustic effects of variation in vocal effort by men, women, and
