@@ -33,11 +33,12 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # as a product of spectra, introduces the male and the female talker whose sentence every speech
 # page uses, and lists the ways voices differ (pitch, cycle-to-cycle irregularity, noise, phonation
 # type, effort and size), each with the formula of the measure used for it. A synthetic vowel at
-# three levels of jitter lets you hear cycle-to-cycle irregularity and checks that sonore measures
-# the jitter it was given. One table gives, for both talkers, F0, jitter, shimmer, the
-# harmonics-to-noise ratio, H1–H2, cepstral peak prominence, the share of noise and the formant
-# scaling. On a read sentence, jitter, shimmer and the harmonics-to-noise ratio mostly reflect where
-# voicing starts and stops, not the voice; clinics measure them on a sustained vowel.
+# three levels of jitter, and again at three levels of shimmer, lets you hear cycle-to-cycle
+# irregularity and checks that sonore measures what it was given. One table gives, for both
+# talkers, F0, jitter, shimmer, the harmonics-to-noise ratio, H1–H2, cepstral peak prominence, the
+# share of noise and the formant scaling. On a read sentence, jitter, shimmer and the
+# harmonics-to-noise ratio mostly reflect where voicing starts and stops, not the voice; clinics
+# measure them on a sustained vowel.
 
 # %% [markdown]
 # ## What makes a voice
@@ -429,6 +430,81 @@ fig, playhead = show_pair(sounds, "jitter 0.3%, 1%, 3%")
 # cycles before it, which a cycle of a different length catches at a different phase. The design note
 # measures this: no way of reading a cycle's amplitude, Praat's included, returns the shimmer that was put
 # in. The harmonics-to-noise ratio, defined next, counts all of the jitter as noise.
+#
+# Shimmer can be heard the same way. The vowel below keeps every cycle the same length and instead
+# scales each cycle's pulse by a random gain, so that the local shimmer of the gains is about 2%, 6%
+# and 15%.
+
+# %%
+SHIMMERS = (0.02, 0.06, 0.15)
+
+
+def local_shimmer(amplitudes):
+    """Local shimmer: mean absolute difference between neighboring amplitudes, over the mean."""
+    return np.mean(np.abs(np.diff(amplitudes))) / np.mean(amplitudes)
+
+
+def shimmered_vowel(label, shimmer, seed, duration=1.0):
+    """The vowel of "hod" at a talker's formants and a steady pitch, each cycle's pulse scaled by
+    its own gain so that the gains have about the given local shimmer. Returns the sound and the
+    shimmer of the gains as set."""
+    rng = np.random.default_rng(seed)
+    f0 = VOWEL_PITCH[label]
+    n_cycles = int(duration * f0)
+    # Log-normal gains stay positive; for small spreads their local shimmer is 2 sd / sqrt(pi).
+    gains = np.exp(shimmer * np.sqrt(np.pi) / 2 * rng.standard_normal(n_cycles + 1))
+    source = so.glottal_source(duration, FS, f0, rd=1.0)
+    # Cycle k runs from k / f0 to (k + 1) / f0; its gain holds over the whole cycle.
+    cycle = np.floor(np.arange(source.data.shape[0]) / FS * f0).astype(int)
+    snd = so.Sound(source.data * gains[cycle][:, None], FS)
+    for frequency, bandwidth in HOD[label]:
+        snd = so.resonator(snd, frequency, bandwidth)
+    return snd.ramp(0.02), local_shimmer(gains[:n_cycles])
+
+
+loud_vowels = {
+    label: [shimmered_vowel(label, shimmer, seed) for seed, shimmer in enumerate(SHIMMERS)]
+    for label in talkers
+}
+vowel_shimmer = {}  # label -> (shimmer set, peak shimmer measured, RMS shimmer measured), in percent
+print(f"{'':<16}{'shimmer set':>12}{'peak':>8}{'RMS':>8}{'jitter':>8}{'HNR [dB]':>10}")
+for label, made in loud_vowels.items():
+    vowel_shimmer[label] = []
+    for snd, shimmer_set in made:
+        vowel_track = so.f0_track(snd)
+        marks = so.period_marks(snd, vowel_track)
+        peak, rms = 100 * marks.shimmer()[0], 100 * marks.shimmer(amplitude="rms")[0]
+        vowel_shimmer[label].append((100 * shimmer_set, peak, rms))
+        print(
+            f"{label:<16}{100 * shimmer_set:>11.2f}%{peak:>7.2f}%{rms:>7.2f}%"
+            f"{100 * marks.jitter()[0]:>7.2f}%{np.nanmedian(vowel_track.hnr[0]):>10.1f}"
+        )
+(_, male_peak, male_rms), (_, female_peak, female_rms) = (vowel_shimmer[label][2] for label in talkers)
+male_high_set, female_high_set = (vowel_shimmer[label][2][0] for label in talkers)
+
+# %% [about]
+# The vowel of "hod" held for a second, three times, with each glottal cycle's strength scaled at
+# random by about 2%, 6% and 15% from one cycle to the next and nothing else changed: every cycle
+# the same length, the same pulse shape, no added noise. The table above gives the shimmer set
+# and the shimmer `so.period_marks` measures on each.
+#
+# **Listen for:** the level flickering from cycle to cycle, from not at all in the first vowel to
+# a rough, uneven buzz in the third, at the same pitch and the same vowel.
+
+# %% [demo sh1] One vowel, three shimmers
+sounds = {
+    label: finish(so.concat([part for snd, _ in made for part in (snd, so.silence(0.2, FS))][:-1]))
+    for label, made in loud_vowels.items()
+}
+fig, playhead = show_pair(sounds, "shimmer 2%, 6%, 15%")
+
+# %% [markdown]
+# Here the peak shimmer follows the shimmer set within about 7% at the male pitch
+# ({{ f"{male_peak:.1f}" }}% for {{ f"{male_high_set:.1f}" }}% set at the highest level) and reads lower at
+# the female pitch ({{ f"{female_peak:.1f}" }}% for {{ f"{female_high_set:.1f}" }}%), probably for the same
+# reason as the jitter above, the ringing of the cycles before [not measured]. The RMS reading is lower again
+# ({{ f"{male_rms:.1f}" }}% and {{ f"{female_rms:.1f}" }}%). The jitter measured stays below 0.4%, though
+# every cycle has the same length.
 #
 # ### Noise in the voice
 #
