@@ -172,14 +172,28 @@ def polynomial_pulse_derivative(open_quotient, x):
     return np.where(x < open_quotient, 2 * x / open_quotient**2 - 3 * x**2 / open_quotient**3, 0.0)
 
 
-def tilt_lowpass_gain(tilt_db, f, fs=FS):
-    """The one-pole low-pass Praat's KlattGrid uses for spectral tilt:
-    y[n] = a x[n] + b y[n-1], unit gain at 0 Hz, tilt_db down at 3 kHz."""
-    attenuation = 10 ** (-tilt_db / 10)
-    q = (1 - attenuation * np.cos(2 * np.pi * 3000 / fs)) / (1 - attenuation)
-    b = q - np.sqrt(q * q - 1)
-    a = 1 - b
-    return a / np.sqrt(1 - 2 * b * np.cos(2 * np.pi * np.asarray(f) / fs) + b * b)
+def tilt_lowpass_gain(tilt_db, f, fs=FS, reference_hz=3000.0):
+    """|H(f)| of a one-pole low-pass that is down tilt_db at reference_hz.
+
+    KLSYN88 defines its spectral tilt control TL as the extra attenuation in
+    dB at 3 kHz (Klatt & Klatt, 1990). The simplest filter that meets that
+    definition is the one-pole low-pass y[n] = (1 - b) x[n] + b y[n-1], whose
+    gain is 1 at 0 Hz and whose power gain at angular frequency w is
+
+        (1 - b)^2 / (1 - 2 b cos w + b^2).
+
+    Setting that equal to g = 10^(-tilt_db / 10) at the reference frequency
+    and clearing the fraction gives b^2 - 2 q b + 1 = 0, with
+    q = (1 - g cos w) / (1 - g). Its two roots multiply to 1, so exactly one
+    lies inside the unit circle, b = q - sqrt(q^2 - 1): the stable pole.
+    Derived here from the definition, not taken from any implementation.
+    """
+    power_gain = 10 ** (-tilt_db / 10)
+    reference_cos = np.cos(2 * np.pi * reference_hz / fs)
+    q = (1 - power_gain * reference_cos) / (1 - power_gain)
+    pole = q - np.sqrt(q * q - 1)
+    z_inv = np.exp(-2j * np.pi * np.asarray(f, float) / fs)
+    return np.abs((1 - pole) / (1 - pole * z_inv))
 
 
 # ------------------------------------------------------ Klatt's RGP source
@@ -505,10 +519,12 @@ def claim_phase():
 
 
 def claim_tilt_filter():
-    """Praat's spectral-tilt low-pass is down by exactly TL at 3 kHz (used in C4's discussion)."""
+    """A one-pole low-pass designed from TL's definition is down by exactly TL
+    at 3 kHz (used in C4's discussion of why a pulse without a return phase
+    needs a separate tilt filter)."""
     report(
         "C4",
-        "KlattGrid tilt low-pass, TL 20 dB at 16 kHz: gain at 3 kHz, dB",
+        "one-pole tilt low-pass, TL 20 dB at 16 kHz: gain at 3 kHz, dB",
         db(tilt_lowpass_gain(20.0, 3000.0)),
     )
 
