@@ -2,7 +2,7 @@
 
 Status: **accepted by Cho 2026-12-12: D1 to D12 as recommended.** Synchrosqueezing,
 Kaiser windows in reassignment (`so.synchrosqueeze`) and partials (`so.partial_tracks`)
-are built; the gallery section (D11) is not yet. This
+are built, and so is the gallery section (D11). This
 note covers the roadmap item "routes back to sound from a sharpened
 time-frequency picture: a synchrosqueezed STFT (the coefficients moved in
 frequency only, so it stays exactly invertible) and partials tracked on the
@@ -492,7 +492,7 @@ roadmap's "channel oscillator bank"), where partials play one per peak.
 | D8. Noise and residual | Neither in the first version | Accepted 2026-12-12; nothing to build |
 | D9. Out of scope | Ridge extraction, second-order squeezing, filterbank squeezing, breaking partials at transients, morphing, streaming | Accepted 2026-12-12; nothing to build |
 | D10. Tests | Listed under D10 | Accepted 2026-12-12; written |
-| D11. Gallery | A section on the Analysis and resynthesis page | Accepted 2026-12-12; not built yet |
+| D11. Gallery | A section on the Analysis and resynthesis page | Accepted 2026-12-12; built 2026-12-21 as the section on resynthesis.html (tone from a mixture, two talkers, speech as partials, an onset) |
 | D12. Kaiser windows in reassignment | `reassigned_spectrogram` accepts `("kaiser", beta)` | Accepted 2026-12-12; built in `reassigned_spectrogram` |
 
 ## Decisions

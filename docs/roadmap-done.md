@@ -266,4 +266,5 @@ release are in [CHANGELOG.md](../CHANGELOG.md).
   `so.partial_tracks`, partials tracked on reassigned peaks with a Kaiser
   window and played by an oscillator bank, as in Fitz & Haken's Loris. The
   roadmap's peak-based sinusoidal model (McAulay & Quatieri, 1986) is its
-  `peaks="parabolic"`. Done 2026-12-12.
+  `peaks="parabolic"`. Done 2026-12-12. The gallery section "Sharper pictures
+  and the way back" on Analysis and resynthesis followed on 2026-12-21.
