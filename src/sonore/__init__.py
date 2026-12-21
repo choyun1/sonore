@@ -123,6 +123,7 @@ from sonore.views.modulation import (
     OctaveModulationFilterbank,
 )
 from sonore.views.partials import PartialTracks, partial_tracks
+from sonore.views.periods import PeriodMarks, period_marks
 from sonore.views.phasevocoder import PVAnalysis, pitch_shift, pv_analyze, time_stretch
 from sonore.views.quilting import quilt
 from sonore.views.spectra import (
@@ -231,6 +232,8 @@ __all__ = [
     "PVAnalysis",
     "PartialTracks",
     "partial_tracks",
+    "PeriodMarks",
+    "period_marks",
     "amp_to_db",
     "power_to_db",
     "db_to_power",

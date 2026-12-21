@@ -11,6 +11,7 @@ VIEW_NAMES = [
     "ReassignedSpectrogram",
     "SynchrosqueezedSTFT",
     "PartialTracks",
+    "PeriodMarks",
     "TemporalEnvelope",
     "ModulationSpectrum",
     "ModulationSpectrogram",

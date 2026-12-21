@@ -229,3 +229,53 @@ def test_f0_agrees_with_harvest_as_the_docstring_says():
     assert voiced.sum() == 432
     assert np.mean(agrees[voiced]) > 0.77
     assert np.mean(agrees[voiced & (peak > 0.1)]) > 0.94
+
+
+def cpp_by_hand(cepstrum, f_lo, f_hi):
+    """The gallery page's own CPP (What is a voice), with the line fitted from
+    1 ms to the largest quefrency as Hillenbrand, Cleveland & Erickson (1994) did."""
+    quefrency = cepstrum.q
+    out = []
+    for column in cepstrum.data[0].T:
+        level = 20 * np.log10(np.abs(column))
+        trend = quefrency >= 1e-3
+        slope, intercept = np.polyfit(quefrency[trend], level[trend], 1)
+        search = (quefrency >= 1 / f_hi) & (quefrency <= 1 / f_lo)
+        peak = np.argmax(np.where(search, level, -np.inf))
+        out.append(level[peak] - (slope * quefrency[peak] + intercept))
+    return np.array(out)
+
+
+def test_peak_prominence_is_the_papers_measure():
+    rng = np.random.default_rng(4)
+    sound = vowel(120.0) + so.Sound(0.05 * rng.standard_normal(int(0.3 * FS)), FS)
+    cepstrum = so.Cepstrum(so.STFT(sound, win_dur=0.040, hop_dur=0.010))
+    prominence = cepstrum.peak_prominence(60, 400)
+    assert prominence.shape == (1, len(cepstrum.t))
+    inside = np.isfinite(prominence[0])
+    assert np.allclose(prominence[0][inside], cpp_by_hand(cepstrum, 60, 400)[inside])
+
+
+def test_prominence_falls_with_noise_and_is_nan_on_silence():
+    rng = np.random.default_rng(5)
+    clean = vowel(150.0, dur=1.0)
+    level = np.sqrt(np.mean(clean.data**2))
+    values = []
+    for hnr_db in (30, 10, 0):
+        noisy = clean + so.Sound(level * 10 ** (-hnr_db / 20) * rng.standard_normal(len(clean)), FS)
+        cepstrum = so.Cepstrum(so.STFT(noisy, win_dur=0.040, hop_dur=0.005))
+        values.append(np.nanmean(cepstrum.peak_prominence(smooth_time=0.02, smooth_quefrency=0.0005)))
+    assert values[0] > values[1] > values[2]
+    silent = so.Cepstrum(so.STFT(so.Sound(np.zeros(8000), FS), win_dur=0.040, hop_dur=0.005))
+    assert np.all(np.isnan(silent.peak_prominence()))
+
+
+def test_peak_prominence_refusals(noise):
+    cepstrum = so.Cepstrum(so.STFT(noise, win_dur=0.040, hop_dur=0.010))
+    with pytest.raises(ValueError, match="f_lo"):
+        cepstrum.peak_prominence(400, 60)
+    with pytest.raises(ValueError, match="both"):
+        cepstrum.peak_prominence(smooth_time=0.02)
+    short = so.Cepstrum(so.STFT(noise, win_dur=0.010, hop_dur=0.005))
+    with pytest.raises(ValueError, match="quefrencies"):
+        short.peak_prominence(60, 330)

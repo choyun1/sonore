@@ -428,3 +428,23 @@ def test_the_track_state_is_a_value():
     _, second = tracker.step(state, block)
     assert np.array_equal(state.cost, cost)
     assert same(first.f0, second.f0) and same(first.candidates, second.candidates)
+
+
+@pytest.mark.parametrize("hnr_db", [5, 10, 20, 30])
+def test_hnr_of_a_vowel_in_noise_is_the_set_ratio(hnr_db):
+    # Boersma's (1993) relation: the score is the periodic part's share of the
+    # power, so 10 log10(r / (1 - r)) is the HNR (within 0.4 dB in
+    # voice-measures.md, C3, for a steady vowel from 5 to 30 dB).
+    n = int(1.0 * FS)
+    x = vowel(np.full(n, 150.0))  # unit RMS
+    noise = np.random.default_rng(hnr_db).standard_normal(n) * 10 ** (-hnr_db / 20)
+    track = so.f0_track(so.Sound(x + noise, FS))
+    assert np.nanmean(track.hnr) == pytest.approx(hnr_db, abs=0.5)
+
+
+def test_hnr_is_nan_where_unvoiced():
+    x = np.concatenate([vowel(np.full(N, 150.0)), np.zeros(N)])
+    track = so.f0_track(so.Sound(x, FS))
+    assert track.hnr.shape == track.f0.shape
+    assert np.all(np.isnan(track.hnr[~track.voiced]))
+    assert np.median(track.hnr[track.voiced]) > 20  # the first and last voiced windows straddle the edges

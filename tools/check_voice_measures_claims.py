@@ -276,9 +276,12 @@ def period_marks(x, fs, track, search=0.2):
 
 
 def peak_amplitude(x, start, end):
-    """The largest |x| between two marks (in samples), refined between
-    samples by a parabola through the largest sample and its neighbors."""
-    lo, hi = int(np.floor(start)), int(np.ceil(end)) + 1
+    """The largest |x| over the period from start to end (marks, in samples),
+    read over its length centered on its first mark, so that a peak on the
+    next mark is not counted twice; refined between samples by a parabola
+    through the largest sample and its neighbors."""
+    half = (end - start) / 2
+    lo, hi = max(int(np.ceil(start - half)), 0), int(np.ceil(start + half))
     magnitude = np.abs(x[lo:hi])
     best = int(np.argmax(magnitude))
     if 0 < best < len(magnitude) - 1:
@@ -290,8 +293,10 @@ def peak_amplitude(x, start, end):
 
 
 def rms_amplitude(x, start, end):
-    """The RMS of x between two marks (in samples)."""
-    return np.sqrt(np.mean(x[int(np.ceil(start)) : int(np.floor(end)) + 1] ** 2))
+    """The RMS of x over the period from start to end (in samples), over its
+    length centered on its first mark, as in peak_amplitude."""
+    half = (end - start) / 2
+    return np.sqrt(np.mean(x[max(int(np.ceil(start - half)), 0) : int(np.ceil(start + half))] ** 2))
 
 
 def hnr_from_score(track):
@@ -415,9 +420,10 @@ if __name__ == "__main__":
     # ---------------------------------------------------- C1: synthetic jitter and shimmer
     print("Sustained /a/, LF source (Rd 1), 2 s, five formant resonators, 20 kHz; 5 voices per setting.")
     print("True values are computed from the cycle lengths and peak excitations put in.")
+    library_difference = 0.0
     for f0 in (110.0, 220.0):
         for jitter_sd, shimmer_sd in ((0.0, 0.0), (0.005, 0.03), (0.01, 0.05), (0.02, 0.10)):
-            truths, mine, praat = [], [], []
+            truths, mine, praat, library = [], [], [], []
             for _ in range(5):
                 n = int(2.0 * f0)
                 periods, amplitudes = perturbed_cycles(n, f0, jitter_sd, shimmer_sd)
@@ -425,8 +431,13 @@ if __name__ == "__main__":
                 truths.append((jitter(closure_periods(starts)), shimmer(amplitudes)))
                 result = ours(x, FS)
                 mine.append((result["jitter local"], result["shimmer local"], result["shimmer local, rms"]))
+                library_marks = so.period_marks(so.Sound(x, FS), result["track"])
+                library.append(library_marks.jitter()[0])
                 reference = praat_report(x, FS)
                 praat.append((reference["jitter local"], reference["shimmer local"]))
+            library_difference = max(
+                library_difference, np.max(np.abs(np.array(library) - np.array(mine)[:, 0]))
+            )
             truths, mine, praat = (100 * np.array(a) for a in (truths, mine, praat))
             label = f"F0 {f0:.0f} Hz, jitter sd {100 * jitter_sd:.1f}%, shimmer sd {100 * shimmer_sd:.0f}%"
             report("C1", f"{label}: true local jitter %", truths[:, 0].mean())
@@ -436,6 +447,8 @@ if __name__ == "__main__":
             report("C1", f"{label}:   prototype local shimmer %, peak amplitude", mine[:, 1].mean())
             report("C1", f"{label}:   prototype local shimmer %, RMS amplitude", mine[:, 2].mean())
             report("C1", f"{label}:   Praat local shimmer %", praat[:, 1].mean())
+
+    report("C1", "largest |so.period_marks jitter - prototype jitter| over these voices", library_difference)
 
     # ---------------------------------------------------- C2: jitter in noise
     print()
@@ -492,10 +505,17 @@ if __name__ == "__main__":
     for hnr_true in (0, 5, 10, 20, 30):
         x, _ = vowel(np.full(300, 1 / 150.0), np.ones(300), noise_db=-hnr_true)
         result = {"cpp": np.median(cpp(x, FS)), "cpps": np.mean(cpp(x, FS, smoothed=True))}
+        cepstrum = so.Cepstrum(so.STFT(so.Sound(x, FS), win_dur=0.040, hop_dur=0.005))
+        library = cepstrum.peak_prominence(smooth_time=0.02, smooth_quefrency=0.0005)
         reference = praat_report(x, FS)
         report("C4", f"HNR {hnr_true:2d} dB: prototype CPP, median over time windows", result["cpp"])
         report("C4", f"HNR {hnr_true:2d} dB:   prototype CPPS, mean", result["cpps"])
         report("C4", f"HNR {hnr_true:2d} dB:   Praat CPPS", reference["cpps"])
+        report(
+            "C4",
+            f"HNR {hnr_true:2d} dB:   so.Cepstrum.peak_prominence CPPS (centered smoothing), mean",
+            np.nanmean(library),
+        )
 
     if len(sys.argv) < 2:
         sys.exit()

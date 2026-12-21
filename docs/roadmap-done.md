@@ -268,3 +268,11 @@ release are in [CHANGELOG.md](../CHANGELOG.md).
   roadmap's peak-based sinusoidal model (McAulay & Quatieri, 1986) is its
   `peaks="parabolic"`. Done 2026-12-12. The gallery section "Sharper pictures
   and the way back" on Analysis and resynthesis followed on 2026-12-21.
+- **Voice measures.** Design in `docs/design/views/voice-measures.md`:
+  `so.period_marks`, one mark per glottal cycle by waveform matching, with
+  jitter and shimmer in the Praat manual's variants; `F0Track.hnr`, the
+  harmonics-to-noise ratio from the tracker's periodicity score (Boersma,
+  1993); `Cepstrum.peak_prominence`, the cepstral peak prominence and its
+  smoothed form. Written from the published definitions, with Praat run only
+  as an outside check. Done 2026-12-21. The gallery page "What is a voice"
+  is to use them next.
