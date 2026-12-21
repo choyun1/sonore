@@ -1,8 +1,14 @@
 # Voice measures: jitter, shimmer, harmonics-to-noise ratio and cepstral peak prominence
 
-Status: **proposed 2026-12-12, decisions D1 to D10 await Cho.** No library
-code yet. AI-assisted (Claude). Written to the rule in philosophy.md,
-"Writing: every claim says what it means".
+Status: **accepted by Cho 2026-12-21: D1 to D10 as recommended. Built
+the same day** (`src/sonore/views/periods.py`, `F0Track.hnr`,
+`Cepstrum.peak_prominence`; tests in `tests/views/test_periods.py`,
+`test_f0.py` and `test_cepstrum.py`). AI-assisted (Claude). Written to the
+rule in philosophy.md, "Writing: every claim says what it means". The text
+as accepted is at commit
+[11f4d77](https://github.com/choyun1/sonore/blob/11f4d77e606a46253185e83aa36989418db5e12f/docs/design/views/voice-measures.md);
+building it changed how a period's amplitude is read, and with it the
+shimmer numbers of C1 and C2 (see "What came of it").
 
 ## In short
 
@@ -52,11 +58,28 @@ in a `tools/` script:
   no noise reads about 22 dB (C3).
 - The prototype's CPPS is within 0.5 dB of Praat's CPPS from 0 to 20 dB
   HNR, and about 2.6 dB below it at 30 dB, for reasons not found (C4).
-- Shimmer is the weak one. The amplitude of a cycle in the waveform is not
-  the amplitude of the excitation that made it, because each cycle rings
-  into the next, so neither sonore's prototype nor Praat returns the true
-  shimmer: at 110 Hz the prototype reads about 35% low and Praat 14 to 21%
-  high (C1, D5).
+- Shimmer depends on how a period's amplitude is read. Read as the RMS
+  over one period centered on its mark, it is within 7% of the shimmer put
+  into clean synthetic vowels; read as the peak, it is within 1.5% of
+  Praat's at 110 Hz, and both peak and Praat read 14 to 29% high. In
+  noise 10 dB below the vowel, peak shimmer reads 9.1% where the truth is
+  5.4%, and RMS 4.6% (C1, C2, D5).
+
+**What came of it (2026-12-21).** Cho accepted D1 to D10 as recommended.
+Built: `so.period_marks` → `so.PeriodMarks` with `.jitter(kind)` and
+`.shimmer(kind, amplitude=)`, `F0Track.hnr`, `Cepstrum.peak_prominence`.
+Its jitter equals the prototype's on every C1 voice (largest difference 0,
+printed by the checker). Two changes from the plan: (a) a period's
+amplitude is now read over the period's length centered on its first
+mark, not between its two marks; the marks sit on peaks, so the old window
+held two peaks and took the larger, which made peak shimmer read about 35%
+low at 110 Hz; the C1 and C2 tables were measured again. (b)
+`PeriodMarks` has no `plot`, since a picture of marks needs the sound;
+it has `periods()` and `amplitudes()` instead of the attributes sketched
+under "The proposed design". `peak_prominence` smooths over time centered,
+where the prototype averaged the preceding windows, and leaves out windows
+of digital silence (NaN); its CPPS is within 0.4 dB of Praat's from 0 to
+20 dB HNR and 0.8 dB below at 30 dB (C4).
 
 **How sources are marked.** [measured]: printed by
 `tools/check_voice_measures_claims.py` on 2026-12-12 on the cloud container
@@ -138,9 +161,12 @@ shorter ("maximum period factor"); for shimmer also amplitudes within a
 factor 1.6 of each other. The checker uses these rules and these values.
 
 The manual does not say how the amplitude of a period is taken. The
-checker tries two: the largest absolute sample between two marks,
-refined by a parabola through it and its neighbors ("peak"), and the RMS
-between two marks ("RMS").
+checker tries two, each read over the period's length centered on its
+first mark: the largest absolute sample, refined by a parabola through it
+and its neighbors ("peak"), and the RMS ("RMS"). Centered, because the
+marks sit on peaks of the waveform: a window from one mark to the next
+holds two peaks and takes the larger, which is how the first version of
+this note measured it (its numbers are in the accepted text).
 
 **HNR** (Boersma, 1993, equations 3 and 4) [paper]: for a periodic sound
 `H` plus uncorrelated white noise `N`, the autocorrelation normalized by
@@ -280,43 +306,45 @@ jitter.
 
 | F0, shimmer sd | true | prototype, peak | prototype, RMS | Praat |
 |---|---|---|---|---|
-| 110 Hz, 0% | 0 | 0.16 | 0.50 | 0.03 |
-| 110 Hz, 3% | 3.42 | 2.17 | 2.10 | 3.95 |
-| 110 Hz, 5% | 5.47 | 3.54 | 3.38 | 6.62 |
-| 110 Hz, 10% | 11.21 | 6.95 | 6.58 | 12.82 |
-| 220 Hz, 0% | 0 | 0.09 | 0.29 | 0.07 |
-| 220 Hz, 3% | 3.38 | 4.03 | 3.09 | 4.11 |
-| 220 Hz, 5% | 5.50 | 6.96 | 5.93 | 7.08 |
-| 220 Hz, 10% | 11.15 | 13.54 | 12.44 | 14.30 |
+| 110 Hz, 0% | 0 | 0.09 | 0.17 | 0.03 |
+| 110 Hz, 3% | 3.42 | 3.97 | 3.42 | 3.95 |
+| 110 Hz, 5% | 5.47 | 6.62 | 5.59 | 6.62 |
+| 110 Hz, 10% | 11.21 | 13.02 | 11.12 | 12.82 |
+| 220 Hz, 0% | 0 | 0.10 | 0.20 | 0.07 |
+| 220 Hz, 3% | 3.38 | 4.05 | 3.35 | 4.11 |
+| 220 Hz, 5% | 5.50 | 7.07 | 5.85 | 7.08 |
+| 220 Hz, 10% | 11.15 | 13.56 | 11.00 | 14.30 |
 
-No method returns the shimmer put in. Praat reads 14 to 29% high at both
-pitches; the prototype reads about 35% low at 110 Hz with either amplitude,
-and at 220 Hz 19 to 27% high with peak amplitudes and 9% low to 12% high
-with RMS amplitudes. [inference] The amplitude of a cycle in the waveform is the
-excitation's response plus what is left of the previous cycle's ringing,
-so it is not the excitation amplitude, and how much is left depends on
-the period against the formant bandwidths. Shimmer measured on a waveform
-is therefore a property of the waveform, comparable between recordings
-analyzed the same way, and not a measure of the source alone. This is why
-D5 asks Cho which amplitude to use, and why tests check shimmer only on
-sounds where it is defined exactly (D8).
+RMS shimmer is within 7% of the shimmer put in at both pitches (3.35 to
+11.12% against 3.38 to 11.21%). Peak shimmer reads 16 to 29% high, and
+within 1.5% of Praat's at 110 Hz and 5% at 220 Hz; Praat reads 14 to 29%
+high. [inference] A cycle's peak in the waveform is its own response plus
+what is left of the previous cycles' ringing, which adds to some peaks and
+takes from others, so the peaks vary more than the pulses that made them;
+the RMS over a whole period averages that out. That the peak reading
+agrees so closely with Praat suggests Praat reads a peak too, but its
+manual does not say. Shimmer measured on a waveform is a property of the
+waveform, comparable between recordings analyzed the same way. Tests check
+the peak reading where it is exact (D8).
 
 **C2. In noise** [measured]. 120 Hz, jitter sd 1%, shimmer sd 5%, five
 voices:
 
 | noise | true jitter | prototype | Praat | true shimmer | prototype, peak | prototype, RMS | Praat |
 |---|---|---|---|---|---|---|---|
-| −30 dB | 0.638 | 0.483 | 0.553 | 5.59 | 3.67 | 3.53 | 5.43 |
-| −20 dB | 0.620 | 0.470 | 0.535 | 5.62 | 4.41 | 3.43 | 5.31 |
-| −10 dB | 0.624 | 0.508 | 0.542 | 5.36 | 7.94 | 3.88 | 6.37 |
+| −30 dB | 0.638 | 0.483 | 0.553 | 5.59 | 5.73 | 4.83 | 5.43 |
+| −20 dB | 0.620 | 0.470 | 0.535 | 5.62 | 6.02 | 4.60 | 5.31 |
+| −10 dB | 0.624 | 0.508 | 0.542 | 5.36 | 9.10 | 4.64 | 6.37 |
 
 Jitter holds up in noise down to −10 dB for both, but on these voices both
 read low even at −30 dB, the prototype by 20 to 25%, against 1% at 110 Hz
 in C1. Why 120 Hz differs from 110 Hz was not found; the voices are
-different random draws. Peak shimmer rises with noise (3.7 to 7.9%) and RMS
-shimmer barely moves (3.5 to 3.9%), since the RMS averages the noise over a
-whole period. What this means: RMS is the safer amplitude in noisy
-recordings, peak is closer to Praat in clean ones (C1 at 220 Hz).
+different random draws. Peak shimmer rises with noise (5.7 to 9.1%), more
+than Praat's (5.4 to 6.4%); RMS shimmer stays between 4.6 and 4.8%, 14 to
+18% below the truth on these voices, since the RMS averages the noise over
+a whole period. What this means: RMS is the safer amplitude in noisy
+recordings and on clean ones the closer to the source; peak is the one to
+set beside Praat's.
 
 **C3. HNR from the tracker's score** [measured]. A steady 150 Hz /a/
 without jitter plus white noise at a set HNR; the mean over voiced time
@@ -361,13 +389,17 @@ all has an HNR of about 22 dB, and HNR alone cannot tell the two apart.
 from 60 to 330 Hz), its CPPS (mean, smoothed over 20 ms and 0.5 ms), and
 Praat's CPPS, in dB:
 
-| HNR | CPP | CPPS | Praat CPPS |
-|---|---|---|---|
-| 0 dB | 15.45 | 8.01 | 8.10 |
-| 5 dB | 16.85 | 11.15 | 10.94 |
-| 10 dB | 18.09 | 13.31 | 12.89 |
-| 20 dB | 20.46 | 15.78 | 16.14 |
-| 30 dB | 22.27 | 15.92 | 18.54 |
+| HNR | CPP | CPPS | Praat CPPS | `peak_prominence` CPPS |
+|---|---|---|---|---|
+| 0 dB | 15.45 | 8.01 | 8.10 | 7.70 |
+| 5 dB | 16.85 | 11.15 | 10.94 | 10.98 |
+| 10 dB | 18.09 | 13.31 | 12.89 | 13.13 |
+| 20 dB | 20.46 | 15.78 | 16.14 | 16.07 |
+| 30 dB | 22.27 | 15.92 | 18.54 | 17.72 |
+
+The last column is the library's `Cepstrum.peak_prominence` with the same
+widths, on `so.STFT` with 40 ms windows every 5 ms, smoothing over time
+centered on each window (the prototype averages the preceding ones).
 
 Unsmoothed CPP changes by 7 dB over 30 dB of HNR, CPPS by 8 to 10 dB. The
 prototype's CPPS is within 0.5 dB of Praat's up to 20 dB HNR and levels
@@ -486,18 +518,18 @@ so.Cepstrum(stft).peak_prominence(smooth_time=0.02, smooth_quefrency=0.0005)  # 
 
 ## Decisions at a glance
 
-| Decision | Recommended | What came of it |
+| Decision | Accepted (as recommended) | What came of it (2026-12-21) |
 |---|---|---|
-| D1. Which measures | Jitter (5 kinds), shimmer (6 kinds), HNR, CPP and CPPS | Open |
-| D2. How to mark periods | Waveform matching guided by `so.f0_track` | Open |
-| D3. What kind of object | A one-way view `PeriodMarks`, made by `so.period_marks` | Open |
-| D4. Jitter and shimmer API | Methods with Praat's names and Praat's default rules | Open |
-| D5. Amplitude of a period | Peak by default, `amplitude="rms"` as the option | Open |
-| D6. HNR | `F0Track.hnr` from the score | Open |
-| D7. CPP | `Cepstrum.peak_prominence`, smoothing optional | Open |
-| D8. Tests | Against synthetic truth, never against Praat | Open |
-| D9. Out of scope | Composite indices, GNE, MDVP's NHR, corrected H1–H2, streaming | Open |
-| D10. Gallery and the female laryngograph | A second PR; the female talker stays out of every bound | Open |
+| D1. Which measures | Jitter (5 kinds), shimmer (6 kinds), HNR, CPP and CPPS | Accepted 2026-12-21; built |
+| D2. How to mark periods | Waveform matching guided by `so.f0_track` | Accepted 2026-12-21; built as `so.period_marks` |
+| D3. What kind of object | A one-way view `PeriodMarks`, made by `so.period_marks` | Accepted 2026-12-21; built, without `plot` |
+| D4. Jitter and shimmer API | Methods with Praat's names and Praat's default rules | Accepted 2026-12-21; `PeriodMarks.jitter`, `PeriodMarks.shimmer` |
+| D5. Amplitude of a period | Peak by default, `amplitude="rms"` as the option | Accepted 2026-12-21; built, read over a centered period |
+| D6. HNR | `F0Track.hnr` from the score | Accepted 2026-12-21; `F0Track.hnr` |
+| D7. CPP | `Cepstrum.peak_prominence`, smoothing optional | Accepted 2026-12-21; `Cepstrum.peak_prominence` |
+| D8. Tests | Against synthetic truth, never against Praat | Accepted 2026-12-21; built |
+| D9. Out of scope | Composite indices, GNE, MDVP's NHR, corrected H1–H2, streaming | Accepted 2026-12-21 |
+| D10. Gallery and the female laryngograph | A second PR; the female talker stays out of every bound | Accepted 2026-12-21; gallery not done yet |
 
 ## Decisions
 
@@ -542,7 +574,12 @@ so.Cepstrum(stft).peak_prominence(smooth_time=0.02, smooth_quefrency=0.0005)  # 
   `amplitude="rms"` as an option for noisy recordings (C2: 3.9% against
   7.9% at −10 dB). Alternative: RMS by default, the more robust and less
   comparable choice. Either way the docstring says shimmer is a property of
-  the waveform, not of the source (C1).
+  the waveform, not of the source (C1). *What came of it (2026-12-21):*
+  accepted and built. The numbers earlier in this paragraph are those of
+  the accepted text, measured with the amplitude read between two marks. With the amplitude read over a centered period, peak
+  shimmer is within 1.5 to 5% of Praat's and RMS shimmer within 7% of the
+  truth on clean vowels (C1), which supports the same split: peak to set
+  beside Praat, RMS for the source and for noise.
 - **D6. HNR.** Recommended: a property `F0Track.hnr`, `10 log10(score / (1
   − score))` where voiced and NaN where not (C3). No new parameters.
   Alternatives: (a) Yumoto, Gould & Baer's (1982) average over periods

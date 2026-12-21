@@ -8,6 +8,19 @@ version (0.x.y) only fixes bugs.
 
 ### Added
 
+- `so.period_marks(sound, track)` → `so.PeriodMarks`: one mark per glottal
+  cycle in the voiced stretches of an `F0Track`, by waveform matching.
+  `PeriodMarks.jitter(kind)` and `.shimmer(kind)` give jitter (local, local
+  absolute, RAP, PPQ5, DDP) and shimmer (local, local dB, APQ3, APQ5, APQ11,
+  DDA) as the Praat manual defines them, with Praat's default rules for which
+  periods count, and shimmer from each period's peak or RMS.
+- `F0Track.hnr`: the harmonics-to-noise ratio of each voiced time window,
+  `10 log10(r / (1 - r))` of the periodicity score `r` (Boersma, 1993).
+- `Cepstrum.peak_prominence(f_lo, f_hi, smooth_time=, smooth_quefrency=)`:
+  the cepstral peak prominence (CPP) of each time window, and with both
+  smoothing widths the smoothed CPPS. Design and measurements in
+  `docs/design/views/voice-measures.md` and
+  `tools/check_voice_measures_claims.py`.
 - `sonore.plotting.log_frequency_axis(ax, axis)`: a log axis labeled in
   plain numbers (20, 50, 100, 200, 500, 1000, ...) instead of powers of ten,
   with as many ticks as fit the axis and denser ticks on narrow ranges. The

@@ -262,6 +262,85 @@ class Cepstrum(View):
         f0 = self.fs / (peak_index[:, 0] + shift)
         return self.t, np.where(peak >= threshold, f0, 0.0), peak
 
+    def peak_prominence(
+        self,
+        f_lo: float = 60.0,
+        f_hi: float = 330.0,
+        *,
+        smooth_time: float | None = None,
+        smooth_quefrency: float | None = None,
+    ) -> np.ndarray:
+        """Cepstral peak prominence (CPP; Hillenbrand, Cleveland & Erickson,
+        1994) [dB] of each time window, shape ``(n_channels, n_windows)``.
+
+        With the cepstrum in dB, ``C(q) = 20 log10 |c(q)|``, a straight line
+        is fitted to it by least squares over quefrencies from 1 ms to the
+        largest, and the CPP is the height of the largest value of ``C``
+        between quefrencies ``1/f_hi`` and ``1/f_lo`` above the line. The paper
+        ignored quefrencies below 1 ms because they follow the spectral
+        envelope rather than the periodicity. A regular voice with strong
+        harmonics has a tall peak; noise and irregularity flatten it. It
+        needs no F0 track, and like the paper it reports every time window,
+        voiced or not (NaN only where a window is digital silence, with no
+        cepstrum beyond quefrency 0); the paper took the mean over all of them. The default
+        range is Praat's for CPPS; the paper does not state its own.
+
+        With both ``smooth_time`` and ``smooth_quefrency`` [s], ``C`` is first
+        averaged over that many seconds of time windows and of quefrency,
+        centered, which is the smoothed CPPS (Hillenbrand & Houde, 1996); 0.02
+        and 0.0005 are Praat's defaults. On a steady synthetic 150 Hz vowel
+        with white noise from 0 to 20 dB below it, CPPS with those widths and
+        40 ms Hann windows every 5 ms was within 0.4 dB of Praat's; with the
+        noise 30 dB below, 0.8 dB below Praat's.
+
+        The natural log that this cepstrum takes, where Praat takes the log
+        of the power, scales every quefrency by the same factor, which adds
+        the same number of dB to the peak and to the line, so the prominence
+        is the same.
+        """
+        if not 0 < f_lo < f_hi < self.fs / 2:
+            raise ValueError(f"need 0 < f_lo < f_hi < fs/2, got f_lo={f_lo:g}, f_hi={f_hi:g}")
+        if (smooth_time is None) != (smooth_quefrency is None):
+            raise ValueError("give both smooth_time and smooth_quefrency for CPPS, or neither for CPP")
+        quefrency = self.q
+        if 1 / f_lo > quefrency[-1]:
+            raise ValueError(
+                f"f_lo={f_lo:g} Hz needs quefrencies up to {1e3 / f_lo:.1f} ms; "
+                f"this cepstrum reaches {quefrency[-1] * 1e3:.1f} ms"
+            )
+        cepstrum_db = 20 * np.log10(np.maximum(np.abs(self.data), np.finfo(float).tiny))
+        # A window of digital silence has a flat log spectrum, so its cepstrum
+        # is zero beyond quefrency 0 up to rounding, and has no peak to measure.
+        flat = np.abs(self.data[:, 1:, :]).max(axis=1) <= 1e-9 * np.abs(self.data[:, 0, :])
+        if smooth_time is not None and smooth_quefrency is not None:
+            from scipy.ndimage import uniform_filter1d
+
+            hop = np.median(np.diff(self.t)) if len(self.t) > 1 else 1.0
+            time_width = max(int(round(smooth_time / hop)), 1)
+            quefrency_width = max(int(round(smooth_quefrency * self.fs)), 1)
+            # Silent windows are left out of the average over time, not counted as -inf dB.
+            sound_windows = (~flat)[:, None, :].astype(float)
+            total = uniform_filter1d(
+                np.where(sound_windows > 0, cepstrum_db, 0.0), time_width, axis=2, mode="nearest"
+            )
+            count = uniform_filter1d(sound_windows, time_width, axis=2, mode="nearest")
+            with np.errstate(invalid="ignore", divide="ignore"):
+                cepstrum_db = np.where(count > 0, total / count, cepstrum_db)
+            cepstrum_db = uniform_filter1d(cepstrum_db, quefrency_width, axis=1, mode="nearest")
+        trend = quefrency >= 1e-3
+        design = np.column_stack([quefrency[trend], np.ones(trend.sum())])
+        n_channels, _, n_windows = cepstrum_db.shape
+        values = cepstrum_db[:, trend, :].transpose(1, 0, 2).reshape(trend.sum(), -1)
+        slope, intercept = np.linalg.lstsq(design, values, rcond=None)[0]
+        search = (quefrency >= 1 / f_hi) & (quefrency <= 1 / f_lo)
+        searched = np.where(search[None, :, None], cepstrum_db, -np.inf)
+        peak_index = np.argmax(searched, axis=1)
+        peak = np.take_along_axis(cepstrum_db, peak_index[:, None, :], axis=1)[:, 0]
+        line = slope.reshape(n_channels, n_windows) * quefrency[peak_index] + intercept.reshape(
+            n_channels, n_windows
+        )
+        return np.where(flat, np.nan, peak - line)
+
     def plot(self, ax: Axes | None = None, *, channel: int = 0, **kwargs) -> Axes:
         """Cepstrum against time and quefrency in ms (see
         :func:`~sonore.plotting.plot_cepstrum`)."""
