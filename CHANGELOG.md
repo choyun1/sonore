@@ -6,6 +6,21 @@ version (0.x.y) only fixes bugs.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-21
+
+A release for voice measures and sharper resynthesis. `period_marks` finds
+one mark per glottal cycle and gives jitter and shimmer as the Praat manual
+defines them; `F0Track.hnr` and `Cepstrum.peak_prominence` give the
+harmonics-to-noise ratio and the cepstral peak prominence
+(docs/design/views/voice-measures.md). `synchrosqueeze` gives an STFT
+sharpened in frequency that sums back to the sound exactly, and
+`partial_tracks` gives partials played back by an oscillator bank
+(docs/design/views/sharpened-resynthesis.md). Plots label log frequency axes
+in plain numbers, and sonore now needs SciPy 1.15 or newer. Of the code
+that was already in 0.10.0, only `reassigned_spectrogram` was rewritten (to
+take a Kaiser window); with a Hann window it gives the same result as 0.10.0
+bit for bit on `bdl_arctic_a0131`.
+
 ### Added
 
 - `so.period_marks(sound, track)` → `so.PeriodMarks`: one mark per glottal
@@ -1338,7 +1353,8 @@ First release on PyPI.
 Renamed to sonore, with the version kept in one place (`src/sonore/__init__.py`).
 Not published to PyPI.
 
-[Unreleased]: https://github.com/choyun1/sonore/compare/v0.10.0...main
+[Unreleased]: https://github.com/choyun1/sonore/compare/v0.11.0...main
+[0.11.0]: https://github.com/choyun1/sonore/releases/tag/v0.11.0
 [0.10.0]: https://github.com/choyun1/sonore/releases/tag/v0.10.0
 [0.9.0]: https://github.com/choyun1/sonore/releases/tag/v0.9.0
 [0.8.0]: https://github.com/choyun1/sonore/releases/tag/v0.8.0
