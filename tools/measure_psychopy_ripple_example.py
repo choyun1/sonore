@@ -5,7 +5,12 @@ This runs sonore and PsychoPy, so it measures rather than checks a formula.
 It needs Linux with ALSA and Xvfb, and a Python with both packages, as
 tools/measure_psychopy_handoff.py describes:
 
-    xvfb-run -a /tmp/psychopy-env/bin/python tools/measure_psychopy_ripple_example.py
+    xvfb-run -a /tmp/psychopy-env/bin/python tools/measure_psychopy_ripple_example.py [ptb]
+
+On Linux the script plays through PsychoPy's sounddevice library, which
+needs the system's PortAudio (libportaudio2 on Debian and Ubuntu); pass
+``ptb`` to run it with psychtoolbox instead. PsychoPy's window needs GLU
+(libglu1-mesa).
 
 ALSA's default device writes what it receives (two channels, 32-bit, 48 kHz)
 to a file that is emptied as it goes, so PsychoPy plays through a real
@@ -37,6 +42,7 @@ What it measures:
 import importlib.util
 import os
 import shutil
+import sys
 import tempfile
 import threading
 import time
@@ -101,6 +107,9 @@ def main() -> None:
     spec = importlib.util.spec_from_file_location("ripple_example", EXAMPLE)
     example = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(example)
+    if len(sys.argv) > 1:  # e.g. ptb, to try the library the script does not pick on Linux
+        example.AUDIO_LIBRARY = sys.argv[1]
+        example.prefs.hardware["audioLib"] = [sys.argv[1]]
     example.__file__ = str(workdir / EXAMPLE.name)  # write its CSV here, not in docs/
 
     rng = np.random.default_rng(1)
@@ -126,9 +135,10 @@ def main() -> None:
 
     def recorded_sound(*args, **kwargs):
         played = real_sound(*args, **kwargs)
-        played_clips.append(
-            (played.clip.samples.copy(), played.clip.sampleRateHz, played.speaker.sampleRateHz)
-        )
+        # psychtoolbox keeps an AudioClip; the sounddevice library keeps an array
+        clip = getattr(played, "clip", None)
+        samples = clip.samples if clip is not None else played.sndArr
+        played_clips.append((np.array(samples), played.sampleRate))
         return played
 
     example.trial_sound = recorded_trial_sound
@@ -146,15 +156,14 @@ def main() -> None:
     gap = int(example.GAP_DURATION * DEVICE_FS)
     interval = int(example.INTERVAL_DURATION * DEVICE_FS)
     print(f"sounds PsychoPy was given: {len(played_clips)}")
-    rates = {(clip_rate, device_rate) for _, clip_rate, device_rate in played_clips}
-    print(f"(sound rate, device rate) pairs: {sorted(rates)}")
-    print(f"largest peak: {max(np.abs(clip).max() for clip, _, _ in played_clips):.3f}")
+    print(f"sampling rates PsychoPy was told: {sorted({rate for _, rate in played_clips})}")
+    print(f"largest peak: {max(np.abs(clip).max() for clip, _ in played_clips):.3f}")
     changes = [
-        np.abs(clip - sent.data).max() for (clip, _, _), sent in zip(played_clips, handed_over, strict=True)
+        np.abs(clip - sent.data).max() for (clip, _), sent in zip(played_clips, handed_over, strict=True)
     ]
     print(f"largest change between the script's sound and PsychoPy's copy: {max(changes):.1e}")
     level_gaps = []
-    for clip, _, _ in played_clips:
+    for clip, _ in played_clips:
         first, second = clip[:interval], clip[interval + gap :]
         level_gaps.append(20 * np.log10(np.sqrt(np.mean(first**2)) / np.sqrt(np.mean(second**2))))
     print(f"RMS of the first interval minus the second: {min(level_gaps):+.3f} to {max(level_gaps):+.3f} dB")
