@@ -12,33 +12,20 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # What is a voice
 #
-# This page sets up the words the other three voice pages use. It says what makes a voice, lists
-# the ways voices differ and how each difference is measured, and introduces the two talkers
-# whose one sentence every speech page in this gallery analyzes. It is mostly prose, with a few
-# figures and sounds; the model itself is built on [The source-filter model](sourcefilter.html),
-# refined on [A richer source-filter model](richer.html), and used to change a voice on
-# [Rebuilding and changing a voice](voice.html).
+# This page introduces the terms the other three voice pages use. It says what makes a voice,
+# describes the ways voices differ and how each difference is measured, and introduces the two
+# talkers whose one sentence every speech page in this gallery analyzes. It is mostly prose, with
+# a few figures and sounds. The model itself is built on [The source-filter
+# model](sourcefilter.html), refined on [A richer source-filter model](richer.html), and used to
+# change a voice on [Rebuilding and changing a voice](voice.html).
 #
-# - [What makes a voice](#h-what-makes-a-voice): lungs, vocal folds and vocal tract, in one
-#   diagram and one product of spectra.
-# - [The two talkers](#h-the-two-talkers): the sentence, read twice.
-# - [How voices differ](#h-how-voices-differ): pitch, irregularity, noise, phonation type, effort
-#   and size, each as what it is in the source or the filter, and each measure with its formula.
-# - [A few indicators, measured](#h-a-few-indicators-measured): what sonore computes, on both
-#   talkers, in one table.
-# - [What this page leaves out](#h-what-this-page-leaves-out).
-#
-# **In short.** A voice is a source, the vocal folds' buzz at the fundamental frequency $F_0$ or a
-# hiss of turbulent air, shaped by the vocal tract's resonances, the formants. The page writes that
-# as a product of spectra, introduces the male and the female talker whose sentence every speech
-# page uses, and lists the ways voices differ (pitch, cycle-to-cycle irregularity, noise, phonation
-# type, effort and size), each with the formula of the measure used for it. A synthetic vowel at
-# three levels of jitter, and again at three levels of shimmer, lets you hear cycle-to-cycle
-# irregularity and checks that sonore measures what it was given. One table gives, for both
-# talkers, F0, jitter, shimmer, the harmonics-to-noise ratio, H1–H2, cepstral peak prominence, the
-# share of noise and the formant scaling. On a read sentence, jitter, shimmer and the
-# harmonics-to-noise ratio mostly reflect where voicing starts and stops, not the voice; clinics
-# measure them on a sustained vowel.
+# A voice is a source, either the vocal folds' buzz at the fundamental frequency $F_0$ or a hiss
+# of turbulent air, shaped by the resonances of the vocal tract, the formants. A synthetic vowel
+# played at three levels of jitter, and again at three levels of shimmer, lets you hear
+# cycle-to-cycle irregularity and checks that sonore measures what it was given. A table near the
+# end gives eight measures for both talkers. On a read sentence, jitter, shimmer and the
+# harmonics-to-noise ratio mostly reflect where voicing starts and stops rather than the voice
+# itself, and clinics measure them on a sustained vowel.
 
 # %% [markdown]
 # ## What makes a voice
@@ -135,11 +122,12 @@ def tract_gain_db(f, table):
 
 
 # %% [about]
-# Left: the source, the harmonics of a modal glottal pulse (the LF model at Rd 1) at 120 Hz,
-# whose levels fall off with frequency. Middle: the filter, the gain of the vocal tract shaped for
-# "hod" with the male formants, plus the radiation from the lips. Right: the product, the vowel
-# as it reaches a listener. Each harmonic lands on the source's level plus the filter's gain at
-# its frequency, so the harmonics sample the formants rather than drawing them.
+# The left panel shows the source, the harmonics of a modal glottal pulse (the LF model at Rd 1)
+# at 120 Hz, whose levels fall off with frequency. The middle panel shows the filter, the gain of
+# the vocal tract shaped for "hod" with the male formants, plus the radiation from the lips. The
+# right panel shows the product, the vowel as it reaches a listener. Each harmonic lands on the
+# source's level plus the filter's gain at its frequency, so the harmonics sample the formants
+# rather than drawing them.
 
 # %% [figure vd1] Source, filter, and the vowel that reaches a listener
 F0_DIAGRAM = 120.0
@@ -213,8 +201,8 @@ def show_pair(sounds, title, contours=None, fmax=5000):
 
 
 # %% [about]
-# The sentence, read by each talker. The words line up closely: the female talker's reading is
-# 0.1 s longer. The female talker's harmonics, the horizontal lines, are visibly farther apart.
+# Here each talker reads the sentence. The words line up closely, and the female talker's reading
+# is 0.1 s longer. The female talker's harmonics, the horizontal lines, are visibly farther apart.
 
 # %% [demo tk1] The sentence, read by each talker
 sounds = talkers
@@ -223,22 +211,22 @@ fig, playhead = show_pair(sounds, "the sentence")
 # %% [markdown]
 # ## How voices differ
 #
-# Two voices saying the same words differ in the source, in the filter, or in both. Each
-# difference below is stated as which of the two it lives in, and how it is measured. Where
-# sonore computes the measure, the page that does so is linked; where it does not, that is
-# said. Clinical voice reports also rate voices by ear, on scales such as GRBAS (Hirano, 1981:
-# grade, roughness, breathiness, asthenia, strain) and CAPE-V (Kempster et al., 2009); the
-# measures below are the acoustic quantities those ratings are usually compared with. This page
-# makes no claim about how its sounds would be rated.
+# Two voices saying the same words differ in the source, in the filter, or in both. For each
+# difference below, the page says whether it lies in the source or the filter, and how it is
+# measured. Where sonore computes the measure, the page that does so is linked, and where it does
+# not, that is said. Clinical voice reports also rate voices by ear, on scales such as GRBAS
+# (Hirano, 1981: grade, roughness, breathiness, asthenia, strain) and CAPE-V (Kempster et al.,
+# 2009). The measures below are the acoustic quantities those ratings are usually compared with.
+# This page makes no claim about how its sounds would be rated.
 #
 # ### Pitch
 #
-# **In the source.** The rate at which the vocal folds open and close, $F_0$, set by their length,
-# mass and tension; longer and heavier folds vibrate more slowly, which is most of why adult male
-# voices are lower (Titze, 1989). A voice has a level (where $F_0$ sits), a range (how far it
-# moves) and a variability (how much it moves from moment to moment). **Measured** from an F0
-# track, $F_0[n]$ at its $N$ voiced time windows. The interval between two frequencies, in
-# semitones, is
+# Pitch is a property of the source. It is the rate at which the vocal folds open and close,
+# $F_0$, which is set by their length, mass and tension. Longer and heavier folds vibrate more
+# slowly, which is most of why adult male voices are lower (Titze, 1989). A voice has a level
+# (where $F_0$ sits), a range (how far it moves) and a variability (how much it moves from moment
+# to moment). All three are **measured** from an F0 track, $F_0[n]$ at its $N$ voiced time
+# windows. The interval between two frequencies, in semitones, is
 #
 # $$\Delta(f_1, f_2) = 12 \log_2 \frac{f_2}{f_1},$$
 #
@@ -267,15 +255,15 @@ ratio = pitch_stats["Female talker"]["median"] / pitch_stats["Male talker"]["med
 print(f"female / male median: {ratio:.2f}, {12 * np.log2(ratio):.1f} semitones")
 
 # %% [markdown]
-# The female talker's voice is about half as high again as the male talker's: a ratio of
-# {{ f"{ratio:.2f}" }}, a little more than a fifth (seven semitones, 1.50), and well short of an
+# The female talker's voice is about half as high again as the male talker's. The ratio is
+# {{ f"{ratio:.2f}" }}, a little more than a fifth (seven semitones, 1.50) and well short of an
 # octave. The male talker's pitch also moves more: {{ f"{pitch_stats['Male talker']['sd']:.1f}" }}
 # semitones of standard deviation against {{ f"{pitch_stats['Female talker']['sd']:.1f}" }}.
 
 # %% [about]
-# Both pitch tracks against time, on a logarithmic frequency axis, where equal intervals are
-# equal distances, and the share of voiced time windows at each pitch. The dashed lines are the
-# medians.
+# The figure shows both pitch tracks against time, on a logarithmic frequency axis, where equal
+# intervals are equal distances, and the share of voiced time windows at each pitch. The dashed
+# lines are the medians.
 
 # %% [figure tk2] The two pitch tracks
 fig, (left, right) = plt.subplots(
@@ -298,12 +286,12 @@ right.set_xticks([])
 # %% [markdown]
 # ### Cycle-to-cycle irregularity
 #
-# **In the source.** No two glottal cycles are the same length or the same strength. **Jitter**
-# is the perturbation of the period from one cycle to the next, and **shimmer** the same for the
-# cycles' peak amplitudes. With $T_i$ the length of the $i$-th of $N$ consecutive periods and
-# $A_i$ its peak amplitude, the local jitter and shimmer that Praat's voice report gives
-# (Boersma & Weenink, manual pages "Voice 2. Jitter" and "Voice 3. Shimmer") are the mean absolute
-# difference between neighbors over the mean,
+# Cycle-to-cycle irregularity is also a property of the source. No two glottal cycles are the same
+# length or the same strength. **Jitter** is the perturbation of the period from one cycle to the
+# next, and **shimmer** the same for the cycles' peak amplitudes. With $T_i$ the length of the
+# $i$-th of $N$ consecutive periods and $A_i$ its peak amplitude, the local jitter and shimmer
+# that Praat's voice report gives (Boersma & Weenink, manual pages "Voice 2. Jitter" and "Voice 3.
+# Shimmer") are the mean absolute difference between neighbors over the mean,
 #
 # $$J = \frac{\frac{1}{N-1} \sum_{i=2}^{N} |T_i - T_{i-1}|}{\frac{1}{N} \sum_{i=1}^{N} T_i},
 # \qquad
@@ -315,9 +303,9 @@ right.set_xticks([])
 # steady. The other variants in Praat's report average over more neighbors: RAP over three periods
 # and PPQ5 over five for jitter, APQ3, APQ5 and APQ11 for shimmer.
 #
-# **In sonore.** `so.period_marks` puts one mark on each glottal cycle along the voiced stretches of
-# a `so.f0_track` track: from each mark it steps one tracked period ahead and moves the next mark
-# to where the period's waveform best matches the one before it (waveform matching, Titze & Liang,
+# In sonore, `so.period_marks` puts one mark on each glottal cycle along the voiced stretches of a
+# `so.f0_track` track. From each mark it steps one tracked period ahead and moves the next mark to
+# where the period's waveform best matches the one before it (waveform matching, Titze & Liang,
 # 1993). `PeriodMarks.jitter` and `PeriodMarks.shimmer` then give the variants above, written from
 # the Praat manual's definitions and with its rules for which periods count. A period's amplitude
 # is read over one period centered on its mark, as the peak or, with `amplitude="rms"`, as the
@@ -400,10 +388,10 @@ print(
 (male_set, male_measured), (female_set, female_measured) = (vowel_jitter[label][2] for label in talkers)
 
 # %% [about]
-# The vowel of "hod" held for a second, three times, with the cycle lengths jittered by about
-# 0.3%, 1% and 3% and nothing else changed: the same pulse shape, the same strength on every
-# cycle, no added noise. The table above gives the jitter set and the jitter `so.period_marks`
-# measures on each.
+# Here the vowel of "hod" is held for a second, three times, with the cycle lengths jittered by
+# about 0.3%, 1% and 3%. Nothing else changes: the pulse shape is the same, every cycle has the
+# same strength, and no noise is added. The table above gives the jitter set and the jitter
+# `so.period_marks` measures on each.
 #
 # **Listen for:** the buzz growing rougher from the first vowel to the third, at the same pitch
 # and the same vowel.
@@ -488,10 +476,10 @@ for label, made in loud_vowels.items():
 male_high_set, female_high_set = (vowel_shimmer[label][2][0] for label in talkers)
 
 # %% [about]
-# The vowel of "hod" held for a second, three times, with each glottal cycle's strength scaled at
-# random by about 2%, 6% and 15% from one cycle to the next and nothing else changed: every cycle
-# the same length, the same pulse shape, no added noise. The table above gives the shimmer set
-# and the shimmer `so.period_marks` measures on each.
+# Here the vowel of "hod" is held for a second, three times, with each glottal cycle's strength
+# scaled at random by about 2%, 6% and 15% from one cycle to the next. Nothing else changes: every
+# cycle has the same length and the same pulse shape, and no noise is added. The table above gives
+# the shimmer set and the shimmer `so.period_marks` measures on each.
 #
 # **Listen for:** the level flickering from cycle to cycle, from not at all in the first vowel to
 # a rough, uneven buzz in the third, at the same pitch and the same vowel.
@@ -513,9 +501,9 @@ fig, playhead = show_pair(sounds, "shimmer 2%, 6%, 15%")
 #
 # ### Noise in the voice
 #
-# **In the source.** Turbulence at the glottis adds a hiss to the buzz, which is heard as
-# breathiness; irregular vibration adds a rougher kind of noise, heard as hoarseness. Two
-# measures are common.
+# Noise in the voice is also a property of the source. Turbulence at the glottis adds a hiss to
+# the buzz, which is heard as breathiness, and irregular vibration adds a rougher kind of noise,
+# heard as hoarseness. Two measures are common.
 #
 # The **harmonics-to-noise ratio** (HNR; Yumoto, Gould & Baer, 1982) is the power of the periodic
 # part over the power of the rest, in dB, which needs the periodic part separated out. Yumoto et
@@ -559,15 +547,15 @@ fig, playhead = show_pair(sounds, "shimmer 2%, 6%, 15%")
 #
 # ### Phonation type
 #
-# **In the source.** How the vocal folds are held changes the shape of each glottal pulse.
-# Pressed together they close abruptly, and the sharp closure makes strong high harmonics; held
-# loosely they close gradually, leaving little but the fundamental and letting air leak through
-# as noise. Voice scientists describe the range from pressed (or tense, strained) through modal
-# to breathy (lax), and **measure** it on the source spectrum's tilt: **H1–H2**, the level of
-# the first harmonic over the second, which rises as the voice gets breathier, and **H1–A3**,
-# the first harmonic over the strongest harmonic of the third formant (Hanson, 1997). With
-# $L(f)$ the spectrum of a time window in dB and $L_k$ the level of harmonic $k$, taken as the
-# largest value of $L$ within $F_0/4$ of $kF_0$,
+# Phonation type is a property of the source too. How the vocal folds are held changes the shape
+# of each glottal pulse. Pressed together, they close abruptly, and the sharp closure makes strong
+# high harmonics. Held loosely, they close gradually, leaving little but the fundamental and
+# letting air leak through as noise. Voice scientists describe the range from pressed (or tense,
+# strained) through modal to breathy (lax), and **measure** it on the source spectrum's tilt:
+# **H1–H2**, the level of the first harmonic over the second, which rises as the voice gets
+# breathier, and **H1–A3**, the first harmonic over the strongest harmonic of the third formant
+# (Hanson, 1997). With $L(f)$ the spectrum of a time window in dB and $L_k$ the level of harmonic
+# $k$, taken as the largest value of $L$ within $F_0/4$ of $kF_0$,
 #
 # $$L_k = \max_{|f - kF_0| < F_0/4} L(f), \qquad \mathrm{H1{-}H2} = L_1 - L_2, \qquad
 # \mathrm{H1{-}A3} = L_1 - \max_{k \in \mathcal{K}_3} L_k,$$
@@ -611,13 +599,13 @@ def hod_vowels(label):
 
 
 # %% [about]
-# The vowel of "hod" three times, with everything the same except the pulse: tense (Rd 0.5),
-# modal (Rd 1) and lax (Rd 2.5), with the male formants and pitch and with the female ones. The
-# vowel stays the same; the voice goes from pressed and bright to soft and muffled. Since the
-# pulse sets the level of each harmonic by its number, the same Rd at the higher pitch spreads
-# the same levels over a wider range of frequencies. A lax pulse alone sounds soft rather than
-# breathy: Klatt & Klatt (1990) found aspiration noise the most important cue to breathiness,
-# which is why [A breathy vowel](sourcefilter.html#d-fn3) adds it.
+# Here the vowel of "hod" is played three times with everything the same except the pulse, which
+# is tense (Rd 0.5), modal (Rd 1) and lax (Rd 2.5), with the male formants and pitch and with the
+# female ones. The vowel stays the same, and the voice goes from pressed and bright to soft and
+# muffled. Since the pulse sets the level of each harmonic by its number, the same Rd at the
+# higher pitch spreads the same levels over a wider range of frequencies. A lax pulse alone sounds
+# soft rather than breathy. Klatt & Klatt (1990) found aspiration noise the most important cue to
+# breathiness, which is why [A breathy vowel](sourcefilter.html#d-fn3) adds it.
 
 # %% [demo fq3] One vowel, three voices
 sounds = {label: hod_vowels(label) for label in talkers}
@@ -626,37 +614,37 @@ fig, playhead = show_pair(sounds, "Rd 0.5, 1, 2.5")
 # %% [markdown]
 # ### Vocal effort
 #
-# **In the source and the filter.** A voice raised to be heard over noise or distance is not
-# only louder. The glottal pulses close more sharply, so the spectrum flattens and the high
-# harmonics gain more than the low ones; $F_0$ rises; the mouth opens wider and the first
-# formant rises with it (Traunmüller & Eriksson, 2000). So effort is read from the spectral tilt,
-# the pitch and F1 together, relative to the same talker speaking normally. The **tilt** is the
-# slope $b$, in dB per octave, of the straight line that best fits a spectrum's level $L(f)$
+# Vocal effort changes both the source and the filter. A voice raised to be heard over noise or
+# distance is not only louder. The glottal pulses close more sharply, so the spectrum flattens and
+# the high harmonics gain more than the low ones. $F_0$ rises, and the mouth opens wider and the
+# first formant rises with it (Traunmüller & Eriksson, 2000). So effort is read from the spectral
+# tilt, the pitch and F1 together, relative to the same talker speaking normally. The **tilt** is
+# the slope $b$, in dB per octave, of the straight line that best fits a spectrum's level $L(f)$
 # against log frequency over a band $\Phi$:
 #
 # $$(a, b) = \arg\min_{a, b} \sum_{f \in \Phi} \left(L(f) - a - b \log_2 f\right)^2.$$
 #
-# A single recording with no quiet or loud counterpart gives no effort measure. **Not measured
-# here**, for that reason.
+# A single recording with no quiet or loud counterpart gives no effort measure, so effort is **not
+# measured** here.
 #
 # ### Size: the spectral envelopes
 #
-# **In the filter.** A longer vocal tract resonates lower. The simplest tract, a uniform tube of
-# length $\ell$ closed at the glottis and open at the lips, resonates where a quarter wavelength,
-# or an odd multiple of one, fits in it (Fant, 1960):
+# Size is a property of the filter. A longer vocal tract resonates lower. The simplest tract, a
+# uniform tube of length $\ell$ closed at the glottis and open at the lips, resonates where a
+# quarter wavelength, or an odd multiple of one, fits in it (Fant, 1960):
 #
 # $$F_k = \frac{(2k - 1)\, c}{4 \ell}, \qquad k = 1, 2, 3, \dots,$$
 #
-# with $c \approx 350$ m/s the speed of sound in warm, humid air: 500, 1500 and 2500 Hz for a
-# tract 17.5 cm long. Every formant is inversely proportional to the length, so two tracts of the
-# same shape, lengths $\ell_1$ and $\ell_2$, have every formant in the same ratio,
+# with $c \approx 350$ m/s the speed of sound in warm, humid air, which gives 500, 1500 and 2500
+# Hz for a tract 17.5 cm long. Every formant is inversely proportional to the length, so two
+# tracts of the same shape, lengths $\ell_1$ and $\ell_2$, have every formant in the same ratio,
 # $F_k^{(2)} / F_k^{(1)} = \ell_1 / \ell_2$, and the whole spectral envelope slides along a
-# logarithmic frequency axis by $\log(\ell_1 / \ell_2)$ without changing shape. Real tracts are not
-# uniform, so this holds to a first approximation (Fitch & Giedd, 1999). Adult men have tracts
+# logarithmic frequency axis by $\log(\ell_1 / \ell_2)$ without changing shape. Real tracts are
+# not uniform, so this holds to a first approximation (Fitch & Giedd, 1999). Adult men have tracts
 # about 15 to 20% longer than adult women's, and children's are shorter again, which is why a
-# child's vowels sit higher even at the same pitch. **Measured** two ways here: as the ratio that
-# best moves one talker's average spectral envelope onto the other's, and in the table below as
-# the ratio of their median formant frequencies.
+# child's vowels sit higher even at the same pitch. Size is **measured** two ways here: as the
+# ratio that best moves one talker's average spectral envelope onto the other's, and in the table
+# below as the ratio of their median formant frequencies.
 #
 # The formants are the peaks of the spectral envelope, the shape the vocal tract gives the
 # harmonics. CheapTrick's envelope (Morise, 2015; [An envelope measured to the pitch
@@ -703,15 +691,16 @@ for tilt in (False, True):
 warp = ratios[np.argmin([misfit(r, True) for r in ratios])]
 
 # %% [markdown]
-# With only the level free, the best ratio is large, because the female talker's average
-# envelope is also tilted differently, and moving formants is the only thing the fit can do
-# about it. With the tilt free too, the ratio falls to {{ f"{warp:.2f}" }}. Changing a voice
-# toward the other ([Rebuilding and changing a voice](voice.html#h-toward-another-talker)) has to
-# move the formants and the tilt separately: size and phonation type are two differences, not one.
+# With only the level free, the best ratio is large, because the female talker's average envelope
+# is also tilted differently, and moving formants is the only thing the fit can do about it. With
+# the tilt free too, the ratio falls to {{ f"{warp:.2f}" }}. Changing a voice toward the other
+# ([Rebuilding and changing a voice](voice.html#h-toward-another-talker)) has to move the formants
+# and the tilt separately, because size and phonation type are separate differences.
 
 # %% [about]
-# The two average envelopes, and the male one read at f / r with the r just fitted with the tilt
-# free, its level and tilt then matched to the female one over 100 to 5000 Hz.
+# The figure shows the two average envelopes, and the male one read at f / r, with the r just
+# fitted with the tilt free and its level and tilt then matched to the female one over 100 to 5000
+# Hz.
 
 # %% [figure tk3] The two average envelopes
 fig, ax = plt.subplots(figsize=(10, 3.4), layout="constrained")
@@ -733,7 +722,7 @@ ax.set_title("CheapTrick envelope, mean over voiced time windows")
 ax.legend(loc="upper right", fontsize=8)
 
 # %% [markdown]
-# ## A few indicators, measured
+# ## Eight measures on both talkers
 #
 # The cell measures eight indicators on both recordings. Each is defined in the code, over the
 # voiced time windows or the marked periods of the `so.f0_track` track, and each leaves something
@@ -858,24 +847,24 @@ h1_h2_difference = indicators["Female talker"]["h1_h2"] - indicators["Male talke
 male, female = indicators["Male talker"], indicators["Female talker"]
 
 # %% [markdown]
-# The pitch tells the two talkers apart, as above. The formants scale
-# by {{ f"{scaling:.2f}" }} on the median tracks, close to the {{ f"{warp:.2f}" }} that moved the whole
-# envelope. In the first approximation that is a male tract {{ f"{100 * (scaling - 1):.0f}" }}% longer than
-# the female one, or a female tract {{ f"{100 * (1 - 1 / scaling):.0f}" }}% shorter, within the range the
-# literature gives for adult men against adult women. H1–H2 differs by {{ f"{h1_h2_difference:.0f}" }} dB in
-# the direction of a breathier female voice, but uncorrected for the vocal tract that number is not the
-# source's alone. The CPPs are within a decibel of each other, and the noise shares within a few decibels in
-# every band: by the measures that average over many cycles, the two recordings are about equally regular
-# and equally clean.
+# The pitch tells the two talkers apart, as above. The formants scale by {{ f"{scaling:.2f}" }} on
+# the median tracks, close to the {{ f"{warp:.2f}" }} that moved the whole envelope. In the first
+# approximation that is a male tract {{ f"{100 * (scaling - 1):.0f}" }}% longer than the female
+# one, or a female tract {{ f"{100 * (1 - 1 / scaling):.0f}" }}% shorter, within the range the
+# literature gives for adult men against adult women. H1–H2 differs by
+# {{ f"{h1_h2_difference:.0f}" }} dB in the direction of a breathier female voice, but uncorrected
+# for the vocal tract that number is not the source's alone. The CPPs are within a decibel of each
+# other, and the noise shares within a few decibels in every band. By the measures that average
+# over many cycles, the two recordings are about equally regular and equally clean.
 #
-# The cycle-to-cycle measures disagree. The male talker's jitter is {{ f"{male['jitter']:.1f}" }}% against
-# {{ f"{female['jitter']:.1f}" }}%, the shimmer {{ f"{male['shimmer']:.1f}" }}% against
-# {{ f"{female['shimmer']:.1f}" }}%, and the HNR {{ f"{female['hnr'] - male['hnr']:.0f}" }} dB lower. On a
-# read sentence these numbers come mostly from the cycles where voicing starts and stops and from stretches
-# of irregular voicing, not from the steady voice: on sentences recorded with a laryngograph, the design
-# note found that the jitter of a male talker's normal voice reads 2 to 3% from the speech, from Praat and
-# from the laryngograph alike. So the difference says more about how the two read this sentence than
-# about their voices.
+# The cycle-to-cycle measures disagree. The male talker's jitter is {{ f"{male['jitter']:.1f}" }}%
+# against {{ f"{female['jitter']:.1f}" }}%, the shimmer {{ f"{male['shimmer']:.1f}" }}% against
+# {{ f"{female['shimmer']:.1f}" }}%, and the HNR {{ f"{female['hnr'] - male['hnr']:.0f}" }} dB
+# lower. On a read sentence these numbers come mostly from the cycles where voicing starts and
+# stops and from stretches of irregular voicing, not from the steady voice. On sentences recorded
+# with a laryngograph, the design note found that the jitter of a male talker's normal voice reads
+# 2 to 3% from the speech, from Praat and from the laryngograph alike. So the difference says more
+# about how the two read this sentence than about their voices.
 
 # %% [markdown]
 # ## What this page leaves out

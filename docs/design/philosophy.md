@@ -236,9 +236,8 @@ meant to be readable without them.
   reproduce or build on, and what the page does not measure, and these are
   not repeated in a list of sections. Headings say what a section covers.
   Descriptions are full sentences, not fragments, and notes on when a
-  checker last ran belong in the design documents. Streams was the first
-  page rewritten this way (2026-12-30); the other pages follow in later
-  pull requests.
+  checker last ran belong in the design documents. Every gallery page was
+  rewritten this way on 2026-12-30, starting with Streams.
 
 ## Verification and records
 
