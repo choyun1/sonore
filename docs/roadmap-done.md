@@ -44,7 +44,8 @@ release are in [CHANGELOG.md](../CHANGELOG.md).
   (2022), with interaural cues and a top-down view that follows playback.
 - **Faster filterbanks.** FFT lengths padded to fast sizes and the large
   FFTs spread over all cores (`so.set_fft_workers`); subbands and envelopes
-  are 3 to 4 times faster, and texture synthesis is unchanged bit for bit.
+  are faster (by how much was not measured), and texture synthesis is unchanged
+  bit for bit.
 - **F0 tracking.** `so.f0_track`: YIN-style candidates refined by
   instantaneous frequency (after WORLD's StoneMask), a periodicity score and
   a Viterbi voicing decision. Against laryngograph reference F0 (the FDA

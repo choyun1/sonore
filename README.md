@@ -346,21 +346,16 @@ Only work still to do is listed here. Finished items are in
 [CHANGELOG.md](https://github.com/choyun1/sonore/blob/main/CHANGELOG.md).
 
 - Hand-written intro pages for the API reference, one per folder: the last
-  step of the code audit ([issue #48](https://github.com/choyun1/sonore/issues/48)).
-- The rest of KLSYN88's voice-quality controls (Klatt & Klatt, 1990) for the formant synthesizer:
-  open quotient, spectral tilt, flutter, double pulsing, and its KLGLOTT88 source.
-- On-demand download of other public HRIR databases.
-- `so.live_blocks` (the `sonore[live]` extra) tried on a real sound card. Its tests use
-  a stand-in for one; running `docs/examples/live_f0.py` on a laptop microphone would
-  check it. The live page in the browser has been tried and is on the done list.
-- The rest of the classic demonstrations: the scale, tuning and timbre demonstrations
-  (ASA 16, 18, 28, 29 and 31) added to the Tuning and Timbre pages. ASA 16, 29 and 31 need a public-domain chorale, not yet chosen.
-- Sounds for the pipe organ page, which is a template until there are measured
-  spectra of real organ stops.
-- Quilts longer than their source, which would reuse segments. The paper's rule picks
-  the best match every time, so a reused segment would start a loop that repeats; it
-  would need a random pick among the best few and a minimum gap before a segment
-  returns. That would be sonore's own variant, to be checked by ear for repeats.
+  step of the code audit ([#48](https://github.com/choyun1/sonore/issues/48)).
+- The rest of KLSYN88's voice-quality controls for the formant synthesizer ([#325](https://github.com/choyun1/sonore/issues/325)).
+- On-demand download of other public HRIR databases ([#326](https://github.com/choyun1/sonore/issues/326)).
+- `so.live_blocks` tried on a real sound card ([#327](https://github.com/choyun1/sonore/issues/327)).
+- The scale, tuning and timbre demonstrations, ASA 16, 18, 28, 29 and 31 ([#328](https://github.com/choyun1/sonore/issues/328)).
+- Sounds for the pipe organ page ([#329](https://github.com/choyun1/sonore/issues/329)).
+- Quilts longer than their source ([#330](https://github.com/choyun1/sonore/issues/330)).
+
+Smaller cleanups (tests, citations, duplicate formulas, Python 3.15) are in the
+[open issues](https://github.com/choyun1/sonore/issues).
 
 
 ## References
