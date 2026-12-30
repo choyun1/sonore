@@ -49,12 +49,12 @@ EXAMPLES = [
         key="tone-in-noise",
         title="A tone in noise",
         what="This is a 1 kHz tone mixed with noise whose level is 5 dB higher than the tone's. "
-        "In sonore, a change of level is written in decibels, as in noise + 5 * dB.",
+        "In sonore, a change of level is written in decibels, as in noise + 5*dB.",
         listen_for="whether you can still hear the tone through the noise.",
         code="""\
-tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30 * dB
-noise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30 * dB
-tone + (noise + 5 * dB)  # the tone at -5 dB signal-to-noise ratio""",
+tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30*dB
+noise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30*dB
+tone + (noise + 5*dB)  # the tone at -5 dB signal-to-noise ratio""",
         figure="spectrogram",
         fmax=4000,
     ),
@@ -68,7 +68,7 @@ tone + (noise + 5 * dB)  # the tone at -5 dB signal-to-noise ratio""",
 full = so.harmonic_complex(0.8, fs, 200, harmonics=range(1, 11))
 no_fundamental = so.harmonic_complex(0.8, fs, 200, harmonics=range(3, 11))
 gap = so.silence(0.3, fs)
-so.concat([full, gap, no_fundamental]) - 25 * dB""",
+so.concat([full, gap, no_fundamental]) - 25*dB""",
         figure="spectrogram",
         fmax=2500,
     ),
@@ -98,7 +98,7 @@ vowel.normalize(rms=0.05)""",
         "The level is the same in both ears.",
         listen_for="where the burst seems to be each time. This example needs headphones.",
         code="""\
-burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25 * dB
+burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25*dB
 gap = so.silence(0.2, fs, n_channels=2)
 placed = [so.apply_itd_ild(burst, itd=itd) for itd in (-500e-6, 0, 500e-6)]
 so.concat([placed[0], gap, placed[1], gap, placed[2]])""",

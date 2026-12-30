@@ -62,7 +62,7 @@ from sonore import dB
 fs = 48000
 stimuli = {
     "tone": so.pure_tone(0.5, fs, 1000).ramp(0.01),
-    "softer tone": so.pure_tone(0.5, fs, 1000).ramp(0.01) - 10 * dB,
+    "softer tone": so.pure_tone(0.5, fs, 1000).ramp(0.01) - 10*dB,
     "noise": so.gaussian_noise(0.5, fs, rng=1).ramp(0.01),
 }
 
@@ -70,7 +70,7 @@ stimuli = {
 # loudest peak ends up at 0.9 or below.
 loudest_peak = max(snd.peak for snd in stimuli.values())
 reduction = np.ceil(20 * np.log10(loudest_peak / 0.9))
-ready = {name: (snd - reduction * dB).to_stereo() for name, snd in stimuli.items()}
+ready = {name: (snd - reduction*dB).to_stereo() for name, snd in stimuli.items()}
 ```
 
 Write the reduction down with the experiment: it ties the numbers in your

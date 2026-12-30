@@ -18,16 +18,16 @@ with its formant synthesizer.
 
 The code below mixes a 1 kHz tone with noise whose level is 5 dB higher than
 the tone's. In sonore, a change of level is written in decibels, as in
-`noise + 5 * dB`.
+`noise + 5*dB`.
 
 ```python
 import sonore as so
 from sonore import dB
 
 fs = 44100
-tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30 * dB
-noise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30 * dB
-tone + (noise + 5 * dB)  # the tone at -5 dB signal-to-noise ratio
+tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30*dB
+noise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30*dB
+tone + (noise + 5*dB)  # the tone at -5 dB signal-to-noise ratio
 ```
 
 The figure shows the spectrogram of the result. You can
@@ -165,11 +165,11 @@ gives the full account.
 
 ## License and citation
 
-MIT; see [LICENSE](https://github.com/choyun1/sonore/blob/main/LICENSE). `pitch_adaptive_envelope`
-(CheapTrick) and `band_aperiodicity` (D4C) are written from Morise's papers, not ported from WORLD's
-code, and sonore's F0 tracker is its own, not WORLD's. If sonore is useful in your research, please cite
-it using [CITATION.cff](https://github.com/choyun1/sonore/blob/main/CITATION.cff); the
-*Cite this repository* button in the GitHub sidebar gives the same citation in APA and BibTeX.
+sonore is released under the MIT license; see
+[LICENSE](https://github.com/choyun1/sonore/blob/main/LICENSE). If sonore is useful in your
+research, please cite it using
+[CITATION.cff](https://github.com/choyun1/sonore/blob/main/CITATION.cff). The *Cite this
+repository* button in the GitHub sidebar gives the same citation in APA and BibTeX.
 
 Every release is archived on Zenodo. The all-versions DOI
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23086165.svg)](https://doi.org/10.5281/zenodo.23086165)

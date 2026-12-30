@@ -6,7 +6,7 @@ Typical use in a notebook::
     from sonore import dB
 
     x = so.pure_tone(1.0, 44100, 440).ramp(0.01)
-    y = x + (so.gaussian_noise(1.0, 44100, rng=0) - 10 * dB)   # tone at +10 dB SNR
+    y = x + (so.gaussian_noise(1.0, 44100, rng=0) - 10*dB)     # tone at +10 dB SNR
     y                      # displays an audio player
     so.overview(y)         # waveform, spectrum, spectrogram, modulation spectrum
 """
