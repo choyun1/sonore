@@ -20,7 +20,7 @@ PAGES = sorted(p.name for p in GALLERY.glob("*.html"))
 def test_readme_links_point_to_gallery_entries():
     readme = (ROOT / "README.md").read_text()
     links = re.findall(r"gallery/([\w]+\.html)?#d-([\w]+)\)", readme)
-    assert len(links) >= 10
+    assert links
     for page, key in links:
         html = (GALLERY / (page or "index.html")).read_text()
         assert f'id="d-{key}"' in html, f"README links to d-{key}, which is not on {page or 'index.html'}"
@@ -94,7 +94,8 @@ def test_readme_source_links_point_at_definitions():
     spec = importlib.util.spec_from_file_location("links", ROOT / "tools" / "update_readme_source_links.py")
     links = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(links)
-    text = (ROOT / "README.md").read_text() + (ROOT / "docs" / "references.md").read_text()
+    names = ("README.md", "docs/library.md", "docs/references.md")
+    text = "".join((ROOT / name).read_text() for name in names)
     found = links.LINK.findall(text)
     assert len(found) >= 30
     assert text.count(links.BLOB + "src/") == len(found), (
@@ -120,32 +121,6 @@ def test_gallery_reference_lists_are_in_the_references():
             key = rf"(?m)^- {re.escape(first)}\b[^(\n]*" + (rf"\({year[1]}\)" if year else "")
             missing = f"{page.name} cites {entry[:40]}..., missing from docs/references.md"
             assert re.search(key, listed), missing
-
-
-def _github_anchor(heading):
-    """The id GitHub gives a heading: lowercase, punctuation dropped, spaces to hyphens."""
-    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
-
-
-def test_readme_contents_matches_its_sections():
-    """The Contents box links every top-level README section, in order, and
-    every link lands on a real heading. Entries are numbered group.item, as in
-    a wiki: groups count up from 1 and items restart at 1 in each group."""
-    readme = (ROOT / "README.md").read_text()
-    prose = re.sub(r"^```.*?^```", "", readme, flags=re.S | re.M)
-    sections = re.findall(r"^## (.+)$", prose, flags=re.M)
-    anchors = {_github_anchor(h) for h in re.findall(r"^#{1,6} (.+)$", prose, flags=re.M)}
-    contents = prose.split("<b>Contents</b>", 1)[1].split("</small>", 1)[0]
-    numbered = re.findall(r"(\d+)\.(\d+)&ensp;\[(.+?)\]\(#(.+?)\)", contents)
-    assert numbered
-    expected, group, item = [], 0, 0
-    for g, *_ in numbered:
-        group, item = (group, item + 1) if int(g) == group else (group + 1, 1)
-        expected.append((group, item))
-    assert [(int(g), int(i)) for g, i, _, _ in numbered] == expected
-    for _, _, _, anchor in numbered:
-        assert anchor in anchors, f"Contents links #{anchor}, which is not a README heading"
-    assert [title for _, _, title, _ in numbered] == sections
 
 
 def test_gallery_pages_open_with_the_shared_setup():

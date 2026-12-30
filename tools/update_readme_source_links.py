@@ -74,9 +74,10 @@ def fixed(text: str) -> str:
 
 
 def linked_files() -> list[Path]:
-    """The README, the references, and every gallery page script and built page."""
+    """The README, the module list, the references, and every gallery page script and built page."""
     return [
         ROOT / "README.md",
+        ROOT / "docs" / "library.md",
         ROOT / "docs" / "references.md",
         *sorted(GALLERY.glob("*/*.py")),
         *sorted(GALLERY.glob("*.html")),
