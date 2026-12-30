@@ -263,9 +263,14 @@ def period_marks(sound: Sound, track: F0Track, *, search: float = 0.2) -> Period
 
     The window centered on the mark was chosen among four on synthetic
     vowels: one starting at the mark read jitter 15% low at 110 Hz, one two
-    periods long 40% low. On synthetic sustained vowels at 110 Hz the local
-    jitter read from these marks is within 3% of the jitter between the
-    vowels' glottal closures; on the FDA database's male talker, the marks'
+    periods long 40% low. On synthetic sustained vowels with 1% jitter, the
+    local jitter read from these marks is 0.49 to 1.23 times the jitter
+    between the vowels' glottal closures as F0 goes from 90 to 250 Hz: near
+    1 at 100 and 110 Hz, 0.85 at 120 Hz, 1.18 at 130 Hz and about half above
+    230 Hz. Praat's reading moves with it (0.53 to 1.09 times), so the
+    swing comes from what the waveform shows, not from these marks alone.
+    Read a jitter value as good to within a few tens of percent
+    (voice-measures.md, C8). On the FDA database's male talker, the marks'
     periods are a median 0.4% from those of the laryngograph's, and the
     jitter on the cycles both mark 1.89% against the laryngograph's 1.97%.
 

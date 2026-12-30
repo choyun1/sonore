@@ -13,6 +13,14 @@ version (0.x.y) only fixes bugs.
   quotes come from `tools/measure_psychopy_handoff.py`, which plays sounds
   through PsychoPy into a virtual sound card and reads back what arrived.
 
+### Changed
+
+- Documentation only, no output changes: what `period_marks`' jitter can be
+  trusted to. On synthetic vowels its reading is 0.49 to 1.23 times the true
+  jitter as F0 goes from 90 to 250 Hz, and Praat's 0.53 to 1.09 times; the
+  earlier "within 3% at 110 Hz" held at that pitch only. The sweep is claim
+  C8 of `tools/check_voice_measures_claims.py`.
+
 ## [0.11.0] - 2026-12-21
 
 A release for voice measures and sharper resynthesis. `period_marks` finds

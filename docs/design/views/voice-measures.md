@@ -45,7 +45,13 @@ in a `tools/` script:
   0.64 and 1.33% measured against 0.31, 0.64 and 1.31% true) and within
   11% at 220 Hz. Praat is within 3% at 110 Hz; at 220 Hz it reads 0.11%
   on a voice with no jitter, which puts it 27% high at 0.5% jitter and 11%
-  high at 1% (C1).
+  high at 1% (C1). These two pitches are not typical: swept from 90 to
+  250 Hz in 10 Hz steps, the reading of `so.period_marks` is 0.49 to 1.23
+  times the true jitter (median of five voices at each F0), and Praat's
+  0.53 to 1.09 times, with the two going up and down together (C8). So a
+  jitter reading on a synthetic vowel can be off by tens of percent at
+  either program, depending on the pitch; 110 Hz happens to be one of the
+  pitches where both are close.
 - Against the laryngograph of the FDA database's male talker, on the
   5,963 cycles both mark, the prototype's period lengths are a median
   0.38% off, and its local jitter on those cycles is 1.89% against the
@@ -89,6 +95,17 @@ reads 1.95% and the tracker voices 77% of the time windows; with F1 and F2
 widened to 250 and 375 Hz it reads 2.98% for 2.99% set, so the formants'
 ringing, which lasts about one period, is what lowers it. At 110 Hz the
 same level reads 2.74% for 3.02% set.
+
+**What came of it (2026-12-30).** An adversarial review (a fresh Claude
+reviewer, so still Claude checking Claude) found that C1's two pitches
+were not typical. C8 now sweeps F0 from 90 to 250 Hz: the reading of
+`so.period_marks` is 0.49 to 1.23 times the closure-to-closure jitter,
+Praat's 0.53 to 1.09 times. The claims that waveform matching measures
+jitter "as well as Praat" and "within 3% at 110 Hz" now carry that limit
+here, in the `period_marks` docstring and on "What is a voice". The
+review also corrected the variance of the closure intervals (0.635 σ², not
+0.55 σ²) under "Test sounds and settings", and C2's guess that 120 Hz
+reads low by chance.
 
 **How sources are marked.** [measured]: printed by
 `tools/check_voice_measures_claims.py` on 2026-12-12 on the cloud container
@@ -263,10 +280,14 @@ centered window within 1% at 110 Hz and 3 to 8% at 220 Hz.
   length `T_i` has its closure at the fraction `te = 0.65` of the cycle
   (for Rd 1, found numerically), so the time between closures is `(1 −
   te) T_i + te T_(i+1)`, a mix of two neighbors whose local jitter is
-  about half that of the `T_i` [proof: for independent `T_i`, the
+  about 0.56 times that of the `T_i` [proof: for independent `T_i`, the
   differences of the mix have variance `te² + (1 − 2te)² + (1 − te)²`
-  = 0.55 times `σ²`, against 2 `σ²` for the `T_i`]. Closures are what a
-  laryngograph or a mark on the waveform sees. The true shimmer is that of
+  = 0.635 times `σ²`, against 2 `σ²` for the `T_i`, and √(0.635 / 2) =
+  0.56; corrected 2026-12-30 from 0.55, an arithmetic slip that did not
+  change any measured number]. Closures are what a laryngograph sees. A
+  mark on the waveform sees the closures through the formants' ringing,
+  and C8 shows that its jitter can differ from the closures' by tens of
+  percent depending on F0, for Praat too. The true shimmer is that of
   the peak excitations put in.
 - **Noise.** White noise added at −30, −20 and −10 dB relative to the
   vowel's power (C2), or at a set HNR for a steady vowel without jitter
@@ -307,9 +328,10 @@ So at 110 Hz both are within 3% of the true value. At 220 Hz the prototype
 reads 6 to 11% low, and Praat reads 0.11% on a voice with no jitter at all,
 which puts it 27% high at 0.5%, 11% high at 1% and 2% low at 2%. What this supports: waveform matching
 guided by `so.f0_track` measures jitter on clean sustained vowels as well
-as Praat does, with a lower floor on high voices. Its limit: these are
-synthetic voices with one vocal tract and no change of F0 beyond the
-jitter.
+as Praat does at these two pitches, with a lower floor on high voices.
+Its limits: these are synthetic voices with one vocal tract and no change
+of F0 beyond the jitter, and the two pitches are not typical: C8 shows
+both readings moving by tens of percent between nearby pitches.
 
 **C1, shimmer** [measured]. Local shimmer in %, same voices:
 
@@ -347,8 +369,10 @@ voices:
 
 Jitter holds up in noise down to −10 dB for both, but on these voices both
 read low even at −30 dB, the prototype by 20 to 25%, against 1% at 110 Hz
-in C1. Why 120 Hz differs from 110 Hz was not found; the voices are
-different random draws. Peak shimmer rises with noise (5.7 to 9.1%), more
+in C1. C8 shows why: the reading depends on F0, and 120 Hz is a pitch
+where both read low even without noise (0.85 and 0.77 of the truth).
+(Written 2026-12-21 as "not found; the voices are different random
+draws"; corrected 2026-12-30.) Peak shimmer rises with noise (5.7 to 9.1%), more
 than Praat's (5.4 to 6.4%); RMS shimmer stays between 4.6 and 4.8%, 14 to
 18% below the truth on these voices, since the RMS averages the noise over
 a whole period. What this means: RMS is the safer amplitude in noisy
@@ -482,6 +506,32 @@ correlation per cycle, took 0.017 s for 89 marks. So marking adds about 3%
 to the tracking it needs, and batching the loop in the library is not
 worth doing for speed.
 
+**C8. Jitter across F0** [measured, added 2026-12-30]. The vowels of C1
+with jitter sd 1%, no shimmer and no noise, at F0 from 90 to 250 Hz in 10
+Hz steps, five voices each. Local jitter read, divided by the
+closure-to-closure jitter (median of the five voices):
+
+| F0 [Hz] | 90 | 100 | 110 | 120 | 130 | 140 | 150 | 160 | 170 |
+|---|---|---|---|---|---|---|---|---|---|
+| `so.period_marks` | 0.85 | 1.07 | 1.07 | 0.85 | 1.18 | 1.05 | 0.94 | 1.23 | 1.07 |
+| Praat | 0.88 | 0.98 | 1.01 | 0.77 | 1.08 | 1.03 | 0.94 | 1.07 | 1.09 |
+
+| F0 [Hz] | 180 | 190 | 200 | 210 | 220 | 230 | 240 | 250 |
+|---|---|---|---|---|---|---|---|---|
+| `so.period_marks` | 0.69 | 0.84 | 1.03 | 0.93 | 0.90 | 0.79 | 0.49 | 0.54 |
+| Praat | 0.67 | 0.74 | 1.04 | 0.94 | 1.09 | 0.91 | 0.53 | 0.57 |
+
+The five voices at one F0 agree closely (most spreads are under 0.1; the
+checker prints the smallest and largest), so the swings come from the
+pitch, not from chance. Both methods swing together, which suggests that
+the closure-to-closure jitter is not exactly what a mark on the waveform
+can see once the formants ring from one cycle into the next [inference;
+not tested beyond this sweep]. What this changes: C1's "within 3% at 110
+Hz" is true at 110 Hz and should not be read as an accuracy for voices in
+general; on these vowels a jitter reading is good to within a few tens of
+percent, and above about 230 Hz both read about half. Its limit: one
+vowel, one pulse shape, one jitter level.
+
 ## Next to what sonore already has
 
 - `so.f0_track` gives the voiced stretches and the period guess the marks
@@ -512,6 +562,9 @@ marks.jitter("rap"); marks.jitter("ppq5"); marks.jitter("ddp"); marks.jitter("lo
 marks.shimmer("local"); marks.shimmer("local, dB"); marks.shimmer("apq11")
 marks.plot(ax)                               # marks over the waveform
 ```
+
+(As built, `PeriodMarks` holds the field `time` and has the methods
+`periods()` and `amplitudes()`, and no `plot`; see "What came of it".)
 
 with `period_floor=0.0001, period_ceiling=0.02, period_factor=1.3,
 amplitude_factor=1.6` as keyword arguments of `jitter` and `shimmer`,
@@ -607,7 +660,10 @@ so.Cepstrum(stft).peak_prominence(smooth_time=0.02, smooth_quefrency=0.0005)  # 
   paper took the mean over all windows. Alternative: a robust line fit as Praat
   offers, which may explain C4's gap above 20 dB HNR; not tried.
 - **D8. Tests.** Recommended: jitter on synthetic vowels against the
-  closure-to-closure truth (within 5% at 110 Hz, from C1); jitter 0 within
+  closure-to-closure truth (within 5% at 110 Hz, from C1; C8 later showed
+  that this bound holds at 110 Hz but not at, say, 120 or 130 Hz, so it
+  tests the code against a known reading, not an accuracy for all
+  pitches); jitter 0 within
   0.01% on a voice without jitter; shimmer only on a sound where the
   amplitude of a period is exact (a train of identical clicks with set
   gains, no ringing); HNR within 0.5 dB of the set value from 5 to 30 dB;
