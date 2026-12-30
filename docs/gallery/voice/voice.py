@@ -24,42 +24,19 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # source-filter model](richer.html): a pitch track (`so.f0_track`), the envelope measured to the
 # pitch period (`so.pitch_adaptive_envelope`, CheapTrick) and the aperiodicity
 # (`so.band_aperiodicity`, D4C), the two analyses of WORLD (Morise, Yokomori & Ozawa, 2016) that
-# sonore has. Two changes are basic: `so.scale_f0(track, ratio)` multiplies every F0 by a ratio and leaves the
-# envelope alone; `so.warp_frequency(envelope, ratio)` reads the envelope at $f / \text{ratio}$, so
-# a peak at 1000 Hz moves to $1000 \times \text{ratio}$ Hz, and leaves the pitch alone.
+# sonore has. Two changes are basic. `so.scale_f0(track, ratio)` multiplies every F0 by a ratio
+# and leaves the envelope alone. `so.warp_frequency(envelope, ratio)` reads the envelope at
+# $f / \text{ratio}$, so a peak at 1000 Hz moves to $1000 \times \text{ratio}$ Hz, and leaves the
+# pitch alone.
 #
-# - [Resynthesis](#h-resynthesis): nothing changed, and how each change is
-#   measured.
-# - [Pitch and formants, one at a time](#h-pitch-and-formants-one-at-a-time): each changed alone,
-#   and both together.
-# - [The phase vocoder moves both](#h-the-phase-vocoder-moves-both): the same pitch change by time
-#   stretch and resampling, for contrast.
-# - [Pitch range](#h-pitch-range): a monotone, a doubled range and a flipped contour.
-# - [The aperiodicity](#h-the-aperiodicity): kept in place or moved with the formants, and a
-#   whisper, which is all noise.
-# - [Toward another talker](#h-toward-another-talker): each talker moved toward the other.
-# - [Any pitch track, any envelope](#h-any-pitch-track-any-envelope): three trackers and four
-#   envelopes mixed, scored on resynthesis.
-# - [What this page leaves out](#h-what-this-page-leaves-out).
-#
-# The page measures what each change did; it does not say how the results sound.
-#
-# **In short.** Each talker's sentence is rebuilt with `so.source_filter_synthesize` from its pitch
-# track, CheapTrick envelope and D4C aperiodicity, then rebuilt again with one thing changed: the
-# pitch, the formants, both, the pitch range, the aperiodicity, or all of them moved toward the
-# other talker. Every change is measured on the output, not judged by ear: the pitch as the median
-# of the output's own `so.f0_track` over voiced time windows, and the formants as the *fitted
-# warp*, the frequency ratio that best maps the original's average CheapTrick envelope onto the
-# output's from 100 to 5000 Hz. The last section mixes three trackers and four envelopes and scores
-# each pair by the RMS difference in dB between the output's and the recording's 40-band log mel
-# spectrograms, with the level removed.
+# The page measures what each change did and does not say how the results sound.
 
 # %% [markdown]
 # ## The sentence, and code the examples share
 #
-# The two recordings and their `so.f0_track` pitch tracks, as on [What is a voice](whatisavoice.html#d-tk1).
-# Every rebuild and change on this page follows those tracks, except where the last section swaps
-# in other trackers.
+# The examples use the two recordings and their `so.f0_track` pitch tracks, as on [What is a
+# voice](whatisavoice.html#d-tk1). Every rebuild and change on this page follows those tracks,
+# except where the last section swaps in other trackers.
 
 # %% [setup]
 import os
@@ -134,7 +111,7 @@ for label, median in medians.items():
     print(f"{label}: median voiced F0 {median:.0f} Hz")
 
 # %% [about]
-# The sentence, read by each talker, with `so.f0_track`'s contour drawn on the spectrogram.
+# Here each talker reads the sentence, with `so.f0_track`'s contour drawn on the spectrogram.
 
 # %% [demo vc1] The sentence
 sounds = talkers
@@ -169,18 +146,20 @@ breaths = {label: shaped_noise(snd, cepstral[label], seed=2) for label, snd in t
 #
 # The envelope is measured to the pitch period by CheapTrick (Morise, 2015), which [Against the
 # lifter, on a recording](richer.html#h-against-the-lifter-on-a-recording) compares with the
-# liftered cepstrum, and the aperiodicity by D4C (Morise, 2016): how much of the voice is noise,
-# frequency by frequency, so that every time window can mix harmonics and noise rather than being
-# one or the other as in [Putting it back, simply](sourcefilter.html#h-putting-it-back-simply).
-# `so.source_filter_synthesize` puts the three back together: harmonics on the pitch track carrying
-# the periodic part of the envelope, plus white noise shaped to the rest. The envelope and the
-# aperiodicity are measured here on the `so.f0_track` tracks.
+# liftered cepstrum. The aperiodicity is measured by D4C (Morise, 2016) and says how much of the
+# voice is noise, frequency by frequency, so that every time window can mix harmonics and noise
+# rather than being one or the other as in [Putting it back,
+# simply](sourcefilter.html#h-putting-it-back-simply). `so.source_filter_synthesize` puts the
+# three back together: harmonics on the pitch track carrying the periodic part of the envelope,
+# plus white noise shaped to the rest. The envelope and the aperiodicity are measured here on the
+# `so.f0_track` tracks.
 #
-# Each change below is checked by measurement on the output. The pitch: `so.f0_track` on the
-# output, its median over voiced time windows against the same on the original. The formants:
-# CheapTrick's envelope of the output, averaged in dB over the original's voiced time windows,
-# against the original's average read at $f / r$ for a range of ratios $r$. The ratio whose curve
-# fits best over 100 to 5000 Hz, with the overall level left free, is the **fitted warp**.
+# Each change below is checked by measurement on the output. The pitch is measured with
+# `so.f0_track` on the output, as its median over voiced time windows against the same on the
+# original. The formants are measured from CheapTrick's envelope of the output, averaged in dB
+# over the original's voiced time windows, against the original's average read at $f / r$ for a
+# range of ratios $r$. The ratio whose curve fits best over 100 to 5000 Hz, with the overall level
+# left free, is the **fitted warp**.
 
 # %%
 envelopes = {label: so.pitch_adaptive_envelope(snd, tracks[label]) for label, snd in talkers.items()}
@@ -238,8 +217,8 @@ changed = {}  # each change's sentences, measured after the demos that make them
 
 
 # %% [about]
-# The resynthesis with nothing changed: the pitch track, CheapTrick's envelope and D4C's
-# aperiodicity put back together. Every change below is a change of this.
+# This is the resynthesis with nothing changed, the pitch track, CheapTrick's envelope and D4C's
+# aperiodicity put back together. Every change below starts from it.
 
 # %% [demo vc2] Resynthesis, nothing changed
 sounds = {
@@ -252,12 +231,12 @@ changed["nothing changed"] = (sounds, tracks)
 # %% [markdown]
 # ## Pitch and formants, one at a time
 #
-# The pitch up by half (a ratio of 1.5, a musical fifth), the formants up by 20% (a ratio of
-# 1.2), and both, for each talker.
+# This section raises the pitch by half (a ratio of 1.5, a musical fifth), the formants by 20% (a
+# ratio of 1.2), and both, for each talker.
 
 # %% [about]
-# The pitch times 1.5, the envelope as it was. The harmonics are half as far apart again; the dark
-# bands of the formants stay at the same frequencies.
+# Here the pitch is multiplied by 1.5 and the envelope is left as it was. The harmonics are half
+# as far apart again, and the dark bands of the formants stay at the same frequencies.
 
 # %% [demo vc3] Higher pitch
 higher = {label: so.scale_f0(track, 1.5) for label, track in tracks.items()}
@@ -269,8 +248,8 @@ fig, playhead = show_pair(sounds, "F0 × 1.5, formants kept", higher)
 changed["F0 × 1.5"] = (sounds, higher)
 
 # %% [about]
-# The formants times 1.2, the pitch as it was. The harmonics are where they were; the formants sit
-# 20% higher in frequency.
+# Here the formants are multiplied by 1.2 and the pitch is left as it was. The harmonics are where
+# they were, and the formants sit 20% higher in frequency.
 
 # %% [demo vc4] Higher formants
 sounds = {
@@ -285,7 +264,7 @@ fig, playhead = show_pair(sounds, "formants × 1.2, F0 kept", tracks)
 changed["formants × 1.2"] = (sounds, tracks)
 
 # %% [about]
-# Both: the pitch times 1.5 and the formants times 1.2.
+# Here both change: the pitch is multiplied by 1.5 and the formants by 1.2.
 
 # %% [demo vc5] Higher pitch and formants
 sounds = {
@@ -300,16 +279,17 @@ fig, playhead = show_pair(sounds, "F0 × 1.5, formants × 1.2", higher)
 changed["both"] = (sounds, higher)
 
 # %% [markdown]
-# Measured on each output: the pitch ratio, and the fitted warp of its envelope against the
-# original's.
+# The cell measures, on each output, the pitch ratio and the fitted warp of its envelope against
+# the original's.
 
 # %%
 report(changed)
 
 # %% [markdown]
-# Each change shows up in its own measurement and not in the other's. What the warp does to one
-# time window's envelope, drawn on a linear frequency axis where a ratio stretches it from 0 Hz:
-# every feature moves up by the same proportion, so the higher formants move farther in hertz.
+# Each change shows up in its own measurement and not in the other's. The figure shows what the
+# warp does to one time window's envelope, drawn on a linear frequency axis where a ratio
+# stretches it from 0 Hz. Every feature moves up by the same proportion, so the higher formants
+# move farther in hertz.
 
 # %% [figure vc6] One envelope, warped
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.4), layout="constrained", sharey=False)
@@ -336,15 +316,16 @@ for ax, (label, envelope) in zip(axes, envelopes.items(), strict=True):
     ax.legend(loc="upper right", fontsize=8)
 
 # %% [markdown]
-# ## The phase vocoder moves both
+# ## The phase vocoder moves pitch and formants together
 #
-# The [Phase vocoder](pv.html) page changes pitch the classic way: stretch the sound in time, then
-# resample it back to its length. Resampling scales every frequency in the sound, so the envelope
-# moves with the harmonics: [The two talkers trade pitches](pv.html#d-p3) there moves pitch and formants
-# together, where [Higher pitch](#d-vc3) here moves the pitch alone. The measurement shows it.
+# The [Phase vocoder](pv.html) page changes pitch the classic way: it stretches the sound in time,
+# then resamples it back to its length. Resampling scales every frequency in the sound, so the
+# envelope moves with the harmonics. [The two talkers trade pitches](pv.html#d-p3) there moves
+# pitch and formants together, where [Higher pitch](#d-vc3) here moves the pitch alone. The
+# measurement shows it.
 
 # %% [about]
-# Each sentence a fifth higher by `so.pitch_shift`: time stretch and resampling.
+# Here each sentence is raised a fifth by `so.pitch_shift`, with a time stretch and resampling.
 
 # %% [demo vc7] Phase vocoder, a fifth up
 sounds = {label: finish(so.pitch_shift(snd, 12 * np.log2(1.5))) for label, snd in talkers.items()}
@@ -352,14 +333,14 @@ fig, playhead = show_pair(sounds, "so.pitch_shift, a fifth up")
 changed["so.pitch_shift, a fifth up"] = (sounds, higher)
 
 # %% [markdown]
-# Measured as above, beside [Higher pitch](#d-vc3):
+# The cell measures it as above, beside [Higher pitch](#d-vc3).
 
 # %%
 report({name: changed[name] for name in ("F0 × 1.5", "so.pitch_shift, a fifth up")})
 
 # %% [markdown]
 # Both raise the pitch by about 1.5. The phase vocoder's fitted warp follows its pitch ratio, so
-# the formants went up a fifth too; the vocoder's stays near 1.
+# the formants went up a fifth too. The source-filter rebuild's warp stays near 1.
 
 # %% [markdown]
 # ## Pitch range
@@ -413,22 +394,23 @@ axes[0].set_ylabel("F0 (Hz), log scale")
 fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncols=4, fontsize=8)
 
 # %% [about]
-# A monotone: every voiced time window at the talker's median F0. The words are all there,
-# without the rises and falls that mark the stressed syllables.
+# This is a monotone, with every voiced time window at the talker's median F0. The words are all
+# there, without the rises and falls that mark the stressed syllables.
 
 # %% [demo vc9] Monotone
 sounds = on_contours(ranges["range 0"])
 fig, playhead = show_pair(sounds, "range 0, a monotone", ranges["range 0"])
 
 # %% [about]
-# The range doubled: every rise and fall around the median twice as large, in musical intervals.
+# Here the range is doubled, so every rise and fall around the median is twice as large, in
+# musical intervals.
 
 # %% [demo vc10] Twice the range
 sounds = on_contours(ranges["range 2"])
 fig, playhead = show_pair(sounds, "range 2, intervals doubled", ranges["range 2"])
 
 # %% [about]
-# The contour flipped around the median on a log scale.
+# Here the contour is flipped around the median on a log scale.
 
 # %% [demo hm3] The contour flipped
 sounds = on_contours(ranges["flipped"])
@@ -441,12 +423,12 @@ fig, playhead = show_pair(sounds, "contour flipped around the median", ranges["f
 # `so.warp_frequency` warps it the same way as an envelope. Which is right depends on where the
 # noise comes from. Noise made at the source (breath at the glottis) passes through the formants
 # like the harmonics do, so its share at each frequency belongs to the source and should stay. A
-# share that follows the formants should move with them. Both are on offer;
-# `so.warp_frequency(aperiodicity, ratio)` is the second.
+# share that follows the formants should move with them. Both are on offer, and
+# `so.warp_frequency(aperiodicity, ratio)` gives the second.
 #
-# At 16 kHz, D4C's aperiodicity has one bend, at 3 kHz (see
-# [What D4C reports](richer.html#h-what-d4c-reports)), and a warp by 1.2 moves the bend to
-# 3.6 kHz. Averaged in dB over voiced time windows, kept and warped:
+# At 16 kHz, D4C's aperiodicity has one bend, at 3 kHz (see [What D4C
+# reports](richer.html#h-what-d4c-reports)), and a warp by 1.2 moves the bend to 3.6 kHz. The
+# figure shows it averaged in dB over voiced time windows, kept and warped.
 
 # %% [figure vc11] The aperiodicity, kept and warped
 warped_aperiodicities = {label: so.warp_frequency(view, 1.2) for label, view in aperiodicities.items()}
@@ -461,8 +443,8 @@ for ax, label in zip(axes, talkers, strict=True):
 axes[0].set_ylabel("Share of noise (dB)")
 
 # %% [about]
-# The formants times 1.2 with the aperiodicity warped too. The other formant changes on this page
-# keep it; compare [Higher formants](#d-vc4).
+# Here the formants are multiplied by 1.2 with the aperiodicity warped too. The other formant
+# changes on this page keep it in place. Compare [Higher formants](#d-vc4).
 
 # %% [demo vc12] Higher formants, aperiodicity warped
 sounds = {
@@ -476,10 +458,10 @@ sounds = {
 fig, playhead = show_pair(sounds, "formants and aperiodicity × 1.2", tracks)
 
 # %% [about]
-# A whisper: no harmonics at all. Instead of an aperiodicity set to all noise, this is the simple
-# rebuild's noise everywhere, white noise shaped to the liftered cepstral envelope, voiced
-# stretches included. The [16-band noise vocoder](vocoder.html#d-ci16) is its relative with band
-# envelopes in place of the cepstral one.
+# This is a whisper, with no harmonics at all. Instead of an aperiodicity set to all noise, it
+# uses the simple rebuild's noise everywhere, white noise shaped to the liftered cepstral
+# envelope, voiced stretches included. The [16-band noise vocoder](vocoder.html#d-ci16) is its
+# relative, with band envelopes in place of the cepstral one.
 
 # %% [demo hm4] Whispered
 sounds = {label: finish(so.Sound(breath, fs)) for label, breath in breaths.items()}
@@ -489,13 +471,14 @@ fig, playhead = show_pair(sounds, "shaped noise only")
 # ## Toward another talker
 #
 # The two talkers differ in pitch and in their spectral envelopes, which [Two
-# talkers](whatisavoice.html#h-size-the-spectral-envelopes) measures: averaged over voiced time windows, the
-# female talker's envelope is close to the male talker's read at $f / r$ for one ratio $r$, once a
-# tilt (a straight line in dB over log frequency) is left free as well. The cell fits that ratio
-# and tilt as that page does, and takes the pitch ratio as the ratio of the median F0s. The male
-# talker is moved by the ratios and the tilt; the female talker by their inverses, the pitch
-# divided by the pitch ratio, the envelope read at $f \times r$ and the tilt reversed. Each talker
-# is moved toward the other in three steps: the pitch, then the formants, then the tilt.
+# talkers](whatisavoice.html#h-size-the-spectral-envelopes) measures. Averaged over voiced time
+# windows, the female talker's envelope is close to the male talker's read at $f / r$ for one
+# ratio $r$, once a tilt (a straight line in dB over log frequency) is left free as well. The cell
+# fits that ratio and tilt as that page does, and takes the pitch ratio as the ratio of the median
+# F0s. The male talker is moved by the ratios and the tilt, and the female talker by their
+# inverses: the pitch divided by the pitch ratio, the envelope read at $f \times r$ and the tilt
+# reversed. Each talker is moved toward the other in three steps: the pitch, then the formants,
+# then the tilt.
 
 # %%
 toward = {"Male talker": "Female talker", "Female talker": "Male talker"}
@@ -521,8 +504,8 @@ def tilted(view, ratio, tilt):
 moved = {label: so.scale_f0(tracks[label], pitch_ratios[label]) for label in talkers}
 
 # %% [about]
-# Each talker at the other talker's median pitch, the formants as they were. Compare the
-# originals in [The sentence](#d-vc1).
+# Here each talker is moved to the other talker's median pitch, with the formants as they were.
+# Compare the originals in [The sentence](#d-vc1).
 
 # %% [demo vc14] Each at the other pitch
 sounds = on_contours(moved)
@@ -530,7 +513,7 @@ fig, playhead = show_pair(sounds, {label: f"F0 × {pitch_ratios[label]:.2f}" for
 changed["pitch"] = (sounds, moved)
 
 # %% [about]
-# The same, with the formants moved by the fitted ratio.
+# This adds the formants moved by the fitted ratio.
 
 # %% [demo vc15] Each at the other pitch and formants
 sounds = {
@@ -546,7 +529,7 @@ fig, playhead = show_pair(sounds, titles, moved)
 changed["pitch and formants"] = (sounds, moved)
 
 # %% [about]
-# The same, with the fitted tilt as well.
+# This adds the fitted tilt as well.
 
 # %% [demo vc19] Each at the other pitch, formants and tilt
 sounds = {
@@ -565,10 +548,10 @@ fig, playhead = show_pair(sounds, titles, moved)
 changed["pitch, formants and tilt"] = (sounds, moved)
 
 # %% [markdown]
-# Measured on each step: the pitch ratio and the fitted warp against the talker's own original,
-# as above. Then how far each step's average envelope is from the other talker's: the RMS of the
-# difference in dB, level removed, over 100 to 5000 Hz and over 100 to 4000 Hz, starting from the
-# originals.
+# The cell measures each step's pitch ratio and fitted warp against the talker's own original, as
+# above. It then measures how far each step's average envelope is from the other talker's, as the
+# RMS of the difference in dB, level removed, over 100 to 5000 Hz and over 100 to 4000 Hz,
+# starting from the originals.
 
 # %%
 steps = ["pitch", "pitch and formants", "pitch, formants and tilt"]
@@ -608,34 +591,35 @@ for label, average in original_db.items():
 # The pitch step leaves the average envelopes where they were, as it should. The formant and tilt
 # steps bring the male talker's average envelope closer to the female talker's. Moving the female
 # talker by the inverse brings it closer to the male talker's below 4 kHz, but farther over the
-# band up to 5 kHz: the male talker's average has a deep valley near 5 kHz that the female
+# band up to 5 kHz, because the male talker's average has a deep valley near 5 kHz that the female
 # talker's lacks. Reading the male envelope at $f / r$ moves that valley above 5 kHz, out of the
-# band the ratio was fitted on; reading the female envelope at $f \times r$ cannot make it. One
+# band the ratio was fitted on. Reading the female envelope at $f \times r$ cannot make it. One
 # ratio and one tilt fit the averages in one direction better than in the other.
 #
-# Two ratios and a tilt move the averages; they leave the shape of each formant, the voice
+# Two ratios and a tilt move the averages, but they leave the shape of each formant, the voice
 # quality, the aperiodicity, the timing and the accent as they were.
 
 # %% [markdown]
-# ## Any pitch track, any envelope
+# ## Mixing pitch tracks and envelopes from different analyses
 #
 # `so.source_filter_synthesize` reads any envelope at the aperiodicity's time windows and
-# frequencies, and any pitch track at its own times, so the pitch can come from one analysis and the
-# envelope from another. Three pitch tracks, those of [Measuring the source:
+# frequencies, and any pitch track at its own times, so the pitch can come from one analysis and
+# the envelope from another. This section uses three pitch tracks, those of [Measuring the source:
 # pitch](sourcefilter.html#h-measuring-the-source-pitch): `so.f0_track`, Harvest (Morise, 2017)
-# stored with each recording, and the cepstral peak in each 40 ms window (Noll, 1967). Four
-# envelopes: CheapTrick's, the liftered cepstrum of [Putting it back,
-# simply](sourcefilter.html#h-putting-it-back-simply), and the envelope kept by 13 MFCCs (26 mel bands,
-# Davis & Mermelstein, 1980; see [MFCCs: a cepstrum on the mel
-# scale](sourcefilter.html#h-mfccs-a-cepstrum-on-the-mel-scale)) with each band's triangle of height
-# 1 (the default) or of area 1. Triangles of height 1 sum more power the wider they are, so that
-# envelope rises with frequency; area 1 removes most of the rise.
+# stored with each recording, and the cepstral peak in each 40 ms window (Noll, 1967). It uses
+# four envelopes: CheapTrick's, the liftered cepstrum of [Putting it back,
+# simply](sourcefilter.html#h-putting-it-back-simply), and the envelope kept by 13 MFCCs (26 mel
+# bands, Davis & Mermelstein, 1980; see [MFCCs: a cepstrum on the mel
+# scale](sourcefilter.html#h-mfccs-a-cepstrum-on-the-mel-scale)) with each band's triangle of
+# height 1 (the default) or of area 1. Triangles of height 1 sum more power the wider they are, so
+# that envelope rises with frequency, and area 1 removes most of the rise.
 #
 # A recording has no true envelope to score against, so the score is a distance between the
-# original's and the resynthesis's 40-band log mel spectrograms: the RMS of their difference in
-# dB per time window with the level removed, median over voiced time windows. It smooths the way
-# the MFCC envelope does, so it favors that envelope; read it as a check, not a ranking.
-# `tools/compare_voice_methods.py` also scores synthetic vowels against their true envelopes.
+# original's and the resynthesis's 40-band log mel spectrograms: the RMS of their difference in dB
+# per time window with the level removed, median over voiced time windows. It smooths the way the
+# MFCC envelope does, so it favors that envelope, and it should be read as a check rather than a
+# ranking. `tools/compare_voice_methods.py` also scores synthetic vowels against their true
+# envelopes.
 
 # %%
 pitch_tracks, mixed_envelopes, mixed_aperiodicities = {}, {}, {}
@@ -695,16 +679,17 @@ for label in talkers:
 
 # %% [markdown]
 # CheapTrick's envelope scores best for both talkers, whichever track drives it. The liftered
-# cepstrum scores worse for the female talker than for the male talker: with the harmonics farther
-# apart, the lifter has to cut lower (see [One time window](sourcefilter.html#h-one-time-window)).
+# cepstrum scores worse for the female talker than for the male talker, because with the harmonics
+# farther apart the lifter has to cut lower (see [One time
+# window](sourcefilter.html#h-one-time-window)).
 #
 # The cepstral track's time windows start before 0 s, so its resynthesis uses the aperiodicity
-# measured on `so.f0_track`'s time windows; `so.source_filter_synthesize` reads the cepstral track at its
-# own times.
+# measured on `so.f0_track`'s time windows. `so.source_filter_synthesize` reads the cepstral track
+# at its own times.
 
 # %% [about]
-# The pitch from the cepstrum and the envelope from the MFCCs (area 1); only the aperiodicity is
-# D4C's.
+# Here the pitch comes from the cepstrum and the envelope from the MFCCs (area 1). Only the
+# aperiodicity is D4C's.
 
 # %% [demo vc17] Cepstral pitch, MFCC envelope
 sounds = {
@@ -722,8 +707,8 @@ cepstral_tracks = {label: pitch_tracks[label]["cepstral"] for label in talkers}
 fig, playhead = show_pair(sounds, "cepstral F0, MFCC envelope", cepstral_tracks)
 
 # %% [about]
-# The same mixture with both changes: the cepstral pitch times 1.5 and the MFCC envelope times
-# 1.2.
+# This is the same mixture with both changes, the cepstral pitch times 1.5 and the MFCC envelope
+# times 1.2.
 
 # %% [demo vc18] Cepstral pitch and MFCC envelope, both changed
 changed_tracks = {label: so.scale_f0(track, 1.5) for label, track in cepstral_tracks.items()}
@@ -746,7 +731,7 @@ report({"cepstral F0 × 1.5, MFCC × 1.2": changed["cepstral F0 × 1.5, MFCC × 
 
 # %% [markdown]
 # `so.source_filter_synthesize` builds its harmonics with `so.harmonic_complex`, as in [Putting it
-# back, simply](sourcefilter.html#h-putting-it-back-simply): it reads the envelope at each
+# back, simply](sourcefilter.html#h-putting-it-back-simply). It reads the envelope at each
 # harmonic's frequency and time, on the aperiodicity's grid (15.6 Hz apart at 16 kHz), so an
 # envelope with deep, narrow valleys comes through nearly as it is.
 
