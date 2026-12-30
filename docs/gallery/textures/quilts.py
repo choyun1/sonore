@@ -13,28 +13,22 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # # Sound quilts
 #
 # A *sound quilt* (Overath et al., 2015) cuts a recording into segments of one length and strings
-# them together in a new order, keeping the recording's structure inside each segment and
-# scrambling everything longer than a segment.
+# them together in a new order. It keeps the recording's structure inside each segment and
+# scrambles everything longer than a segment.
 #
-# - [How a quilt is made](#h-how-a-quilt-is-made): the rule that picks the order, and the
-#   joining.
-# - [Quilting speech](#h-quilting-speech): two readers quilted at segment lengths from 30 to
-#   960 ms, and how much the joins change the cochleagram.
-# - [Quilting a texture](#h-quilting-a-texture): fire and a stream quilted the same way, and
-#   what of the texture a quilt keeps.
-#
-# **In short.** `so.quilt` cuts a recording into segments of one length, 30 to 960 ms here, and
-# strings them in a new order chosen so that each join changes the cochleagram about as much as the
-# recording itself changes (Overath et al., 2015). On the male reader's passage, the joins of 120 ms
-# quilts change the cochleagram about as much as the passage's own segment boundaries, and joins in
-# a random order between two and three times as much. Quilts of two textures, fire and a stream, are
-# compared with their recordings on three of the texture model's statistics.
+# `so.quilt` cuts a recording into segments of one length, 30 to 960 ms on this page, and strings
+# them in a new order chosen so that each join changes the cochleagram about as much as the
+# recording itself changes (Overath et al., 2015). On the male reader's passage, the joins of 120
+# ms quilts change the cochleagram about as much as the passage's own segment boundaries, and
+# joins in a random order change it between two and three times as much. The last section compares
+# quilts of two textures, fire and a stream, with their recordings on three of the texture model's
+# statistics.
 
 # %% [markdown]
 # ## Code the examples share
 #
-# Every example below is the code shown with it, run after these cells: the level the gallery plays
-# sounds at, and how a recording and its quilts are played together.
+# Every example below is the code shown with it, run after these cells. The cells set the level
+# the gallery plays sounds at and define how a recording and its quilts are played together.
 
 # %% [setup]
 import os
@@ -77,11 +71,11 @@ def finish_together(sounds):
 # %% [markdown]
 # ## How a quilt is made
 #
-# Each next segment is the one whose join with the current segment changes the cochleagram by about
-# as much as the recording itself changed at that point, and a join the recording already had is
-# never used. Overath et al. quilted German speech for listeners who knew no German, at segment
-# lengths from 30 to 960 ms, and found a region of the superior temporal sulcus whose response
-# grew with segment length up to about 500 ms. `so.quilt` follows the paper's methods;
+# Each next segment is the one whose join with the current segment changes the cochleagram by
+# about as much as the recording itself changed at that point, and a join the recording already
+# had is never used. Overath et al. quilted German speech for listeners who knew no German, at
+# segment lengths from 30 to 960 ms, and found a region of the superior temporal sulcus whose
+# response grew with segment length up to about 500 ms. `so.quilt` follows the paper's methods.
 # `so.splice` is its joining step, which moves each segment by up to 15 ms so that its waveform
 # lines up with what came before, then cross-fades over 30 ms. A quilt keeps the level of its
 # recording, so each recording and its quilts below are played at one gain.
@@ -92,12 +86,13 @@ def finish_together(sounds):
 # The passages here are about 30 s of English read speech from LibriSpeech (Panayotov et al.,
 # 2015). For a listener who knows English, words in the long-segment quilts carry meaning, which
 # the paper avoided by using a language its listeners did not know. As in the paper, pauses are
-# removed first. Without that, short-segment quilts string silences together: one silent segment
-# changes little into another, and little is what the passage itself changes across a silence (a
-# first build of this page gave a 6 s quilt of 30 ms segments with 4 s of silence). The cut uses
-# the thresholds of McDermott's toolbox, and `so.splice` does the cutting: the kept 30 ms windows,
-# joined with 10 ms cross-fades and no shifts, give back the passage exactly except at the cuts.
-# The paper also band-limited its sources and faded out each quilt; that is not done here.
+# removed first. Without that step, short-segment quilts string silences together, because one
+# silent segment changes little into another, and little is also what the passage itself changes
+# across a silence. A first build of this page gave a 6 s quilt of 30 ms segments with 4 s of
+# silence. The cut uses the thresholds of McDermott's toolbox, and `so.splice` does the cutting.
+# The kept 30 ms windows, joined with 10 ms cross-fades and no shifts, give back the passage
+# exactly except at the cuts. The paper also band-limited its sources and faded out each quilt,
+# and that is not done here.
 
 # %%
 # A male and a female LibriSpeech reader (docs/speech/SOURCES.md), at 16 kHz.
@@ -150,34 +145,34 @@ def quilt_demo(passage):
 
 
 # %% [about]
-# The first 6 s of the passage without its pauses, then quilts of the whole passage made of 30,
-# 120, 480 and 960 ms segments. A 30 ms segment is shorter than most speech sounds, a 120 ms one
-# about a syllable, and a 960 ms one a few words. At 30 ms the rule tends to chain segments with
-# similar spectra, and the cochleagram shows long, steady stretches that the passage does not
-# have.
+# This plays the first 6 s of the passage without its pauses, then quilts of the whole passage
+# made of 30, 120, 480 and 960 ms segments. A 30 ms segment is shorter than most speech sounds, a
+# 120 ms one is about a syllable, and a 960 ms one is a few words. At 30 ms the rule tends to
+# chain segments with similar spectra, and the cochleagram shows long, steady stretches that the
+# passage does not have.
 
 # %% [demo sq1] Quilts of a male reader
 fig, sounds, playhead = quilt_demo(passages["Male reader"])
 
 # %% [about]
-# The same for the female reader.
+# This is the same for the female reader.
 
 # %% [demo sq2] Quilts of a female reader
 fig, sounds, playhead = quilt_demo(passages["Female reader"])
 
 # %% [markdown]
 # The rule that picks the order is what keeps the joins from standing out. The change across a
-# join is measured as the paper does: the mean squared difference between the last 30 ms before
+# join is measured as the paper does, as the mean squared difference between the last 30 ms before
 # it and the first 30 ms after it, in the cochleagram compressed by the power 0.3. Every join of a
 # quilt falls at a whole number of segments, since the alignment moves where a segment is read
 # from, not where it is written, so the changes can be measured on the quilt itself.
 
 # %% [about]
-# The changes across 120 ms joins: between neighboring segments of the male reader's passage, at
-# the joins of 30 s of quilts made from it, and at the joins of 30 s of the same segments put in a
-# random order with `so.splice`. The quilts' joins change about as much as the passage's own
-# boundaries (medians in the legend); the random joins change between two and three times as
-# much.
+# The figure shows the changes across 120 ms joins in three cases: between neighboring segments of
+# the male reader's passage, at the joins of 30 s of quilts made from it, and at the joins of 30 s
+# of the same segments put in a random order with `so.splice`. The quilts' joins change about as
+# much as the passage's own boundaries (the medians are in the legend), and the random joins
+# change between two and three times as much.
 
 # %% [figure sq3] Change across the joins
 
@@ -242,37 +237,38 @@ def texture_quilt_demo(recording, duration, segments=(0.03, 0.12, 0.96)):
 
 
 # %% [about]
-# The first 5 s of a 20 s recording of fire, then 5 s quilts of the whole recording made of 30,
-# 120 and 960 ms segments. The recording has one crackle, at 10 s, that peaks about five times
-# higher than anything in its first 5 s. Each quilt here draws that crackle or another large pop
-# from the rest of the recording, and the loudest of them sets the one gain all four are played
-# at, so the quilts' quieter stretches play at the same level as the original's.
+# This plays the first 5 s of a 20 s recording of fire, then 5 s quilts of the whole recording
+# made of 30, 120 and 960 ms segments. The recording has one crackle, at 10 s, that peaks about
+# five times higher than anything in its first 5 s. Each quilt here draws that crackle or another
+# large pop from the rest of the recording, and the loudest of them sets the one gain that all
+# four are played at, so the quilts' quieter stretches play at the same level as the original's.
 
 # %% [demo sq4] Quilts of a fire
 fig, sounds, playhead = texture_quilt_demo(so.load(fetch("docs/textures/fire.flac")), 5.0)
 
 # %% [about]
-# The same for 7 s of a stream (the recording on [Sound textures](textures.html)), with 4 s
-# quilts. The recording is short: a quilt of 960 ms segments uses 5 of its 7 segments, so the
+# This is the same for 7 s of a stream (the recording on [Sound textures](textures.html)), with 4
+# s quilts. The recording is short. A quilt of 960 ms segments uses 5 of its 7 segments, so the
 # rule has few to choose from, and a quilt of 30 ms segments uses 134 of 233. With 30 ms
 # cross-fades on 30 ms segments every sample lies in a cross-fade, and the paper's raised-cosine
 # ramps keep only 3/4 of the power of two unrelated stretches of noise, so its 30 ms quilts of a
-# stream play about 1 dB quieter. `so.quilt` scales each cross-fade by the correlation it
-# measures between the two segments (`fade="adaptive"`, the default), which keeps the level.
+# stream play about 1 dB quieter. `so.quilt` scales each cross-fade by the correlation it measures
+# between the two segments (`fade="adaptive"`, the default), which keeps the level.
 
 # %% [demo sq6] Quilts of a stream
 fig, sounds, playhead = texture_quilt_demo(so.load(fetch("docs/textures/stream.flac")), 4.0)
 
 # %% [about]
-# Three of the statistics the texture model of [Sound textures](textures.html) measures, for the
-# whole recording (black) and for each quilt heard above (colors), with the level set aside.
-# Left, the spectrum: the mean envelope of each cochlear band. Middle, how strongly the envelopes
-# fluctuate at each rate from 0.5 to 200 Hz, averaged over the bands. Right, how peaky each band's
-# envelope is (its kurtosis): high where the sound comes in brief pops, like fire's crackle above
-# about 150 Hz, and about 3 for steady noise. The quilts follow the recording closely in
-# all three, which is what "more of the same texture" means here. They part most at the slowest
-# fluctuations, below a few hertz, where fire's quilts have less power than the recording, and in
-# fire's peakiness, which depends on which pops a quilt happens to draw.
+# The figure shows three of the statistics that the texture model of [Sound
+# textures](textures.html) measures, for the whole recording (black) and for each quilt heard
+# above (colors), with the level set aside. The left panel is the spectrum, the mean envelope of
+# each cochlear band. The middle panel shows how strongly the envelopes fluctuate at each rate
+# from 0.5 to 200 Hz, averaged over the bands. The right panel shows how peaky each band's
+# envelope is (its kurtosis), which is high where the sound comes in brief pops, like fire's
+# crackle above about 150 Hz, and about 3 for steady noise. The quilts follow the recording
+# closely in all three, which is what "more of the same texture" means here. They differ most at
+# the slowest fluctuations, below a few hertz, where fire's quilts have less power than the
+# recording, and in fire's peakiness, which depends on which pops a quilt happens to draw.
 
 # %% [figure sq5] What a texture quilt keeps
 from sonore.texture import TextureModel, TextureStats
