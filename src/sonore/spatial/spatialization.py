@@ -80,11 +80,13 @@ Coordinate = float | tuple[ArrayLike, ArrayLike] | Callable[[np.ndarray], ArrayL
 # ------------------------------------------------------------- coordinates
 def rect_to_sph(x: ArrayLike, y: ArrayLike, z: ArrayLike) -> tuple[Any, Any, Any]:
     """Cartesian -> (rho, theta=elevation, phi=angle from +x), radians."""
+    x, y, z = (np.asarray(coordinate, dtype=float) for coordinate in (x, y, z))
     horizontal_dist = np.hypot(x, y)
     return np.hypot(horizontal_dist, z), np.arctan2(z, horizontal_dist), np.arctan2(y, x)
 
 
 def sph_to_rect(rho: ArrayLike, theta: ArrayLike, phi: ArrayLike) -> tuple[Any, Any, Any]:
+    rho, theta, phi = (np.asarray(coordinate, dtype=float) for coordinate in (rho, theta, phi))
     return rho * np.cos(theta) * np.cos(phi), rho * np.cos(theta) * np.sin(phi), rho * np.sin(theta)
 
 
@@ -94,7 +96,9 @@ def rect_to_hcc(x: ArrayLike, y: ArrayLike, z: ArrayLike) -> tuple[Any, Any, Any
 
 
 def hcc_to_rect(dist: ArrayLike, elev: ArrayLike, azim: ArrayLike) -> tuple[Any, Any, Any]:
-    return sph_to_rect(np.asarray(dist) / 100, np.radians(elev), np.radians(90 - np.asarray(azim)))
+    elevation = np.radians(np.asarray(elev, dtype=float))
+    angle_from_right = np.radians(90 - np.asarray(azim, dtype=float))
+    return sph_to_rect(np.asarray(dist) / 100, elevation, angle_from_right)
 
 
 def linear_trajectory(start: ArrayLike, end: ArrayLike, n: int) -> np.ndarray:
@@ -731,7 +735,7 @@ def move_sound(
         position = np.clip(emission / shape_step, 0, n_shapes - 1)
         for shape_index in range(n_shapes):
             first, last = np.searchsorted(position, [shape_index - 1, shape_index + 1], side="right")
-            first = max(first - 1, 0)
+            first = max(first - 1, np.int64(0))
             offset = position[first:last] - shape_index
             window = np.where(np.abs(offset) < 1, (1 + np.cos(np.pi * offset)) / 2, 0.0)
             if not window.any():
