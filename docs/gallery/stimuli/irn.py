@@ -12,25 +12,16 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Iterated rippled noise
 #
-# Add noise to a copy of itself delayed by $d$, and do it again to the result, many times over.
-# What comes out is still noise, with no tones in it, yet listeners hear a pitch at $1/d$
-# (Yost, 1996). It is a classic stimulus for pitch because the strength of that pitch can be
-# turned up step by step, by adding iterations.
+# Iterated rippled noise is made by adding noise to a copy of itself delayed by $d$, then doing
+# the same to the result, many times over. The result is still noise, with no tones in it, but
+# listeners hear a pitch at $1/d$ (Yost, 1996). It is a classic stimulus for studying pitch,
+# because the strength of the pitch can be increased step by step by adding iterations.
 #
-# **In short.** With an 8 ms delay, every sound on this page has spectral peaks at multiples of
-# 125 Hz (or, when the copy is subtracted, at odd multiples of 62.5 Hz). The normalized
-# autocorrelation at the 8 ms lag, read from the figure below, is 0.47 after one iteration,
-# 0.75 after four and 0.88 after sixteen. Yost (1996) reports that the pitch grows stronger with
-# the number of iterations; this page shows the stimuli and these two measures of them, not
-# listeners' judgments.
-#
-# - [How it is made](#h-how-it-is-made): the delay-and-add network, and what it does to the
-#   spectrum and the autocorrelation.
-# - [Pitch from delay](#h-pitch-from-delay): an 8 ms delay, sixteen times over, and its pitch at
-#   125 Hz.
-# - [Fewer iterations](#h-fewer-iterations): one and four iterations, from a faint pitch to a clear
-#   one.
-# - [Subtracting instead](#h-subtracting-instead): a negative gain, whose pitch is ambiguous.
+# Every sound on this page uses an 8 ms delay, so its spectrum has peaks at multiples of 125 Hz,
+# or at odd multiples of 62.5 Hz when the copy is subtracted instead of added. The page shows the
+# stimuli and two measures of them, the spectrum and the normalized autocorrelation at the 8 ms
+# lag. Yost (1996) reports that the pitch grows stronger with the number of iterations, and the
+# page reports that from the paper. It does not measure listeners' judgments.
 
 # %% [markdown]
 # ## How it is made
@@ -91,12 +82,12 @@ def show(snd):
 # ## Pitch from delay
 
 # %% [about]
-# Noise added to an 8 ms delayed copy of itself, sixteen times over, which Yost (1996) reports is
-# heard as a 125 Hz pitch over the hiss. The spectrum ripples at multiples of 125 Hz and the
-# modulation spectrum peaks at 8 cycles/kHz, the delay in milliseconds, and at zero rate, since the
-# ripple does not move. How this ripple differs from a [moving ripple](ripples.html#d-01), and why
-# only this one has a pitch, is on [Spectrotemporal
-# ripples](ripples.html#h-ripples-and-rippled-noise).
+# This is noise added to an 8 ms delayed copy of itself, sixteen times over. Yost (1996) reports
+# that it is heard as a 125 Hz pitch over the hiss. The spectrum ripples at multiples of 125 Hz.
+# The modulation spectrum peaks at 8 cycles/kHz, which is the delay in milliseconds, and at zero
+# rate, since the ripple does not move. The [Spectrotemporal
+# ripples](ripples.html#h-ripples-and-rippled-noise) page explains how this ripple differs from a
+# [moving ripple](ripples.html#d-01), and why only this one has a pitch.
 
 # %% [demo 09] Iterated rippled noise
 sound = finish(so.iterated_ripple_noise(2, FS, delay=8e-3, iterations=16, rng=0))
@@ -105,30 +96,31 @@ fig, playhead = show(sound)
 # %% [markdown]
 # ## Fewer iterations
 #
-# The same delay and the same noise, with fewer iterations. The ripple in the spectrum is
-# shallower and the autocorrelation peak at 8 ms lower, and Yost (1996) reports a weaker pitch.
+# These examples use the same delay and the same noise with fewer iterations. The ripple in the
+# spectrum is shallower and the autocorrelation peak at 8 ms is lower, and Yost (1996) reports a
+# weaker pitch.
 
 # %% [about]
-# One iteration: noise plus a single delayed copy. The spectrum is one cosine ripple,
-# $|1 + e^{-i 2\pi f d}|^2 = 2 + 2\cos 2\pi f d$, whose dips go to zero but whose peaks are
-# broad.
+# With one iteration, the sound is noise plus a single delayed copy. The spectrum is one cosine
+# ripple, $|1 + e^{-i 2\pi f d}|^2 = 2 + 2\cos 2\pi f d$, whose dips go to zero but whose peaks
+# are broad.
 
 # %% [demo i1] One iteration
 sound = finish(so.iterated_ripple_noise(2, FS, delay=8e-3, iterations=1, rng=0))
 fig, playhead = show(sound)
 
 # %% [about]
-# Four iterations: the same peaks at multiples of 125 Hz, sharper, since the comb is raised to
-# the fourth power.
+# With four iterations, the peaks are at the same multiples of 125 Hz but sharper, because the
+# comb filter is raised to the fourth power.
 
 # %% [demo i4] Four iterations
 sound = finish(so.iterated_ripple_noise(2, FS, delay=8e-3, iterations=4, rng=0))
 fig, playhead = show(sound)
 
 # %% [about]
-# The normalized autocorrelation of each sound over its first 30 ms. The peak at 8 ms grows
-# with the number of iterations (0.47, 0.75 and 0.88 for 1, 4 and 16), and so do the peaks at
-# its multiples.
+# The figure shows the normalized autocorrelation of each sound over its first 30 ms. The peak at
+# 8 ms grows with the number of iterations (0.47, 0.75 and 0.88 for 1, 4 and 16 iterations), and
+# so do the peaks at its multiples.
 
 # %% [figure i0] Autocorrelation and iterations
 fig, axes = plt.subplots(3, 1, figsize=(10, 4.8), sharex=True, layout="constrained")
@@ -142,13 +134,14 @@ for ax, n, color in zip(axes, (1, 4, 16), ("tab:blue", "tab:orange", "tab:green"
 axes[-1].set(xlabel="Lag [ms]", xlim=(0, 30))
 
 # %% [markdown]
-# ## Subtracting instead
+# ## Subtracting the delayed copy
 
 # %% [about]
-# Sixteen iterations with gain $g = -1$: the delayed copy is subtracted. The spectral peaks
-# move to odd multiples of 62.5 Hz, halfway between the ones above, and the autocorrelation at
-# 8 ms turns negative, with the first positive peak at 16 ms. Yost (1996) reports that its pitch
-# is ambiguous: listeners match it to neither simply 125 Hz nor an octave below.
+# This sound has sixteen iterations with gain $g = -1$, so the delayed copy is subtracted. The
+# spectral peaks move to odd multiples of 62.5 Hz, halfway between the ones above, and the
+# autocorrelation at 8 ms turns negative, with the first positive peak at 16 ms. Yost (1996)
+# reports that its pitch is ambiguous, and that listeners match it neither simply to 125 Hz nor to
+# an octave below.
 
 # %% [demo in] Negative gain
 sound = finish(so.iterated_ripple_noise(2, FS, delay=8e-3, gain=-1, iterations=16, rng=0))

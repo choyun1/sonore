@@ -12,29 +12,16 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Tones and noises
 #
-# A few stimuli made from parameters alone that turn up again and again in hearing research,
-# each built in a line or two from sonore's generators.
+# This page collects a few stimuli that are made from parameters alone and that turn up again and
+# again in hearing research. Each one is built in a line or two from sonore's generators, and each
+# figure shows what its numbers make. The sections cover speech-shaped noise, two tones that beat,
+# sound rough or sound separate depending on their spacing, sequences of tones at random
+# frequencies, and a sawtooth glide made with and without aliasing. What a listener hears in each
+# is reported from the cited studies and is not measured here.
 #
-# - [Speech-shaped noise](#h-speech-shaped-noise): noise with the long-term spectrum of speech
-#   and none of its modulation.
-# - [Beats and roughness](#h-beats-and-roughness): two tones close in frequency, from a slow
-#   wobble to roughness to two separate tones, and amplitude modulation as the same thing seen
-#   another way.
-# - [Random tone sequences](#h-random-tone-sequences): concurrent streams of tones at random
-#   frequencies.
-# - [Band-limited waveforms](#h-band-limited-waveforms): a sawtooth gliding up four octaves,
-#   with and without aliasing.
-#
-# Random spectrograms with the coarse correlations of natural sounds are on
-# [Hearing a modulation spectrum](modtargets.html#h-random-spectrograms), beside the other
-# envelopes drawn from a modulation spectrum.
-#
-# **In short.** Each stimulus here is built from a handful of numbers, and each figure shows what
-# those numbers make: noise whose third-octave spectrum matches three recorded sentences to within
-# 1 dB, two tones whose spacing decides whether they beat, sound rough or separate, tone
-# sequences spaced evenly in ERB number, and a sawtooth glide drawn with and without the
-# harmonics above half the sampling rate. What a listener hears in each is reported from the
-# cited studies, not measured here.
+# Random spectrograms with the coarse correlations of natural sounds are on the [Hearing a
+# modulation spectrum](modtargets.html#h-random-spectrograms) page, beside the other envelopes
+# drawn from a modulation spectrum.
 
 # %% [setup]
 import os
@@ -101,11 +88,11 @@ in_band = (speech_db.f >= 100) & (speech_db.f <= 7000)
 largest_gap = np.abs(speech_db.level - noise_db.level)[in_band].max()
 
 # %% [about]
-# The long-term spectrum of the three sentences (smoothed to a third of an octave), and the
-# measured spectrum of 3 s of noise made from it, each in dB re its own maximum. From 100 Hz to
-# 7 kHz the two curves are never more than {{ f"{largest_gap:.1f}" }} dB apart. The level is
-# highest from about 100 to 500 Hz, where the talkers' voice pitch and first formants lie, and at
-# 1 kHz it is {{ f"{-speech_db.level_at(1000):.0f}" }} dB below the maximum.
+# The figure shows the long-term spectrum of the three sentences, smoothed to a third of an
+# octave, and the measured spectrum of 3 s of noise made from it, each in dB relative to its own
+# maximum. From 100 Hz to 7 kHz the two curves are never more than {{ f"{largest_gap:.1f}" }} dB
+# apart. The level is highest from about 100 to 500 Hz, where the talkers' voice pitch and first
+# formants lie, and at 1 kHz it is {{ f"{-speech_db.level_at(1000):.0f}" }} dB below the maximum.
 
 # %% [figure k0] Long-term spectra
 fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
@@ -116,12 +103,13 @@ ax.legend()
 ax.grid(ls=":", which="both")
 
 # %% [about]
-# The noise itself. It has the spectrum of speech but none of its modulation: the spectrogram is
-# even, and the modulation spectrum is one bright line at zero rate over an even floor, the
-# random fluctuation any noise has. A sentence's modulation spectrum spreads over the slow rates
-# of syllables and words instead; the two are side by side on [Hearing a modulation
-# spectrum](modtargets.html#d-mt1), and [Modulation spectrogram](modspectrogram.html#d-s1)
-# follows a sentence into babble and then into this noise.
+# This is the noise itself. It has the spectrum of speech but none of its modulation. Its
+# spectrogram is even, and its modulation spectrum is one bright line at zero rate over an even
+# floor, which is the random fluctuation that any noise has. A sentence's modulation spectrum
+# instead spreads over the slow rates of syllables and words. The two are side by side on the
+# [Hearing a modulation spectrum](modtargets.html#d-mt1) page, and the [Modulation
+# spectrogram](modspectrogram.html#d-s1) page follows a sentence into babble and then into this
+# noise.
 
 # %% [demo k1] Speech-shaped noise
 sound = finish(ssn)
@@ -160,40 +148,42 @@ def beating_pair(df, f=440, dur=3.0):
 
 
 # %% [about]
-# 440 and 444 Hz: one tone whose loudness swells and fades four times a second, as the
-# waveform's envelope does. The two tones are too close for the spectrum to separate. With one
-# tone in each ear instead, neither ear beats, and what is heard is a binaural beat, on [Binaural
-# cues](binaural.html#d-b4).
+# With tones at 440 and 444 Hz, one tone is heard whose loudness swells and fades four times a
+# second, as the waveform's envelope does. The two tones are too close for the spectrum to
+# separate them. With one tone in each ear instead, neither ear receives beats, and what is heard
+# is a binaural beat, which is on the [Binaural cues](binaural.html#d-b4) page.
 
 # %% [demo b1] Slow beats, 4 Hz
 sound = finish(beating_pair(4))
 fig, playhead = show(sound, fmax=2000, win_dur=50e-3)
 
 # %% [about]
-# 440 and 480 Hz: a 40 Hz fluctuation, too fast to see in the waveform at this scale. The 40 Hz
-# spacing is a little over half an ERB, near the spacing Plomp & Levelt found most dissonant,
-# and is the range usually described as roughness. The spectrum, with a 50 ms window, just
-# separates the two tones.
+# With tones at 440 and 480 Hz, the envelope fluctuates at 40 Hz, too fast to see in the waveform
+# at this scale. The 40 Hz spacing is a little over half an ERB, near the spacing that Plomp &
+# Levelt found most dissonant, and it is in the range usually described as roughness. The
+# spectrum, computed with a 50 ms window, just separates the two tones.
 
 # %% [demo b2] Roughness, 40 Hz
 sound = finish(beating_pair(40))
 fig, playhead = show(sound, fmax=2000, win_dur=50e-3)
 
 # %% [about]
-# 440 and 550 Hz, a major third in just intonation (5:4): 110 Hz apart, more than an ERB. Two
-# smooth tones, resolved in the spectrum and the spectrogram. [Tuning and
-# temperament](temperament.html#d-tt1) plays just and equal-tempered thirds side by side.
+# Tones at 440 and 550 Hz form a major third in just intonation (5:4). They are 110 Hz apart,
+# which is more than an ERB, and they are heard as two smooth tones, resolved in both the spectrum
+# and the spectrogram. The [Tuning and temperament](temperament.html#d-tt1) page plays just and
+# equal-tempered thirds side by side.
 
 # %% [demo b3] Two tones, 110 Hz apart
 sound = finish(beating_pair(110))
 fig, playhead = show(sound, fmax=2000, win_dur=50e-3)
 
 # %% [about]
-# The same wobble made the other way: a 1 kHz tone, amplitude-modulated at 4 Hz with full depth
-# by `so.amplitude_modulate`. Its spectrum is the carrier and two sidebands 4 Hz either side,
-# each with half the carrier's amplitude, so 6 dB below it:
+# The same wobble can be made another way. Here a 1 kHz tone is amplitude-modulated at 4 Hz with
+# full depth by `so.amplitude_modulate`. Its spectrum is the carrier and two sidebands 4 Hz on
+# either side, each with half the carrier's amplitude, so 6 dB below it:
 # $(1 + \cos 2\pi f_m t)\cos 2\pi f_c t = \cos 2\pi f_c t + \tfrac12\cos 2\pi (f_c - f_m) t
-# + \tfrac12\cos 2\pi (f_c + f_m) t$. A fully modulated tone is three beating tones.
+# + \tfrac12\cos 2\pi (f_c + f_m) t$. A fully modulated tone is therefore the sum of three tones
+# that beat with each other.
 
 # %% [demo a1] Amplitude modulation, 4 Hz
 sound = finish(so.amplitude_modulate(so.pure_tone(3, FS, 1000), f_mod=4, depth=1))
@@ -221,8 +211,8 @@ def tone_sequence(freqs, tone_dur, gap_dur):
 
 
 # %% [about]
-# Three concurrent streams of eight 200 ms tones, each stream at its own rhythm, with
-# frequencies drawn between 200 and 4000 Hz on the ERB-number scale.
+# This example has three concurrent streams of eight 200 ms tones, each stream with its own
+# rhythm, and frequencies drawn between 200 and 4000 Hz on the ERB-number scale.
 
 # %% [demo s1] Three random streams
 erb_lo, erb_hi = so.freq_to_erb([200, 4000])
@@ -254,15 +244,16 @@ glide_f0 = 110 * 2 ** (4 * glide_times / glide_dur)  # four octaves, equal steps
 
 
 # %% [about]
-# Band-limited: `so.sawtooth_wave` on the F0 contour, given as (times, values).
+# This is the band-limited version, made by `so.sawtooth_wave` on the F0 contour, which is given
+# as (times, values).
 
 # %% [demo bw1] A band-limited glide
 sound = finish(so.sawtooth_wave(glide_dur, glide_fs, (glide_times, glide_f0)))
 fig, playhead = show(sound, fmax=8000, win_dur=25e-3)
 
 # %% [about]
-# Naive: `scipy.signal.sawtooth` of the running phase. The aliases are the lines that slope
-# down, heard as a whistle falling against the rising buzz.
+# This is the naive version, made by `scipy.signal.sawtooth` from the running phase. The aliases
+# are the lines that slope down, and they are heard as a whistle falling against the rising buzz.
 
 # %% [demo bw2] A naive glide, aliased
 n_samples = int(round(glide_dur * glide_fs))
