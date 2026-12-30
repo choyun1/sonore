@@ -711,10 +711,12 @@ def move_sound(
     source changing distance glides in pitch (Doppler) instead of being
     cross-faded between fixed delays, which would comb-filter. The output
     starts when the source starts emitting; each ear hears it a delay later.
-    With a set whose onsets hold less travel time than the path needs (one
-    whose leading silence was trimmed, such as MIT KEMAR, for a source
-    nearer than it was measured), every delay is raised by the shortfall,
-    rounded up to whole samples, so the output starts that much later.
+
+    Some HRIR sets hold less travel time in their onsets than a path needs:
+    a set whose leading silence was trimmed, such as MIT KEMAR, rendering a
+    source nearer than it was measured. Then every delay is raised by the
+    shortfall, rounded up to whole samples, so the output starts that much
+    later and nothing is cut.
     """
     signal = sound.mono().data[:, 0]
     fs = sound.fs
