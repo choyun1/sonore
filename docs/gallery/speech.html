@@ -10,7 +10,7 @@
 <script>function renderTex() { document.querySelectorAll(".tex").forEach((el) => katex.render(el.textContent, el,
   { displayMode: el.classList.contains("display"), throwOnError: false })); }</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="renderTex()"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-f1": "sourcefilter.html#d-f1", "h-nothing-is-lost": "resynthesis.html#h-nothing-is-lost", "h-a-higher-voice": "whatisavoice.html"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-f1": "sourcefilter.html#d-f1", "h-nothing-is-lost": "resynthesis.html#h-resynthesis-from-every-frame", "h-a-higher-voice": "whatisavoice.html"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
 <script>try { if (localStorage.getItem("sonore-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
 <style>
 :root { --paper: #ECEFF1; --plate: #FFFFFF; --ink: #16202A; --muted: #566573; --accent: #235B7C;
@@ -179,7 +179,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 </head>
 <body>
 <div class="layout">
-<aside class="side" aria-label="All gallery pages"><div class="side-top"><a class="home" href="index.html" aria-label="Listening gallery"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-title">Listening gallery</span></a><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details class="group here" open><summary>Seeing and changing sound</summary><ul><li class="has-sections"><a href="speech.html" aria-current="page">Seeing speech</a><button class="sections-toggle" type="button" aria-expanded="false" aria-label="Show this page's sections" title="Show this page's sections"></button><div class="sections"><div><ul><li><a href="#h-motivation">Motivation</a></li><li><a href="#h-the-sentence-and-code-the-examples-share">The sentence, and code the examples share</a></li><li><a href="#h-one-window-two-views">One window, two views</a></li><li><a href="#h-wideband-and-narrowband">Wideband and narrowband</a></li><li><a href="#h-letting-the-window-scale-with-frequency">Letting the window scale with frequency</a></li><li><a href="#h-following-the-pitch">Following the pitch</a></li><li><a href="#h-the-same-plane-tiled-four-ways">The same plane, tiled four ways</a></li><li><a href="#h-reassignment">Reassignment</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details class="group"><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
+<aside class="side" aria-label="All gallery pages"><div class="side-top"><a class="home" href="index.html" aria-label="Listening gallery"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-title">Listening gallery</span></a><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details class="group here" open><summary>Seeing and changing sound</summary><ul><li class="has-sections"><a href="speech.html" aria-current="page">Seeing speech</a><button class="sections-toggle" type="button" aria-expanded="false" aria-label="Show this page's sections" title="Show this page's sections"></button><div class="sections"><div><ul><li><a href="#h-why-the-choice-of-picture-matters">Why the choice of picture matters</a></li><li><a href="#h-the-sentence-and-code-the-examples-share">The sentence, and code the examples share</a></li><li><a href="#h-the-short-time-fourier-transform-and-its-tradeoff">The short-time Fourier transform and its tradeoff</a></li><li><a href="#h-wideband-and-narrowband-spectrograms">Wideband and narrowband spectrograms</a></li><li><a href="#h-letting-the-window-scale-with-frequency">Letting the window scale with frequency</a></li><li><a href="#h-following-the-pitch">Following the pitch</a></li><li><a href="#h-how-each-analysis-tiles-the-time-frequency-plane">How each analysis tiles the time-frequency plane</a></li><li><a href="#h-reassignment">Reassignment</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details class="group"><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
   const toggle = side.querySelector(".side-toggle"), groups = [...side.querySelectorAll("details.group")];
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
   const show = (closed) => { root.classList.toggle("side-closed", closed); toggle.setAttribute("aria-expanded", String(!closed));
@@ -232,40 +232,40 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 })();</script></nav>
 <header>
   <h1>Seeing speech</h1>
-<p>One sentence, "Providence had delivered him through the maelstrom," read by the male and the
-female talker of <a href="whatisavoice.html">What is a voice</a> (CMU ARCTIC speakers bdl and slt, 16 kHz; Kominek
-&amp; Black, 2004), drawn by each time-frequency analysis in sonore. Every picture is made for both
-talkers, side by side: the female talker's higher pitch changes which picture works. The
-pictures differ a great deal, and this page explains why:</p>
-<ul><li><a href="#h-motivation">Motivation</a>: pitch, spectral envelope and glottal pulses are all measured from a time-frequency picture, and inherit whatever it smears.</li><li><a href="#h-one-window-two-views">One window, two views</a>: the short-time Fourier transform, and the tradeoff between resolution in time and in frequency.</li><li><a href="#h-wideband-and-narrowband">Wideband and narrowband</a>: the two classic spectrograms, one showing glottal pulses and the other harmonics.</li><li><a href="#h-letting-the-window-scale-with-frequency">Letting the window scale with frequency</a>: constant-Q analysis, and the cochlea.</li><li><a href="#h-following-the-pitch">Following the pitch</a>: a window that is always three periods long.</li><li><a href="#h-the-same-plane-tiled-four-ways">The same plane, tiled four ways</a>: how each analysis divides time and frequency.</li><li><a href="#h-reassignment">Reassignment</a>: moving energy to where it actually is.</li></ul>
-<p><strong>In short.</strong> One sentence, read by both talkers, is drawn by each time-frequency analysis in
-sonore: fixed Hann windows of 5 and 33.3 ms, a Morlet and a gammatone filterbank, windows three
-pitch periods long, a TANDEM-STRAIGHT-style power spectrum, and reassignment. The 5 ms window,
-shorter than either talker's pitch period, shows each glottal pulse; the 33.3 ms window, about 45
-Hz wide, resolves each harmonic; the derivations on the page show why no fixed window does both,
-and why the female talker's higher pitch moves the boundary. Windows three periods long separate
-neighboring harmonics equally at every F0, wherever the pitch track they follow is right; where it
-jumps, at the edges of voicing, they fail with it.</p>
+<p>This page draws one sentence, "Providence had delivered him through the maelstrom," with each
+time-frequency analysis in sonore. The sentence is read by the male and the female talker of
+<a href="whatisavoice.html">What is a voice</a> (CMU ARCTIC speakers bdl and slt, 16 kHz; Kominek &amp; Black,
+2004), and every picture is made for both talkers side by side, because the female talker's
+higher pitch changes which picture works best.</p>
+<p>The analyses are fixed Hann windows of 5 and 33.3 ms, a Morlet and a gammatone filterbank,
+windows three pitch periods long, a TANDEM-STRAIGHT-style power spectrum, and reassignment. The
+5 ms window is shorter than either talker's pitch period and shows each glottal pulse. The 33.3
+ms window is about 45 Hz wide and resolves each harmonic. The derivations on the page show why
+no fixed window does both, and why the female talker's higher pitch moves the boundary between
+them. Windows three periods long separate neighboring harmonics equally well at every F0,
+wherever the pitch track they follow is right. Where the track jumps, at the edges of voicing,
+these windows fail with it.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/speech.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/speech.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
 </header>
-<section aria-labelledby="h-motivation">
-<h2 id="h-motivation">Motivation</h2>
+<section aria-labelledby="h-why-the-choice-of-picture-matters">
+<h2 id="h-why-the-choice-of-picture-matters">Why the choice of picture matters</h2>
 <p>A spectrogram is not only something to look at. Most of what speech analysis and synthesis
-measure is measured from a time-frequency representation, and whatever the representation
-smears, the measurement inherits. A few examples, all in this sentence:</p>
+measure is measured from a time-frequency representation, and a measurement inherits whatever
+the representation smears. Here are a few examples, all from this sentence.</p>
 <ul><li><strong>Pitch.</strong> An F0 estimator finds the spacing of the harmonics or the interval between glottal pulses, so it needs one or the other resolved. Its errors grow with harmonic number: if <span class="tex">F_0</span> is off by 2%, the <span class="tex">k</span>-th harmonic is off by <span class="tex">2k</span>% of <span class="tex">F_0</span>, so the 20th harmonic is off by 40% of the gap to its neighbor, whatever the pitch. A vocoder that splits the voice into harmonics and noise on that grid counts the misplaced harmonic energy as noise (<a href="richer.html">A richer source-filter model</a>). An <em>octave error</em> is an estimate half or twice the true <span class="tex">F_0</span>, as when a tracker takes two periods for one or the second harmonic for the first; <a href="sourcefilter.html#h-measuring-the-source-pitch">Measuring the source: pitch</a> compares trackers and the errors they make.</li><li><strong>Spectral envelope.</strong> The formants are the envelope of the harmonics, and a vocoder needs that envelope without the excitation in it. A long window leaves a ripple at the harmonics; a short one flickers as pulses enter and leave it. Both come from the vocal folds, not the vocal tract, yet a synthesizer would reproduce them as if they were part of the voice's timbre. This is why STRAIGHT (Kawahara et al., 1999) and WORLD's CheapTrick (Morise, 2015) tie the analysis to the pitch period. The higher the pitch, the farther apart the harmonics, and the fewer points the envelope is seen at (<a href="sourcefilter.html#h-harmonics-sample-the-envelope">Harmonics sample the envelope</a>).</li><li><strong>Glottal pulses.</strong> Pitch-synchronous processing, such as changing pitch or duration by moving whole periods, and voice-quality measures such as jitter, the cycle-to-cycle change in period, need the instant each pulse arrives. Only short windows, or reassignment, show it sharply, and the higher the pitch, the closer together the pulses and the shorter the window has to be.</li><li><strong>Change.</strong> Each talker's pitch moves throughout the sentence (the ranges are printed below and compared on <a href="whatisavoice.html#h-pitch">What is a voice</a>), and the formants sweep at every boundary between consonant and vowel. A fixed window long enough to resolve the harmonics at the lowest pitch smears them wherever the pitch moves, and a window that suits one talker does not suit the other as well.</li></ul>
-<p>No single fixed window serves all of these at once. The rest of the page shows why, and what
-each analysis in sonore does about it.</p>
+<p>No single fixed window serves all of these purposes at once. The rest of the page shows why, and
+what each analysis in sonore does about it.</p>
 </section>
 <section aria-labelledby="h-the-sentence-and-code-the-examples-share">
 <h2 id="h-the-sentence-and-code-the-examples-share">The sentence, and code the examples share</h2>
-<p>Every example below is the code shown with it, run after these cells: the two recordings, the
-level the gallery plays sounds at, and the plotting conventions all images share. Each talker
-has two pitch tracks: <code>tracks</code>, from sonore's <code>so.f0_track</code>, which every speech page loads, and
-the track of WORLD's Harvest (Morise, 2017), stored with each recording, which this page draws
-and uses to set its pitch-adaptive windows.</p>
+<p>Every example below is the code shown with it, run after these cells. The cells load the two
+recordings, set the level the gallery plays sounds at, and define the plotting conventions that
+all images share. Each talker has two pitch tracks. One is <code>tracks</code>, from sonore's
+<code>so.f0_track</code>, which every speech page loads. The other is the track of WORLD's Harvest (Morise,
+2017), stored with each recording, which this page draws and uses to set its pitch-adaptive
+windows.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
 
@@ -353,8 +353,8 @@ def shared_time(axes, images_from=0):
     return {label: list(panels) for label, panels in axes.items()}</code></pre></details><pre class="out">Male talker: median F0 121 Hz (period 8.3 ms), middle 90% of voiced frames 97 to 147 Hz
 Female talker: median F0 184 Hz (period 5.4 ms), middle 90% of voiced frames 142 to 268 Hz</pre></div>
 </section>
-<section aria-labelledby="h-one-window-two-views">
-<h2 id="h-one-window-two-views">One window, two views</h2>
+<section aria-labelledby="h-the-short-time-fourier-transform-and-its-tradeoff">
+<h2 id="h-the-short-time-fourier-transform-and-its-tradeoff">The short-time Fourier transform and its tradeoff</h2>
 <p>The short-time Fourier transform (STFT) looks at the signal <span class="tex">x</span> through a window <span class="tex">w</span> slid to
 time <span class="tex">t</span>, and measures how much of each frequency <span class="tex">f</span> is in what it sees:</p>
 <div class="tex display">X(t, f) = \int x(\tau)\, w(\tau - t)\, e^{-i 2\pi f \tau}\, d\tau</div>
@@ -370,10 +370,10 @@ Then for every window</p>
 <span class="tex">\sigma_t</span> by <span class="tex">k</span> and divides <span class="tex">\sigma_f</span> by <span class="tex">k</span>: the product, and the area of the atom's
 footprint in the time-frequency plane, stay the same.</p>
 <p>The windows here are Hann windows, <span class="tex">w(\tau) = \sin^2(\pi \tau / L)</span> for <span class="tex">0 \le \tau \le L</span>. A
-Hann window passes as much noise as an ideal bandpass filter of width <span class="tex">1.5/L</span>, its equivalent
-noise bandwidth: 300 Hz for <span class="tex">L = 5</span> ms, 45 Hz for <span class="tex">L = 33.3</span> ms. Its product
-<span class="tex">\sigma_t \sigma_f</span> is within 3% of the bound, as the cell below measures on the windows sonore
-uses.</p>
+Hann window passes as much noise as an ideal bandpass filter of width <span class="tex">1.5/L</span>, which is called
+its equivalent noise bandwidth. That bandwidth is 300 Hz for <span class="tex">L = 5</span> ms and 45 Hz for <span class="tex">L = 33.3</span>
+ms. The product <span class="tex">\sigma_t \sigma_f</span> of a Hann window is within 3% of the bound, as the cell
+below measures on the windows sonore uses.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">short = so.GaborFrame(0.002, 0.0005, n_fft=2048)  # Hann 2 ms, 0.5 ms hop
 long = so.GaborFrame(0.1, 0.0005, n_fft=2048)  # Hann 100 ms
 wide = so.GaborFrame(0.005, 0.001, n_fft=1024)  # Hann 5 ms, 1 ms hop
@@ -407,10 +407,11 @@ The bound 1/(4π) = 0.0796</pre></div>
 <article class="still" id="d-w1">
   <div class="about">
     <h3>Short and long windows</h3>
-    <div class="desc"><p>Two Hann windows fifty times apart in length, drawn to exaggerate the tradeoff: 2 ms and 100 ms.
-Left, the windows in time; right, their power spectra. The short window is over in a flash and
-smears every frequency across about 750 Hz; the long one lasts a tenth of a second and is only
-15 Hz wide. The shaded bands are <span class="tex">\pm\sigma_t</span> and <span class="tex">\pm\sigma_f</span>.</p></div>
+    <div class="desc"><p>These are two Hann windows whose lengths differ by a factor of fifty, 2 ms and 100 ms, chosen to
+exaggerate the tradeoff. The left panels show the windows in time, and the right panels show
+their power spectra. The short window is over very quickly and smears every frequency across
+about 750 Hz. The long one lasts a tenth of a second and is only 15 Hz wide. The shaded bands
+are <span class="tex">\pm\sigma_t</span> and <span class="tex">\pm\sigma_f</span>.</p></div>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/w1_short_and_long_windows.png" width="1000" height="340" alt="Short and long windows" loading="lazy">
@@ -445,11 +446,12 @@ for ax in (ax_t, ax_f):
 <article class="sound pair" id="d-w2">
   <div class="about">
     <h3>Too short and too long</h3>
-    <div class="desc"><p>The same two windows on the sentence, for each talker. Through 2 ms, shorter than one glottal
-period of either talker, each pulse of the voice is its own vertical line, sharp in time, but
-the harmonics are gone and even the formants blur into broad smudges. Through 100 ms, longer
-than a syllable's steady stretch, the harmonics are thin lines wherever the pitch holds still,
-but they smear wherever it moves, and onsets and stops spread over a tenth of a second.</p></div>
+    <div class="desc"><p>These are the same two windows applied to the sentence, for each talker. Through the 2 ms
+window, which is shorter than one glottal period of either talker, each pulse of the voice is
+its own vertical line, sharp in time, but the harmonics are gone and even the formants blur into
+broad smudges. Through the 100 ms window, which is longer than the steady stretch of a syllable,
+the harmonics are thin lines wherever the pitch holds still. They smear wherever the pitch
+moves, and onsets and stops spread over a tenth of a second.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/w2_too_short_and_too_long_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.07086298446884398, &quot;bottom&quot;: 0.23516120722054779, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.2824359444577851, &quot;bottom&quot;: 0.5811599858245196, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.6341221732072146, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
@@ -474,33 +476,34 @@ playhead = shared_time(axes, images_from=1)
 sounds = talkers</code></pre></details>
 </article>
 </section>
-<section aria-labelledby="h-wideband-and-narrowband">
-<h2 id="h-wideband-and-narrowband">Wideband and narrowband</h2>
-<p>Speech is made of two things at two time scales. The vocal folds snap shut once per period,
-<span class="tex">T_0 = 1/F_0</span>, and each pulse excites the vocal tract, whose resonances, the formants, shape the
-spectrum. The periodic pulses put energy at the harmonics <span class="tex">kF_0</span>; the formants decide which
+<section aria-labelledby="h-wideband-and-narrowband-spectrograms">
+<h2 id="h-wideband-and-narrowband-spectrograms">Wideband and narrowband spectrograms</h2>
+<p>Speech is made of two things at two time scales. The vocal folds snap shut once per period, <span class="tex">T_0
+= 1/F_0</span>, and each pulse excites the vocal tract, whose resonances, the formants, shape the
+spectrum. The periodic pulses put energy at the harmonics <span class="tex">kF_0</span>, and the formants decide which
 harmonics are loud. At the median pitch, <span class="tex">T_0</span> is about
 8.3 ms for the male talker and
 5.4 ms for the female talker.</p>
-<p>A window much shorter than <span class="tex">T_0</span> sees the pulses one at a time; a window longer than a few
+<p>A window much shorter than <span class="tex">T_0</span> sees the pulses one at a time. A window longer than a few
 periods has a bandwidth narrower than <span class="tex">F_0</span> and resolves the harmonics. Both limits move with
 the pitch. The female talker's pulses are closer together, so a window has to be shorter to
-separate them; the female talker's harmonics are farther apart, so they are easier to resolve,
-and a shorter window resolves them. The two classic settings are one of each, between the
+separate them. The female talker's harmonics are farther apart, so they are easier to resolve,
+and a shorter window resolves them. The two classic settings are one of each kind, between the
 extremes above.</p>
 
 <article class="sound pair" id="d-27">
   <div class="about">
     <h3>Two classic spectrograms</h3>
-    <div class="desc"><p>Hann windows with a 1 ms hop. The 5 ms window, about 300 Hz wide, makes a wideband spectrogram:
-each glottal pulse is a vertical striation and the formants are broad bands. The window is
-shorter than either talker's period, but only just shorter than the female talker's, whose
-striations are closer together; at a higher pitch still, it would begin to take in two pulses
-at once. The 33.3 ms window, about 45 Hz wide, makes a narrowband one: the harmonics are
-horizontal lines and the pulses are smeared out, and the female talker's harmonics, farther
-apart, stand out more clearly. Neither window shows both; zoom in to see single striations.
-The pulses the wideband picture shows are also what a channel vocoder keeps when its envelopes
-are allowed to follow them (<a href="vocoder.html#d-cp8">Hearing through a vocoder</a>).</p></div>
+    <div class="desc"><p>Both spectrograms use Hann windows with a 1 ms hop. The 5 ms window, about 300 Hz wide, makes a
+wideband spectrogram, in which each glottal pulse is a vertical striation and the formants are
+broad bands. The window is shorter than either talker's period, but only just shorter than the
+female talker's, whose striations are closer together. At a still higher pitch it would begin to
+take in two pulses at once. The 33.3 ms window, about 45 Hz wide, makes a narrowband
+spectrogram, in which the harmonics are horizontal lines and the pulses are smeared out. The
+female talker's harmonics, being farther apart, stand out more clearly. Neither window shows
+both, and you can zoom in to see single striations. The pulses that the wideband picture shows
+are also what a channel vocoder keeps when its envelopes are allowed to follow them (<a href="vocoder.html#d-cp8">Hearing
+through a vocoder</a>).</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/27_two_classic_spectrograms_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.07086298446884398, &quot;bottom&quot;: 0.23516120722054779, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.2824359444577851, &quot;bottom&quot;: 0.5811599858245196, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.6341221732072146, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
@@ -528,17 +531,19 @@ sounds = talkers</code></pre></details>
 <section aria-labelledby="h-letting-the-window-scale-with-frequency">
 <h2 id="h-letting-the-window-scale-with-frequency">Letting the window scale with frequency</h2>
 <p>Harmonics are evenly spaced, <span class="tex">F_0</span> apart, but what matters to a listener is their spacing
-relative to their frequency: the 2nd and 3rd harmonics are far apart in this sense, the 30th
-and 31st nearly the same. A <em>constant-Q</em> analysis makes each filter's bandwidth proportional to
-its center frequency <span class="tex">f_c</span>, so its duration is inversely proportional: long windows for low
-frequencies, which resolve the first few harmonics, and short ones for high frequencies, which
-catch each pulse. Since the <span class="tex">k</span>-th harmonic's relative distance to its neighbor, <span class="tex">1/k</span>, does not
-depend on <span class="tex">F_0</span>, a constant-Q analysis resolves the same number of harmonics at any pitch; for
-the female talker they reach higher in frequency.</p>
+relative to their frequency. In this sense the 2nd and 3rd harmonics are far apart, while the
+30th and 31st are nearly the same. A <em>constant-Q</em> analysis makes each filter's bandwidth
+proportional to its center frequency <span class="tex">f_c</span>, so its duration is inversely proportional to <span class="tex">f_c</span>.
+It uses long windows for low frequencies, which resolve the first few harmonics, and short ones
+for high frequencies, which catch each pulse. The <span class="tex">k</span>-th harmonic's distance to its neighbor
+relative to its frequency, <span class="tex">1/k</span>, does not depend on <span class="tex">F_0</span>, so a constant-Q analysis resolves
+the same number of harmonics at any pitch. For the female talker those harmonics reach higher in
+frequency.</p>
 <p>A Morlet wavelet with <span class="tex">c</span> cycles is a Gaussian in frequency whose width grows with <span class="tex">f_c</span>:</p>
 <div class="tex display">\Psi(f) \propto \exp\!\left(-\frac{(f - f_c)^2}{2\,(f_c / c)^2}\right),</div>
 <p>minus a small correction that makes it zero at 0 Hz. In time it is a tone at <span class="tex">f_c</span> under a
-Gaussian envelope of standard deviation <span class="tex">c / (2\pi f_c)</span>: always about <span class="tex">c</span> cycles long, 6 here.</p>
+Gaussian envelope with a standard deviation of <span class="tex">c / (2\pi f_c)</span>, so it is always about <span class="tex">c</span>
+cycles long, and <span class="tex">c</span> is 6 here.</p>
 <p>The cochlea is roughly constant-Q too, but its filters are causal: they cannot respond before
 the sound arrives. A gammatone filter, a standard model of one place on the basilar membrane, has
 the impulse response</p>
@@ -557,12 +562,13 @@ print(
 <article class="sound pair" id="d-28">
   <div class="about">
     <h3>Constant-Q and the cochlea</h3>
-    <div class="desc"><p>Here the bandwidth grows with frequency, so the low bands resolve single harmonics while the high
-bands are short enough to show each pulse. Top: 54 Morlet wavelets of 6 cycles, zero-phase.
-Middle: 60 causal gammatone filters, 2 per ERB. Its low bands respond later: their envelopes peak
-up to 14 ms after the high bands', so each pulse is drawn as a
-sweep. Bottom: the same envelopes, each band drawn earlier by its envelope-peak latency. Only the
-drawing moves; the data are unchanged.</p></div>
+    <div class="desc"><p>In these pictures the bandwidth grows with frequency, so the low bands resolve single harmonics
+while the high bands are short enough to show each pulse. The top panel uses 54 Morlet wavelets
+of 6 cycles, which are zero-phase. The middle panel uses 60 causal gammatone filters, 2 per ERB.
+Its low bands respond later, and their envelopes peak up to 14
+ms after those of the high bands, so each pulse is drawn as a sweep. The bottom panel shows the
+same envelopes, with each band drawn earlier by its envelope-peak latency. Only the drawing
+moves, and the data are unchanged.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/28_constant-q_and_the_cochlea_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.07086298446884376, &quot;bottom&quot;: 0.3228826029154155, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.3758447902981107, &quot;bottom&quot;: 0.6278644087446824, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.6808265961273774, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
@@ -597,19 +603,19 @@ sounds = talkers</code></pre></details>
 is always 3 periods long,</p>
 <div class="tex display">L(t) = \frac{3}{F_0(t)},</div>
 <p>has a noise bandwidth of <span class="tex">1.5 / L = F_0 / 2</span>, so neighboring harmonics, <span class="tex">F_0</span> apart, are always
-two bandwidths apart: they separate equally well at every pitch, with the shortest window that
-does so. sonore's time-varying Gabor frame steps these windows along with a hop of <span class="tex">L/4</span>.
+two bandwidths apart. They are separated equally well at every pitch, with the shortest window
+that does so. sonore's time-varying Gabor frame steps these windows along with a hop of <span class="tex">L/4</span>.
 Through unvoiced stretches <span class="tex">F_0</span> is bridged log-linearly between its voiced neighbors, so the
-window length never jumps. The same rule gives each talker a window of its own: the female
-talker's harmonics, farther apart, are resolved by shorter windows, which also follow changes
-more closely.</p>
-<p>Any window a few periods long still flickers: the power it collects rises and falls as pulses
-enter and leave it, with period <span class="tex">T_0</span>. TANDEM-STRAIGHT (Kawahara et al., 2011) cancels the
+window length never jumps. The same rule gives each talker a window of its own. The female
+talker's harmonics are farther apart and are resolved by shorter windows, which also follow
+changes more closely.</p>
+<p>Any window a few periods long still flickers, because the power it collects rises and falls with
+period <span class="tex">T_0</span> as pulses enter and leave it. TANDEM-STRAIGHT (Kawahara et al., 2011) cancels the
 flicker by averaging two spectrograms half a period apart, where the flicker's fundamental is in
 opposite phase:</p>
 <div class="tex display">P(t, f) = \tfrac12\left(\,\bigl|X(t - T_0/4,\, f)\bigr|^2 + \bigl|X(t + T_0/4,\, f)\bigr|^2\right),</div>
-<p>with Blackman windows 2.5 periods long. The result is a power spectrum only: an average of two
-frames' magnitudes has no synthesis.</p>
+<p>with Blackman windows 2.5 periods long. The result is only a power spectrum, because an average
+of the magnitudes of two frames has no synthesis.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python"># t_end runs half a longest window past the end, so the last sample is covered evenly.
 adaptive = {
     label: so.TVGaborFrame.pitch_adaptive(times, f0, t_end=talkers[label].duration + 0.02, periods=3)
@@ -626,14 +632,16 @@ Female talker: 693 windows, 8.9 to 26.4 ms long, 16.3 ms at the median pitch</pr
 <article class="sound pair" id="d-29">
   <div class="about">
     <h3>Following the pitch</h3>
-    <div class="desc"><p>Top: the narrowband spectrogram with ten times the Harvest F0 track (where voiced), which
-should lie on the tenth harmonic. Middle: the time-varying frame whose Hann windows are 3 pitch
-periods long, so neighboring harmonics are separated equally well at every F0, for each talker.
-Bottom: the TANDEM-STRAIGHT-style power spectrum. It is a power spectrum only, not
-TANDEM-STRAIGHT: no smoothing, no aperiodicity, no synthesis. Near 0.2, 0.7 and 2.5 s the
-female talker's Harvest track jumps well above its neighbors, at the edges of voicing; there the
-dashed line leaves the tenth harmonic, and the pitch-adaptive windows are too short. Errors like
-these are the subject of <a href="sourcefilter.html#h-measuring-the-source-pitch">Measuring the source: pitch</a>.</p></div>
+    <div class="desc"><p>The top panel is the narrowband spectrogram with ten times the Harvest F0 track drawn where the
+sentence is voiced, so the line should lie on the tenth harmonic. The middle panel is the
+time-varying frame whose Hann windows are 3 pitch periods long, so that neighboring harmonics
+are separated equally well at every F0, for each talker. The bottom panel is the
+TANDEM-STRAIGHT-style power spectrum. It is only the power spectrum and not TANDEM-STRAIGHT
+itself, with no smoothing, no aperiodicity and no synthesis. Near 0.2, 0.7 and 2.5 s the female
+talker's Harvest track jumps well above its neighbors, at the edges of voicing. There the dashed
+line leaves the tenth harmonic, and the pitch-adaptive windows are too short. Errors like these
+are the subject of <a href="sourcefilter.html#h-measuring-the-source-pitch">Measuring the source:
+pitch</a>.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/29_following_the_pitch_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.07086298446884376, &quot;bottom&quot;: 0.3228826029154155, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.3758447902981107, &quot;bottom&quot;: 0.6278644087446824, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.6808265961273774, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
@@ -659,29 +667,28 @@ playhead = shared_time(axes)
 sounds = talkers</code></pre></details>
 </article>
 </section>
-<section aria-labelledby="h-the-same-plane-tiled-four-ways">
-<h2 id="h-the-same-plane-tiled-four-ways">The same plane, tiled four ways</h2>
-<p>Each analysis divides the time-frequency plane into cells of about the same area, and differs
-only in their shape and in how the shape changes across the plane. The figure draws one box per
-cell, <span class="tex">2\sigma_t</span> wide and <span class="tex">2\sigma_f</span> tall, over the same tenth of a second of each talker's
-sentence, with the harmonics <span class="tex">kF_0(t)</span> drawn over them in black. A harmonic is resolved where
-the boxes are shorter than the gap between harmonics; a pulse is resolved where they are
-narrower than the period.
-sonore's Morlet bank is undecimated and keeps every sample of every band. A decimated
-filterbank keeps each band at its own rate instead, with long steps for the low bands and
-short ones for the high bands, as these boxes are drawn: see
-<a href="resynthesis.html#h-keeping-fewer-numbers">Keeping fewer numbers</a>.</p>
+<section aria-labelledby="h-how-each-analysis-tiles-the-time-frequency-plane">
+<h2 id="h-how-each-analysis-tiles-the-time-frequency-plane">How each analysis tiles the time-frequency plane</h2>
+<p>Each analysis divides the time-frequency plane into cells of about the same area. The analyses
+differ only in the shape of the cells and in how that shape changes across the plane. The figure
+draws one box per cell, <span class="tex">2\sigma_t</span> wide and <span class="tex">2\sigma_f</span> tall, over the same tenth of a second
+of each talker's sentence, with the harmonics <span class="tex">kF_0(t)</span> drawn over them in black. A harmonic is
+resolved where the boxes are shorter than the gap between harmonics, and a pulse is resolved
+where they are narrower than the period. sonore's Morlet bank is undecimated and keeps every
+sample of every band. A decimated filterbank instead keeps each band at its own rate, with long
+steps for the low bands and short ones for the high bands, as these boxes are drawn. It is
+described in <a href="resynthesis.html#h-keeping-fewer-numbers">Keeping fewer numbers</a>.</p>
 
 <article class="still" id="d-t1">
   <div class="about">
     <h3>Four tilings</h3>
-    <div class="desc"><p>Fixed windows tile the plane with identical boxes: flat ones for 5 ms, tall ones for 33.3 ms.
+    <div class="desc"><p>Fixed windows tile the plane with identical boxes, flat ones for 5 ms and tall ones for 33.3 ms.
 The 33.3 ms boxes are a smaller share of the female talker's harmonic spacing than of the male
-talker's, and the 5 ms boxes a larger share of the female talker's period. Morlet boxes are tall
-and narrow at high frequencies and wide and flat at low ones, so only the lowest harmonics are
-resolved, the same few for both talkers. Pitch-adaptive boxes are always the same fraction of the
-harmonic spacing tall, about 0.4, and widen and narrow as the pitch falls and rises: they are
-narrower for the female talker.</p></div>
+talker's, and the 5 ms boxes are a larger share of the female talker's period. Morlet boxes are
+tall and narrow at high frequencies and wide and flat at low ones, so only the lowest harmonics
+are resolved, and they are the same few for both talkers. Pitch-adaptive boxes are always about
+0.4 of the harmonic spacing tall, and they widen and narrow as the pitch falls and rises, so
+they are narrower for the female talker.</p></div>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/t1_four_tilings.png" width="1000" height="620" alt="Four tilings" loading="lazy">
@@ -764,11 +771,12 @@ energy is then summed into display bins.</p>
 <article class="sound pair" id="d-30">
   <div class="about">
     <h3>Reassignment</h3>
-    <div class="desc"><p>The 5 ms and 33.3 ms spectrograms, each followed by the same with each cell's energy moved to
-its center of gravity in time and frequency, then summed into bins of about one pixel, 5 ms by
-20 Hz (cells more than 60 dB below the maximum are dropped). Reassignment sharpens what the
-window already resolves, pulses with the short window and harmonics with the long one; it does
-not escape the choice of window. It is not a frame and has no synthesis.</p></div>
+    <div class="desc"><p>The figure shows the 5 ms and 33.3 ms spectrograms, each followed by the same spectrogram with
+each cell's energy moved to its center of gravity in time and frequency and then summed into
+bins of about one pixel, 5 ms by 20 Hz. Cells more than 60 dB below the maximum are dropped.
+Reassignment sharpens what the window already resolves, the pulses with the short window and the
+harmonics with the long one, but it does not remove the need to choose a window. It is not a
+frame and has no synthesis.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/30_reassignment_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.059589327848800444, &quot;bottom&quot;: 0.24717215008976434, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.29170853493430327, &quot;bottom&quot;: 0.4792913571752684, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.5238277420198075, &quot;bottom&quot;: 0.711410564260772, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.7559469491053108, &quot;bottom&quot;: 0.9435297713462752, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
@@ -795,11 +803,11 @@ for label, snd in talkers.items():
 playhead = shared_time(axes)
 sounds = talkers</code></pre></details>
 </article>
-<p>Every analysis on this page except the TANDEM-style power and reassignment is a <em>frame</em>: its
-coefficients determine the sound, and <code>synthesize</code> gives it back. The time-frequency
-tradeoff appears only once the phase is discarded and the magnitudes are drawn;
-<a href="resynthesis.html#h-nothing-is-lost">Analysis and resynthesis</a> resynthesizes this sentence from
-each of these frames.</p>
+<p>Every analysis on this page except the TANDEM-style power and reassignment is a <em>frame</em>, which
+means that its coefficients determine the sound and <code>synthesize</code> gives the sound back. The
+time-frequency tradeoff appears only once the phase is discarded and the magnitudes are drawn.
+The <a href="resynthesis.html#h-resynthesis-from-every-frame">Analysis and resynthesis</a> page
+resynthesizes this sentence from each of these frames.</p>
 </section>
 <section aria-labelledby="h-references">
 <h2 id="h-references">References</h2>

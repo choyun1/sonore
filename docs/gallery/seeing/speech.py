@@ -12,40 +12,27 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Seeing speech
 #
-# One sentence, "Providence had delivered him through the maelstrom," read by the male and the
-# female talker of [What is a voice](whatisavoice.html) (CMU ARCTIC speakers bdl and slt, 16 kHz; Kominek
-# & Black, 2004), drawn by each time-frequency analysis in sonore. Every picture is made for both
-# talkers, side by side: the female talker's higher pitch changes which picture works. The
-# pictures differ a great deal, and this page explains why:
+# This page draws one sentence, "Providence had delivered him through the maelstrom," with each
+# time-frequency analysis in sonore. The sentence is read by the male and the female talker of
+# [What is a voice](whatisavoice.html) (CMU ARCTIC speakers bdl and slt, 16 kHz; Kominek & Black,
+# 2004), and every picture is made for both talkers side by side, because the female talker's
+# higher pitch changes which picture works best.
 #
-# - [Motivation](#h-motivation): pitch, spectral envelope and glottal pulses are all measured
-#   from a time-frequency picture, and inherit whatever it smears.
-# - [One window, two views](#h-one-window-two-views): the short-time Fourier transform, and the
-#   tradeoff between resolution in time and in frequency.
-# - [Wideband and narrowband](#h-wideband-and-narrowband): the two classic spectrograms, one
-#   showing glottal pulses and the other harmonics.
-# - [Letting the window scale with frequency](#h-letting-the-window-scale-with-frequency):
-#   constant-Q analysis, and the cochlea.
-# - [Following the pitch](#h-following-the-pitch): a window that is always three periods long.
-# - [The same plane, tiled four ways](#h-the-same-plane-tiled-four-ways): how each analysis
-#   divides time and frequency.
-# - [Reassignment](#h-reassignment): moving energy to where it actually is.
-#
-# **In short.** One sentence, read by both talkers, is drawn by each time-frequency analysis in
-# sonore: fixed Hann windows of 5 and 33.3 ms, a Morlet and a gammatone filterbank, windows three
-# pitch periods long, a TANDEM-STRAIGHT-style power spectrum, and reassignment. The 5 ms window,
-# shorter than either talker's pitch period, shows each glottal pulse; the 33.3 ms window, about 45
-# Hz wide, resolves each harmonic; the derivations on the page show why no fixed window does both,
-# and why the female talker's higher pitch moves the boundary. Windows three periods long separate
-# neighboring harmonics equally at every F0, wherever the pitch track they follow is right; where it
-# jumps, at the edges of voicing, they fail with it.
+# The analyses are fixed Hann windows of 5 and 33.3 ms, a Morlet and a gammatone filterbank,
+# windows three pitch periods long, a TANDEM-STRAIGHT-style power spectrum, and reassignment. The
+# 5 ms window is shorter than either talker's pitch period and shows each glottal pulse. The 33.3
+# ms window is about 45 Hz wide and resolves each harmonic. The derivations on the page show why
+# no fixed window does both, and why the female talker's higher pitch moves the boundary between
+# them. Windows three periods long separate neighboring harmonics equally well at every F0,
+# wherever the pitch track they follow is right. Where the track jumps, at the edges of voicing,
+# these windows fail with it.
 
 # %% [markdown]
-# ## Motivation
+# ## Why the choice of picture matters
 #
 # A spectrogram is not only something to look at. Most of what speech analysis and synthesis
-# measure is measured from a time-frequency representation, and whatever the representation
-# smears, the measurement inherits. A few examples, all in this sentence:
+# measure is measured from a time-frequency representation, and a measurement inherits whatever
+# the representation smears. Here are a few examples, all from this sentence.
 #
 # - **Pitch.** An F0 estimator finds the spacing of the harmonics or the interval between glottal
 #   pulses, so it needs one or the other resolved. Its errors grow with harmonic number: if $F_0$ is
@@ -75,17 +62,18 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   pitch smears them wherever the pitch moves, and a window that suits one talker does not suit
 #   the other as well.
 #
-# No single fixed window serves all of these at once. The rest of the page shows why, and what
-# each analysis in sonore does about it.
+# No single fixed window serves all of these purposes at once. The rest of the page shows why, and
+# what each analysis in sonore does about it.
 
 # %% [markdown]
 # ## The sentence, and code the examples share
 #
-# Every example below is the code shown with it, run after these cells: the two recordings, the
-# level the gallery plays sounds at, and the plotting conventions all images share. Each talker
-# has two pitch tracks: `tracks`, from sonore's `so.f0_track`, which every speech page loads, and
-# the track of WORLD's Harvest (Morise, 2017), stored with each recording, which this page draws
-# and uses to set its pitch-adaptive windows.
+# Every example below is the code shown with it, run after these cells. The cells load the two
+# recordings, set the level the gallery plays sounds at, and define the plotting conventions that
+# all images share. Each talker has two pitch tracks. One is `tracks`, from sonore's
+# `so.f0_track`, which every speech page loads. The other is the track of WORLD's Harvest (Morise,
+# 2017), stored with each recording, which this page draws and uses to set its pitch-adaptive
+# windows.
 
 # %% [setup]
 import os
@@ -181,7 +169,7 @@ def shared_time(axes, images_from=0):
 
 
 # %% [markdown]
-# ## One window, two views
+# ## The short-time Fourier transform and its tradeoff
 #
 # The short-time Fourier transform (STFT) looks at the signal $x$ through a window $w$ slid to
 # time $t$, and measures how much of each frequency $f$ is in what it sees:
@@ -204,10 +192,10 @@ def shared_time(axes, images_from=0):
 # footprint in the time-frequency plane, stay the same.
 #
 # The windows here are Hann windows, $w(\tau) = \sin^2(\pi \tau / L)$ for $0 \le \tau \le L$. A
-# Hann window passes as much noise as an ideal bandpass filter of width $1.5/L$, its equivalent
-# noise bandwidth: 300 Hz for $L = 5$ ms, 45 Hz for $L = 33.3$ ms. Its product
-# $\sigma_t \sigma_f$ is within 3% of the bound, as the cell below measures on the windows sonore
-# uses.
+# Hann window passes as much noise as an ideal bandpass filter of width $1.5/L$, which is called
+# its equivalent noise bandwidth. That bandwidth is 300 Hz for $L = 5$ ms and 45 Hz for $L = 33.3$
+# ms. The product $\sigma_t \sigma_f$ of a Hann window is within 3% of the bound, as the cell
+# below measures on the windows sonore uses.
 
 # %%
 short = so.GaborFrame(0.002, 0.0005, n_fft=2048)  # Hann 2 ms, 0.5 ms hop
@@ -237,10 +225,11 @@ for frame in (short, wide, narrow, long):
 print(f"The bound 1/(4π) = {1 / (4 * np.pi):.4f}")
 
 # %% [about]
-# Two Hann windows fifty times apart in length, drawn to exaggerate the tradeoff: 2 ms and 100 ms.
-# Left, the windows in time; right, their power spectra. The short window is over in a flash and
-# smears every frequency across about 750 Hz; the long one lasts a tenth of a second and is only
-# 15 Hz wide. The shaded bands are $\pm\sigma_t$ and $\pm\sigma_f$.
+# These are two Hann windows whose lengths differ by a factor of fifty, 2 ms and 100 ms, chosen to
+# exaggerate the tradeoff. The left panels show the windows in time, and the right panels show
+# their power spectra. The short window is over very quickly and smears every frequency across
+# about 750 Hz. The long one lasts a tenth of a second and is only 15 Hz wide. The shaded bands
+# are $\pm\sigma_t$ and $\pm\sigma_f$.
 
 # %% [figure w1] Short and long windows
 fig, (ax_t, ax_f) = plt.subplots(1, 2, figsize=(10, 3.4), layout="constrained")
@@ -270,11 +259,12 @@ for ax in (ax_t, ax_f):
     ax.grid(ls=":")
 
 # %% [about]
-# The same two windows on the sentence, for each talker. Through 2 ms, shorter than one glottal
-# period of either talker, each pulse of the voice is its own vertical line, sharp in time, but
-# the harmonics are gone and even the formants blur into broad smudges. Through 100 ms, longer
-# than a syllable's steady stretch, the harmonics are thin lines wherever the pitch holds still,
-# but they smear wherever it moves, and onsets and stops spread over a tenth of a second.
+# These are the same two windows applied to the sentence, for each talker. Through the 2 ms
+# window, which is shorter than one glottal period of either talker, each pulse of the voice is
+# its own vertical line, sharp in time, but the harmonics are gone and even the formants blur into
+# broad smudges. Through the 100 ms window, which is longer than the steady stretch of a syllable,
+# the harmonics are thin lines wherever the pitch holds still. They smear wherever the pitch
+# moves, and onsets and stops spread over a tenth of a second.
 
 # %% [demo w2] Too short and too long
 fig, axes = pair(3, [0.55, 1, 1])
@@ -288,32 +278,33 @@ playhead = shared_time(axes, images_from=1)
 sounds = talkers
 
 # %% [markdown]
-# ## Wideband and narrowband
+# ## Wideband and narrowband spectrograms
 #
-# Speech is made of two things at two time scales. The vocal folds snap shut once per period,
-# $T_0 = 1/F_0$, and each pulse excites the vocal tract, whose resonances, the formants, shape the
-# spectrum. The periodic pulses put energy at the harmonics $kF_0$; the formants decide which
+# Speech is made of two things at two time scales. The vocal folds snap shut once per period, $T_0
+# = 1/F_0$, and each pulse excites the vocal tract, whose resonances, the formants, shape the
+# spectrum. The periodic pulses put energy at the harmonics $kF_0$, and the formants decide which
 # harmonics are loud. At the median pitch, $T_0$ is about
 # {{ f"{1e3 / median_f0['Male talker']:.1f}" }} ms for the male talker and
 # {{ f"{1e3 / median_f0['Female talker']:.1f}" }} ms for the female talker.
 #
-# A window much shorter than $T_0$ sees the pulses one at a time; a window longer than a few
+# A window much shorter than $T_0$ sees the pulses one at a time. A window longer than a few
 # periods has a bandwidth narrower than $F_0$ and resolves the harmonics. Both limits move with
 # the pitch. The female talker's pulses are closer together, so a window has to be shorter to
-# separate them; the female talker's harmonics are farther apart, so they are easier to resolve,
-# and a shorter window resolves them. The two classic settings are one of each, between the
+# separate them. The female talker's harmonics are farther apart, so they are easier to resolve,
+# and a shorter window resolves them. The two classic settings are one of each kind, between the
 # extremes above.
 
 # %% [about]
-# Hann windows with a 1 ms hop. The 5 ms window, about 300 Hz wide, makes a wideband spectrogram:
-# each glottal pulse is a vertical striation and the formants are broad bands. The window is
-# shorter than either talker's period, but only just shorter than the female talker's, whose
-# striations are closer together; at a higher pitch still, it would begin to take in two pulses
-# at once. The 33.3 ms window, about 45 Hz wide, makes a narrowband one: the harmonics are
-# horizontal lines and the pulses are smeared out, and the female talker's harmonics, farther
-# apart, stand out more clearly. Neither window shows both; zoom in to see single striations.
-# The pulses the wideband picture shows are also what a channel vocoder keeps when its envelopes
-# are allowed to follow them ([Hearing through a vocoder](vocoder.html#d-cp8)).
+# Both spectrograms use Hann windows with a 1 ms hop. The 5 ms window, about 300 Hz wide, makes a
+# wideband spectrogram, in which each glottal pulse is a vertical striation and the formants are
+# broad bands. The window is shorter than either talker's period, but only just shorter than the
+# female talker's, whose striations are closer together. At a still higher pitch it would begin to
+# take in two pulses at once. The 33.3 ms window, about 45 Hz wide, makes a narrowband
+# spectrogram, in which the harmonics are horizontal lines and the pulses are smeared out. The
+# female talker's harmonics, being farther apart, stand out more clearly. Neither window shows
+# both, and you can zoom in to see single striations. The pulses that the wideband picture shows
+# are also what a channel vocoder keeps when its envelopes are allowed to follow them ([Hearing
+# through a vocoder](vocoder.html#d-cp8)).
 
 # %% [demo 27] Two classic spectrograms
 fig, axes = pair(3, [0.55, 1, 1])
@@ -330,20 +321,22 @@ sounds = talkers
 # ## Letting the window scale with frequency
 #
 # Harmonics are evenly spaced, $F_0$ apart, but what matters to a listener is their spacing
-# relative to their frequency: the 2nd and 3rd harmonics are far apart in this sense, the 30th
-# and 31st nearly the same. A *constant-Q* analysis makes each filter's bandwidth proportional to
-# its center frequency $f_c$, so its duration is inversely proportional: long windows for low
-# frequencies, which resolve the first few harmonics, and short ones for high frequencies, which
-# catch each pulse. Since the $k$-th harmonic's relative distance to its neighbor, $1/k$, does not
-# depend on $F_0$, a constant-Q analysis resolves the same number of harmonics at any pitch; for
-# the female talker they reach higher in frequency.
+# relative to their frequency. In this sense the 2nd and 3rd harmonics are far apart, while the
+# 30th and 31st are nearly the same. A *constant-Q* analysis makes each filter's bandwidth
+# proportional to its center frequency $f_c$, so its duration is inversely proportional to $f_c$.
+# It uses long windows for low frequencies, which resolve the first few harmonics, and short ones
+# for high frequencies, which catch each pulse. The $k$-th harmonic's distance to its neighbor
+# relative to its frequency, $1/k$, does not depend on $F_0$, so a constant-Q analysis resolves
+# the same number of harmonics at any pitch. For the female talker those harmonics reach higher in
+# frequency.
 #
 # A Morlet wavelet with $c$ cycles is a Gaussian in frequency whose width grows with $f_c$:
 #
 # $$\Psi(f) \propto \exp\!\left(-\frac{(f - f_c)^2}{2\,(f_c / c)^2}\right),$$
 #
 # minus a small correction that makes it zero at 0 Hz. In time it is a tone at $f_c$ under a
-# Gaussian envelope of standard deviation $c / (2\pi f_c)$: always about $c$ cycles long, 6 here.
+# Gaussian envelope with a standard deviation of $c / (2\pi f_c)$, so it is always about $c$
+# cycles long, and $c$ is 6 here.
 #
 # The cochlea is roughly constant-Q too, but its filters are causal: they cannot respond before
 # the sound arrives. A gammatone filter, a standard model of one place on the basilar membrane, has
@@ -365,12 +358,13 @@ print(
 )
 
 # %% [about]
-# Here the bandwidth grows with frequency, so the low bands resolve single harmonics while the high
-# bands are short enough to show each pulse. Top: 54 Morlet wavelets of 6 cycles, zero-phase.
-# Middle: 60 causal gammatone filters, 2 per ERB. Its low bands respond later: their envelopes peak
-# up to {{ f"{1e3 * latency.max():.0f}" }} ms after the high bands', so each pulse is drawn as a
-# sweep. Bottom: the same envelopes, each band drawn earlier by its envelope-peak latency. Only the
-# drawing moves; the data are unchanged.
+# In these pictures the bandwidth grows with frequency, so the low bands resolve single harmonics
+# while the high bands are short enough to show each pulse. The top panel uses 54 Morlet wavelets
+# of 6 cycles, which are zero-phase. The middle panel uses 60 causal gammatone filters, 2 per ERB.
+# Its low bands respond later, and their envelopes peak up to {{ f"{1e3 * latency.max():.0f}" }}
+# ms after those of the high bands, so each pulse is drawn as a sweep. The bottom panel shows the
+# same envelopes, with each band drawn earlier by its envelope-peak latency. Only the drawing
+# moves, and the data are unchanged.
 
 # %% [demo 28] Constant-Q and the cochlea
 fig, axes = pair(3)
@@ -396,22 +390,22 @@ sounds = talkers
 # $$L(t) = \frac{3}{F_0(t)},$$
 #
 # has a noise bandwidth of $1.5 / L = F_0 / 2$, so neighboring harmonics, $F_0$ apart, are always
-# two bandwidths apart: they separate equally well at every pitch, with the shortest window that
-# does so. sonore's time-varying Gabor frame steps these windows along with a hop of $L/4$.
+# two bandwidths apart. They are separated equally well at every pitch, with the shortest window
+# that does so. sonore's time-varying Gabor frame steps these windows along with a hop of $L/4$.
 # Through unvoiced stretches $F_0$ is bridged log-linearly between its voiced neighbors, so the
-# window length never jumps. The same rule gives each talker a window of its own: the female
-# talker's harmonics, farther apart, are resolved by shorter windows, which also follow changes
-# more closely.
+# window length never jumps. The same rule gives each talker a window of its own. The female
+# talker's harmonics are farther apart and are resolved by shorter windows, which also follow
+# changes more closely.
 #
-# Any window a few periods long still flickers: the power it collects rises and falls as pulses
-# enter and leave it, with period $T_0$. TANDEM-STRAIGHT (Kawahara et al., 2011) cancels the
+# Any window a few periods long still flickers, because the power it collects rises and falls with
+# period $T_0$ as pulses enter and leave it. TANDEM-STRAIGHT (Kawahara et al., 2011) cancels the
 # flicker by averaging two spectrograms half a period apart, where the flicker's fundamental is in
 # opposite phase:
 #
 # $$P(t, f) = \tfrac12\left(\,\bigl|X(t - T_0/4,\, f)\bigr|^2 + \bigl|X(t + T_0/4,\, f)\bigr|^2\right),$$
 #
-# with Blackman windows 2.5 periods long. The result is a power spectrum only: an average of two
-# frames' magnitudes has no synthesis.
+# with Blackman windows 2.5 periods long. The result is only a power spectrum, because an average
+# of the magnitudes of two frames has no synthesis.
 
 # %%
 # t_end runs half a longest window past the end, so the last sample is covered evenly.
@@ -427,14 +421,16 @@ for label, frame in adaptive.items():
     )
 
 # %% [about]
-# Top: the narrowband spectrogram with ten times the Harvest F0 track (where voiced), which
-# should lie on the tenth harmonic. Middle: the time-varying frame whose Hann windows are 3 pitch
-# periods long, so neighboring harmonics are separated equally well at every F0, for each talker.
-# Bottom: the TANDEM-STRAIGHT-style power spectrum. It is a power spectrum only, not
-# TANDEM-STRAIGHT: no smoothing, no aperiodicity, no synthesis. Near 0.2, 0.7 and 2.5 s the
-# female talker's Harvest track jumps well above its neighbors, at the edges of voicing; there the
-# dashed line leaves the tenth harmonic, and the pitch-adaptive windows are too short. Errors like
-# these are the subject of [Measuring the source: pitch](sourcefilter.html#h-measuring-the-source-pitch).
+# The top panel is the narrowband spectrogram with ten times the Harvest F0 track drawn where the
+# sentence is voiced, so the line should lie on the tenth harmonic. The middle panel is the
+# time-varying frame whose Hann windows are 3 pitch periods long, so that neighboring harmonics
+# are separated equally well at every F0, for each talker. The bottom panel is the
+# TANDEM-STRAIGHT-style power spectrum. It is only the power spectrum and not TANDEM-STRAIGHT
+# itself, with no smoothing, no aperiodicity and no synthesis. Near 0.2, 0.7 and 2.5 s the female
+# talker's Harvest track jumps well above its neighbors, at the edges of voicing. There the dashed
+# line leaves the tenth harmonic, and the pitch-adaptive windows are too short. Errors like these
+# are the subject of [Measuring the source:
+# pitch](sourcefilter.html#h-measuring-the-source-pitch).
 
 # %% [demo 29] Following the pitch
 fig, axes = pair(3)
@@ -449,27 +445,26 @@ playhead = shared_time(axes)
 sounds = talkers
 
 # %% [markdown]
-# ## The same plane, tiled four ways
+# ## How each analysis tiles the time-frequency plane
 #
-# Each analysis divides the time-frequency plane into cells of about the same area, and differs
-# only in their shape and in how the shape changes across the plane. The figure draws one box per
-# cell, $2\sigma_t$ wide and $2\sigma_f$ tall, over the same tenth of a second of each talker's
-# sentence, with the harmonics $kF_0(t)$ drawn over them in black. A harmonic is resolved where
-# the boxes are shorter than the gap between harmonics; a pulse is resolved where they are
-# narrower than the period.
-# sonore's Morlet bank is undecimated and keeps every sample of every band. A decimated
-# filterbank keeps each band at its own rate instead, with long steps for the low bands and
-# short ones for the high bands, as these boxes are drawn: see
-# [Keeping fewer numbers](resynthesis.html#h-keeping-fewer-numbers).
+# Each analysis divides the time-frequency plane into cells of about the same area. The analyses
+# differ only in the shape of the cells and in how that shape changes across the plane. The figure
+# draws one box per cell, $2\sigma_t$ wide and $2\sigma_f$ tall, over the same tenth of a second
+# of each talker's sentence, with the harmonics $kF_0(t)$ drawn over them in black. A harmonic is
+# resolved where the boxes are shorter than the gap between harmonics, and a pulse is resolved
+# where they are narrower than the period. sonore's Morlet bank is undecimated and keeps every
+# sample of every band. A decimated filterbank instead keeps each band at its own rate, with long
+# steps for the low bands and short ones for the high bands, as these boxes are drawn. It is
+# described in [Keeping fewer numbers](resynthesis.html#h-keeping-fewer-numbers).
 
 # %% [about]
-# Fixed windows tile the plane with identical boxes: flat ones for 5 ms, tall ones for 33.3 ms.
+# Fixed windows tile the plane with identical boxes, flat ones for 5 ms and tall ones for 33.3 ms.
 # The 33.3 ms boxes are a smaller share of the female talker's harmonic spacing than of the male
-# talker's, and the 5 ms boxes a larger share of the female talker's period. Morlet boxes are tall
-# and narrow at high frequencies and wide and flat at low ones, so only the lowest harmonics are
-# resolved, the same few for both talkers. Pitch-adaptive boxes are always the same fraction of the
-# harmonic spacing tall, about 0.4, and widen and narrow as the pitch falls and rises: they are
-# narrower for the female talker.
+# talker's, and the 5 ms boxes are a larger share of the female talker's period. Morlet boxes are
+# tall and narrow at high frequencies and wide and flat at low ones, so only the lowest harmonics
+# are resolved, and they are the same few for both talkers. Pitch-adaptive boxes are always about
+# 0.4 of the harmonic spacing tall, and they widen and narrow as the pitch falls and rises, so
+# they are narrower for the female talker.
 
 # %% [figure t1] Four tilings
 t_lo, t_hi, f_hi = 1.05, 1.15, 1000
@@ -550,11 +545,12 @@ for column, (label, (times, f0)) in zip(fig.subfigures(1, 2, wspace=0.03), harve
 # energy is then summed into display bins.
 
 # %% [about]
-# The 5 ms and 33.3 ms spectrograms, each followed by the same with each cell's energy moved to
-# its center of gravity in time and frequency, then summed into bins of about one pixel, 5 ms by
-# 20 Hz (cells more than 60 dB below the maximum are dropped). Reassignment sharpens what the
-# window already resolves, pulses with the short window and harmonics with the long one; it does
-# not escape the choice of window. It is not a frame and has no synthesis.
+# The figure shows the 5 ms and 33.3 ms spectrograms, each followed by the same spectrogram with
+# each cell's energy moved to its center of gravity in time and frequency and then summed into
+# bins of about one pixel, 5 ms by 20 Hz. Cells more than 60 dB below the maximum are dropped.
+# Reassignment sharpens what the window already resolves, the pulses with the short window and the
+# harmonics with the long one, but it does not remove the need to choose a window. It is not a
+# frame and has no synthesis.
 
 # %% [demo 30] Reassignment
 fig, axes = pair(4, height=8.8)
@@ -571,11 +567,11 @@ playhead = shared_time(axes)
 sounds = talkers
 
 # %% [markdown]
-# Every analysis on this page except the TANDEM-style power and reassignment is a *frame*: its
-# coefficients determine the sound, and `synthesize` gives it back. The time-frequency
-# tradeoff appears only once the phase is discarded and the magnitudes are drawn;
-# [Analysis and resynthesis](resynthesis.html#h-nothing-is-lost) resynthesizes this sentence from
-# each of these frames.
+# Every analysis on this page except the TANDEM-style power and reassignment is a *frame*, which
+# means that its coefficients determine the sound and `synthesize` gives the sound back. The
+# time-frequency tradeoff appears only once the phase is discarded and the magnitudes are drawn.
+# The [Analysis and resynthesis](resynthesis.html#h-resynthesis-from-every-frame) page
+# resynthesizes this sentence from each of these frames.
 
 # %% [markdown]
 # ## References
