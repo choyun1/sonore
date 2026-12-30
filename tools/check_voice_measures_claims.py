@@ -523,7 +523,9 @@ if __name__ == "__main__":
     # and Praat's, strays from the closure-to-closure jitter as the pitch moves.
     # Its own generator, so the numbers above do not depend on this one.
     print()
-    print("Local jitter read / true (closure-to-closure), jitter sd 1%, no shimmer, no noise, 5 voices per F0:")
+    print(
+        "Local jitter read / true (closure-to-closure), jitter sd 1%, no shimmer or noise, 5 voices per F0:"
+    )
     RNG = np.random.default_rng(6)
     for f0 in np.arange(90.0, 251.0, 10.0):
         library_ratios, praat_ratios = [], []
@@ -534,7 +536,11 @@ if __name__ == "__main__":
             sound = so.Sound(x, FS)
             library_ratios.append(so.period_marks(sound, so.f0_track(sound)).jitter()[0] / true_jitter)
             praat_ratios.append(praat_report(x, FS)["jitter local"] / true_jitter)
-        report("C8", f"F0 {f0:.0f} Hz: so.period_marks / true, median (smallest, largest)", np.median(library_ratios))
+        report(
+            "C8",
+            f"F0 {f0:.0f} Hz: so.period_marks / true, median (smallest, largest)",
+            np.median(library_ratios),
+        )
         print(f"       ({min(library_ratios):.2f}, {max(library_ratios):.2f})")
         report("C8", f"F0 {f0:.0f} Hz:   Praat / true, median (smallest, largest)", np.median(praat_ratios))
         print(f"       ({min(praat_ratios):.2f}, {max(praat_ratios):.2f})")
