@@ -467,6 +467,6 @@ def pop_start(
     onsets = rng.integers(0, n, n_bumps)
     heights = np.minimum(1 + rng.pareto(exponent, n_bumps), POP_START_CAP)
     for onset, height in zip(onsets, heights, strict=True):
-        stop = min(n, onset + bump_length)
+        stop = min(n, int(onset) + bump_length)
         gain[onset:stop] = np.maximum(gain[onset:stop], height * bump[: stop - onset])
     return Sound(noise * gain, fs)

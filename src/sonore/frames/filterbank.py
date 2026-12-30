@@ -993,7 +993,7 @@ class Subbands(_PaddedBands):
             raise ValueError(
                 "concatenate joins the parts of a stream, which come from the time-domain filters"
             )
-        analytic = np.concatenate([part._analytic_full for part in parts])
+        analytic = np.concatenate([part._analytic_full for part in parts if part._analytic_full is not None])
         return cls._time_domain(analytic, first.fs, first._bank, first.first_sample)
 
     def _require_frequency_domain(self) -> None:
