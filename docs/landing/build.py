@@ -63,7 +63,8 @@ tone + (noise + 5 * dB)  # the tone at -5 dB signal-to-noise ratio""",
         title="A pitch without its fundamental",
         what="Harmonics 1 to 10 of 200 Hz, then harmonics 3 to 10 only. The second sound has "
         "nothing at 200 Hz.",
-        listen_for="whether the pitch of the second sound matches the first, though nothing is left at 200 Hz.",
+        listen_for="whether the pitch of the second sound matches the first, "
+        "though nothing is left at 200 Hz.",
         code="""\
 full = so.harmonic_complex(0.8, fs, 200, harmonics=range(1, 11))
 no_fundamental = so.harmonic_complex(0.8, fs, 200, harmonics=range(3, 11))
