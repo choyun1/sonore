@@ -77,11 +77,10 @@ footer { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); bord
 <body>
 <main>
 <h1 class="banner"><picture><source media="(prefers-color-scheme: dark)" srcset="logo/sonore-banner-dark.svg"><img src="logo/sonore-banner-light.svg" alt="sonore" width="476" height="98"></picture></h1>
-<p class="tagline">Signals and stimuli for auditory research, built for Jupyter.</p>
-<p>sonore is a small Python library for making, changing and analyzing the sounds of hearing
-research: tones, harmonic complexes, shaped noises, voices, sound textures, binaural cues and rooms.
-It is written for students, teachers and researchers, including people who are new to Python,
-and every sound on this site can be heard beside the code that made it.</p>
+<p>sonore is a Python library for making, changing and analyzing the sounds used in hearing
+research, such as tones, harmonic complexes, shaped noises, voices, sound textures, binaural cues and
+rooms. It is written for students, teachers and researchers, including people who are new to Python.
+Every sound on this site is shown with the code that made it.</p>
 
 <div class="model">
 <p>A <code>Sound</code> in sonore is an object holding its samples and its sampling rate. An analysis
@@ -110,7 +109,6 @@ them <em>views</em>, and each one states what it discards.</p>
 <text x="360" y="95" font-size="12" text-anchor="start" style="fill: var(--muted)">.to_sound(…), where the view has one</text>
 </g>
 </svg>
-<figcaption>Frames go both ways exactly. A view goes one way; some views turn back into a sound when given what they discarded.</figcaption>
 </figure>
 </div>
 
@@ -121,37 +119,37 @@ them <em>views</em>, and each one states what it discards.</p>
 </nav>
 
 <section aria-labelledby="hear">
-<h2 id="hear">Hear it first</h2>
-<p>Four sounds, each with the code that made it. Press <em>Open in the cell below</em> to change a number
-and listen again.</p>
+<h2 id="hear">Examples</h2>
+<p>Each example below shows the code that made the sound. The button under an example copies its code
+into the code cell further down this page, where you can change it and run it again.</p>
 <div class="examples">
 <!-- featured examples: begin (docs/landing/build.py) -->
 <article class="example" id="tone-in-noise">
-<h3>Levels written as levels</h3>
-<p>A 1 kHz tone in noise, the noise 5 dB above the tone. Levels are changed in dB and adding a bare number to a sound is an error, so a level can&#x27;t be mistaken for an offset.</p>
+<h3>A tone in noise</h3>
+<p>This is a 1 kHz tone mixed with noise whose level is 5 dB higher than the tone&#x27;s. In sonore, a change of level is written in decibels, as in noise + 5 * dB.</p>
 <pre class="snippet"><code>tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30 * dB
 noise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30 * dB
 tone + (noise + 5 * dB)  # the tone at -5 dB signal-to-noise ratio</code></pre>
 <audio controls preload="none" src="landing/tone-in-noise.flac"></audio>
-<p class="listen"><b>Listen for</b> whether the tone can still be heard through noise that is 5 dB stronger.</p>
-<img src="landing/tone-in-noise.png" alt="Spectrogram of the sound: levels written as levels" loading="lazy">
-<button type="button" class="quiet to-cell" data-example="tone-in-noise">Open in the cell below</button>
+<p class="listen"><b>Listen for</b> whether you can still hear the tone through the noise.</p>
+<img src="landing/tone-in-noise.png" alt="Spectrogram of the sound: a tone in noise" loading="lazy">
+<button type="button" class="quiet to-cell" data-example="tone-in-noise">Copy to the code cell</button>
 </article>
 <article class="example" id="missing-fundamental">
-<h3>A pitch without its fundamental</h3>
-<p>Harmonics 1 to 10 of 200 Hz, then harmonics 3 to 10 only. The second sound has nothing at 200 Hz.</p>
+<h3>The missing fundamental</h3>
+<p>The first sound contains harmonics 1 to 10 of a 200 Hz fundamental. The second contains only harmonics 3 to 10, so it has no energy at 200 Hz.</p>
 <pre class="snippet"><code>full = so.harmonic_complex(0.8, fs, 200, harmonics=range(1, 11))
 no_fundamental = so.harmonic_complex(0.8, fs, 200, harmonics=range(3, 11))
 gap = so.silence(0.3, fs)
 so.concat([full, gap, no_fundamental]) - 25 * dB</code></pre>
 <audio controls preload="none" src="landing/missing-fundamental.flac"></audio>
-<p class="listen"><b>Listen for</b> whether the pitch of the second sound matches the first, though nothing is left at 200 Hz.</p>
-<img src="landing/missing-fundamental.png" alt="Spectrogram of the sound: a pitch without its fundamental" loading="lazy">
-<button type="button" class="quiet to-cell" data-example="missing-fundamental">Open in the cell below</button>
+<p class="listen"><b>Listen for</b> whether the two sounds have the same pitch.</p>
+<img src="landing/missing-fundamental.png" alt="Spectrogram of the sound: the missing fundamental" loading="lazy">
+<button type="button" class="quiet to-cell" data-example="missing-fundamental">Copy to the code cell</button>
 </article>
 <article class="example" id="vowel">
-<h3>A vowel from a source and a filter</h3>
-<p>The formant synthesizer&#x27;s vowel /ɑ/: a voice source whose pitch falls from 125 to 105 Hz, through resonances at 730, 1090 and 2440 Hz.</p>
+<h3>A synthesized vowel</h3>
+<p>This vowel, /ɑ/ as in &quot;father&quot;, comes from sonore&#x27;s formant synthesizer. Its pitch falls from 125 to 105 Hz, and its first three formants are at 730, 1090 and 2440 Hz.</p>
 <pre class="snippet"><code>duration = 1.0
 vowel = so.klatt_synthesize(
     duration, fs,
@@ -161,21 +159,21 @@ vowel = so.klatt_synthesize(
 )
 vowel.normalize(rms=0.05)</code></pre>
 <audio controls preload="none" src="landing/vowel.flac"></audio>
-<p class="listen"><b>Listen for</b> an &quot;ah&quot; with a falling pitch.</p>
-<img src="landing/vowel.png" alt="Spectrogram of the sound: a vowel from a source and a filter" loading="lazy">
-<button type="button" class="quiet to-cell" data-example="vowel">Open in the cell below</button>
+<p class="listen"><b>Listen for</b> the vowel and its falling pitch.</p>
+<img src="landing/vowel.png" alt="Spectrogram of the sound: a synthesized vowel" loading="lazy">
+<button type="button" class="quiet to-cell" data-example="vowel">Copy to the code cell</button>
 </article>
 <article class="example" id="itd">
-<h3>Where a sound is, from timing alone <span class="headphones" title="Headphones required for binaural sounds">🎧</span></h3>
-<p>One noise burst played three times with an interaural time difference of −500, 0 and +500 µs: the left ear leads, then neither, then the right. The level is the same in both ears.</p>
+<h3>An interaural time difference <span class="headphones" title="Headphones required for binaural sounds">🎧</span></h3>
+<p>The same noise burst is played three times, with interaural time differences of −500, 0 and +500 µs. A negative value means that the left ear receives the sound first. The level is the same in both ears.</p>
 <pre class="snippet"><code>burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25 * dB
 gap = so.silence(0.2, fs, n_channels=2)
 placed = [so.apply_itd_ild(burst, itd=itd) for itd in (-500e-6, 0, 500e-6)]
 so.concat([placed[0], gap, placed[1], gap, placed[2]])</code></pre>
 <audio controls preload="none" src="landing/itd.flac"></audio>
-<p class="listen"><b>Listen for</b> where the burst seems to be each time, over headphones; the timing alone differs.</p>
+<p class="listen"><b>Listen for</b> where the burst seems to be each time. This example needs headphones.</p>
 <img src="landing/itd.png" alt="Interaural time difference over time: three steps, from left-leading to right-leading" loading="lazy">
-<button type="button" class="quiet to-cell" data-example="itd">Open in the cell below</button>
+<button type="button" class="quiet to-cell" data-example="itd">Copy to the code cell</button>
 </article>
 <script type="application/json" id="snippets">{"tone-in-noise": "tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30 * dB\nnoise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30 * dB\ntone + (noise + 5 * dB)  # the tone at -5 dB signal-to-noise ratio", "missing-fundamental": "full = so.harmonic_complex(0.8, fs, 200, harmonics=range(1, 11))\nno_fundamental = so.harmonic_complex(0.8, fs, 200, harmonics=range(3, 11))\ngap = so.silence(0.3, fs)\nso.concat([full, gap, no_fundamental]) - 25 * dB", "vowel": "duration = 1.0\nvowel = so.klatt_synthesize(\n    duration, fs,\n    F0=([0, duration], [125, 105]),  # a falling pitch contour [Hz]\n    AV=([0, 0.02, duration - 0.05, duration], [0, 60, 60, 0]),  # voicing [dB]\n    F1=730, F2=1090, F3=2440,  # formant frequencies [Hz]\n)\nvowel.normalize(rms=0.05)", "itd": "burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25 * dB\ngap = so.silence(0.2, fs, n_channels=2)\nplaced = [so.apply_itd_ild(burst, itd=itd) for itd in (-500e-6, 0, 500e-6)]\nso.concat([placed[0], gap, placed[1], gap, placed[2]])"}</script>
 <!-- featured examples: end -->
@@ -183,61 +181,64 @@ so.concat([placed[0], gap, placed[1], gap, placed[2]])</code></pre>
 </section>
 
 <section aria-labelledby="model-code">
-<h2 id="model-code">The sound model in code</h2>
-<p>A source makes a sound, a frame takes it apart and puts it back exactly, and a view keeps part of it
-and says what it left out:</p>
+<h2 id="model-code">Sources, frames and views in code</h2>
+<p>The code below makes a harmonic complex with a source function, analyzes it with the STFT, which is
+a frame, and with a long-term spectrum, which is a view.</p>
 <pre class="model-code"><code>snd = so.harmonic_complex(1.0, 44100, 200)   # a source: a sound from parameters
 stft = so.STFT(snd)                          # a frame: all of the sound, as time-frequency coefficients
 stft.to_sound()                              # the same samples back
 spectrum = so.Spectrum.from_sound(snd)       # a view: the level at each frequency
-print(spectrum.discards)                     # what it gave up: the phase, and with it all timing
+print(spectrum.discards)                     # prints what this view discards
 spectrum.to_sound(1.0, 44100)                # a noise with the same spectrum</code></pre>
-<p>The rest of the rules fit in a line each:</p>
+<p>A few other conventions hold throughout the library.</p>
 <ul class="rules">
-<li><code>snd + 6*dB</code> raises the level by 6 dB, and <code>snd + 1</code> is an error, so a level
-can't be mistaken for an offset.</li>
-<li><code>snd[0.1:0.5]</code> is the part from 0.1 s to 0.5 s; <code>snd.data</code> holds the samples.</li>
-<li><code>a + b</code> mixes two sounds; every operation returns a new sound and leaves the old one as it was.</li>
-<li>Every function that draws random numbers takes <code>rng=</code>, so a seed makes a sound again exactly.</li>
-<li>A sound on the last line of a notebook cell plays.</li>
+<li>Levels are changed in decibels: <code>snd + 6*dB</code> raises the level by 6 dB. Adding a plain
+number, as in <code>snd + 1</code>, raises an error, because it could be read as a DC offset.</li>
+<li>Slicing uses seconds: <code>snd[0.1:0.5]</code> returns the part from 0.1 s to 0.5 s. The samples
+themselves are in <code>snd.data</code>.</li>
+<li><code>a + b</code> mixes two sounds. Operations return a new sound and do not change the original.</li>
+<li>Functions that use random numbers take an <code>rng=</code> argument. Passing a seed makes the same
+sound every time.</li>
 </ul>
-<p>sonore does not run experiments, calibrate to dB SPL, or model the ear; the README's
+<p>sonore does not run experiments, calibrate levels to dB SPL, or model the ear. The README's section
 <a href="https://github.com/choyun1/sonore#related-projects" target="_blank" rel="noopener">Related projects</a>
-names tools that do.</p>
+lists tools that do.</p>
 </section>
 
 <section aria-labelledby="gallery">
 <h2 id="gallery">What is in the gallery</h2>
-<p>The <a href="gallery/">listening gallery</a> has a page per topic, each sound beside plots of the same audio and the code that made it.</p>
+<p>The <a href="gallery/">listening gallery</a> has one page per topic. Each page plays its sounds next to
+plots of the same audio and the code that made them. The pages are grouped as follows.</p>
 <ul class="groups">
-<li><b>Synthetic sounds:</b> tones, noises and the classic stimuli built from them.
+<li><b>Synthetic sounds.</b> These pages cover tones, noises, and stimuli built from them, such as iterated rippled noise and spectrotemporal ripples.
 <span class="pages"><a href="gallery/classic.html">Tones and noises</a> · <a href="gallery/irn.html">Iterated rippled noise</a> · <a href="gallery/ripples.html">Spectrotemporal ripples</a></span></li>
-<li><b>Classic demonstrations:</b> sonore's reproductions of demonstrations from Houtsma, Rossing &amp; Wagenaars (1987) and Bregman &amp; Ahad (1996), credited to their authors.
+<li><b>Classic demonstrations.</b> These pages are sonore's attempts to reproduce demonstrations from Houtsma, Rossing &amp; Wagenaars (1987) and Bregman &amp; Ahad (1996), and they credit the original authors.
 <span class="pages"><a href="gallery/streams.html">Streams</a> · <a href="gallery/fusion.html">Fusion</a> · <a href="gallery/continuity.html">Continuity and capture</a> · <a href="gallery/complexpitch.html">Pitch of complex tones</a> · <a href="gallery/masking.html">Levels and masking</a> · <a href="gallery/twoears.html">Two ears</a></span></li>
-<li><b>Seeing and changing sound:</b> frames and views of a sound, and sounds rebuilt or changed through them.
+<li><b>Seeing and changing sound.</b> These pages analyze sounds with frames and views, and rebuild or change sounds from them.
 <span class="pages"><a href="gallery/speech.html">Seeing speech</a> · <a href="gallery/resynthesis.html">Analysis and resynthesis</a> · <a href="gallery/pv.html">Phase vocoder</a> · <a href="gallery/vocoder.html">Hearing through a vocoder</a> · <a href="gallery/modspectrogram.html">Modulation spectrogram</a> · <a href="gallery/modtargets.html">Hearing a modulation spectrum</a> · <a href="live/">Live, on your microphone</a></span></li>
-<li><b>Textures:</b> rain, fire and other textures made from a recording's statistics, after McDermott &amp; Simoncelli (2011).
+<li><b>Textures.</b> These pages synthesize textures such as rain and fire from the statistics of a recording, following McDermott &amp; Simoncelli (2011).
 <span class="pages"><a href="gallery/textures.html">Sound textures</a> · <a href="gallery/events.html">Events and pops</a> · <a href="gallery/quilts.html">Sound quilts</a></span></li>
-<li><b>Voices:</b> what a voice is made of, measured and synthesized from a source and a filter.
+<li><b>Voices.</b> These pages describe what a voice is made of, measure voices, and synthesize them with a source-filter model.
 <span class="pages"><a href="gallery/whatisavoice.html">What is a voice</a> · <a href="gallery/sourcefilter.html">The source-filter model</a> · <a href="gallery/richer.html">A richer source-filter model</a> · <a href="gallery/voice.html">Rebuilding and changing a voice</a></span></li>
-<li><b>Spatial hearing</b> <span class="headphones" title="Headphones required for binaural sounds">🎧</span><b>:</b> cues between the ears, rooms and talkers that move.
+<li><b>Spatial hearing</b> <span class="headphones" title="Headphones required for binaural sounds">🎧</span><b>.</b> These pages cover the cues that differ between the two ears, room reverberation, and talkers that move around the listener. They need headphones.
 <span class="pages"><a href="gallery/binaural.html">Binaural cues</a> · <a href="gallery/reverb.html">Rooms</a> · <a href="gallery/moving.html">Moving talkers</a> · <a href="gallery/cocktail.html">A "cocktail party"</a></span></li>
-<li><b>Music:</b> timbre, tuning and pitch class.
+<li><b>Music.</b> These pages cover timbre, tuning systems and pitch class.
 <span class="pages"><a href="gallery/timbre.html">Timbre</a> · <a href="gallery/temperament.html">Tuning and temperament</a> · <a href="gallery/chroma.html">Pitch class and height</a> · <a href="gallery/organ.html">The pipe organ</a></span></li>
 </ul>
 </section>
 
 <section aria-labelledby="try">
-<h2 id="try">Try it here</h2>
-<p class="how">Edit the code and press Run (or Ctrl+Enter, ⌘+Enter on a Mac). It runs in your browser through
-<a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>: nothing to install, and your code never leaves the page. The
-first run downloads Python, numpy, scipy, matplotlib and sonore, about 35 MB, and takes around half
-a minute; later runs take a second or two.</p>
-<p class="how">The cell starts as the
+<h2 id="try">Run sonore in your browser</h2>
+<p class="how">You can edit the code below and run it with the Run button or with Ctrl+Enter (⌘+Enter on a
+Mac). The code runs in your browser through <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>,
+so you do not need to install anything, and the code is not sent anywhere. The first run downloads
+Python, numpy, scipy, matplotlib and sonore, about 35 MB, which takes around half a minute. Later runs
+take a second or two.</p>
+<p class="how">Before your code runs, the page runs the setup cell of the
 <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/notebooks/start.ipynb" target="_blank" rel="noopener">Colab
-tutorial</a> does, so <code>so</code>, <code>dB</code>, <code>np</code>, <code>plt</code>, <code>fs</code>,
-<code>show</code> and <code>download</code> are defined and any tutorial cell can be pasted here. Cells that
-load HRIRs may not work, since they download from another site.</p>
+tutorial</a>, which defines <code>so</code>, <code>dB</code>, <code>np</code>, <code>plt</code>, <code>fs</code>,
+<code>show</code> and <code>download</code>. A cell copied from the tutorial therefore runs here unchanged.
+Cells that load HRIRs may fail, because the HRIRs are downloaded from another site.</p>
 <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code">
 tone = so.pure_tone(0.5, fs, 1000).ramp(10e-3) - 20 * dB
 noise = so.gaussian_noise(0.5, fs, rng=0).ramp(10e-3) - 20 * dB
@@ -253,25 +254,30 @@ show(tone_in_noise)
 </section>
 
 <section aria-labelledby="install">
-<h2 id="install">Use it in your own work</h2>
+<h2 id="install">Using sonore in your own work</h2>
+<p>Install sonore with pip:</p>
 <pre class="model-code"><code>pip install sonore</code></pre>
+<p>In a Jupyter notebook, a sound on the last line of a cell is shown with a player. The
+<a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/notebooks/start.ipynb" target="_blank" rel="noopener">Colab tutorial</a>
+introduces sonore in a notebook and needs no installation. Other pages that may help:</p>
 <ul class="uses">
-<li>In Jupyter, a sound at the end of a cell plays. The
-<a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/notebooks/start.ipynb" target="_blank" rel="noopener">tutorial on Colab</a>
-runs with nothing installed.</li>
-<li><a href="https://github.com/choyun1/sonore/blob/main/docs/psychopy.md" target="_blank" rel="noopener">Playing sonore sounds in PsychoPy</a>:
-handing stimuli to an experiment, turned down by the same amount so their levels stay comparable.</li>
-<li><a href="https://choyun1.github.io/sonore-sketch/">sonore-sketch</a>: draw speech,
-a spectrogram or a modulation spectrum and hear what sonore makes of it.</li>
-<li><a href="live/">Live, on your microphone</a>: sonore's views drawn as you speak.</li>
-<li>The <a href="api/">API reference</a> for every function and class.</li>
+<li>The guide <a href="https://github.com/choyun1/sonore/blob/main/docs/psychopy.md" target="_blank" rel="noopener">Playing sonore sounds in PsychoPy</a>
+shows how to pass sonore sounds to a PsychoPy experiment. It turns every stimulus down by the same
+number of decibels, so the level differences between stimuli are kept.</li>
+<li><a href="https://choyun1.github.io/sonore-sketch/">sonore-sketch</a> is a separate web page where
+you can draw speech, a spectrogram or a modulation spectrum and hear the sound sonore makes from the
+drawing.</li>
+<li>The <a href="live/">live microphone page</a> draws a cochleagram and a pitch track of your
+microphone input as you speak.</li>
+<li>The <a href="api/">API reference</a> documents every function and class.</li>
 </ul>
-<p>sonore is before version 1.0: its API may change between releases, and it has "not yet been fully
-validated for research use", so check anything you rely on against an independent implementation. It is
-developed with AI assistance; the README's
+<p>sonore has not reached version 1.0, so its API may still change between releases. It has also "not
+yet been fully validated for research use", so please check any result you rely on against an
+independent implementation. sonore is developed with AI assistance. The README's section
 <a href="https://github.com/choyun1/sonore#how-sonore-was-developed" target="_blank" rel="noopener">How sonore was developed</a>
-says how, and how it is checked. To cite it, see
-<a href="https://github.com/choyun1/sonore#license-and-citation" target="_blank" rel="noopener">License and citation</a>.</p>
+explains how, and how the code is checked, and the section
+<a href="https://github.com/choyun1/sonore#license-and-citation" target="_blank" rel="noopener">License and citation</a>
+explains how to cite it.</p>
 </section>
 
 <footer><a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore on GitHub</a></footer>

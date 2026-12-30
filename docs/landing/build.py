@@ -47,10 +47,10 @@ class Example:
 EXAMPLES = [
     Example(
         key="tone-in-noise",
-        title="Levels written as levels",
-        what="A 1 kHz tone in noise, the noise 5 dB above the tone. Levels are changed in dB "
-        "and adding a bare number to a sound is an error, so a level can't be mistaken for an offset.",
-        listen_for="whether the tone can still be heard through noise that is 5 dB stronger.",
+        title="A tone in noise",
+        what="This is a 1 kHz tone mixed with noise whose level is 5 dB higher than the tone's. "
+        "In sonore, a change of level is written in decibels, as in noise + 5 * dB.",
+        listen_for="whether you can still hear the tone through the noise.",
         code="""\
 tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30 * dB
 noise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30 * dB
@@ -60,11 +60,10 @@ tone + (noise + 5 * dB)  # the tone at -5 dB signal-to-noise ratio""",
     ),
     Example(
         key="missing-fundamental",
-        title="A pitch without its fundamental",
-        what="Harmonics 1 to 10 of 200 Hz, then harmonics 3 to 10 only. The second sound has "
-        "nothing at 200 Hz.",
-        listen_for="whether the pitch of the second sound matches the first, "
-        "though nothing is left at 200 Hz.",
+        title="The missing fundamental",
+        what="The first sound contains harmonics 1 to 10 of a 200 Hz fundamental. The second "
+        "contains only harmonics 3 to 10, so it has no energy at 200 Hz.",
+        listen_for="whether the two sounds have the same pitch.",
         code="""\
 full = so.harmonic_complex(0.8, fs, 200, harmonics=range(1, 11))
 no_fundamental = so.harmonic_complex(0.8, fs, 200, harmonics=range(3, 11))
@@ -75,10 +74,10 @@ so.concat([full, gap, no_fundamental]) - 25 * dB""",
     ),
     Example(
         key="vowel",
-        title="A vowel from a source and a filter",
-        what="The formant synthesizer's vowel /ɑ/: a voice source whose pitch falls from 125 to "
-        "105 Hz, through resonances at 730, 1090 and 2440 Hz.",
-        listen_for="an \"ah\" with a falling pitch.",
+        title="A synthesized vowel",
+        what="This vowel, /ɑ/ as in \"father\", comes from sonore's formant synthesizer. Its "
+        "pitch falls from 125 to 105 Hz, and its first three formants are at 730, 1090 and 2440 Hz.",
+        listen_for="the vowel and its falling pitch.",
         code="""\
 duration = 1.0
 vowel = so.klatt_synthesize(
@@ -93,11 +92,11 @@ vowel.normalize(rms=0.05)""",
     ),
     Example(
         key="itd",
-        title="Where a sound is, from timing alone",
-        what="One noise burst played three times with an interaural time difference of "
-        "−500, 0 and +500 µs: the left ear leads, then neither, then the right. The level is the "
-        "same in both ears.",
-        listen_for="where the burst seems to be each time, over headphones; the timing alone differs.",
+        title="An interaural time difference",
+        what="The same noise burst is played three times, with interaural time differences of "
+        "−500, 0 and +500 µs. A negative value means that the left ear receives the sound first. "
+        "The level is the same in both ears.",
+        listen_for="where the burst seems to be each time. This example needs headphones.",
         code="""\
 burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25 * dB
 gap = so.silence(0.2, fs, n_channels=2)
@@ -157,7 +156,7 @@ def card(example: Example) -> str:
 <audio controls preload="none" src="landing/{example.key}.flac"></audio>
 <p class="listen"><b>Listen for</b> {html.escape(example.listen_for)}</p>
 <img src="landing/{example.key}.png" alt="{html.escape(alt_text(example))}" loading="lazy">
-<button type="button" class="quiet to-cell" data-example="{example.key}">Open in the cell below</button>
+<button type="button" class="quiet to-cell" data-example="{example.key}">Copy to the code cell</button>
 </article>"""
 
 
