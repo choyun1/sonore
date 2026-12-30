@@ -48,13 +48,16 @@ EXAMPLES = [
     Example(
         key="tone-in-noise",
         title="A tone in noise",
-        what="This is a 1 kHz tone mixed with noise whose level is 5 dB higher than the tone's. "
-        "In sonore, a change of level is written in decibels, as in noise + 5*dB.",
+        what="A 1 kHz tone and a noise are made at the same level, then the tone is lowered by "
+        "5 dB and the two are mixed. In sonore, a change of level is written in decibels, as in "
+        "tone - 5*dB.",
         listen_for="whether you can still hear the tone through the noise.",
         code="""\
+# sonore's generators make every sound at an RMS of 1, so the tone and the
+# noise start at the same level, here 30 dB below that.
 tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30*dB
 noise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30*dB
-tone + (noise + 5*dB)  # the tone at -5 dB signal-to-noise ratio""",
+noise + (tone - 5*dB)  # the tone at -5 dB signal-to-noise ratio""",
         figure="spectrogram",
         fmax=4000,
     ),
