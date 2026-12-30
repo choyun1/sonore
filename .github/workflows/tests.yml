@@ -26,11 +26,31 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check src tests tools  # the gallery and design docs keep their hand-aligned code
-      # NumPy's type stubs change between releases, so the types are checked
-      # once, against the newest Python and NumPy; settings in pyproject.toml
-      - run: mypy
-        if: matrix.python-version == '3.14'
       - run: python -m pytest -q
+
+  types:
+    # NumPy's type stubs change between releases, so the types are checked
+    # once, against the newest Python and NumPy; settings in pyproject.toml.
+    # This is a job of its own so it runs beside the tests: with NumPy 2.6's
+    # stubs a check from scratch takes several minutes, longer than the tests.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      # mypy keeps what it learned about each module in .mypy_cache and
+      # rechecks only the modules that changed and those that depend on
+      # them, so the cache from an earlier run is restored first. mypy
+      # notices by itself when an installed package changed under the cache.
+      - uses: actions/cache@v5
+        with:
+          path: .mypy_cache
+          key: mypy-${{ runner.os }}-${{ github.sha }}
+          restore-keys: mypy-${{ runner.os }}-
+      - run: mypy
 
   oldest:
     # The oldest Python and the oldest version of each dependency that
