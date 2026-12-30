@@ -6,19 +6,19 @@ the package's folders, which follow meaning: core, sounds made from parameters
 (sources), invertible analyses (frames), one-way analyses (views), then the
 topics spatial and texture (see `the layout notes
 <https://github.com/choyun1/sonore/blob/main/docs/design/layout.md>`_).
-In code, everything here is also reachable as ``so.<name>`` after
-``import sonore as so``.
+After ``import sonore as so``, almost every name here is also reachable as
+``so.<name>``; the few that are not, such as
+``sonore.core.utils.erb_bandwidth``, are imported from their module.
 
 The `listening gallery <https://choyun1.github.io/sonore/gallery/>`_ shows
 these objects at work.
 
 .. note::
 
-   This reference is being written alongside a line-by-line human audit of the
-   code, one module at a time (`issue #48
-   <https://github.com/choyun1/sonore/issues/48>`_). Until a module's sitting
-   is ticked off there, its page shows the docstrings as they were first
-   written, and some names have none yet.
+   Cho audited the code one module at a time, reading an audit guide for each
+   module and parts of the code (`issue #48
+   <https://github.com/choyun1/sonore/issues/48>`_). Each page starts with a
+   hand-written introduction to its folder, followed by the docstrings.
 
 .. toctree::
    :maxdepth: 2
