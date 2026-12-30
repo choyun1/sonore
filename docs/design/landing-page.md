@@ -225,14 +225,15 @@ in one's own work. The gallery index stays as it is.
    sound on the site can be heard beside the code that made it. Then, before
    anything else, two or three lines on how sonore thinks about sound (Cho,
    2026-12-30): a sound is an object in its own right, the README's *objet
-   sonore*, and every analysis is a way of looking at it. Some analyses keep
+   sonore*, and is simply its samples and its sampling rate; every analysis is a way of looking at it. Some analyses keep
    everything, so the sound comes back exactly: these are *frames*, such as
    the STFT with its phases. Others give up some information to show
    something else more clearly: these are *views*, such as the spectrogram's
    magnitudes, an envelope, a pitch track or a modulation spectrum, and each
    says what it gave up. Drafted wording:
 
-   > A sound is an object, and every analysis is a way of looking at it.
+   > A sound is an object: its samples and its sampling rate, nothing more.
+   > Every analysis is a way of looking at it.
    > Some keep everything, so the sound can be rebuilt exactly; sonore calls
    > them frames, like the STFT with its phases. Others give up some of the
    > sound to show the rest more clearly, like a spectrogram's magnitudes or a
