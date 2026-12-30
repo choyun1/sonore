@@ -2,8 +2,8 @@
 
 Status: built with this note, 2026-10-05. The decisions below are what the page does;
 any of them can change in review. A second version, which turns the page into an
-introduction, is proposed in "Second version: an introduction" at the end (2026-12-30),
-waiting for Cho's answer.
+introduction, is in "Second version: an introduction" at the end: accepted by Cho
+2026-12-30 and built the same day.
 
 This is the note rewritten on 2026-12-12 to the writing rule (see
 "Writing" in `philosophy.md`); no decision, measurement or number changed. The text as accepted is
@@ -186,7 +186,8 @@ minute" for a first run. Browsers cache the files, so a second visit skips the d
 
 ## Second version: an introduction (proposed 2026-12-30)
 
-Status: proposed, waiting for Cho's answer. Nothing below is built yet.
+Status: accepted by Cho 2026-12-30 (PR #319) and built the same day; each decision
+ends with what came of it.
 
 ### In short
 
@@ -290,6 +291,9 @@ index already does its job, and a third page adds a click. This replaces the
 first version's one-paragraph opening (D1); no URL changes and no link
 breaks.
 
+*What came of it (2026-12-30):* as decided. The page is `docs/index.html`; it keeps the
+live cell's code and runner unchanged, so `tests/test_landing_page.py`'s first tests still apply.
+
 **R2. The featured examples are rendered by a script, and the code shown is
 the code that ran.** Options: (a) reuse audio and figures from gallery pages,
 (b) a small script, `docs/landing/build.py`, that runs each snippet after the
@@ -305,6 +309,11 @@ because matplotlib renders them slightly differently between machines;
 they are redrawn only when a snippet changes, as for the gallery. The files are committed, as
 the gallery's are.
 
+*What came of it (2026-12-30):* the script is `docs/landing/build.py`. It writes FLAC and
+PNG files to `docs/landing/` and the examples' HTML into the page between two markers.
+`tests/test_landing_page.py` checks each snippet's sound against its FLAC to one 16-bit step,
+that the page holds the current HTML, and that each snippet plays in the live cell.
+
 **R3. Four examples, each under about 2 s of sound.** Options: three, four
 or six. Four covers levels, pitch, voice and space, the four things a
 newcomer to hearing research meets first, and keeps the media small (an
@@ -312,15 +321,24 @@ estimate, to be measured by the script in R2 and stated here once built).
 Textures and moving talkers are left to the gallery, where slower and larger
 renders are expected.
 
+*What came of it (2026-12-30):* four examples of 1.0, 1.9, 1.0 and 1.6 s. Their FLAC files
+are 265 KB in all and the four PNGs 103 KB, 368 KB together (measured with `du -cb` on the
+files `docs/landing/build.py` wrote). Levels are 24 to 27 dB below RMS 1.
+
 **R4. Each example can be sent to the live cell.** A button under each
 example copies its code into the cell and scrolls there, so "change this
 number and listen" is one click away. The code already runs in the cell,
 because R2 runs it after the same setup cell. Recommended; it costs a few
 lines of script.
 
+*What came of it (2026-12-30):* each example has an "Open in the cell below" button.
+The snippets ride in a JSON script element written by the same build script.
+
 **R5. The live cell moves below the examples and keeps its mechanics.**
 Nothing in D2 to D9 changes. Its explanatory paragraphs are shortened to
 two.
+
+*What came of it (2026-12-30):* as decided; the two explanatory paragraphs are shortened.
 
 **R6. The page stays one hand-written HTML file with the gallery's colors
 and fonts.** No site generator. The sound model section and the list of gallery groups are
@@ -330,10 +348,16 @@ is missing from the root page fails the test. The same test checks that
 every in-page link (`#try` and the like) on the root page has its target,
 since `tests/test_docs.py` checks anchors on gallery pages only.
 
+*What came of it (2026-12-30):* as decided. `test_front_page_lists_every_gallery_page`
+checks the groups against `TOPICS`, and `test_front_page_anchor_links_have_targets` checks the
+in-page links. The sound model's code block is run by `test_sound_model_code_runs`.
+
 **R7. The page does not repeat the README's lists.** The README keeps the
 full feature list, conventions and module tour; the page links to them. The
 README's own opening is a separate step after this page, as agreed in the
 project chat.
+
+*What came of it (2026-12-30):* as decided; the page links to the README's lists.
 
 **R8. Honesty about the project, on the page.** The opening states nothing
 the README does not; the "Use it in your own work" part repeats the README's
@@ -341,6 +365,9 @@ notes that sonore is before 1.0, has "not yet been fully validated for
 research use", and is developed with AI assistance, with a link to the
 README's "How sonore was developed" section, which holds the paragraph on how
 it is verified (that paragraph has no anchor of its own).
+
+*What came of it (2026-12-30):* as decided, with "not yet been fully validated for
+research use" quoted from the README.
 
 ### Not decided here
 
