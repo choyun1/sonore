@@ -12,58 +12,34 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Streams: reproducing Bregman & Ahad
 #
-# Every sound on this page is sonore's reproduction of a published demonstration. Almost all of
-# them are from Albert Bregman and Pierre Ahad's *Demonstrations of Auditory Scene Analysis*
-# (1996), a compact disc made to accompany Bregman's book *Auditory Scene Analysis* (1990); one
-# is from the Acoustical Society of America's *Auditory Demonstrations* (Houtsma, Rossing &
-# Wagenaars, 1987). The demonstrations, their design and what they show are their authors'
-# work. Bregman's laboratory publishes the original recordings and booklet
-# ([McGill](https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm)), and they are the
-# ones to listen to.
+# The sounds on this page are sonore's reproductions of published demonstrations of auditory
+# streaming. Nineteen of the twenty come from Albert Bregman and Pierre Ahad's *Demonstrations of
+# Auditory Scene Analysis* (1996), a compact disc made to accompany Bregman's book *Auditory Scene
+# Analysis* (1990). The other one comes from the Acoustical Society of America's *Auditory
+# Demonstrations* (Houtsma, Rossing & Wagenaars, 1987). The demonstrations, their design and what
+# they show are their authors' work. Bregman's laboratory publishes the original recordings and
+# booklet ([McGill](https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm)), and
+# those recordings are the ones to listen to.
 #
-# **In short.** Twenty sounds rebuild sequences of tones, vowels and noise bursts in which the
-# booklets report that one sequence splits into two streams when its parts are far apart in
-# frequency, spectrum or place and played fast, and holds together when they are close or joined by
-# glides. `tools/check_classic_demos.py` reads this page's committed sound files and measures 11 of
-# their numbers (frequencies, timing, relative levels) against the booklet values the page states,
-# with NumPy alone; on 2026-12-12 all 11 agreed. Nothing on the page measures what a listener hears.
+# When sounds follow one another quickly, hearing sorts them into *streams*. A stream is a
+# sequence of sounds heard as coming from one source, such as one voice or one instrument. Sounds
+# that are close in pitch, timbre or location tend to be heard in one stream. Sounds that are far
+# apart and played quickly tend to split into separate streams, so that the listener hears two
+# sequences at the same time. Once a sequence has split, it becomes hard to hear how the sounds in
+# one stream relate to those in the other, for example which tone came before which, or the
+# rhythm that the tones make together. Bregman called this *auditory stream segregation*. Each
+# section below changes one property that makes a sequence split or hold together.
 #
-# **What they show.** When sounds follow one another, hearing sorts them into *streams*: sequences
-# heard as coming from one source, like one voice or one instrument. Sounds close in pitch, timbre
-# or location tend to join one stream; sounds far apart, played fast, split into separate streams,
-# and you hear two things at once. Once a sequence has split, what lies across the streams gets
-# hard to hear: which tone came before which, or the rhythm the tones make together. Bregman
-# called this *auditory stream segregation*. Each section below varies one thing that makes a
-# sequence split or hold together, and each example opens with what to listen for, taken from
-# what its booklet reports listeners hear.
-#
-# This page is a test of sonore: can its generators rebuild each stimulus from the description
-# in the booklet? Each example names the demonstration it reproduces, rebuilds it from the
-# booklet's frequencies, levels and timing, and says where it departs from them: where the
+# The page tests whether sonore's generators can rebuild each stimulus from the description in its
+# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+# timing it was built from, and says where it departs from the booklet, for example where the
 # booklet leaves a value open, where a recording is replaced by a stand-in, or where a long track
-# is shortened. What listeners hear is reported as the booklet reports it; this page has not
-# tested any of it.
+# is shortened. Each example begins with what to listen for, which is what the booklet reports
+# that listeners hear. Nothing on this page measures what a listener hears. The script
+# `tools/check_classic_demos.py` measures 11 of the page's numbers (frequencies, timing and
+# relative levels) in the sound files and compares them with the booklet values the page states.
 #
-# - [Speed and frequency](#h-speed-and-frequency): a six-tone cycle that splits into two melodies
-#   when played fast, and a gallop that loses its rhythm (Bregman & Ahad, Demonstrations 1–3;
-#   Houtsma et al., Demonstration 19).
-# - [Streaming builds up](#h-streaming-builds-up): the same gallop in runs of 2 to 32
-#   (Demonstration 4).
-# - [A hidden melody](#h-a-hidden-melody): a tune interleaved with distractors, moved away from
-#   them (Demonstration 5).
-# - [Timbre and spectrum](#h-timbre-and-spectrum): tones of one pitch split by where their
-#   spectrum peaks, vowels, and bands of noise (Demonstrations 10, 11 and 14).
-# - [Glides and timing](#h-glides-and-timing): glides that hold a sequence together, and timing
-#   that is hard to judge across streams (Demonstrations 12 and 13).
-# - [Competition and capture](#h-competition-and-capture): which tones group depends on the
-#   others present (Demonstrations 15–17).
-# - [Interlocking parts](#h-interlocking-parts): two interleaved parts split by pitch, timbre and
-#   place, with a stand-in for the East African xylophone music on the disc (Demonstrations 7–9
-#   and 41).
-# - [Place](#h-place): noise bursts that split when they come from two sides (Demonstrations 38
-#   and 39).
-#
-# Headphones are best for the last two sections, which send different sounds to the two ears.
+# Use headphones for the last two sections, which send different sounds to the two ears.
 
 # %% [setup]
 import os
@@ -95,10 +71,10 @@ def finish(snd):
 # %% [markdown]
 # ## Code the examples share
 #
-# Every sound is built from timed events: a tone or a noise burst, placed at its onset time. The
-# booklet gives levels relative to the other sounds in a demonstration, and `finish` keeps those
-# relations, scaling only the whole sound. The sample rate is 22.05 kHz, enough for everything on
-# the page, which has nothing above 4 kHz except the white noise of the last section.
+# Every sound on the page is a list of events, each a tone or a noise burst placed at its onset
+# time. The booklets give each level relative to the other sounds in the same demonstration, and
+# `finish` keeps those relations because it scales only the whole sound. The sample rate is
+# 22.05 kHz. Nothing on the page goes above 4 kHz except the white noise in the last section.
 
 # %%
 FS = 22050
@@ -152,24 +128,25 @@ def show(snd, fmin=100, fmax=5000, title="Spectrogram (Hann 30 ms)"):
     return fig, list(axes[:, 0])
 
 # %% [markdown]
-# ## Speed and frequency
+# ## Splitting by frequency and speed
 #
 # Bregman & Ahad's first demonstration, after an experiment by Bregman & Campbell (1971), is a
 # repeating cycle of three high and three low tones in strict alternation. Their booklet reports
-# that played slowly it is heard as one six-note melody, and played fast it splits into a high
-# and a low stream, each with its own three-note melody, so that the order of high and low tones
-# becomes hard to report.
+# that when the cycle is played slowly it is heard as one six-note melody. When it is played
+# fast, it splits into a high stream and a low stream, each with its own three-note melody, and
+# listeners find it hard to report the order of the high and low tones.
 
 # %% [about]
 # **Listen for** the slow cycle as one six-note tune, and the fast one splitting into two
 # three-note tunes, one high and one low, heard at once. Try to say which low tone follows which
 # high one.
 #
-# Bregman & Ahad, Demonstration 1. Highs of 2500, 2000 and 1600 Hz alternate with lows of 350,
-# 430 and 550 Hz in the order H1 L1 H2 L2 H3 L3, with no silences and 10 ms onsets and offsets,
-# the lows 6 dB stronger, as in the booklet: three cycles with 400 ms from one onset to the next,
-# then, after a second's silence, twelve cycles at 100 ms. The booklet gives no repetition counts;
-# these are ours.
+# This reproduces Bregman & Ahad's Demonstration 1. High tones of 2500, 2000 and 1600 Hz
+# alternate with low tones of 350, 430 and 550 Hz in the order H1 L1 H2 L2 H3 L3. There are no
+# silences between tones, the onsets and offsets last 10 ms, and the low tones are 6 dB stronger,
+# as in the booklet. The sound plays three cycles with 400 ms from one onset to the next, then a
+# second of silence, then twelve cycles with 100 ms between onsets. The booklet does not say how
+# many cycles to play, so these counts are ours.
 
 # %% [demo sg1] A six-tone cycle, slow then fast
 HIGHS, LOWS = (2500, 2000, 1600), (350, 430, 550)
@@ -185,17 +162,19 @@ sound = finish(place(six_tone_cycle(0.4, 3) + six_tone_cycle(0.1, 12, start=8.2)
 fig, playhead = show(sound, fmin=200, fmax=4000)
 
 # %% [about]
-# **Listen for** the three-tone standard inside the fast cycle. The first standard, all high
-# tones, should be easy to find; the second, high, low, high, very hard.
+# **Listen for** the three-tone standard inside the fast cycle. The first standard is made of
+# three high tones and should be easy to find. The second goes high, low, high, and should be very
+# hard to find.
 #
-# Bregman & Ahad, Demonstration 2. A three-tone standard, the fast cycle with three of its tones
-# replaced by silence, is heard first, then the full cycle, in which a listener tries to keep
-# hearing the standard. The booklet's lows are 1.5 dB stronger here. First a standard of the three
-# highs, which lie in one stream, then a standard of two highs and the low between them (H1 L1
-# H2), which crosses streams; the booklet reports the first easy to hear in the cycle and the
-# second very hard. The booklet makes its across-stream standard evenly spaced in time by changing
-# the full pattern; this reproduction keeps the strict alternation, so its across-stream standard
-# is not evenly spaced.
+# This reproduces Bregman & Ahad's Demonstration 2. A standard is the fast cycle with three of its
+# tones replaced by silence. The listener hears the standard first, then the full cycle, and tries
+# to keep hearing the standard inside it. In this demonstration the booklet makes the low tones
+# 1.5 dB stronger. The first standard is the three high tones, which lie in one stream. The second
+# is two high tones and the low tone between them (H1 L1 H2), which crosses the two streams. The
+# booklet reports that the first standard is easy to hear in the cycle and the second is very
+# hard. The booklet also changes the full pattern so that its across-stream standard is evenly
+# spaced in time. This reproduction keeps the strict alternation, so its across-stream standard is
+# not evenly spaced.
 
 # %% [demo sg2] Standards within and across streams
 def standard(keep, n_cycles, start):
@@ -213,13 +192,15 @@ fig, playhead = show(sound, fmin=200, fmax=4000)
 # **Listen for** the first gallop's da-da-dum rhythm breaking apart as it speeds up, into a fast
 # high beat and a slow low one. The second gallop, its tones close in pitch, keeps galloping.
 #
-# Bregman & Ahad, Demonstration 3, after van Noorden (1975). Triplets HLH, each followed by a
-# silence as long as a tone, speeding up from 287 to 88 ms per unit (a tone or the silence); the
-# tones fill their units, with 10 ms rises and 20 ms decays. First with H and L 17.8 semitones
-# apart (1400 and 500 Hz), then one semitone apart (1400 and 1320 Hz). The booklet reports that
-# the first loses its galloping rhythm as it speeds up, splitting into a fast high stream and a
-# slow low one, and that the second keeps galloping. How quickly the gallop speeds up is not in
-# the booklet; here it takes 20 triplets and then holds the fastest speed for 6.
+# This reproduces Bregman & Ahad's Demonstration 3, which follows van Noorden (1975). The sound is
+# a series of HLH triplets, each followed by a silence as long as one tone. A unit, meaning one
+# tone or the silence, shortens from 287 to 88 ms as the gallop speeds up. Each tone fills its
+# unit, with a 10 ms rise and a 20 ms decay. In the first gallop H and L are 17.8 semitones apart
+# (1400 and 500 Hz), and in the second they are one semitone apart (1400 and 1320 Hz). The
+# booklet reports that the first gallop loses its rhythm as it speeds up and splits into a fast
+# high stream and a slow low one, while the second keeps galloping. The booklet does not say how
+# quickly the gallop speeds up. Here it speeds up over 20 triplets and then stays at the fastest
+# rate for 6 more.
 
 # %% [demo sg3] A gallop that speeds up
 def speeding_gallop(high_hz, low_hz, start):
@@ -242,11 +223,12 @@ fig, playhead = show(sound, fmin=300, fmax=3000)
 # **Listen for** a gallop while B is near A in pitch, in the middle of the sound, and two
 # separate, evenly beating sequences while B is far above or below.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 19, after van Noorden (1975), whose thesis
-# introduced the gallop. Tone A stays at 2000 Hz; tone B steps from 1000 Hz up to 4000 Hz and back,
-# in the ABA- rhythm. Their booklet reports a galloping rhythm near the crossing and two
-# separate sequences when A and B are far apart. It gives neither the tone length nor the rate;
-# here the tones are 50 ms with 5 ms ramps, 100 ms apart, and B moves one semitone per triplet.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 19, which follows van Noorden
+# (1975), whose thesis introduced the gallop. Tone A stays at 2000 Hz, and tone B steps from
+# 1000 Hz up to 4000 Hz and back, in the ABA- rhythm. Their booklet reports a galloping rhythm
+# while B is near A and two separate sequences while they are far apart. The booklet gives neither
+# the tone length nor the rate. Here the tones are 50 ms long with 5 ms ramps, their onsets are
+# 100 ms apart, and B moves by one semitone per triplet.
 
 # %% [demo sg4] B sweeps past A
 steps = np.concatenate([np.arange(0, 24), np.arange(24, -1, -1)])
@@ -259,21 +241,22 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=500, fmax=6000)
 
 # %% [markdown]
-# ## Streaming builds up
+# ## Splitting builds up over several seconds
 #
-# Splitting takes time: a sequence often starts as one stream and splits after a few seconds of
-# listening.
+# Bregman and others report that a sequence often starts out as one stream and splits only after
+# a few seconds of listening.
 
 # %% [about]
 # **Listen for** the gallop holding together in the short runs and splitting into a high and a low
 # beat during the long ones.
 #
-# Bregman & Ahad, Demonstration 4. The gallop of a 2000 Hz H and a 700 Hz L, each tone a 12.5 ms
-# rise, 88 ms steady and 12.5 ms decay then 12 ms of silence (125 ms a unit), the low tone 6 dB
-# stronger, in runs of 2, 4, 8, 16 and 32 triplets separated by 4 s of silence, all as in the
-# booklet. Its reasoning: if a tendency to split builds up while the gallop plays and dies away
-# in silence, the longer runs should split more. This is the page's longest sound, 47 s, because
-# the build-up is the point.
+# This reproduces Bregman & Ahad's Demonstration 4. The gallop uses a 2000 Hz H and a 700 Hz L.
+# Each tone has a 12.5 ms rise, 88 ms at full level and a 12.5 ms decay, followed by 12 ms of
+# silence, so one unit lasts 125 ms. The low tone is 6 dB stronger. The gallop plays in runs of
+# 2, 4, 8, 16 and 32 triplets with 4 s of silence between runs. All of these values are the
+# booklet's. The booklet's reasoning is that if the tendency to split builds up while the gallop
+# plays and fades during silence, the longer runs should split more often. At 47 s this is the
+# longest sound on the page, because the long runs are needed to show the build-up.
 
 # %% [demo sg5] Runs of 2 to 32 gallops
 h, l = tone(2000, 0.113, 12.5e-3, 12.5e-3), tone(700, 0.113, 12.5e-3, 12.5e-3, db=6)
@@ -285,24 +268,26 @@ sound = finish(place(events, dur=start - 4.0))
 fig, playhead = show(sound, fmin=300, fmax=4000)
 
 # %% [markdown]
-# ## A hidden melody
+# ## A melody hidden among other tones
 #
-# Splitting can hide a tune among other notes, or free it.
+# When a tune's notes are interleaved with other notes in the same range, the tune is hard to
+# hear. When the tune moves away from the other notes in pitch, it forms a stream of its own.
 
 # %% [about]
 # **Listen for** a familiar tune hidden among the notes. In the first presentation it is lost
-# among the distractors; by the last it stands out above them.
+# among the other notes, and by the last presentation it stands out above them.
 #
-# Bregman & Ahad, Demonstration 5, after Dowling (1973). A familiar tune's notes, each long note
-# broken into quarter notes, alternate with random distractors, 7 tones a second (3 ms rise, 97 ms
-# steady, 20 ms decay, 23 ms silence). The melody starts between C4 and G4, with C4 at 256 Hz as
-# in the booklet, and moves up four semitones on each of three presentations (the booklet has
-# five presentations, two semitones apart, ending at the same place); each distractor is
-# drawn within four semitones of the previous note of the *untransposed* melody, so the
-# distractors stay where they were. The booklet reports the tune hidden at first and easier to
-# hear as it pulls away. The booklet keeps the tune secret until its last page; the code below
-# names it. The tune and the seed of the distractors are ours to choose, as the booklet's choices
-# are only partly given.
+# This reproduces Bregman & Ahad's Demonstration 5, which follows Dowling (1973). The notes of a
+# familiar tune alternate with random distractor notes, at 7 tones a second. Each tone has a 3 ms
+# rise, 97 ms at full level and a 20 ms decay, followed by 23 ms of silence, and each long note of
+# the tune is broken into quarter notes. The melody starts between C4 and G4, with C4 at 256 Hz as
+# in the booklet, and moves up four semitones on each of three presentations. The booklet has five
+# presentations two semitones apart, ending at the same place. Each distractor is drawn within
+# four semitones of the previous note of the *untransposed* melody, so the distractors stay where
+# they were while the melody moves. The booklet reports that the tune is hidden at first and gets
+# easier to hear as it moves away. The booklet names the tune only on its last page, but the code
+# below names it. The booklet gives its choices only in part, so the tune and the random seed for
+# the distractors are ours.
 
 # %% [demo sg6] A melody pulling away from its distractors
 # Mary Had a Little Lamb, in semitones above C4, long notes broken into quarter notes.
@@ -320,21 +305,24 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=150, fmax=800)
 
 # %% [markdown]
-# ## Timbre and spectrum
+# ## Splitting by spectrum at one pitch
 #
-# Streams also split by timbre, with the pitch held fixed.
+# The examples in this section keep the pitch fixed or nearly fixed and change the spectrum, so
+# that the sounds differ in timbre.
 
 # %% [about]
 # **Listen for** tones of one pitch splitting into a bright stream and a dull one as the gallop
 # speeds up.
 #
-# Bregman & Ahad, Demonstration 10. Two tones on the same 300 Hz fundamental, 30 equal harmonics
-# through a resonance 80 Hz wide, peaking at 2000 Hz (H, bright) or 300 Hz (L, dull), 65 ms long
-# with 20 ms rises and decays, the dull ones 3 dB stronger at their peaks. They gallop, HLH- with a
-# 65 ms silence for the missing L, and the silences between sounds shrink from 140 to 10 ms (from
-# about 5 to 13 tones a second). The booklet reports the bright and dull tones separating as the
-# gallop speeds up. sonore's `so.resonator` is Klatt's second-order resonator; the booklet does not
-# name its formant filter, and the number of triplets (40 here) is ours.
+# This reproduces Bregman & Ahad's Demonstration 10. Both tones have the same 300 Hz fundamental
+# and are made of 30 equal harmonics passed through a resonance 80 Hz wide. The bright tone H has
+# its resonance at 2000 Hz and the dull tone L at 300 Hz. Each tone is 65 ms long with 20 ms rises
+# and decays, and the dull tones are 3 dB stronger at their peaks. They play in an HLH- gallop with
+# a 65 ms silence in place of the missing L, and the silences between sounds shrink from 140 to
+# 10 ms, which takes the rate from about 5 to about 13 tones a second. The booklet reports that the
+# bright and dull tones separate as the gallop speeds up. The booklet does not name its formant
+# filter. Here the filter is `so.resonator`, which is Klatt's second-order resonator, and the
+# number of triplets (40) is ours.
 
 # %% [demo sg7] One pitch, two spectral peaks
 def peaked(center):
@@ -354,15 +342,15 @@ fig, playhead = show(sound, fmin=150, fmax=5000)
 # %% [about]
 # **Listen for** the alternating vowels splitting into two streams, each repeating one vowel.
 #
-# Bregman & Ahad, Demonstration 11. Short vowels alternating: "ay" (as in hay) with "o" (hoe),
-# "a" (had) with "ee" (he), and "aw" (haw) with "ee", at a steady 112 Hz, then "a" with "ee" on a
-# pitch falling from 118 to 92 Hz. The booklet used Peterson & Barney's (1952) formant frequencies
-# and an envelope of a 20 ms rise, an 80 ms decline and an exponential decay (10 ms time
-# constant). It reports that the vowels split into streams, with or without the pitch movement.
-# Here they come from `so.klatt_synthesize`, with Peterson & Barney's averages for men; the two
-# diphthongs glide between two of their vowels (our choice, since they measured no diphthongs),
-# each vowel lasts 150 ms, the decline falls to half amplitude, and there are 16 alternations of
-# each pair instead of the booklet's 32.
+# This reproduces Bregman & Ahad's Demonstration 11. Short vowels alternate in pairs: "ay" (as in
+# hay) with "o" (hoe), "a" (had) with "ee" (he), and "aw" (haw) with "ee", all at a steady 112 Hz.
+# A last pair, "a" with "ee", has a pitch that falls from 118 to 92 Hz. The booklet used Peterson
+# & Barney's (1952) formant frequencies and an envelope with a 20 ms rise, an 80 ms decline and an
+# exponential decay with a 10 ms time constant. It reports that the vowels split into streams
+# whether or not the pitch moves. Here the vowels come from `so.klatt_synthesize`, with Peterson &
+# Barney's averages for men. Peterson & Barney measured no diphthongs, so we made each of the two
+# diphthongs glide between two of their vowels. Each vowel lasts 150 ms, the decline falls to half
+# amplitude, and each pair alternates 16 times instead of the booklet's 32.
 
 # %% [demo sg8] Vowels in alternation
 VOWELS = {  # F1, F2, F3 [Hz], Peterson & Barney (1952), men
@@ -398,13 +386,13 @@ fig, playhead = show(sound, fmin=80, fmax=5000)
 # **Listen for** the noise gallop splitting into a high hiss and a low hiss as it speeds up, as
 # tones do.
 #
-# Bregman & Ahad, Demonstration 14, after Dannenbring & Bregman (1976). Noise bursts in a gallop:
-# a low band from 500 to 1000 Hz and a high band from 2000 to 4000 Hz, 50 ms long with 5 ms rises
-# and decays. As in the booklet, each burst is a sum of equal tones in random phase, 2 Hz apart in
-# the low band and 3 Hz in the high one, which gives flat bands with sharp edges, at equal
-# spectrum level; the silences between elements (a burst, or the 50 ms gap after a triplet)
-# shrink from 140 to 10 ms over 52 triplets. The booklet reports that the bands split as tones
-# do.
+# This reproduces Bregman & Ahad's Demonstration 14, which follows Dannenbring & Bregman (1976).
+# Bursts of noise play in a gallop. The low band runs from 500 to 1000 Hz and the high band from
+# 2000 to 4000 Hz, and each burst is 50 ms long with 5 ms rises and decays. As in the booklet, each
+# burst is a sum of equal tones in random phase, 2 Hz apart in the low band and 3 Hz apart in the
+# high one. This gives flat bands with sharp edges, and both bands have the same spectrum level.
+# The silences between elements (a burst, or the 50 ms gap after a triplet) shrink from 140 to
+# 10 ms over 52 triplets. The booklet reports that the bands split in the same way as tones.
 
 # %% [demo sg9] High and low bands of noise
 rng = np.random.default_rng(14)
@@ -432,21 +420,23 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=300, fmax=5000)
 
 # %% [markdown]
-# ## Glides and timing
+# ## Glides between tones, and timing across streams
 #
-# A smooth path from tone to tone holds a sequence together, and timing is hard to judge across
-# two streams.
+# The first example joins the tones of a cycle with glides, which the booklet reports holds the
+# sequence together. The second asks the listener to judge the timing of a tone relative to tones
+# that may be in another stream.
 
 # %% [about]
 # **Listen for** the joined version as one wavy line, and the tones without glides splitting into
 # high and low streams sooner.
 #
-# Bregman & Ahad, Demonstration 12, after Bregman & Dannenbring (1973). The cycle 2000, 614, 1600,
-# 400 Hz, ten times (the booklet plays it twenty), first with each tone joined to the next by a
-# glide (100 ms steady, 100 ms gliding, straight on a log-frequency axis), then with the glides
-# left out: 100 ms tones with 10 ms rises and decays and the rest of each 200 ms slot silent. The
-# booklet reports the joined sequence heard as more coherent, and streaming building up faster
-# without the glides.
+# This reproduces Bregman & Ahad's Demonstration 12, which follows Bregman & Dannenbring (1973).
+# The cycle 2000, 614, 1600, 400 Hz plays ten times (the booklet plays it twenty times). In the
+# first half each tone is joined to the next by a glide: the tone holds for 100 ms and then glides
+# for 100 ms along a straight line on a log-frequency axis. In the second half the glides are left
+# out, so each 200 ms slot holds a 100 ms tone with 10 ms rises and decays, and the rest of the
+# slot is silent. The booklet reports that the joined sequence is heard as more coherent, and that
+# streaming builds up faster without the glides.
 
 # %% [demo sg10] Tones joined by glides, then not
 FREQS = [2000, 614, 1600, 400]
@@ -466,12 +456,15 @@ fig, playhead = show(sound, fmin=200, fmax=4000)
 # close in pitch to the repeating tone (the first two sets) and hard when it is far below (the
 # last two).
 #
-# Bregman & Ahad, Demonstration 13, after van Noorden (1975). A 1400 Hz tone H repeats throughout:
-# 60 ms tones (20 ms rises and decays) with 180 ms between them. Four times a low tone L is brought
-# in for ten ABA triplets, in every other gap: at 1350 Hz centered in the gap, at 1350 Hz 30 ms late
-# (90 ms before it, 30 after), at 600 Hz 30 ms early, and at 600 Hz centered. The booklet reports
-# the off-center L easy to hear at 1350 Hz, in the same stream as H, and hard at 600 Hz, in a
-# stream of its own. How long H plays alone between the sets (five triplets here) is ours.
+# This reproduces Bregman & Ahad's Demonstration 13, which follows van Noorden (1975). A 1400 Hz
+# tone H repeats throughout, as 60 ms tones with 20 ms rises and decays and 180 ms between them.
+# Four times, a low tone L is added in every other gap for ten ABA triplets. L is at 1350 Hz and
+# centered in the gap the first time, and at 1350 Hz and 30 ms late the second time (90 ms of
+# silence before it and 30 ms after). The third time it is at 600 Hz and 30 ms early, and the
+# fourth time at 600 Hz and centered. The booklet reports that the off-center L is easy to hear at
+# 1350 Hz, where it is in the same stream as H, and hard to hear at 600 Hz, where it is in a stream
+# of its own. The booklet does not say how long H plays alone between the sets, so the five
+# triplets used here are ours.
 
 # %% [demo sg11] Where the low tone falls
 h = tone(1400, 0.06, 20e-3, 20e-3)
@@ -487,22 +480,26 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=300, fmax=3000)
 
 # %% [markdown]
-# ## Competition and capture
+# ## How other tones change which tones group
 #
-# Whether two tones fall in one stream depends not only on how far apart they are but on what
-# else is playing.
+# Bregman's booklet reports that whether two tones are heard in one stream depends on the other
+# tones that are playing, as well as on how far apart the two tones are. Bregman calls this
+# *competition* between possible groupings. A tone that pulls another tone into its own stream is
+# said to *capture* it.
 
 # %% [about]
-# **Listen for** the standard, A then B, inside the cycle: easy in the first cycle, hard in the
-# second, where other tones near their pitches pull A and B away.
+# **Listen for** the standard, A then B, inside the cycle. It should be easy to hear in the first
+# cycle and hard in the second, where other tones near their pitches pull A and B away.
 #
-# Bregman & Ahad, Demonstration 15, after Bregman (1978). A two-tone standard, A (3400 Hz) and B
-# (1525 Hz) followed by two silences, then the four-tone cycle ABXY: 45 ms tones with 10 ms rises
-# and decays and 30 ms silences, 300 ms a cycle, thirty cycles with a three-cycle fade-in and a
-# ten-cycle fade-out. First X and Y low (246 and 455 Hz), then X near A and Y near B (2760 and
-# 1860 Hz). The booklet reports the standard easy to hear in the first cycle, where A and B form a
-# stream of their own, and hard in the second, where A goes with X and B with Y. How many cycles
-# of the standard come first (six here) is ours.
+# This reproduces Bregman & Ahad's Demonstration 15, which follows Bregman (1978). A two-tone
+# standard, A (3400 Hz) and B (1525 Hz) followed by two silences, plays first. Then comes the
+# four-tone cycle ABXY, made of 45 ms tones with 10 ms rises and decays and 30 ms silences, so that
+# one cycle lasts 300 ms. The cycle repeats thirty times, fading in over three cycles and out over
+# ten. The first time, X and Y are low (246 and 455 Hz). The second time, X is near A and Y is
+# near B (2760 and 1860 Hz). The booklet reports that the standard is easy to hear in the first
+# version, where A and B form a stream of their own, and hard in the second, where A goes with X and
+# B goes with Y. The booklet does not say how many times the standard plays first, so the six
+# repetitions used here are ours.
 
 # %% [demo sg12] A and B, isolated or absorbed
 def cycle_of(freqs, n_cycles, start, fade=False):
@@ -527,16 +524,20 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=150, fmax=5000)
 
 # %% [about]
-# **Listen for** the order of the two high tones: clear alone, hard to hear between the lower X
-# tones, and clear again when a run of captor tones pulls the X tones into a stream of their own.
+# **Listen for** the order of the two high tones. It should be clear when they play alone and hard
+# to hear when they sit between the lower X tones. It should become clear again when a run of
+# captor tones pulls the X tones into a stream of their own.
 #
-# Bregman & Ahad, Demonstration 16, after Bregman & Rudnicky (1975). Is A (2200 Hz) before B (2400
-# Hz), or after? Tones are 57 ms (7 ms rise, 5 ms decay) with 9 ms between them, and the 2400 and
-# 1460 Hz tones are scaled by 0.5 and 0.4, as in the booklet. Three parts: the pair alone (BA then
-# AB); a standard AB, then the pair between two 1460 Hz tones X (XABX), whose order the booklet
-# reports is hard to hear; and a standard BA, then XABX inside a run of captor tones C at the
-# same 1460 Hz and spacing, C--C--C--C--XABX--C--C, which the booklet reports frees A and B again.
-# The silence between the parts (0.8 s) is ours.
+# This reproduces Bregman & Ahad's Demonstration 16, which follows Bregman & Rudnicky (1975). The
+# listener's task is to say whether A (2200 Hz) comes before B (2400 Hz) or after it. The tones are
+# 57 ms long with a 7 ms rise and a 5 ms decay, and 9 ms of silence separates them. As in the
+# booklet, the 2400 and 1460 Hz tones are scaled by 0.5 and 0.4. The sound has three parts. The
+# first plays the pair alone, as BA and then AB. The second plays a standard AB, then the pair
+# between two 1460 Hz tones X (XABX), and the booklet reports that the order of A and B is hard
+# to hear there. The third plays a standard BA, then XABX inside a run of captor tones C, which
+# have the same frequency as X and the same spacing (C--C--C--C--XABX--C--C). The booklet reports
+# that the captors make the order of A and B easy to hear again. The 0.8 s silence between the
+# parts is ours.
 
 # %% [demo sg13] A two-tone order, hidden and freed
 UNIT = 0.066
@@ -559,17 +560,18 @@ fig, playhead = show(sound, fmin=800, fmax=4000)
 # bounce back up, or rise and bounce down, rather than cross; once the rising tones are richer in
 # timbre, the crossing line is easy to follow.
 #
-# Bregman & Ahad, Demonstration 17, after Tougas & Bregman (1985). A rising sequence from 400 to
-# 1600 Hz in seven equal log steps interleaved with the falling one, 100 ms tones with 10 ms rises
-# and decays and no silences: an X. The booklet reports that listeners follow a path that bounces
-# off the crossing (down then up, or up then down) rather than one that crosses, until the rising
-# tones get a richer timbre (harmonics 1, 2, 4 and 8, each 20 dB below the pure tone). The disc
-# then tests four standards against the X, before and after the change of timbre; this
-# reproduction keeps two, the upper V (the falling tones above the crossing, then the rising ones)
-# and the whole rising line, each as three cycles of standard then three of X, and after the
-# change of timbre only the rising line. At this
-# page's sample rate the eighth harmonic of the two highest rising tones does not fit and is left
-# out.
+# This reproduces Bregman & Ahad's Demonstration 17, which follows Tougas & Bregman (1985). A
+# sequence rising from 400 to 1600 Hz in seven equal log steps is interleaved with the same
+# sequence falling. The tones are 100 ms long with 10 ms rises and decays and no silences, and on a
+# spectrogram the two sequences form an X. The booklet reports that listeners follow a path that
+# bounces off the crossing (down then up, or up then down) rather than one that crosses. Once the
+# rising tones get a richer timbre (harmonics 1, 2, 4 and 8, each 20 dB below the pure tone),
+# listeners can follow the crossing line. The disc then tests four standards against the X, before
+# and after the change of timbre. This reproduction keeps two of them, each as three cycles of the
+# standard followed by three cycles of the X. Before the change of timbre it uses the upper V (the
+# falling tones above the crossing, then the rising ones) and the whole rising line, and after the
+# change it uses only the rising line. At this page's sample rate the eighth harmonic of the two
+# highest rising tones does not fit, so it is left out.
 
 # %% [demo sg14] An X that bounces, and one that crosses
 rising = 400 * 4 ** (np.arange(7) / 6)
@@ -610,25 +612,27 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=300, fmax=11000)
 
 # %% [markdown]
-# ## Interlocking parts
+# ## Two interleaved musical parts
 #
 # On the disc, Demonstrations 7 to 9 and 41 use a recording of East African xylophone (amadinda)
-# music from Buganda, provided by Ulrich Wegner: two players each play an evenly spaced cycle of
-# notes, interleaved, so that the listener hears high and low streams with rhythms that neither
-# player plays. The recording is not ours to use, and neither is the piece's notation, so this
-# section is a stand-in: two cycles of twelve notes drawn at random (seed 7) from a five-step
-# scale of equal steps (240 cents) over two octaves from 220 Hz, played by a synthetic struck
-# tone, 4.2 tones a second for each part as in the booklet. The struck tone is a fundamental with
-# partials at 2.76 and 5.40 times it, the first modes of a free bar, decaying with a half-life of
-# 25 ms, inside the booklet's 15 to 30 ms. It is not an amadinda, and the cycles are not the piece.
+# music from Buganda, provided by Ulrich Wegner. Two players each play an evenly spaced cycle of
+# notes, and the two cycles interleave, so that the listener hears a high and a low stream with
+# rhythms that neither player plays. We do not have the rights to the recording or to the piece's
+# notation, so this section uses a stand-in. It has two cycles of twelve notes, drawn at random
+# (seed 7) from a scale of five equal steps (240 cents each) over two octaves starting at 220 Hz.
+# Each part plays 4.2 tones a second, as in the booklet. The notes are played by a synthetic struck
+# tone, a fundamental with partials at 2.76 and 5.40 times its frequency, which are the first modes
+# of a free bar. The tone decays with a half-life of 25 ms, within the booklet's range of 15 to
+# 30 ms. The stand-in is not an amadinda, and its cycles are not the piece on the disc.
 
 # %% [about]
-# **Listen for** each part alone as an even beat with a simple tune; together, neither tune can be
-# heard, and new rhythms appear.
+# **Listen for** each part, when it plays alone, as an even beat with a simple tune. When the two
+# parts play together, neither tune can be heard, and new rhythms appear.
 #
-# After Bregman & Ahad, Demonstration 7. The first part alone, the second joining it, the second
-# alone, both again, two cycles each. The booklet reports that when the parts play together,
-# neither player's melody and even rhythm can be heard.
+# This follows Bregman & Ahad's Demonstration 7, using the stand-in described above. The first
+# part plays alone, then the second part joins it, then the second part plays alone, and then both
+# play again, for two cycles each. The booklet reports that when the parts play together, neither
+# player's melody or even rhythm can be heard.
 
 # %% [demo sg15] Two interleaved parts
 SCALE = 220 * 2 ** (np.arange(11) * 240 / 1200)
@@ -665,9 +669,9 @@ fig, playhead = show(sound, fmin=150, fmax=3000)
 # **Listen for** each part's own tune and even rhythm staying audible when they play together, now
 # that the second part is an octave up.
 #
-# After Bregman & Ahad, Demonstration 8. The same, with the second part an octave higher. The
-# booklet reports that each player's part now stays audible with its own even rhythm when they
-# play together.
+# This follows Bregman & Ahad's Demonstration 8. It is the same as the previous example, except
+# that the second part is an octave higher. The booklet reports that each player's part can now be
+# heard with its own even rhythm when the two play together.
 
 # %% [demo sg16] The second part an octave up
 events, _ = interlocking([(0,), (0, 1), (1,), (0, 1)], octave=(0, 1))
@@ -677,10 +681,11 @@ fig, playhead = show(sound, fmin=150, fmax=5000)
 # %% [about]
 # **Listen for** the two parts, in the same range again, separating by their timbres.
 #
-# After Bregman & Ahad, Demonstration 9. The parts in the same range again, the first muffled
-# (fundamental and second harmonic, as the booklet describes it) and the second brittle (strong
-# high inharmonic partials and a weak fundamental). The booklet reports that the two parts split
-# by timbre. The partials of both timbres are ours.
+# This follows Bregman & Ahad's Demonstration 9. The two parts are in the same range again, but
+# they now differ in timbre. As the booklet describes them, the first part is muffled (a
+# fundamental and second harmonic) and the second is brittle (strong high inharmonic partials and
+# a weak fundamental). The booklet reports that the two parts split by timbre. The partials of
+# both timbres are our choice.
 
 # %% [demo sg17] The two parts in two timbres
 def muffled(f):
@@ -696,21 +701,24 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=150, fmax=8000)
 
 # %% [markdown]
-# ## Place
+# ## Splitting by the side a sound comes from
 #
-# Sounds from different sides split into streams, as sounds of different pitch do.
+# The examples in this section send sounds to different ears. The booklet reports that sounds
+# from different sides split into streams in the same way as sounds of different pitch.
 
 # %% [about]
 # **Listen for** the gallop splitting into a fast beat on the left and a slow one on the right as
 # the bursts move apart, and coming back when they return to the center.
 #
-# Bregman & Ahad, Demonstration 38. Bursts of white noise in an ABA- gallop, 50 ms each with 1 ms
-# onsets and offsets and 50 ms silences, so that A repeats every 200 ms and B every 400 ms. All
-# start in the center (both ears equally); then A moves gradually into the left ear only and B
-# into the right only, and back. The booklet reports that the gallop splits into a fast stream on
-# the left and a slow one on the right, and returns when the bursts come back to the center. The
-# booklet moves the bursts by level alone; how fast they move (over ten triplets, holding for ten)
-# and the constant-power pan are ours, and the sequence plays once instead of twice.
+# This reproduces Bregman & Ahad's Demonstration 38. Bursts of white noise play in an ABA-
+# gallop. Each burst is 50 ms long with 1 ms onsets and offsets and is followed by 50 ms of
+# silence, so A repeats every 200 ms and B every 400 ms. All bursts start in the center, equally
+# loud in both ears. A then moves gradually until it is only in the left ear, B moves until it is
+# only in the right ear, and both move back. The booklet reports that the gallop splits into a
+# fast stream on the left and a slow one on the right, and comes back when the bursts return to
+# the center. The booklet moves the bursts by changing their level only. The speed of the move
+# (over ten triplets, then holding for ten) and the constant-power pan are our choices, and the
+# sequence plays once instead of twice.
 
 # %% [demo sg18] Noise bursts that move apart
 rng = np.random.default_rng(38)
@@ -726,16 +734,17 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=100, fmax=8000)
 
 # %% [about]
-# **Listen for** whether the middle burst is late: easy to hear with everything in one ear, harder
-# with B in the other ear.
+# **Listen for** whether the middle burst is late. This should be easy to hear when everything is
+# in one ear and harder when B is in the other ear.
 #
-# Bregman & Ahad, Demonstration 39. 40 ms bursts of white noise, A then B then A, with 200 ms
-# from the end of one A to the start of the next; B either sits in the middle (80 ms of silence
-# on each side) or is late (130 ms before it, 30 after). Each gallop is framed by A bursts alone.
-# First everything in the left ear, B in the middle and then late; then A in the left ear and B
-# in the right, B late and then in the middle (the order the booklet's answer gives). The booklet
-# reports the late B harder to notice when it comes from the other side. The number of bursts
-# (six A alone before and after, eight triplets) is ours.
+# This reproduces Bregman & Ahad's Demonstration 39. Bursts of white noise 40 ms long play as A,
+# then B, then A, with 200 ms from the end of one A to the start of the next. B either sits in the
+# middle, with 80 ms of silence on each side, or is late, with 130 ms before it and 30 ms after.
+# Each gallop starts and ends with A bursts alone. In the first half everything is in the left ear,
+# with B first in the middle and then late. In the second half A is in the left ear and B in the
+# right, with B first late and then in the middle, which is the order the booklet's answer gives.
+# The booklet reports that a late B is harder to notice when it comes from the other side. The
+# number of bursts (six A bursts alone before and after, and eight triplets) is ours.
 
 # %% [demo sg19] A middle burst on time or late
 rng = np.random.default_rng(39)
@@ -761,10 +770,11 @@ fig, playhead = show(sound, fmin=100, fmax=8000)
 # %% [about]
 # **Listen for** the two parts, once in opposite ears, each heard with its own even rhythm.
 #
-# After Bregman & Ahad, Demonstration 41. The interleaved parts of the stand-in above, first sent
-# equally to both ears for two cycles, then moving apart over three, the first part to the left
-# and the second to the right, and apart for two more. The booklet reports that the parts, once
-# apart, are heard each with its own even rhythm.
+# This follows Bregman & Ahad's Demonstration 41, using the interleaved parts of the stand-in
+# above. Both parts are sent equally to both ears for two cycles. Over the next three cycles the
+# first part moves to the left ear and the second to the right, and they stay apart for two more
+# cycles. The booklet reports that once the parts are apart, each is heard with its own even
+# rhythm.
 
 # %% [demo sg20] The two parts moving apart
 events, end = interlocking([(0, 1)], n_cycles=7)
