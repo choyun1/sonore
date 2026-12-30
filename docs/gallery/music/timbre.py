@@ -14,40 +14,28 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #
 # Timbre is usually defined by what it is not: whatever still tells two sounds apart when they
 # have the same pitch, the same loudness and the same duration. A clarinet and a violin playing
-# the same note differ in timbre, and so do two vowels sung on the same note. Grey (1977) made
-# the first timbre space: listeners rated how different pairs of 16 resynthesized instrument
-# tones sounded, and multidimensional scaling placed the tones in a space of three dimensions.
-# Later spaces of the same kind (McAdams et al., 1995) had dimensions that correlated with three
+# the same note differ in timbre, and so do two vowels sung on the same note. Grey (1977) made the
+# first timbre space: listeners rated how different pairs of 16 resynthesized instrument tones
+# sounded, and multidimensional scaling placed the tones in a space of three dimensions. Later
+# spaces of the same kind (McAdams et al., 1995) had dimensions that correlated with three
 # measurable properties of the sound: how fast it starts, how bright it is, and how much its
-# spectrum changes. This page plays synthetic tones that move along one of those at a time, and
-# measures each with sonore's timbre descriptors.
+# spectrum changes.
 #
-# - [Attack time](#h-attack-time): one tone starting over 5 to 300 ms.
-# - [Brightness](#h-brightness): five spectral slopes, from dull to bright.
-# - [Spectral flux](#h-spectral-flux): a steady spectrum against one that brightens.
-# - [Three descriptors at once](#h-three-descriptors-at-once): every tone of the page placed by
-#   its numbers.
-# - [Onsets](#h-onsets): partials starting together, building up at different rates, and with
-#   a burst of noise.
-# - [Vowels are timbres](#h-vowels-are-timbres): three vowels sung on one note.
-#
-# **In short.** Synthetic tones at E♭4, each 20 harmonics with amplitudes $n^{-s}$, move along one
-# of the three properties that later timbre spaces correlated with (McAdams et al., 1995): attack
-# time from 5 to 300 ms, brightness through five slopes $s$, and spectral flux. Each tone is
-# measured with sonore's descriptors, written from Peeters et al. (2011), and every tone is placed
-# by its three numbers in one figure. The tones are set to equal RMS, which is not equal loudness;
-# what listeners rated is reported from the cited studies.
+# This page plays synthetic tones that move along one of those properties at a time, and measures
+# each with sonore's timbre descriptors, written from Peeters et al. (2011). It then places every
+# tone by its three numbers in one figure, plays three onsets of one tone, and plays three vowels
+# sung on one note. The tones are set to equal RMS, which is not equal loudness, and what
+# listeners rated is reported from the cited studies.
 
 # %% [markdown]
 # ## Code the examples share
 #
 # Every tone is at E♭4 (311 Hz), the pitch of Grey (1977) and McAdams et al. (1995), and is a
-# harmonic complex of 20 partials with amplitudes $n^{-s}$ for harmonic $n$: the larger the
-# slope $s$, the faster the partials fall and the duller the tone. Each partial rises linearly
-# over its attack time and fades out over the last 100 ms. Tones are 1 s long, half a second
-# apart, and set to the same RMS level. Equal RMS is not equal loudness: sonore has no loudness
-# model, and loudness depends on frequency as well as on RMS, so the tones here are matched in
-# RMS only.
+# harmonic complex of 20 partials with amplitudes $n^{-s}$ for harmonic $n$. The larger the slope
+# $s$, the faster the partials fall and the duller the tone. Each partial rises linearly over its
+# attack time and fades out over the last 100 ms. Tones are 1 s long, half a second apart, and set
+# to the same RMS level. Equal RMS is not equal loudness. sonore has no loudness model, and
+# loudness depends on frequency as well as on RMS, so the tones here are matched in RMS only.
 #
 # The three descriptors are those of Peeters et al. (2011), written from the paper's equations
 # (`docs/design/music/timbre-page.md` says where sonore's defaults differ from the paper's, and
@@ -183,10 +171,10 @@ def show(snd, tones, starts, labels, fmin=150, fmax=8000, lower="envelope"):
 # %% [markdown]
 # ## Attack time
 #
-# The same tone ($s = 1$) with its partials rising together over 5, 20, 80 and 300 ms. In McAdams
-# et al. (1995) the first dimension of the timbre space correlated with the logarithm of the
-# attack time, which is why it is measured on a log scale: 5 to 20 ms is as large a step as 80 to
-# 320 ms. The cell prints each tone's true and measured attack.
+# This section plays the same tone ($s = 1$) with its partials rising together over 5, 20, 80 and
+# 300 ms. In McAdams et al. (1995) the first dimension of the timbre space correlated with the
+# logarithm of the attack time, which is why it is measured on a log scale: 5 to 20 ms is as large
+# a step as 80 to 320 ms. The cell prints each tone's true and measured attack.
 
 # %%
 ATTACKS = [5e-3, 20e-3, 80e-3, 300e-3]
@@ -199,17 +187,18 @@ for attack, snd in zip(ATTACKS, attack_tones, strict=True):
     )
 
 # %% [markdown]
-# The measure is not exact: the envelope has to be smoothed before the attack can be found, and
+# The measure is not exact. The envelope has to be smoothed before the attack can be found, and
 # the smoothing stretches short attacks and shortens long linear ones, whose last tenth the
-# weakest-effort method leaves out. What matters for a timbre space is that the order and the
-# steps come out right. The paper's own setting for its descriptors smooths with a 5 Hz filter,
-# which measures the 5 ms attack as about 80 ms (`so.log_attack_time(snd, cutoff=5,
-# zero_phase=False)`); sonore uses the 20 Hz filter the paper uses to find onsets.
+# weakest-effort method leaves out. For a timbre space, the order of the tones and the size of the
+# steps between them matter more than the exact values, and those come out right. The paper's own
+# setting for its descriptors smooths with a 5 Hz filter, which measures the 5 ms attack as about
+# 80 ms (`so.log_attack_time(snd, cutoff=5, zero_phase=False)`). sonore uses the 20 Hz filter the
+# paper uses to find onsets.
 
 # %% [about]
-# Four tones, attacks of 5, 20, 80 and 300 ms. The first starts with a click, the second is
-# still crisp, the third is soft and the last swells in like a bowed or blown note. The spectrum
-# is the same throughout, and so is the centroid once each tone has started.
+# This plays four tones with attacks of 5, 20, 80 and 300 ms. The first starts with a click, the
+# second is still crisp, the third is soft and the last swells in like a bowed or blown note. The
+# spectrum is the same throughout, and so is the centroid once each tone has started.
 
 # %% [demo tb1] Attacks of 5, 20, 80 and 300 ms
 sound, starts = sequence(attack_tones)
@@ -218,11 +207,12 @@ fig, playhead = show(sound, attack_tones, starts, [f"{1000 * a:.0f} ms" for a in
 # %% [markdown]
 # ## Brightness
 #
-# The second dimension of most timbre spaces follows the spectral centroid: where the energy sits
-# on the frequency axis. Five tones with the same attack (20 ms) and the slope of their partials
-# going from $s = 3$, where the fundamental dominates, to $s = 0.5$, where the high partials are
-# almost as strong. The cell prints each one's median centroid over the power spectrum (the
-# default), in hertz and in multiples of the fundamental, and over the magnitude spectrum.
+# The second dimension of most timbre spaces follows the spectral centroid, which says where the
+# energy sits on the frequency axis. This section plays five tones with the same attack (20 ms),
+# with the slope of their partials going from $s = 3$, where the fundamental dominates, to $s =
+# 0.5$, where the high partials are almost as strong. The cell prints each one's median centroid
+# over the power spectrum (the default), in hertz and in multiples of the fundamental, and over
+# the magnitude spectrum.
 
 # %%
 SLOPES = [3.0, 2.0, 1.5, 1.0, 0.5]
@@ -237,19 +227,19 @@ for slope, snd in zip(SLOPES, bright_tones, strict=True):
     )
 
 # %% [markdown]
-# Which spectrum the centroid is taken over matters. Peeters et al. (2011) offer both, and for
-# the same tone they can differ by a factor of more than two, so a centroid means little
-# without saying which. The power centroid of a steady tone is exactly the one computed from
-# its partials. The magnitude centroid weights weak components more, which spreads the dull
-# tones further apart, but it also counts the window's sidelobes, small magnitudes spread over
-# every frequency bin up to half the sample rate. For the $s = 3$ tone those outweigh the weak
-# upper partials: its magnitude centroid is almost twice the 414 Hz its partials give, and would
-# be lower at a lower sample rate (`tools/check_timbre_claims.py`).
+# Which spectrum the centroid is taken over matters. Peeters et al. (2011) offer both, and for the
+# same tone they can differ by a factor of more than two, so a centroid means little without
+# saying which. The power centroid of a steady tone is exactly the one computed from its partials.
+# The magnitude centroid weights weak components more, which spreads the dull tones further apart,
+# but it also counts the window's sidelobes, small magnitudes spread over every frequency bin up
+# to half the sample rate. For the $s = 3$ tone those outweigh the weak upper partials, and its
+# magnitude centroid is almost twice the 414 Hz its partials give. It would be lower at a lower
+# sample rate (`tools/check_timbre_claims.py`).
 
 # %% [about]
-# Five tones from dull to bright: slopes 3, 2, 1.5, 1 and 0.5. The pitch stays E♭4 while the
-# centroid, the cyan line, climbs from the fundamental to about 1.7 kHz. The brightest tone is
-# buzzy, brighter than a sawtooth wave, whose partials fall as $1/n$.
+# This plays five tones from dull to bright, with slopes 3, 2, 1.5, 1 and 0.5. The pitch stays E♭4
+# while the centroid, the cyan line, climbs from the fundamental to about 1.7 kHz. The brightest
+# tone is buzzy, brighter than a sawtooth wave, whose partials fall as $1/n$.
 
 # %% [demo tb2] Five tones from dull to bright
 sound, starts = sequence(bright_tones)
@@ -258,11 +248,11 @@ fig, playhead = show(sound, bright_tones, starts, [f"s = {s:g}" for s in SLOPES]
 # %% [markdown]
 # ## Spectral flux
 #
-# The third dimension in McAdams et al. (1995) correlated, more weakly, with spectral flux: how
-# much the spectrum changes over the course of a tone. A steady tone ($s = 1$ throughout) is
-# played next to one whose slope glides from 2 to 0.5 over its second, so that it starts dull
-# and ends bright at a steady pitch and level. The cell prints the median flux of each, for
-# spectra 100 ms apart and, as in the paper, for successive time windows 5.8 ms apart.
+# The third dimension in McAdams et al. (1995) correlated, more weakly, with spectral flux, which
+# measures how much the spectrum changes over the course of a tone. A steady tone ($s = 1$
+# throughout) is played next to one whose slope glides from 2 to 0.5 over its second, so that it
+# starts dull and ends bright at a steady pitch and level. The cell prints the median flux of
+# each, for spectra 100 ms apart and, as in the paper, for successive time windows 5.8 ms apart.
 
 # %%
 steady = tone()
@@ -274,31 +264,31 @@ for name, snd in zip(["steady", "gliding"], flux_tones, strict=True):
     print(f"{name:8s} flux x 1e6, 100 ms apart: {1e6 * apart:5.0f}, one time window apart: {1e6 * hop:4.0f}")
 
 # %% [markdown]
-# At 100 ms the gliding tone's flux is many times the steady one's; one time window apart the
-# two are close, because a spectrum that changes slowly hardly changes in 5.8 ms. That is why
-# sonore measures flux 100 ms apart by default (`spacing=None` gives the paper's version). Flux
-# is the least settled of the three: published timbre spaces define it in several ways, and its
-# correlation with the third dimension (0.54 in McAdams et al., 1995) is weaker than the other
-# two (0.94 each).
+# At 100 ms the gliding tone's flux is many times the steady one's. One time window apart the two
+# are close, because a spectrum that changes slowly hardly changes in 5.8 ms. That is why sonore
+# measures flux 100 ms apart by default (`spacing=None` gives the paper's version). Flux is the
+# least settled of the three descriptors. Published timbre spaces define it in several ways, and
+# its correlation with the third dimension (0.54 in McAdams et al., 1995) is weaker than those of
+# the other two (0.94 each).
 
 # %% [about]
-# A steady tone, then one that brightens over its second. The centroid of the second climbs
-# steadily, and its flux, in the lower panel (on a logarithmic scale), stays about twenty times
-# the steady tone's while it does. The spikes at the start and end of each tone are where one
-# of the two spectra compared falls in the silence around it.
+# This plays a steady tone, then one that brightens over its second. The centroid of the second
+# climbs steadily, and its flux, in the lower panel (on a logarithmic scale), stays about twenty
+# times the steady tone's while it does. The spikes at the start and end of each tone are where
+# one of the two spectra compared falls in the silence around it.
 
 # %% [demo tb3] A steady tone and a brightening one
 sound, starts = sequence(flux_tones)
 fig, playhead = show(sound, flux_tones, starts, ["steady", "gliding slope"], lower="flux")
 
 # %% [markdown]
-# ## Three descriptors at once
+# ## Every tone placed by its three descriptors
 #
-# Every tone of the three sections above, placed by its three numbers: log attack time across,
-# centroid up, and flux as the color. The axes are descriptors computed from the sound, not a
-# timbre space built from listeners' ratings; a timbre space would also say how much each axis
-# counts, and might bend or merge them. Three of the points are one tone (the 20 ms attack,
-# $s = 1$ and the steady tone), and the centroid axis is logarithmic.
+# The figure places every tone of the three sections above by its three numbers, with log attack
+# time across, centroid up, and flux as the color. The axes are descriptors computed from the
+# sound, not a timbre space built from listeners' ratings. A timbre space would also say how much
+# each axis counts, and might bend or merge them. Three of the points are one tone (the 20 ms
+# attack, $s = 1$ and the steady tone), and the centroid axis is logarithmic.
 
 # %% [figure tb4] Every tone of the page by its descriptors
 # the 20 ms attack, s = 1 and the steady tone are one tone, labeled once
@@ -335,17 +325,17 @@ ax.grid(ls=":")
 # ## Onsets
 #
 # Much of what identifies an instrument is in the first moments of a note. Siedenburg (2019)
-# played listeners 64 ms excerpts of ten instruments and asked them to name the instrument
-# (chance was 10%). Excerpts from the onset were named 77% of the time, the same excerpts with
-# the fast transient at the very start removed 71%, and excerpts from the middle of the tone
-# 52%. So the onset matters, but mostly through the way the partials build up; the transient
-# itself (a hammer's knock, a pipe's chiff) counted for less.
+# played listeners 64 ms excerpts of ten instruments and asked them to name the instrument (chance
+# was 10%). Excerpts from the onset were named 77% of the time, the same excerpts with the fast
+# transient at the very start removed 71%, and excerpts from the middle of the tone 52%. The onset
+# therefore mattered, mostly through the way the partials build up, and the transient itself (a
+# hammer's knock, a pipe's chiff) counted for less.
 #
-# The study used recordings. Three synthetic versions of the idea, on one tone ($s = 1$): all
-# partials starting together over 20 ms; the partials building up at different rates, from
-# 20 ms for the fundamental to 200 ms for the 20th harmonic, as brass instruments do (an
-# illustration, not a measured brass onset); and the first tone with a 15 ms burst of noise at
-# its start, a stand-in for a transient. The cell prints the three descriptors of each, and the
+# The study used recordings. This page makes three synthetic versions of the idea on one tone ($s
+# = 1$): all partials starting together over 20 ms; the partials building up at different rates,
+# from 20 ms for the fundamental to 200 ms for the 20th harmonic, as brass instruments do (an
+# illustration, not a measured brass onset); and the first tone with a 15 ms burst of noise at its
+# start, a stand-in for a transient. The cell prints the three descriptors of each, and the
 # centroid over the first 100 ms alone.
 
 # %%
@@ -367,34 +357,35 @@ for name, snd in zip(onset_labels, onset_tones, strict=True):
     )
 
 # %% [about]
-# The same tone three times: partials starting together, the high partials arriving late, and
-# a burst of noise added at the start. The second swells into brightness, which shows in the
-# centroid line over its first fifth of a second; the third has a sharp tick at the start and
-# is otherwise the first tone.
+# This plays the same tone three times, with the partials starting together, with the high
+# partials arriving late, and with a burst of noise added at the start. The second swells into
+# brightness, which shows in the centroid line over its first fifth of a second. The third has a
+# sharp tick at the start and is otherwise the first tone.
 
 # %% [demo tb5] Three onsets of one tone
 sound, starts = sequence(onset_tones)
 fig, playhead = show(sound, onset_tones, starts, onset_labels)
 
 # %% [markdown]
-# Summaries over a whole tone hide most of what happens in its first tenth of a second: the
-# median centroids of the three are the same, while the centroid of the first 100 ms is lower
-# for the staggered onset. The burst does the opposite to the log attack time: its peak is
-# higher than the tone's, so the weakest-effort method finds the burst itself and measures an
-# attack of a few milliseconds. A descriptor can weigh a transient far more than listeners
-# did in Siedenburg's study, where removing it cost 6 points.
+# Summaries over a whole tone hide most of what happens in its first tenth of a second. The median
+# centroids of the three are the same, while the centroid of the first 100 ms is lower for the
+# staggered onset. The burst affects the log attack time instead. Its peak is higher than the
+# tone's, so the weakest-effort method finds the burst itself and measures an attack of a few
+# milliseconds. A descriptor can weigh a transient far more than listeners did in Siedenburg's
+# study, where removing the transient cost 6 percentage points.
 
 # %% [markdown]
-# ## Vowels are timbres
+# ## Vowels as timbres of one voice
 #
-# Two vowels sung on the same pitch and at the same level differ in their spectral envelopes: the
-# formants, the resonances of the vocal tract, sit at different frequencies. In that sense different
-# vowels are different timbres of one voice, and much of what the speech pages show applies here.
-# Three vowels from `so.klatt_synthesize`, with Peterson and Barney's (1952) female formants for
-# "heed", "hod" and "who'd", sung on E♭4 like the tones above, with the same envelope and RMS. [The
-# source-filter model](sourcefilter.html) builds [vowels](sourcefilter.html#d-fw1) from a source and
-# a few resonances, and [separates](sourcefilter.html#h-measuring-the-filter-the-envelope) a voice's
-# pitch from its spectral envelope, the part that carries the vowel.
+# Two vowels sung on the same pitch and at the same level differ in their spectral envelopes,
+# because their formants, the resonances of the vocal tract, sit at different frequencies. In that
+# sense different vowels are different timbres of one voice, and much of what the speech pages
+# show applies here. This section plays three vowels from `so.klatt_synthesize`, with Peterson and
+# Barney's (1952) female formants for "heed", "hod" and "who'd", sung on E♭4 like the tones above,
+# with the same envelope and RMS. [The source-filter model](sourcefilter.html) builds
+# [vowels](sourcefilter.html#d-fw1) from a source and a few resonances, and
+# [separates](sourcefilter.html#h-measuring-the-filter-the-envelope) a voice's pitch from its
+# spectral envelope, the part that carries the vowel.
 
 # %%
 VOWELS = {"heed": (310, 2790, 3310), "hod": (850, 1220, 2810), "who'd": (370, 950, 2670)}
@@ -407,17 +398,17 @@ for word, snd in zip(VOWELS, vowel_tones, strict=True):
     print(f"{word:6s} centroid {so.spectral_centroid(snd).median[0]:5.0f} Hz")
 
 # %% [about]
-# "Heed", "hod" and "who'd" on one note. The harmonics are the same in all three, 311 Hz apart;
-# only their strengths change. The centroid of "hod", whose first formant is high, is about
-# three times that of the other two.
+# This plays "heed", "hod" and "who'd" on one note. The harmonics are the same in all three, 311
+# Hz apart, and only their strengths change. The centroid of "hod", whose first formant is high,
+# is about three times that of the other two.
 
 # %% [demo tb6] Three vowels on one note
 sound, starts = sequence(vowel_tones)
 fig, playhead = show(sound, vowel_tones, starts, list(VOWELS))
 
 # %% [markdown]
-# A centroid alone cannot tell vowels apart: "heed" and "who'd" sound nothing alike, yet their
-# centroids are within a few percent of each other. Both have their first formant near the
+# A centroid alone cannot tell these vowels apart. "Heed" and "who'd" sound nothing alike, yet
+# their centroids are within a few percent of each other. Both have their first formant near the
 # fundamental, which then dominates the power spectrum, and they differ in their second formant
 # (2790 against 950 Hz), where the harmonics are much weaker. The formants, or a spectral
 # envelope, describe vowels better than any one number, and the same is true of instruments.
