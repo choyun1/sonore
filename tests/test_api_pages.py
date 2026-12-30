@@ -44,6 +44,7 @@ def test_examples_run(page, tmp_path, monkeypatch):
             exec(compile(code, f"{page.name} example", "exec"), namespace)
 
 
+@pytest.mark.skipif(not PAGES.exists(), reason="docs are not in the sdist")
 def test_the_core_page_has_examples():
     found = examples(PAGES / "core.rst")
     assert sum(runs for runs, _ in found) >= 5
