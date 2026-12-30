@@ -51,7 +51,10 @@ keep the edges when coefficients will be changed.
 
 - **Filterbank**: a set of filters applied to the same sound; each
   filter's output is a **subband**. Here every filter is applied on the
-  DFT grid, without decimation.
+  DFT grid, without decimation. (Since then `analyze(domain="time")`, the
+  streams and `so.DecimatedFilterbank` also run banks another way: as IIR
+  filters in time, or decimated. The frame arguments below are about the
+  DFT-grid path; noted 2026-12-30.)
 - **s(f)**: the sum over filters of |H_k(f)|², the squared responses
   summed at each frequency. The bank is a frame when s lies between two
   bounds 0 < A ≤ B, and **tight** when s is constant.
@@ -143,7 +146,12 @@ Each claim gives the number `tools/check_filterbank_claims.py` printed on
   gammatone the formula `(order - 1) / (2 pi b)` (13.2 ms at 100 Hz,
   0.70 ms at 6 kHz) and the peak measured from the impulse response
   differ by at most 0.076 ms at 16 kHz and 0.072 ms at 44.1 kHz, that is,
-  by at most about one sample at 16 kHz.
+  by at most about one sample at 16 kHz. (Corrected 2026-12-30: this holds
+  from 100 Hz up, where the comparison was made. Below that the formula
+  falls short of the measured peak, by 0.13 ms at 50 Hz, 1.2 ms at 30 Hz
+  and 3.2 ms at 20 Hz, review script `probe_numbers.py` in the project
+  notes, `notes/design-doc-review/2026-12-30-batch2/filterbanks/`. The
+  code measures the peak, so it is the formula's range that is limited.)
 - **C7. The octave modulation bank is a cosine bank.** The texture
   model's `OctaveModulationFilterbank` (7 bands, one octave apart, up to
   100 Hz) is bit-identical to a cosine bank on log2 frequency with spacing
@@ -194,6 +202,13 @@ bank = so.morlet_filterbank(30, 50, 8000, cycles=6)
 bank = so.Filterbank(scale, knots, filter_type)              # the general form
 ```
 
+(Noted 2026-12-30.) As built, the first and last of `centers` are `f_lo`
+and `f_hi`, where the edge filters take over, so the `centers=` line gives
+two bands, at 450 and 1000 Hz (the docstring and
+`test_explicit_centers_follow_the_gaps` say so). A requested `spacing` is
+rounded so that whole gaps fit between `f_lo` and `f_hi`: 1/12 and 1/3
+octave from 100 to 8000 Hz become 0.9982 times that.
+
 `Filterbank` is one frozen class holding three things:
 
 - a **scale**: the frequency axis the centers are spaced on (ERB number,
@@ -220,7 +235,11 @@ array's shape everywhere else in NumPy code.
 `frame_bounds(n, fs)` already computes `s` for the non-tight banks; it
 now does so for every bank. Synthesis measures `s` on the grid the
 coefficients live on. When `max |s - c| <= 1e-12 c` for a constant `c`,
-it takes the tight path: re-filter, divide by `c` only when `c != 1`. C1
+it takes the tight path (as built, `_constant_gain` in `frames/filterbank.py`
+takes it when every `s` is within 1e-12 of 1, or when the spread
+`max s - min s` is within 1e-12 of `max s`, and the D13 test uses the
+spread; the three can disagree only for a bank whose ripple sits near
+1e-12, and none of the banks checked does; noted 2026-12-30): re-filter, divide by `c` only when `c != 1`. C1
 shows today's cosine banks pass with three orders of magnitude to spare,
 and since the tight path is the same arithmetic as today's, texture
 output stays bit-identical. The cost is about 5% of a synthesis (C8);
@@ -415,7 +434,8 @@ Each has a recommendation.
      and off; gammatone and Morlet banks; rates from 8 to 96 kHz, odd
      and even lengths, `f_hi` at and beyond Nyquist. For each, the test
      checks `is_tight` against `s` computed independently in the test,
-     and checks that `to_sound` reconstructs the input to within 1e-12.
+     and checks that `to_sound` reconstructs the input to within 1e-12
+     (the test's tolerance is an absolute 1e-11; noted 2026-12-30).
      Banks that must not be tight (cosine widths 0.75, 1.25 and 1.75,
      gammatone, Morlet, a cosine bank with one center nudged without
      the gap formula) must report so.

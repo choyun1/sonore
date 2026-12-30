@@ -85,7 +85,8 @@ def vowel(f0, formants, rng, duration=0.6):
     """A steady vowel whose envelope and noise share are known at every
     frequency: harmonic k has amplitude E(k f0) sqrt(1 - A), and the noise
     power density is A E^2 / (2 f0), so A is the share of the power that is
-    noise (as tools/check_world_claims.py builds its test vowel)."""
+    noise (the recipe of the test vowel in the WORLD checker that was
+    removed on 2026-10-18)."""
     n = int(duration * FS)
     t = np.arange(n) / FS
     x = np.zeros(n)

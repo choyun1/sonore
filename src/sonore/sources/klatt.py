@@ -134,7 +134,7 @@ def klatt_synthesize(
       and zero (``FNP``, ``BNP``, ``FNZ``, ``BNZ``) and formants 1-5
       (``F1``-``F5``, bandwidths ``B1``-``B5``) in series: formant levels
       follow from the frequencies, as in a vowel. A formant default at or
-      above Nyquist is left out (``F5`` at ``fs`` below 9 kHz).
+      above Nyquist is left out (``F5`` at ``fs`` of 9 kHz or below).
     - **Parallel branch.** Frication passes through formants 2-6 side by
       side, each at its own level ``A2``-``A6`` (dB at the formant's peak),
       added with alternating signs, as in Klatt's (1980) program: there

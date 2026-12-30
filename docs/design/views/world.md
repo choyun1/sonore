@@ -12,8 +12,9 @@ Status: accepted. Cho accepted every recommendation on 2026-10-02. The
 first draft proposed several departures from WORLD to fit sonore's own
 pieces; Cho asked how to square that with reproducibility and decided:
 reproduce WORLD, with no pyworld dependency ("Reproducing WORLD" below).
-Steps 1–5 of "Order" are built (`sonore.views.spectral_envelope`, `sonore.views.aperiodicity`
-and `sonore.views.world` since the reorganization), and the gallery page explains aperiodicity
+Steps 1–5 of "Order" were built (`sonore.views.spectral_envelope`, `sonore.views.aperiodicity`
+and `sonore.views.world` after the reorganization; `sonore.views.world` was
+removed on 2026-10-18, below), and the gallery page explains aperiodicity
 (`docs/gallery/voice/richer.py`).
 
 Renamed on 2026-10-18 (Cho): the ports now carry names that say what they
@@ -41,6 +42,34 @@ now `test_spectral_envelope.py` and `test_aperiodicity.py`,
 `tests/data/world_reference.npz` is `pyworld_reference.npz`, and
 `tools/make_world_fixtures.py` is `tools/make_pyworld_fixtures.py`. The rest
 of this document is the record of the earlier design, with its old names.
+
+Corrections to that record, from an adversarial review on 2026-12-30 (a
+fresh Claude reviewer, so still Claude checking Claude). They are listed
+here so the record below stays as it was written:
+
+- `tools/check_world_claims.py` and `tools/crosscheck_world_vocoder.py`,
+  the evidence for every [check] and [crosscheck] tag below (C1–C6, C10,
+  C11), were deleted with the ports on 2026-10-18 and are not in the
+  repository's history, which starts on 2026-10-28. Those numbers can no
+  longer be rerun from the repository.
+- "In short" (below, under "What came of it") says the ports matched
+  pyworld "to within 2e-15 of the peak". That is the synthesis number. C10
+  gives 0.00003 dB for the checker's CheapTrick and 4e-9 dB for the
+  library's.
+- C4's "−247 dB (steady)" for the harmonic residual without noise: today's
+  `harmonic_aperiodicity` clips the share at 1e-12, so it reads −120 dB.
+- C11's D4C figure (1.6 and 5.2 dB) includes 34 of 432 voiced windows that
+  WORLD's voicing test makes all noise in both passes, so their difference
+  is 0 by construction; without them it is about 1.9 and 5.3 dB (review
+  script `c6c11.py` in the project notes,
+  `notes/design-doc-review/2026-12-30-batch2/world/`).
+- D2 gives "works on a fixed 5 ms hop" as a reason. pyworld's CheapTrick
+  and D4C take any analysis times; the other reason D2 gives, that WORLD
+  rounds the window length its own way, stands.
+- D3 credits peak-to-valley aperiodicity to Kawahara et al. (1999), which
+  has no aperiodicity measure; it comes from later STRAIGHT work such as
+  TANDEM-STRAIGHT (Kawahara et al., 2008). D3 also judged it with a
+  three-period window, where the measure it recommended uses four.
 
 This is the document rewritten on 2026-12-12 to the writing rule (see
 "Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
@@ -697,6 +726,18 @@ correction: median absolute difference at 3 kHz 0.39 dB on the vowel and
 0.59 dB on the sentence at 16 kHz; at 48 kHz a steady 0.6 dB more periodic
 than WORLD in all five bands (95th percentile 0.8 dB), not chased since the
 design asks for a distance.
+
+*Added 2026-12-30:* the envelope distances above (0.026 and 0.007 dB
+median, 0.18 and 0.11 dB 95th percentiles) leave out the first and last
+three time windows and the 0 Hz bin, as `tests/views/test_spectral_envelope.py`
+does. With every window and bin kept, the 95th percentiles are 2.0 dB
+(vowel) and 0.8 dB (sentence). They were also measured at full scale.
+sonore's power floor of 1e-12 is absolute, so on the stored sentence
+scaled down by 40, 60 and 80 dB the 95th percentile grows from 0.11 dB to
+10.5, 29 and 39 dB. Which of the two is right at low levels was not
+checked; the agreement holds for sounds near full scale. Measured by the
+review scripts `edges.py` and `scale.py` in the project notes
+(`notes/design-doc-review/2026-12-30-batch2/world/`).
 
 *Corrected 2026-12-30* (an adversarial review, a fresh Claude reviewer, so
 still Claude checking Claude): the 48 kHz gap is not steady. It is WORLD's

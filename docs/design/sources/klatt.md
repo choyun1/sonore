@@ -9,6 +9,8 @@ synthesis in roadmap item 2, and an order for doing it.
 Status: D1–D6 accepted by Cho 2026-10-02, all as recommended. Built as
 `so.resonator`, `so.antiresonator` and `so.klatt_synthesize` (see "As
 built" below), with the gallery page `docs/gallery/voice/formants.py` (Formant synthesis).
+That page has since moved: its examples are now the section "Synthesis by
+rule" of `docs/gallery/voice/sourcefilter.py` (checked 2026-12-30).
 
 This is the document rewritten on 2026-12-12 to the writing rule (see
 "Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
@@ -44,7 +46,7 @@ next (`sources/glottal-source.md`), and formant tracking later with LPC
   (C1).
 - **Cascade** and **parallel**: formant resonators in series (for vowels,
   where the formant levels follow from their frequencies) or side by side
-  with a level each, `A1`–`A6` (for fricatives).
+  with a level each, `A2`–`A6` (for fricatives).
 - **Radiation**: the lips' effect on the spectrum, a first difference,
   rising 6 dB per octave.
 - **RGP**: Klatt's low-pass that shapes the impulse-train voicing into a
@@ -83,7 +85,8 @@ As in the other design documents, each claim is numbered and tagged:
 
 ## Klatt (1980) in brief [paper]
 
-- 39 control parameters, about 20 of them varied in a typical utterance,
+- 39 control parameters, up to about 20 of them varied to match an
+  utterance (Klatt: "one might wish to vary as many as 20"),
   updated every 5 ms; 10 kHz sampling.
 - Each formant is a second-order digital resonator
   y[n] = A x[n] + B y[n−1] + C y[n−2], with C = −exp(−2π BW T),
@@ -130,7 +133,7 @@ re-read for this document.
 | Formant resonators | Fixed filters only (`butter_filter`, `bandpass`); the cepstrum checker builds a fixed all-pole /a/ by hand | A resonator and antiresonator whose F and BW follow tracks (C1, C3) |
 | Cascade and parallel branches | nothing | Assembly; alternating signs in the parallel branch (C2) |
 | Radiation | nothing named | A first difference (C5, C6) |
-| Parameter tracks | `F0Track` (proposed) | A table of named tracks at 5 ms time windows |
+| Parameter tracks | `F0Track` (proposed then; as built, each parameter is a number or a `(times, values)` pair, noted 2026-12-30) | A table of named tracks at 5 ms time windows |
 | Voicing gate | in `harmonic_complex` (5 ms Hann ramps) | Reused for AV |
 
 ## Claims
@@ -139,7 +142,13 @@ re-read for this document.
 16 kHz, F = 500 Hz, BW = 60 Hz has gain 1 at 0 Hz, its peak 0.88 Hz from F
 and its −3 dB width 0.18 Hz from BW; F = 3500, BW = 200 gives 1, 0.38 Hz
 and 0.07 Hz. The formulas carry over unchanged from 10 kHz to any sampling
-rate, so sonore need not fix one.
+rate, so sonore need not fix one. (Amended 2026-12-30.) This holds when BW
+is small next to F and F is well below Nyquist; "exactly" in the heading
+is too strong. At 16 kHz, F = 250, BW = 300 peaks 50 Hz below F and is
+339 Hz wide; Klatt's own F6 default (4900 Hz, BW 1000) at his 10 kHz
+peaks at Nyquist, 100 Hz above F, and is 340 Hz wide. The `resonator`
+docstring already says F and BW are the peak and width only when BW is
+much smaller than F.
 
 **C2. The parallel branch matches the cascade only with alternating signs.**
 [check] Five /a/ formants, each parallel resonator's gain set to the
@@ -172,13 +181,21 @@ is better where the period is not a whole number of samples: at 230 Hz and
 16 kHz, whole-sample impulses make each period 69 or 70 samples, an error
 of up to 0.81%, which the paper itself flags; the accumulated phase of the
 harmonic source has none. So sonore needs no impulse-train source.
+(Amended 2026-12-30.) This is RGP alone. Klatt's normal voicing is "an
+impulse train through RGP and RGZ" (p. 976), and RGZ (F 1500, BW 6000 in
+Table I) lifts the spectrum by about 2 dB at 3 kHz at 10 kHz. sonore's
+`SS = 1` leaves RGZ out ("As built"), so it is slightly duller above
+2 kHz than Klatt's source.
 
 **C5. The noise path is flat after radiation.** [check] Klatt's integrator
 (here slightly leaky, 0.99, to stay bounded) makes white noise fall 5.7 dB
 from the 1–2 kHz octave to the 2–4 kHz octave; the radiation difference
 brings it back to 0.02 dB. While voiced, 50% square-wave modulation at F0
 puts a line at F0 in the noise's power envelope 43 dB above its
-neighbors: the noise carries the pitch, as breathy voice does.
+neighbors: the noise carries the pitch, as breathy voice does. The 43 dB
+is for the checker's 2^18 samples; a line rises above a noise floor as
+the analysis gets longer (37 dB at 2^16 samples, 49 dB at 2^20), so it
+shows only that the line is there.
 
 **C6. Source and filter separate exactly.** [check] A 100 Hz harmonic
 source with RGP amplitudes, through five cascade /a/ formants and the
@@ -196,7 +213,9 @@ Layers follow `layout.md`:
   or a 5 ms track (held or interpolated, D2). Plain arrays in and out. A
   noise source with an amplitude track and optional F0-synchronous
   modulation, beside `harmonic_complex`.
-- **stimuli**: `klatt_synthesize(params, fs)` assembling the cascade
+- **stimuli** (as built, `klatt_synthesize(duration, fs, params=None, *,
+  rng, **kw)` in `sources/klatt.py`, and no steady-vowel helper; the
+  sketch here was the proposal): `klatt_synthesize(params, fs)` assembling the cascade
   (voicing and aspiration), the parallel branch (frication, alternating
   signs, first difference for the upper formants, bypass) and radiation
   (the first difference here was a misreading of Klatt; see "As built"),
@@ -291,20 +310,33 @@ What changed from the proposal above while writing the code:
   `Sound`, like the other filters there. A track is a `(times, values)`
   pair, interpolated to every sample (D2, D3); constant values run through
   `scipy.signal.lfilter`, changing ones through a per-sample loop (about
-  0.06 s per second of sound at 44.1 kHz).
+  0.06 s per second of sound at 44.1 kHz when written; on 2026-12-30 one
+  `so.resonator` with a moving F1 took about 0.007 s per second of noise
+  at 44.1 kHz, and a whole `klatt_synthesize` call about 0.3 s, timed by
+  hand in the cloud container).
 - The noise source is not a public function: it is three lines inside
   `klatt_synthesize` (white Gaussian noise, the F0-synchronous modulation),
   and can move to `signals` when the WORLD work needs it.
 - Radiation is applied to the voiced source before the cascade, and the
   noises are left white, instead of integrating the noise and differencing
-  everything at the end. With fixed formants the two are the same filter
+  everything at the end. (Klatt's own program does the same: its listing
+  differences the voicing, `UGLOT=UGLOT2-UGLOTX`, and notes that low-passing
+  and high-passing the noise "cancel one another"; so this matches the
+  program, not only the paper's description.) With fixed formants the two are the same filter
   (the difference commutes with them, C6); this way no integrator can
   drift.
 - Levels: at 60 dB every source has RMS 1 as it leaves the lips, before
   the formants, so equal values mean equal source levels (aspiration and
   voicing at 60 dB come out within 0.5 dB of each other through an /a/
   with the impulse source; a lax LF source comes out quieter, because its
-  energy sits at F0, where the cascade passes little).
+  energy sits at F0, where the cascade passes little). (Amended
+  2026-12-30.) The 0.5 dB holds at some F0s only: averaged over five
+  seeds, aspiration re voicing through the /a/ is −0.9 dB at 90 Hz, 0.0 at
+  100, +0.1 at 110, −1.6 at 125, −2.6 at 150 and −0.2 at 200 Hz, because
+  the voiced level depends on where the harmonics fall against the
+  formants. While voicing is on, the 50% modulation lowers the noise RMS
+  by 2.0 dB, so a noise at 60 dB has RMS 1 only where unvoiced. Measured by
+  the review script `checks.py` (section F) in the project notes.
   Each parallel formant is scaled to unit gain at its own frequency, so
   `A2`–`A6` are peak levels. The output is normalized to RMS 1, like the
   generators.
@@ -331,14 +363,16 @@ What changed from the proposal above while writing the code:
   not Klatt's level scale, so his amplitudes are a starting point. The
   files are made by `render_variants.py` in the project notes
   (`notes/design-doc-review/2026-12-30-batch2/klatt/`).
-- A default formant at or above Nyquist is dropped (F5 below 9 kHz); one
-  given explicitly raises an error.
+- A default formant at or above Nyquist is dropped (F5 at a sampling rate
+  of 9 kHz or below); one given explicitly raises an error.
 - Klatt's quasi-sinusoidal voicing (AVS, RGS) and RGZ are left out (D4).
 
 `tests/sources/test_klatt.py` checks the vowel against source × formants ×
 radiation (C6, to 1e-6 dB), the parallel levels, the source calibration,
-and the continuum; `tests/core/test_processing.py` checks C1 and C3 on the
-library resonator.
+and the continuum; `tests/core/test_processing.py` checks the library
+resonator's peak and −3 dB width at F = 500, BW = 60 to ±1 Hz (C1) and, for C3, only that a moving formant
+leaves less than −80 dB above 5 kHz; it does not compare held with
+interpolated coefficients (corrected 2026-12-30).
 
 ## Listening examples
 
