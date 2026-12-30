@@ -195,10 +195,12 @@ to sit between the GitHub README and the gallery's detailed pages: a page a
 newcomer reads in a few minutes to learn what sonore is, how its sounds are
 modeled, and how to start, especially someone new to programming. Today the
 root page is one paragraph, a row of links and the live cell, and
-`/gallery/` is a list of topics. Neither explains the library.
+`/gallery/` is a list of topics. Neither explains the library, nor its central
+idea that each analysis has a way back to sound.
 
 **What is proposed.** The root page becomes a short introduction in six
-parts: what sonore is, four sounds to play beside the few lines that made
+parts: what sonore is and, at the top, how it pairs analysis with synthesis
+(sources, frames and views), four sounds to play beside the few lines that made
 them, the sound model in plain words, the gallery's groups as a map of what
 there is to learn, the live cell (as it works today), and ways to use sonore
 in one's own work. The gallery index stays as it is.
@@ -219,9 +221,23 @@ in one's own work. The gallery index stays as it is.
 1. **Opening.** The logo, the tagline, and two or three sentences: what
    sonore makes (stimuli for hearing research), who it is for (students,
    teachers and researchers, including people new to Python), and that every
-   sound on the site can be heard beside the code that made it. Three
-   buttons: *Listen to the gallery*, *Try it in your browser* (jumps to the
-   cell), *Install*.
+   sound on the site can be heard beside the code that made it. Then, before
+   anything else, two lines on how sonore thinks about sound (Cho,
+   2026-12-30): every analysis is paired with a way back to sound. A
+   *source* makes a sound from parameters; a *frame* takes a sound apart into
+   coefficients and puts it back exactly; a *view* keeps only part of a sound
+   (an envelope, a pitch track, a modulation spectrum), says what it dropped,
+   and turns back into a sound when given what it dropped. Drafted wording:
+
+   > In sonore, analysis and synthesis are two directions of one path.
+   > Sources make sounds from parameters; frames take a sound apart and put
+   > it back exactly; views keep part of a sound, say what they left out, and
+   > turn back into sound when you supply it.
+
+   Under it, a small diagram of the same path: parameters → source → Sound
+   ⇄ frame (exact) and Sound → view → `.to_sound(...)` → Sound. Three
+   buttons follow: *Listen to the gallery*, *Try it in your browser* (jumps
+   to the cell), *Install*.
 2. **Hear it first.** Four featured examples, each three to six lines of
    code, a player and one small figure:
    a tone in noise at a set signal-to-noise ratio (levels as levels);
@@ -229,8 +245,11 @@ in one's own work. The gallery index stays as it is.
    fundamental); a vowel from the formant synthesizer (a voice from a source
    and a filter); a noise that moves from ear to ear by its interaural time
    difference (🎧). Each has a button that puts its code in the live cell.
-3. **How sonore thinks about sound.** The sound model as five short rules,
-   each with one line of code: a `Sound` is samples and `fs`; `+ 6*dB` changes
+3. **The sound model in code.** The opening's sources, frames and views
+   shown once each in code (`so.harmonic_complex(...)`,
+   `so.GaborFrame(...)` analysis and synthesis, `so.ModulationSpectrum(snd)`
+   and its `.to_sound(...)`), then the everyday rules, each with one line of
+   code: a `Sound` is samples and `fs`; `+ 6*dB` changes
    a level and adding a bare number is an error; `snd[0.1:0.5]` slices by
    seconds; `a + b` mixes and every operation returns a new sound; a view such
    as `so.STFT(snd)` turns back into a sound with `.to_sound()`. One sentence
