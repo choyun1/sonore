@@ -8,6 +8,11 @@ version (0.x.y) only fixes bugs.
 
 ### Added
 
+- `docs/examples/psychopy_ripple_detection.py`: a complete PsychoPy
+  experiment (ripple detection with a 2-down 1-up staircase) whose stimuli
+  come from sonore, linked from `docs/psychopy.md`.
+  `tools/measure_psychopy_ripple_example.py` runs it with a simulated
+  listener and checks what PsychoPy was given to play.
 - `docs/psychopy.md`: how to play sonore sounds in PsychoPy, as samples or
   WAV files, with one shared reduction so peaks stay below 1. The numbers it
   quotes come from `tools/measure_psychopy_handoff.py`, which plays sounds

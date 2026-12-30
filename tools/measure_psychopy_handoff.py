@@ -19,9 +19,12 @@ to integer that a real sound card also does. What it cannot show is the
 analog side: the volume of the computer and the headphones, which decide
 the level in dB SPL and are calibrated with a sound level meter.
 
-ALSA's file device reports 128 output channels, and PsychoPy opens a device
-with all of its channels, so the subprocess tells PsychoPy that the device
-has two. PsychoPy's own default backend (psychtoolbox) is used.
+ALSA's file device reports 128 output channels, as PipeWire's and
+PulseAudio's shared devices report 128 or 32. PsychoPy's default sound
+library, psychtoolbox, opens a device with all of its channels; the
+subprocess tells it that the device has two, except in one case that shows
+what happens otherwise. Two cases use PsychoPy's other library,
+sounddevice, which needs the system's PortAudio (libportaudio2).
 
 The cases, all with a 1 kHz tone of 0.5 s made by ``so.pure_tone`` (RMS 1,
 peak 1.41):
@@ -29,6 +32,9 @@ peak 1.41):
 - the tone 20 dB down, passed as a NumPy array with ``sampleRate=snd.fs``;
 - the same with PsychoPy's default ``hamming=True``, which ramps generated
   notes but not arrays;
+- the same through the sounddevice library, with ``hamming=False`` and
+  with its default;
+- psychtoolbox opening all 128 channels;
 - the same, mono instead of stereo;
 - the same written to a WAV file (32-bit float and 16-bit) and opened by
   name;
@@ -94,16 +100,22 @@ def two_channel_default(*args, **kwargs):
     return devices
 
 
-ptb_audio.get_devices = two_channel_default
+case, path, fs = sys.argv[1], sys.argv[2], float(sys.argv[3])
+if case != "ptb, 128 channels":
+    ptb_audio.get_devices = two_channel_default
+
+from psychopy import prefs  # noqa: E402
+
+if case.startswith("sounddevice"):
+    prefs.hardware["audioLib"] = ["sounddevice"]
 
 from psychopy import core, sound  # noqa: E402
 
-case, path, fs = sys.argv[1], sys.argv[2], float(sys.argv[3])
 if path.endswith(".npy"):
     samples = np.load(path)
     if case == "no sampleRate":
         stimulus = sound.Sound(samples, hamming=False)
-    elif case == "default hamming":
+    elif case in ("default hamming", "sounddevice, default hamming"):
         stimulus = sound.Sound(samples, sampleRate=fs)
     else:
         stimulus = sound.Sound(samples, sampleRate=fs, hamming=False)
@@ -112,6 +124,10 @@ else:
 stimulus.play()
 core.wait(2 * stimulus.duration + 0.5)
 """
+
+
+class PlaybackRefused(RuntimeError):
+    """PsychoPy raised an error instead of playing."""
 
 
 def play_and_record(case: str, snd: so.Sound, workdir: Path, as_file: str | None = None) -> np.ndarray:
@@ -128,14 +144,18 @@ def play_and_record(case: str, snd: so.Sound, workdir: Path, as_file: str | None
         subtype = "FLOAT" if as_file.endswith("float.wav") else "PCM_16"
         snd.save(sound_path, subtype=subtype)
     environment = dict(os.environ, HOME=str(workdir))
-    subprocess.run(
+    result = subprocess.run(
         [sys.executable, "-c", PLAYER, case, str(sound_path), str(snd.fs)],
         env=environment,
         cwd=workdir,
-        check=True,
         capture_output=True,
+        text=True,
         timeout=120,
     )
+    if result.returncode != 0:
+        errors = [line for line in result.stderr.splitlines() if "Error" in line or "Exception" in line]
+        last_line = errors[-1] if errors else result.stderr.strip().splitlines()[-1]
+        raise PlaybackRefused(last_line)
     # The null device has no clock, so it keeps taking silence before and
     # after the sound for as long as the stream is open.
     received = np.fromfile(raw_path, dtype="<i4").reshape(-1, 2) / 2.0**31
@@ -173,6 +193,17 @@ def main() -> None:
         describe("array, 20 dB down", play_and_record("array", quiet, workdir), quiet)
         describe("array, default hamming", play_and_record("default hamming", quiet, workdir), quiet)
         mono = tone - 20 * dB
+        describe("sounddevice library", play_and_record("sounddevice", quiet, workdir), quiet)
+        describe(
+            "sounddevice, default hamming",
+            play_and_record("sounddevice, default hamming", quiet, workdir),
+            quiet,
+        )
+        try:
+            play_and_record("ptb, 128 channels", quiet, workdir)
+            print("psychtoolbox on all 128 channels: played")
+        except PlaybackRefused as error:
+            print(f"psychtoolbox on all 128 channels: refused ({error})")
         describe("mono array, 20 dB down", play_and_record("mono", mono, workdir), mono)
         describe("WAV file, 32-bit float", play_and_record("wav", quiet, workdir, "quiet_float.wav"), quiet)
         describe("WAV file, 16-bit", play_and_record("wav", quiet, workdir, "quiet_16.wav"), quiet)

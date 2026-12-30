@@ -85,7 +85,7 @@ channel, which is the layout PsychoPy takes.
 ```python
 from psychopy import core, sound
 
-tone = sound.Sound(ready["tone"].data, sampleRate=ready["tone"].fs)
+tone = sound.Sound(ready["tone"].data, sampleRate=ready["tone"].fs, hamming=False)
 tone.play()
 core.wait(tone.duration)
 ```
@@ -106,9 +106,35 @@ Measured on the virtual device, a 48 kHz array went through unchanged
 same in both ears. A two-channel sound, such as one from `so.move_sound` or
 `so.apply_itd_ild`, keeps its channels: the first column is the left ear.
 
-PsychoPy's `hamming` option, on by default, ramps the notes PsychoPy makes
-itself; it did not change the samples of an array. Put onset and offset
-ramps on in sonore, with `snd.ramp(duration)`, as in the example above.
+Pass `hamming=False` and put onset and offset ramps on in sonore, with
+`snd.ramp(duration)`, as in the example above. PsychoPy's `hamming` option
+is on by default. With the psychtoolbox library it did not change the
+samples of an array, but the sounddevice library (see Linux below) faded
+the edges of an array again unless `hamming=False` was passed.
+
+## On Linux: choose the sound library
+
+PsychoPy plays sound through one of two libraries: psychtoolbox (`"ptb"`,
+the default) or sounddevice. On a Linux laptop running PipeWire (Arch
+Linux, 2026-12-30), psychtoolbox crashed with a segmentation fault: it
+opened the first device on its list, the sound card itself, which PipeWire
+was already using. Choosing PipeWire's shared device instead does not help
+psychtoolbox, because it opens a device with all of its channels, and the
+shared devices report 32 or 128. On the 128-channel virtual device used for
+these measurements, psychtoolbox then refused a two-channel sound. The
+sounddevice library played on both the laptop and the virtual device, and
+on the virtual device the samples arrived unchanged (within 7e-9). Choose it
+before importing `psychopy.sound`:
+
+```python
+from psychopy import prefs
+prefs.hardware["audioLib"] = ["sounddevice"]
+from psychopy import sound
+```
+
+It needs the system's PortAudio library: `portaudio` on Arch,
+`libportaudio2` on Debian and Ubuntu. The example experiment below picks
+sounddevice on Linux and psychtoolbox elsewhere.
 
 ## Route 2: save WAV files
 
@@ -134,6 +160,41 @@ Files suit the Builder and let others rerun the experiment with exactly the
 same stimuli. Passing samples suits stimuli that are made fresh on each
 trial, such as a new noise sample every time.
 
+## A complete experiment
+
+[`docs/examples/psychopy_ripple_detection.py`](examples/psychopy_ripple_detection.py)
+is a whole experiment to run once both packages are installed. Each trial
+plays two sounds, and one of them carries a spectrotemporal ripple made
+with `so.Ripple` and `so.ripple_sound`. The listener presses 1 or 2 for the
+interval with the ripple. PsychoPy runs the window, the keys, the staircase
+and the data file. sonore makes the sounds, and every sound gets the same
+20 dB reduction, so the ripple depth is the only thing that changes from
+trial to trial.
+
+There is one staircase, on the depth in dB (20 log10 m, 0 dB being full
+modulation), starting at -2 dB. Until the first reversal it steps down after
+every correct answer, to reach the threshold region quickly; after that it
+is 2-down 1-up, which converges on 70.7% correct (Levitt, 1971,
+[doi:10.1121/1.1912375](https://doi.org/10.1121/1.1912375)). Steps are
+4 dB until the first reversal and 2 dB after. It stops at the eighth
+reversal, and the threshold is the mean depth at the last six. The script
+prints these settings when it starts, then a line per trial, the list of
+reversals and the threshold. Because those lines say where each ripple
+was, the experiment fills the screen, so the listener can't see the
+terminal.
+
+[`tools/measure_psychopy_ripple_example.py`](../tools/measure_psychopy_ripple_example.py)
+runs the script with no person, screen or sound card. The keys come from a
+simulated listener whose 70.7% point is at -12.7 dB. On 2026-12-30 it ran
+once with each sound library; both times the staircase finished after 16
+trials with a threshold of -13.0 dB. Every sound PsychoPy was given was at
+48 kHz, peaked below 0.5, matched the script's sound to within 2e-8, and had
+its two intervals within 0.07 dB of each other in RMS. The script also ran to
+its end with a listener on an Arch Linux laptop, through the sounddevice
+library. Whether the task is well tuned for listeners (its starting depth,
+step sizes, number of reversals) is a judgment the script leaves to
+whoever runs it.
+
 ## Levels in dB SPL
 
 The reduction fixes the level in the computer, not the level at the ear,
@@ -150,15 +211,12 @@ or below the tone, as sonore's `so.relative_db` reports.
 The measurements above show what PsychoPy hands to a sound card. These were
 not tried and need a real computer:
 
-- Listening on real headphones or speakers, on macOS or Windows.
+- macOS and Windows.
 - The PsychoPy app and its package manager, and the Builder's Sound
   component.
-- PsychoPy's other sound backend (sounddevice), and anything about timing
-  or latency.
-- A sound card with more than two channels: the virtual one reported 128,
-  and PsychoPy then refused a two-channel sound until the script told it
-  the device had two. The same may happen with a multichannel audio
-  interface.
+- Anything about timing or latency.
+- A multichannel audio interface with psychtoolbox, which may refuse a
+  two-channel sound for the same reason as PipeWire's shared devices.
 
 To try it, run Route 1 on a computer with headphones, starting with the
 volume low: you should hear a short 1 kHz tone, smooth at onset and offset.
