@@ -698,6 +698,23 @@ correction: median absolute difference at 3 kHz 0.39 dB on the vowel and
 than WORLD in all five bands (95th percentile 0.8 dB), not chased since the
 design asks for a distance.
 
+*Corrected 2026-12-30* (an adversarial review, a fresh Claude reviewer, so
+still Claude checking Claude): the 48 kHz gap is not steady. It is WORLD's
+(F0 − 100)/50 dB term (see "What WORLD's code does"), which the rewrite left
+out: on the harmonics-plus-noise signals of
+`tools/check_paper_vocoder_claims.py` the paper's values are 0.54 dB below
+WORLD's at an F0 of 125 Hz and 2.95 dB below at 250 Hz, and with the term
+removed from WORLD's output the two agree to 0.05 dB at both. On the bdl and
+slt sentences the gap at 3 kHz is 0.32 and 1.57 dB, and 0.07 dB without the
+term. Both follow the true noise share with a slope of 1 against SNR
+(−0.99 and −0.98 dB per dB for sonore, −0.98 for WORLD), so the module
+docstring's old statement that WORLD's code moves about half as much as the
+truth was wrong; it most likely came from reading WORLD's values, which are
+amplitudes, as power. Because the term is left out, the bias left after
+sonore's 8 dB correction depends on F0: +0.7 dB at 125 Hz and −1.3 dB at
+250 Hz. The checker's part 4 prints these numbers, and the docstrings of
+`views/aperiodicity.py` now say so.
+
 ## References
 
 Morise (2015), Morise (2016) and Morise, Yokomori & Ozawa (2016) were read

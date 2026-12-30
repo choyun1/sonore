@@ -3,11 +3,11 @@
 that measures the share of noise directly.
 
 :func:`band_aperiodicity` follows the D4C paper's steps; where the paper leaves
-a choice open, the choice is stated in its docstring. It is not WORLD's code,
-and it reads differently from WORLD's: on harmonics plus white noise it
-follows the true noise share with a slope of 1 but about 8 dB low, close to
-the bias the paper reports for itself, while WORLD's code moves about half as
-much as the true share does.
+a choice open, the choice is stated in its docstring. It is not WORLD's code.
+On harmonics plus white noise it follows the true noise share with a slope of
+1 but about 8 dB low, close to the bias the paper reports for itself. WORLD's
+code follows it with the same slope; it differs by a term of (F0 - 100) / 50
+dB that WORLD adds to every band and the paper does not describe.
 """
 
 from __future__ import annotations
@@ -175,8 +175,15 @@ def band_aperiodicity(
     125 Hz, 9 dB at 250 Hz; tools/check_paper_vocoder_claims.py). The paper
     reports about 6 dB and suggests subtracting it; ``correction_db`` adds the
     8 dB measured here to every band value, capped at 0 dB (all noise). It is
-    not WORLD's code: before the correction, its band values are within about
-    0.6 dB of WORLD's D4C (median over voiced time windows at 16 and 48 kHz).
+    not WORLD's code. WORLD adds (F0 - 100) / 50 dB to every band, which
+    makes its bias nearly the same at both F0s tested; with that term removed,
+    the band values before the correction are within 0.1 dB of WORLD's D4C
+    (median, on these signals at 48 kHz and on two speech sentences at 16 kHz,
+    with WORLD's values read as amplitudes). With the term, the gap grows with
+    F0: 0.5 dB at 125 Hz and 3.0 dB at 250 Hz on these signals, 0.3 dB and
+    1.6 dB on a male and a female sentence. Because sonore leaves the term
+    out, the bias left after the 8 dB correction depends on F0 (+0.7 dB at
+    125 Hz, -1.3 dB at 250 Hz here).
 
     Choices the paper leaves open: F0 below ``f0_floor`` is raised to it; the FFT
     size is the smallest power of two above ``4 fs / f0_floor``; samples beyond
