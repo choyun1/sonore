@@ -426,7 +426,7 @@ for label, frame in adaptive.items():
 # time-varying frame whose Hann windows are 3 pitch periods long, so that neighboring harmonics
 # are separated equally well at every F0, for each talker. The bottom panel is the
 # TANDEM-STRAIGHT-style power spectrum. It is only the power spectrum and not TANDEM-STRAIGHT
-# itself, with no smoothing, no aperiodicity and no synthesis. Near 0.2, 0.7 and 2.5 s the female
+# itself, with no smoothing, no aperiodicity, and no synthesis. Near 0.2, 0.7 and 2.5 s the female
 # talker's Harvest track jumps well above its neighbors, at the edges of voicing. There the dashed
 # line leaves the tenth harmonic, and the pitch-adaptive windows are too short. Errors like these
 # are the subject of [Measuring the source:

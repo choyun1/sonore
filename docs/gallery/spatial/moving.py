@@ -701,7 +701,7 @@ fig, playhead, scene, sound = render_path(5)
 # Last, a path that is continuous but that nothing in the world could follow. The buzz stays put
 # for 0.1 s, then jumps 60° to 150° around the head and to a new distance between 40 cm and 4 m,
 # in 50 ms, sixteen times over. Each jump follows a quintic "smoothstep" in azimuth and log
-# distance, so position, velocity and acceleration all change without a break. The path is smooth,
+# distance, so position, velocity, and acceleration all change without a break. The path is smooth,
 # but far faster than any real source.
 
 # %%
@@ -840,7 +840,7 @@ sound = finish(rendered)
 #   [`spatialization.HRIRSet`](https://github.com/choyun1/sonore/blob/main/src/sonore/spatial/spatialization.py#L201)
 # - Kominek & Black (2004). The CMU Arctic speech databases. *Proc. 5th ISCA Speech Synthesis
 #   Workshop*, 223–224. [ISCA Archive](https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html).
-#   The sentences, by speakers bdl, rms and slt.
+#   The sentences, by speakers bdl, rms, and slt.
 # - Neuhoff & McBeath (1997). Overcoming naïve mental models in explaining the Doppler shift: an
 #   illusion creates confusion. *Am. J. Phys.* 65(7), 618–621.
 #   [PDF](https://www.public.asu.edu/~mmcbeath/mcbeath.research/pdf/AJP000618.pdf).

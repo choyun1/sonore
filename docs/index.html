@@ -77,9 +77,9 @@ footer { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); bord
 <body>
 <main>
 <h1 class="banner"><picture><source media="(prefers-color-scheme: dark)" srcset="logo/sonore-banner-dark.svg"><img src="logo/sonore-banner-light.svg" alt="sonore" width="476" height="98"></picture></h1>
-<p>sonore is a Python library for making, changing and analyzing the sounds used in hearing
-research, such as tones, harmonic complexes, shaped noises, voices, sound textures, binaural cues and
-rooms. It is written for students, teachers and researchers, including people who are new to Python.
+<p>sonore is a Python library for making, changing, and analyzing the sounds used in hearing
+research, such as tones, harmonic complexes, shaped noises, voices, sound textures, binaural cues,
+and rooms. It is written for students, teachers, and researchers, including people who are new to Python.
 Every sound on this site is shown with the code that made it.</p>
 
 <div class="model">
@@ -149,7 +149,7 @@ so.concat([full, gap, no_fundamental]) - 25 * dB</code></pre>
 </article>
 <article class="example" id="vowel">
 <h3>A synthesized vowel</h3>
-<p>This vowel, /ɑ/ as in &quot;father&quot;, comes from sonore&#x27;s formant synthesizer. Its pitch falls from 125 to 105 Hz, and its first three formants are at 730, 1090 and 2440 Hz.</p>
+<p>This vowel, /ɑ/ as in &quot;father&quot;, comes from sonore&#x27;s formant synthesizer. Its pitch falls from 125 to 105 Hz, and its first three formants are at 730, 1090, and 2440 Hz.</p>
 <pre class="snippet"><code>duration = 1.0
 vowel = so.klatt_synthesize(
     duration, fs,
@@ -165,7 +165,7 @@ vowel.normalize(rms=0.05)</code></pre>
 </article>
 <article class="example" id="itd">
 <h3>An interaural time difference <span class="headphones" title="Headphones required for binaural sounds">🎧</span></h3>
-<p>The same noise burst is played three times, with interaural time differences of −500, 0 and +500 µs. A negative value means that the left ear receives the sound first. The level is the same in both ears.</p>
+<p>The same noise burst is played three times, with interaural time differences of −500, 0, and +500 µs. A negative value means that the left ear receives the sound first. The level is the same in both ears.</p>
 <pre class="snippet"><code>burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25 * dB
 gap = so.silence(0.2, fs, n_channels=2)
 placed = [so.apply_itd_ild(burst, itd=itd) for itd in (-500e-6, 0, 500e-6)]
@@ -181,7 +181,7 @@ so.concat([placed[0], gap, placed[1], gap, placed[2]])</code></pre>
 </section>
 
 <section aria-labelledby="model-code">
-<h2 id="model-code">Sources, frames and views in code</h2>
+<h2 id="model-code">Sources, frames, and views in code</h2>
 <p>The code below makes a harmonic complex with a source function, analyzes it with the STFT, which is
 a frame, and with a long-term spectrum, which is a view.</p>
 <pre class="model-code"><code>snd = so.harmonic_complex(1.0, 44100, 200)   # a source: a sound from parameters
@@ -222,7 +222,7 @@ plots of the same audio and the code that made them. The pages are grouped as fo
 <span class="pages"><a href="gallery/whatisavoice.html">What is a voice</a> · <a href="gallery/sourcefilter.html">The source-filter model</a> · <a href="gallery/richer.html">A richer source-filter model</a> · <a href="gallery/voice.html">Rebuilding and changing a voice</a></span></li>
 <li><b>Spatial hearing</b> <span class="headphones" title="Headphones required for binaural sounds">🎧</span><b>.</b> The cues that differ between the two ears come first, then room reverberation and talkers that move around the listener. Listen with headphones.
 <span class="pages"><a href="gallery/binaural.html">Binaural cues</a> · <a href="gallery/reverb.html">Rooms</a> · <a href="gallery/moving.html">Moving talkers</a> · <a href="gallery/cocktail.html">A "cocktail party"</a></span></li>
-<li><b>Music.</b> The music pages cover timbre, tuning systems and pitch class.
+<li><b>Music.</b> The music pages cover timbre, tuning systems, and pitch class.
 <span class="pages"><a href="gallery/timbre.html">Timbre</a> · <a href="gallery/temperament.html">Tuning and temperament</a> · <a href="gallery/chroma.html">Pitch class and height</a> · <a href="gallery/organ.html">The pipe organ</a></span></li>
 </ul>
 </section>
@@ -232,12 +232,12 @@ plots of the same audio and the code that made them. The pages are grouped as fo
 <p class="how">You can edit the code below and run it with the Run button or with Ctrl+Enter (⌘+Enter on a
 Mac). The code runs in your browser through <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>,
 so you do not need to install anything, and the code is not sent anywhere. The first run downloads
-Python, numpy, scipy, matplotlib and sonore, about 35 MB, which takes around half a minute. Later runs
+Python, numpy, scipy, matplotlib, and sonore, about 35 MB, which takes around half a minute. Later runs
 take a second or two.</p>
 <p class="how">Before your code runs, the page runs the setup cell of the
 <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/notebooks/start.ipynb" target="_blank" rel="noopener">Colab
 tutorial</a>, which defines <code>so</code>, <code>dB</code>, <code>np</code>, <code>plt</code>, <code>fs</code>,
-<code>show</code> and <code>download</code>. A cell copied from the tutorial therefore runs here unchanged.
+<code>show</code>, and <code>download</code>. A cell copied from the tutorial therefore runs here unchanged.
 Cells that load HRIRs may fail, because the HRIRs are downloaded from another site.</p>
 <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code">
 tone = so.pure_tone(0.5, fs, 1000).ramp(10e-3) - 20 * dB
@@ -265,7 +265,7 @@ introduces sonore in a notebook and needs no installation. Other pages that may 
 shows how to pass sonore sounds to a PsychoPy experiment. It turns every stimulus down by the same
 number of decibels, so the level differences between stimuli are kept.</li>
 <li><a href="https://choyun1.github.io/sonore-sketch/">sonore-sketch</a> is a separate web page where
-you can draw speech, a spectrogram or a modulation spectrum and hear the sound sonore makes from the
+you can draw speech, a spectrogram, or a modulation spectrum and hear the sound sonore makes from the
 drawing.</li>
 <li>The <a href="live/">live microphone page</a> draws a cochleagram and a pitch track of your
 microphone input as you speak.</li>

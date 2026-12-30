@@ -270,7 +270,7 @@ fig, playhead = show_pair(sounds, title)
 # below.
 
 # %% [about]
-# This is oscillator-bank resynthesis with every partial moved up 70 Hz, to 290, 510, 730 Hz and
+# This is oscillator-bank resynthesis with every partial moved up 70 Hz, to 290, 510, 730 Hz, and
 # so on. The partials are still 220 Hz apart but no longer harmonics of anything nearby, so the
 # tone sounds metallic and its pitch is less certain.
 
@@ -279,7 +279,7 @@ sound = finish(pv.to_sound(freq_map=lambda f: f + 70))
 fig, playhead = show(sound)
 
 # %% [about]
-# This version uses a shift of half the spacing, so the partials at 330, 550, 770 Hz and so on are
+# This version uses a shift of half the spacing, so the partials at 330, 550, 770 Hz, and so on are
 # exactly the odd harmonics of 110 Hz. The result is harmonic again, a hollow tone with odd
 # harmonics only, an octave below the reference.
 

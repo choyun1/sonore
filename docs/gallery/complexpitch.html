@@ -235,7 +235,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 <p>The sounds on this page are sonore's reproductions of demonstrations from the Acoustical Society
 of America's <em>Auditory Demonstrations</em> (Houtsma, Rossing &amp; Wagenaars, 1987), the compact disc
 made at the Institute for Perception Research (IPO) in Eindhoven. The demonstrations, their
-design and what they show are their authors' work. Their booklet is published by the Eindhoven
+design, and what they show are their authors' work. Their booklet is published by the Eindhoven
 University of Technology
 (<a href="https://research.tue.nl/en/publications/auditory-demonstrations" target="_blank" rel="noopener">TU/e</a>).</p>
 <p>A tone made of many harmonics of one fundamental is heard with a single pitch, the pitch of the
@@ -249,12 +249,12 @@ all. The examples below build each of these cases from the booklet's numbers. Th
 and height</a> page has the Shepard and Risset tones (Demonstration 27), and the
 <a href="irn.html">Iterated rippled noise</a> page takes repetition pitch further.</p>
 <p>The page tests whether sonore's generators can rebuild each stimulus from the description in the
-booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+booklet. Each example names the demonstration it reproduces, gives the frequencies, levels, and
 timing it was built from, and says where it departs from the booklet, for example where the
 booklet leaves a value open or where a long track is shortened. Each example begins with what to
 listen for, which is what the booklet reports that listeners hear. Nothing on this page measures
 what a listener hears. The script <code>tools/check_classic_demos.py</code> measures 10 of the page's
-numbers (frequencies, timing and relative levels) in the sound files and compares them with the
+numbers (frequencies, timing, and relative levels) in the sound files and compares them with the
 booklet values the page states.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
@@ -361,10 +361,10 @@ as correct is not exactly the 2 to 1 frequency ratio.</p>
   <div class="about">
     <h3>Tone bursts from one period to 128</h3>
     <div class="desc"><p><strong>Listen for</strong> the moment a click turns into a tone. Each of the three series plays bursts of
-one tone lasting 1, 2, 4 and on up to 128 periods, first at 300 Hz, then at 1000 Hz and then at
+one tone lasting 1, 2, 4, and on up to 128 periods, first at 300 Hz, then at 1000 Hz, and then at
 3000 Hz. The booklet asks how many periods it takes to establish a sense of pitch, and describes
 the shortest bursts as clicks that take on a pitch as they get longer.</p><p>This reproduces Houtsma, Rossing &amp; Wagenaars's Demonstration 13, which follows Doughty &amp; Garner
-(1948). As in the booklet, the bursts last 1, 2, 4, 8, 16, 32, 64 and 128 periods of 300, 1000
+(1948). As in the booklet, the bursts last 1, 2, 4, 8, 16, 32, 64, and 128 periods of 300, 1000,
 and 3000 Hz, and each starts and ends at a zero crossing of a sine, with no ramps. Our choices
 are that the bursts start 0.6 s apart, that 1 s separates the series, and that each series plays
 once where the disc plays it twice.</p></div>
@@ -444,7 +444,7 @@ fig, playhead = show(sound, fmin=50, fmax=3000)</code></pre></details>
   <div class="about">
     <h3>Three partials shifted off the harmonic series</h3>
     <div class="desc"><p><strong>Listen for</strong> a low pitch that rises a little at each step. Three partials 200 Hz apart, at
-800, 1000 and 1200 Hz, all move up 20 Hz at a time until they reach 1000, 1200 and 1400 Hz. Each
+800, 1000, and 1200 Hz, all move up 20 Hz at a time until they reach 1000, 1200, and 1400 Hz. Each
 partial rises by 200 Hz in all, but the booklet expects the low pitch to rise only from 200 Hz
 to about 241 Hz, which is close to a common factor of the three. It notes that a second or even
 a third rising pitch may be heard as well. A difference tone made by distortion would stay at
@@ -468,7 +468,7 @@ fig, playhead = show(sound, fmin=100, fmax=2000)</code></pre></details>
   <div class="about">
     <h3>Matching the shifted pitch</h3>
     <div class="desc"><p><strong>Listen for</strong> the pitch of each three-partial tone compared with the harmonic tone after it.
-First 800, 1000 and 1200 Hz are followed by a harmonic tone on 200 Hz. Then 850, 1050 and 1250
+First 800, 1000, and 1200 Hz are followed by a harmonic tone on 200 Hz. Then 850, 1050, and 1250
 Hz are followed by a harmonic tone on 210 Hz. The booklet reports that the low pitches of the
 two three-partial tones are well matched by the two harmonic tones, although the second set is
 not harmonic and its spacing is still 200 Hz.</p><p>This is the second part of Houtsma, Rossing &amp; Wagenaars's Demonstration 21. The partials and
@@ -531,7 +531,7 @@ but noise that covers the harmonics does.</p>
 as a pure tone and then as a tone made of three high harmonics with the same pitch. The two
 versions carry the same melody, although the second has no energy at any of the notes'
 frequencies.</p><p>This reproduces Houtsma, Rossing &amp; Wagenaars's Demonstration 22. As in the booklet, each note is
-a pure tone followed by a complex of its 4th, 5th and 6th harmonics. The notes are our choice,
+a pure tone followed by a complex of its 4th, 5th, and 6th harmonics. The notes are our choice,
 the first two changes of the Westminster Quarters, G#4 F#4 E4 B3 and E4 G#4 F#4 B3, in equal
 temperament (247 to 415 Hz). Each tone is 0.4 s long with 20 ms ramps, the tones of a pair are
 0.1 s apart, and a pair starts every 1.1 s. The complex tones have the same RMS as the pure
@@ -613,7 +613,7 @@ that the melody stays clearly recognizable, which shows that listeners do not fo
 tracking any one harmonic from note to note.</p><p>This reproduces Houtsma, Rossing &amp; Wagenaars's Demonstration 23, which follows Houtsma (1984).
 As in the booklet, each note is made of three successive harmonics with harmonic numbers between
 2 and 6. The tune and its timing (0.4 s notes, one every 0.5 s), the random draws (seed 231),
-the equal amplitudes and the 20 ms ramps are ours.</p><p>The three figures share one frequency axis. Above each note are its harmonic numbers, and the
+the equal amplitudes, and the 20 ms ramps are ours.</p><p>The three figures share one frequency axis. Above each note are its harmonic numbers, and the
 dashed line is its fundamental, which is not in the sound.</p></div>
     <audio controls preload="metadata" src="audio/pk7_the_tune_on_random_low_harmonics.flac"></audio>
     <p class="file">pk7_the_tune_on_random_low_harmonics.flac, 3.9 s, mono</p>
@@ -828,10 +828,10 @@ fig, playhead = show(sound, fmin=500, fmax=2500)</code></pre></details>
   <div class="about">
     <h3>Beats of mistuned consonances</h3>
     <div class="desc"><p><strong>Listen for</strong> beats again, four a second, in three pairs of tones that are far apart, a little
-more than an octave, a fifth and a fourth. The booklet invites you to compare how strong these
+more than an octave, a fifth, and a fourth. The booklet invites you to compare how strong these
 beats are with those of the first part, where the two tones were 4 Hz apart.</p><p>This is the second part of Houtsma, Rossing &amp; Wagenaars's Demonstration 32. As in the booklet, a
-1000 Hz tone plays with 2004, 1502 and 1334.67 Hz in turn. Each of these is mistuned from 2/1,
-3/2 and 4/3 so that the second-order beats come 4 times a second. Our choices are equal levels,
+1000 Hz tone plays with 2004, 1502, and 1334.67 Hz in turn. Each of these is mistuned from 2/1,
+3/2, and 4/3 so that the second-order beats come 4 times a second. Our choices are equal levels,
 2.7 s for each pair, 20 ms ramps and 0.5 s pauses.</p></div>
     <audio controls preload="metadata" src="audio/pk9b_beats_of_mistuned_consonances.flac"></audio>
     <p class="file">pk9b_beats_of_mistuned_consonances.flac, 9.1 s, mono</p>
@@ -880,7 +880,7 @@ two should cross when the upper tone is at 1500 Hz, where both are at 500 Hz. Ne
 in the sound.</p><p>This is the second part of Houtsma, Rossing &amp; Wagenaars's Demonstration 34. As in the booklet, a
 steady 1000 Hz tone plays with a second tone gliding from 1200 to 1600 Hz and back. The booklet
 says only that the glide is slow. Our choices are 8 s up and 8 s down in a straight line, equal
-levels and 20 ms ramps.</p></div>
+levels, and 20 ms ramps.</p></div>
     <audio controls preload="metadata" src="audio/pk10b_combination_tones_moving.flac"></audio>
     <p class="file">pk10b_combination_tones_moving.flac, 16.0 s, mono</p>
   </div>

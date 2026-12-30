@@ -12,7 +12,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Sound textures
 #
-# Rain, a creek, crickets, applause and fire are sounds made of many similar events, and their
+# Rain, a creek, crickets, applause, and fire are sounds made of many similar events, and their
 # character lies in their statistics rather than in any one waveform. Following McDermott &
 # Simoncelli (2011), sonore summarizes a texture by time-averaged statistics of a model of the
 # cochlea, and synthesizes a new sample by imposing those statistics on noise. The [Events and
@@ -147,7 +147,7 @@ def texture_fig(snd, original, synthetic=False):
 # weighted by a window that tapers the recording's ends. The statistics are those of the paper:
 #
 # - **Envelope marginals**: the mean $\mu_k = \langle s_k \rangle$, the sparsity
-#   $\sigma_k^2 / \mu_k^2$, skewness and kurtosis of each band's envelope.
+#   $\sigma_k^2 / \mu_k^2$, skewness, and kurtosis of each band's envelope.
 # - **Envelope correlations** $C_{jk}$ between bands $j$ and $k$, which make onsets coincide across
 #   frequency.
 # - **Modulation power** $\langle b_{k,n}^2 \rangle / \sigma_k^2$: the rhythm of each band.
@@ -180,7 +180,7 @@ def synthesize_like(name, classes=PAPER_CLASSES, seconds=5.0, iterations=30):
 # bands. For syntheses, the original's values are overlaid in dashed black. The model's modulation
 # spectrum is band by band, over rate only. The two-dimensional one of [Spectrotemporal
 # ripples](ripples.html#h-how-a-ripple-is-made), with density across bands as well, is measured
-# for the crickets, applause and rain on [Modulation spectrogram](modspectrogram.html#d-x1).
+# for the crickets, applause, and rain on [Modulation spectrogram](modspectrogram.html#d-x1).
 
 # %% [about]
 # This is steady rain, recorded by nick121087 (Freesound, CC0).
@@ -328,7 +328,7 @@ fig, playhead = texture_fig(sound, original("wind_rain"), synthetic=True)
 # modulation spectrum is kept with random phases and the crackles are gone.
 
 # %% [about]
-# Here only the envelope marginals are imposed, which are the mean, variance, skew and kurtosis of
+# Here only the envelope marginals are imposed, which are the mean, variance, skew, and kurtosis of
 # each band's envelope.
 
 # %% [demo u00] Applause, marginals only
@@ -344,7 +344,7 @@ sound = finish(synthesized("applause", "marginals_modpower"))
 fig, playhead = texture_fig(sound, original("applause"), synthetic=True)
 
 # %% [about]
-# Here only the envelope marginals are imposed, which are the mean, variance, skew and kurtosis of
+# Here only the envelope marginals are imposed, which are the mean, variance, skew, and kurtosis of
 # each band's envelope.
 
 # %% [demo u10] Stream, marginals only
@@ -360,7 +360,7 @@ sound = finish(synthesized("stream", "marginals_modpower"))
 fig, playhead = texture_fig(sound, original("stream"), synthetic=True)
 
 # %% [about]
-# Here only the envelope marginals are imposed, which are the mean, variance, skew and kurtosis of
+# Here only the envelope marginals are imposed, which are the mean, variance, skew, and kurtosis of
 # each band's envelope.
 
 # %% [demo u20] Fire, marginals only

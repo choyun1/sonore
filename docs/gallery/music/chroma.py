@@ -170,7 +170,7 @@ ax.legend(loc="lower right")
 # ## Adding the octaves of each pitch class
 #
 # Chroma (Fujishima, 1999, who called it a pitch class profile) adds the bands of each pitch class
-# together, so that C2, C3, C4 and every other C make one row. What is left is the power in each
+# together, so that C2, C3, C4, and every other C make one row. What is left is the power in each
 # of the twelve pitch classes in each time window. It drops octave height, and with it everything
 # that tells two voicings of a chord apart. It also counts overtones as notes. The third harmonic
 # of C is a G, and its fifth is an E, 14 cents flat. The cell prints how the power of the close C
@@ -186,9 +186,9 @@ names = so.views.chroma.PITCH_CLASSES
 print("share of the power:", ", ".join(f"{names[i]} {power[i] / power.sum():.1%}" for i in order[:5]))
 
 # %% [about]
-# This plays C major, first as C4, E4 and G4 and then spread over three octaves as C3, G3 and E5,
+# This plays C major, first as C4, E4, and G4 and then spread over three octaves as C3, G3, and E5,
 # for two seconds each. The two chords sound different and look different in the spectrogram, but
-# their chroma is much the same, with power in C, E and G and a little in B and D from the
+# their chroma is much the same, with power in C, E, and G and a little in B and D from the
 # overtones.
 
 # %% [demo pc1] One chord, two voicings

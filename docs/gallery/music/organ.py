@@ -75,7 +75,7 @@ for footage, name in [
 # %% [markdown]
 # ## The sound of one stop
 #
-# This section will play a principal 8′, a flute 8′, a stopped flute 8′ and a reed 8′ on the same
+# This section will play a principal 8′, a flute 8′, a stopped flute 8′, and a reed 8′ on the same
 # note, each with the spectrum of a measured stop. The principal will follow the harmonic levels
 # Harrison & Thompson-Allen (1998) measured on the Great Diapason of the Newberry organ at Yale.
 # The other families still need sources or recordings.
@@ -83,7 +83,7 @@ for footage, name in [
 # %% [markdown]
 # ## Building a registration
 #
-# This section will play an 8′ principal, then 4′, 2⅔′, 2′ and 1⅗′ added one at a time, with the
+# This section will play an 8′ principal, then 4′, 2⅔′, 2′, and 1⅗′ added one at a time, with the
 # pitch track beside the spectrum, so that the spectrum fills in while the pitch stays on the same
 # note. Then it will play two gap registrations, 8′ + 2′ and 8′ + 1⅓′, where, in the experience of
 # organists, the separate ranks can stand out as pitches of their own. The page will play them and

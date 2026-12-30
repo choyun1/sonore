@@ -254,7 +254,7 @@ time it takes to drop 60 dB. In the rooms Traer &amp; McDermott measured, decay 
 between about 200 Hz and 2 kHz and faster at low and high frequencies. <code>so.synth_ir</code> splits
 Gaussian noise into ERB-spaced bands, multiplies each band by its decay, and sums the bands
 back. Its parameters:</p>
-<ul><li><code>rt60</code>, the broadband reverberation time in seconds, the median over bands. The time each band takes to decay, and its level at the start, follow the paper's regressions on the 271 rooms, scaled to this value.</li><li><code>drr_db</code>, the direct-to-reverberant ratio: the energy of the direct sound, a unit impulse at time zero, over that of the tail. Without it, only the tail is returned.</li><li><code>n_channels</code>, independent tails per channel, for example 2 for a decorrelated binaural tail.</li><li><code>decay_shape</code>, <code>rt60_profile</code> and <code>drr_profile</code>, which leave the regularities of real rooms behind: they make the paper's atypical rooms, heard below.</li></ul>
+<ul><li><code>rt60</code>, the broadband reverberation time in seconds, the median over bands. The time each band takes to decay, and its level at the start, follow the paper's regressions on the 271 rooms, scaled to this value.</li><li><code>drr_db</code>, the direct-to-reverberant ratio: the energy of the direct sound, a unit impulse at time zero, over that of the tail. Without it, only the tail is returned.</li><li><code>n_channels</code>, independent tails per channel, for example 2 for a decorrelated binaural tail.</li><li><code>decay_shape</code>, <code>rt60_profile</code>, and <code>drr_profile</code>, which leave the regularities of real rooms behind: they make the paper's atypical rooms, heard below.</li></ul>
 <p><code>so.band_rt60s</code> gives the RT60s of each band for a broadband RT60, and <code>so.measure_rt60</code>
 measures them from an IR by fitting a line to each band's energy decay curve.</p>
 <p>Every room below starts from the same natural room, with an RT60 of 1 s and a
@@ -611,7 +611,7 @@ reduced      median RT60 1.00 s</pre></div>
     <h3>Time-reversed decay</h3>
     <div class="desc"><p>This is the natural decay run backwards, so the reverberation swells up to the shot instead of
 dying away after it. In the paper, listeners readily heard this decay, and the two linear ones
-after it, as synthetic, with impulses, speech and noise alike.</p></div>
+after it, as synthetic, with impulses, speech, and noise alike.</p></div>
     <audio controls preload="metadata" src="audio/18_time-reversed_decay.flac"></audio>
     <p class="file">18_time-reversed_decay.flac, 1.4 s, mono</p>
   </div>

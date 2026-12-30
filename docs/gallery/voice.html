@@ -441,7 +441,7 @@ changed = {}  # each change&#x27;s sentences, measured after the demos that make
 <article class="sound pair" id="d-vc2">
   <div class="about">
     <h3>Resynthesis, nothing changed</h3>
-    <div class="desc"><p>This is the resynthesis with nothing changed, the pitch track, CheapTrick's envelope and D4C's
+    <div class="desc"><p>This is the resynthesis with nothing changed, the pitch track, CheapTrick's envelope, and D4C's
 aperiodicity put back together. Every change below starts from it.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
@@ -1025,7 +1025,7 @@ talker's lacks. Reading the male envelope at <span class="tex">f / r</span> move
 band the ratio was fitted on. Reading the female envelope at <span class="tex">f \times r</span> cannot make it. One
 ratio and one tilt fit the averages in one direction better than in the other.</p>
 <p>Two ratios and a tilt move the averages, but they leave the shape of each formant, the voice
-quality, the aperiodicity, the timing and the accent as they were.</p>
+quality, the aperiodicity, the timing, and the accent as they were.</p>
 </section>
 <section aria-labelledby="h-mixing-pitch-tracks-and-envelopes-from-different-analyses">
 <h2 id="h-mixing-pitch-tracks-and-envelopes-from-different-analyses">Mixing pitch tracks and envelopes from different analyses</h2>
@@ -1193,7 +1193,7 @@ envelope with deep, narrow valleys comes through nearly as it is.</p>
 </section>
 <section aria-labelledby="h-what-this-page-leaves-out">
 <h2 id="h-what-this-page-leaves-out">What this page leaves out</h2>
-<ul><li><strong>Listening.</strong> The measurements say where the pitch and formants went, not how the results sound, nor who they sound like.</li><li><strong>The glottal pulse.</strong> The harmonics' phases are fixed numbers (cosine phase in <code>so.source_filter_synthesize</code>). A voice's phases come from the shape of each glottal pulse and the vocal tract's phase response (see <a href="sourcefilter.html#h-voice-quality">The source-filter model</a>).</li><li><strong>One talker into another.</strong> A pitch ratio, a formant ratio and a tilt leave the voice quality, the aperiodicity, the timing and the accent as they were.</li><li><strong>Ratios that change across frequency.</strong> Formants do not all move by the same ratio between talkers. <code>so.warp_frequency</code> also takes a ratio that changes over time, or any map from output frequency to source frequency, but this page uses one ratio throughout.</li><li><strong>The consonants.</strong> Where the track says unvoiced, the resynthesis is noise shaped by the envelope, so a formant warp moves the noise of the fricatives too.</li></ul>
+<ul><li><strong>Listening.</strong> The measurements say where the pitch and formants went, not how the results sound, nor who they sound like.</li><li><strong>The glottal pulse.</strong> The harmonics' phases are fixed numbers (cosine phase in <code>so.source_filter_synthesize</code>). A voice's phases come from the shape of each glottal pulse and the vocal tract's phase response (see <a href="sourcefilter.html#h-voice-quality">The source-filter model</a>).</li><li><strong>One talker into another.</strong> A pitch ratio, a formant ratio, and a tilt leave the voice quality, the aperiodicity, the timing, and the accent as they were.</li><li><strong>Ratios that change across frequency.</strong> Formants do not all move by the same ratio between talkers. <code>so.warp_frequency</code> also takes a ratio that changes over time, or any map from output frequency to source frequency, but this page uses one ratio throughout.</li><li><strong>The consonants.</strong> Where the track says unvoiced, the resynthesis is noise shaped by the envelope, so a formant warp moves the noise of the fricatives too.</li></ul>
 </section>
 <section aria-labelledby="h-references">
 <h2 id="h-references">References</h2>

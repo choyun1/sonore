@@ -146,7 +146,7 @@ def quilt_demo(passage):
 
 # %% [about]
 # This plays the first 6 s of the passage without its pauses, then quilts of the whole passage
-# made of 30, 120, 480 and 960 ms segments. A 30 ms segment is shorter than most speech sounds, a
+# made of 30, 120, 480, and 960 ms segments. A 30 ms segment is shorter than most speech sounds, a
 # 120 ms one is about a syllable, and a 960 ms one is a few words. At 30 ms the rule tends to
 # chain segments with similar spectra, and the cochleagram shows long, steady stretches that the
 # passage does not have.
@@ -238,7 +238,7 @@ def texture_quilt_demo(recording, duration, segments=(0.03, 0.12, 0.96)):
 
 # %% [about]
 # This plays the first 5 s of a 20 s recording of fire, then 5 s quilts of the whole recording
-# made of 30, 120 and 960 ms segments. The recording has one crackle, at 10 s, that peaks about
+# made of 30, 120, and 960 ms segments. The recording has one crackle, at 10 s, that peaks about
 # five times higher than anything in its first 5 s. Each quilt here draws that crackle or another
 # large pop from the rest of the recording, and the loudest of them sets the one gain that all
 # four are played at, so the quilts' quieter stretches play at the same level as the original's.

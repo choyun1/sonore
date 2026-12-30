@@ -119,7 +119,7 @@ fig, playhead = show(sound)
 
 # %% [about]
 # The figure shows the normalized autocorrelation of each sound over its first 30 ms. The peak at
-# 8 ms grows with the number of iterations (0.47, 0.75 and 0.88 for 1, 4 and 16 iterations), and
+# 8 ms grows with the number of iterations (0.47, 0.75, and 0.88 for 1, 4, and 16 iterations), and
 # so do the peaks at its multiples.
 
 # %% [figure i0] Autocorrelation and iterations
