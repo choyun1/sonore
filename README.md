@@ -309,7 +309,15 @@ Where to go for what sonore leaves out:
 
   slab reads samples as pascals, so a sonore sound at RMS 1 shows as 94 dB SPL
   until you set its level.
-- [PsychoPy](https://www.psychopy.org/): running experiments.
+- [PsychoPy](https://www.psychopy.org/): running experiments. A sonore
+  sound plays in PsychoPy once every stimulus is turned down by the same
+  amount, so its peaks stay below 1
+  ([Playing sonore sounds in PsychoPy](https://github.com/choyun1/sonore/blob/main/docs/psychopy.md)):
+
+  ```python
+  quiet = (snd - 20*dB).to_stereo()  # the same reduction for every stimulus
+  tone = psychopy.sound.Sound(quiet.data, sampleRate=quiet.fs)
+  ```
 - [Auditory Modeling Toolbox](https://amtoolbox.org/) (MATLAB/Octave) and
   [torch_amt](https://github.com/StefanoGiacomelli/torch_amt) (PyTorch):
   models of the auditory system that predict what a listener hears.
