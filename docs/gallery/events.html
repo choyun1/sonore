@@ -235,9 +235,9 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 <p>A sound texture is made of many similar events. This page builds one from a single event with
 <code>so.event_train</code>, then measures the events of a real texture, a fire's pops, and what a
 synthesis from the texture model of <a href="textures.html">Sound textures</a> keeps of them.</p>
-<p><code>so.event_train</code> builds a texture from one 30 ms chirp copied at random onsets. At 3, 30 and 300
+<p><code>so.event_train</code> builds a texture from one 30 ms chirp copied at random onsets. At 3, 30, and 300
 events a second the long-term spectrum stays the chirp's, while the envelope's variance over its
-squared mean falls toward that of Gaussian noise. Spreads in level, pitch and timing change that
+squared mean falls toward that of Gaussian noise. Spreads in level, pitch, and timing change that
 measure and the spectrum in the ways the figures show. A fire's pop sizes follow a power law.
 Its exponent, measured with the Hill estimator by <code>so.envelope_peaks</code>, stays the same as the
 recording gets longer, while the envelope kurtosis that the texture model matches keeps growing.
@@ -472,7 +472,7 @@ ax.set(xlabel=&quot;Events per second&quot;, ylabel=&quot;var / mean²&quot;, ti
 ax.legend(fontsize=8)
 ax.grid(ls=&quot;:&quot;, which=&quot;both&quot;, lw=0.5)</code></pre></details>
 </article>
-<h3 class="sub" id="h-level-pitch-and-timing">Level, pitch and timing</h3>
+<h3 class="sub" id="h-level-pitch-and-timing">Level, pitch, and timing</h3>
 <p>Each copy's level and pitch can be drawn from a distribution too, and so can the timing. All the
 examples below are at 30 events per second, the rate where events start to run into each other.
 A spread in level leaves a few loud events standing out from the rest, which keeps the sound
@@ -580,7 +580,7 @@ than to the sound. The exponent does not drift. From the <span class="tex">k</sp
 <p>with a standard error of about <span class="tex">\hat\alpha / \sqrt{k}</span>. <code>so.envelope_peaks</code> applies it to the
 largest envelope value in each 5 ms bin of the sound high-passed at 300 Hz and at 2 kHz,
 fitting the largest 5%. Below about 2 a sound is made of pops; of the recordings on <a href="textures.html">Sound
-textures</a>, the stream gives about 3, the rain about 5 and the crickets about
+textures</a>, the stream gives about 3, the rain about 5, and the crickets about
 10. The design notes give the measurement, how far to trust it, and a survey of the 168
 recordings of McDermott &amp; Simoncelli (2011):
 <a href="https://github.com/choyun1/sonore/blob/main/docs/design/views/envelope-peaks.md" target="_blank" rel="noopener">envelope-peaks.md</a>.</p>

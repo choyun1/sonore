@@ -495,7 +495,7 @@ Female talker, Hann 6 periods                   16.7        0.11</pre></div>
   <div class="about">
     <h3>The ripple trade, across frequency and over time</h3>
     <div class="desc"><p>The figure shows the vowel's buzz at the female talker's pitch, where the harmonics are farther
-apart. The left panel shows one window position, for windows one, three and six periods long,
+apart. The left panel shows one window position, for windows one, three, and six periods long,
 against the true envelope (each shifted to it). The right panel shows the level at the harmonic
 nearest F1 as the window slides over two periods.</p></div>
   </div>
@@ -1280,7 +1280,7 @@ none of the views here keeps.</p>
 <section aria-labelledby="h-putting-it-back">
 <h2 id="h-putting-it-back">Putting it back</h2>
 <p><code>so.source_filter_synthesize</code> puts a voice back together from the three views as two parts
-added. With the envelope <span class="tex">S(t, f)</span> (power per hertz), the aperiodicity <span class="tex">A(t, f)</span> and the pitch
+added. With the envelope <span class="tex">S(t, f)</span> (power per hertz), the aperiodicity <span class="tex">A(t, f)</span>, and the pitch
 track <span class="tex">F_0(t)</span>:</p>
 <ul><li><strong>Harmonics</strong> on the pitch track, <span class="tex">\sum_n a_n \cos\bigl(n\,\Phi(t)\bigr)</span>, carrying the harmonics' share of the envelope, <span class="tex">S(1 - A)</span>. Harmonic <span class="tex">n</span> stands for one harmonic spacing, <span class="tex">F_0</span> hertz, of that power, so its amplitude is</li></ul>
 <p>  <span class="tex display">\frac{a_n^2}{2} = \frac{2 F_0}{f_s} S(1 - A) \text{ at } f = n F_0,</span></p>
@@ -1563,7 +1563,7 @@ harmonics plus filtered noise, close to the recipe above, with a network choosin
 and filters. What settles the ambiguity of splitting a sound into a source and a filter (<a href="sourcefilter.html">The
 source-filter model</a>) is, for them, a prior learned from many hours of
 speech, where the methods on this page have a few fixed constants (<code>q1</code>, the window of three
-periods, D4C's tuning). On this page the envelope, the aperiodicity and the phase are each an
+periods, D4C's tuning). On this page the envelope, the aperiodicity, and the phase are each an
 array that can be measured against a known vowel and changed on its own. In a learned vocoder
 they are not separate arrays.</p>
 </section>

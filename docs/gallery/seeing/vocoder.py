@@ -24,7 +24,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # Everything on this page is one function, `so.channel_vocode`, applied to the sentence read by
 # the [two talkers](whatisavoice.html#h-the-two-talkers) and to a short melody. The function keeps
 # only each band's envelope, lowpassed at 50 Hz unless stated otherwise, and puts it on noise or
-# tones in the same band. The sentence goes through 1, 4, 8 and 16 bands, and the figures show
+# tones in the same band. The sentence goes through 1, 4, 8, and 16 bands, and the figures show
 # what is kept. With more bands the formant movements reappear as energy moving between bands, but
 # with a 50 Hz lowpass no envelope carries either talker's pitch. Higher envelope cutoffs and
 # harmonic carriers show how much pitch the envelope alone can carry. What implant users and

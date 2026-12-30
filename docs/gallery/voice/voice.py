@@ -217,7 +217,7 @@ changed = {}  # each change's sentences, measured after the demos that make them
 
 
 # %% [about]
-# This is the resynthesis with nothing changed, the pitch track, CheapTrick's envelope and D4C's
+# This is the resynthesis with nothing changed, the pitch track, CheapTrick's envelope, and D4C's
 # aperiodicity put back together. Every change below starts from it.
 
 # %% [demo vc2] Resynthesis, nothing changed
@@ -597,7 +597,7 @@ for label, average in original_db.items():
 # ratio and one tilt fit the averages in one direction better than in the other.
 #
 # Two ratios and a tilt move the averages, but they leave the shape of each formant, the voice
-# quality, the aperiodicity, the timing and the accent as they were.
+# quality, the aperiodicity, the timing, and the accent as they were.
 
 # %% [markdown]
 # ## Mixing pitch tracks and envelopes from different analyses
@@ -743,8 +743,8 @@ report({"cepstral F0 × 1.5, MFCC × 1.2": changed["cepstral F0 × 1.5, MFCC × 
 # - **The glottal pulse.** The harmonics' phases are fixed numbers (cosine phase in
 #   `so.source_filter_synthesize`). A voice's phases come from the shape of each glottal pulse
 #   and the vocal tract's phase response (see [The source-filter model](sourcefilter.html#h-voice-quality)).
-# - **One talker into another.** A pitch ratio, a formant ratio and a tilt leave the voice
-#   quality, the aperiodicity, the timing and the accent as they were.
+# - **One talker into another.** A pitch ratio, a formant ratio, and a tilt leave the voice
+#   quality, the aperiodicity, the timing, and the accent as they were.
 # - **Ratios that change across frequency.** Formants do not all move by the same ratio between
 #   talkers. `so.warp_frequency` also takes a ratio that changes over time, or any map from
 #   output frequency to source frequency, but this page uses one ratio throughout.

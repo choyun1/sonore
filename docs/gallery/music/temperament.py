@@ -19,7 +19,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # compromises have names.
 #
 # This page shows why twelve notes cannot keep every fifth and third just, plays one tune in equal
-# temperament, just intonation, Pythagorean tuning and quarter-comma meantone, and plays the tune
+# temperament, just intonation, Pythagorean tuning, and quarter-comma meantone, and plays the tune
 # at A4 = 440 Hz and at 432 Hz. It draws each pair of notes as a Lissajous figure, which stands
 # still when the ratio is exact and turns when it is not.
 
@@ -278,7 +278,7 @@ print(f"{'just intervals':24s}" + "".join(f"{size:6.1f}" for size in just_sizes)
 
 # %% [markdown]
 # The next two sounds play the wolf. A keyboard in quarter-comma meantone usually has C♯, E♭, F♯,
-# G♯ and B♭ as its black keys, each reached by meantone fifths from C (up for the sharps, down for
+# G♯, and B♭ as its black keys, each reached by meantone fifths from C (up for the sharps, down for
 # the flats). Eleven of its twelve fifths are then the narrow meantone fifth, and the twelfth,
 # from G♯ up to E♭, takes up what is left of the seven octaves. It is wider than a just fifth by
 # more than a third of a semitone. The cell prints the two fifths and how fast the nearest
@@ -331,7 +331,7 @@ lissajous = {
 }
 
 # %% [markdown]
-# In a piece the wolf turns up as a chord. A♭ major needs A♭, C and E♭, but the keyboard has G♯
+# In a piece the wolf turns up as a chord. A♭ major needs A♭, C, and E♭, but the keyboard has G♯
 # where A♭ should be, so the chord is G♯–C–E♭. Its fifth is the wolf, and its "major third" G♯–C
 # is {{ f"{so.ratio_to_cents(meantone('C4') / meantone('G#3')):.1f}" }} cents, a diminished
 # fourth, wider even than a Pythagorean third. This is why music for meantone keyboards keeps to
@@ -431,7 +431,7 @@ sound, fig, playhead, lissajous = twinkle_demo("just intonation")
 
 # %% [about]
 # This is Pythagorean tuning. Every fifth is pure, so the figure stands still on C over C, G over
-# C and D over G. The major thirds are 408 cents, and the chords beat faster than in equal
+# C, and D over G. The major thirds are 408 cents, and the chords beat faster than in equal
 # temperament.
 
 # %% [demo tt4] Twinkle in Pythagorean tuning
@@ -452,9 +452,9 @@ sound, fig, playhead, lissajous = twinkle_demo("quarter-comma meantone")
 # fifth D–A is a syntonic comma narrow,
 # {{ f"{so.ratio_to_cents(TUNINGS['just intonation']['A'] / TUNINGS['just intonation']['D']):.1f}" }}
 # cents, and whose minor third D–F is a Pythagorean 294.1 cents instead of 315.6. The example
-# plays four chords, C major, D minor, G major and C major, with the top voice rising G, A, B, C,
+# plays four chords, C major, D minor, G major, and C major, with the top voice rising G, A, B, C,
 # in just intonation and then in equal temperament. In the just version the figure stands still on
-# the first, third and fourth chords and spins on the second, where the top A is not quite three
+# the first, third, and fourth chords and spins on the second, where the top A is not quite three
 # times the bass D. In equal temperament it turns slowly on every chord.
 
 # %%
@@ -502,7 +502,7 @@ lissajous = {
 #
 # All of the above is about the ratios between notes. Which frequency the A above middle C gets is
 # a separate choice, the reference pitch. ISO 16 (1975) fixes A4 = 440 Hz. Before that, reference
-# pitches varied widely between places, periods and kinds of instrument. Haynes (2002) is a
+# pitches varied widely between places, periods, and kinds of instrument. Haynes (2002) is a
 # book-length history of them, not yet read for this page. A4 = 432 Hz is one more reference. It
 # moves every note down by {{ f"{so.ratio_to_cents(440 / 432):.1f}" }} cents, about a third of an
 # equal-tempered semitone, and changes nothing else. The health benefits claimed for 432 Hz rest

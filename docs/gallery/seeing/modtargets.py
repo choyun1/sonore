@@ -148,7 +148,7 @@ sounds = talkers
 fig, playhead = show_pair(sounds)
 
 # %% [about]
-# This sound has the same magnitudes with a random modulation phase. The syllables, the pauses and
+# This sound has the same magnitudes with a random modulation phase. The syllables, the pauses, and
 # the onsets are gone from the envelopes, which change at the sentence's rates and densities but
 # never at its moments. A random phase also asks for envelopes below zero, which no envelope can
 # be, so `to_sound` clips them at zero with a warning, and that is why the measured spectrum is

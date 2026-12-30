@@ -15,7 +15,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # A spectrogram shows how a sound's power spectrum changes over time. A *modulation spectrogram*
 # does the same for its modulation spectrum, which says how fast, and how deeply, the envelope of
 # each frequency band rises and falls, moment by moment (Greenberg & Kingsbury, 1997; Kingsbury et
-# al., 1998). It has three axes, time, acoustic frequency and modulation rate, so it is a cube,
+# al., 1998). It has three axes, time, acoustic frequency, and modulation rate, so it is a cube,
 # and a page can only show cuts through it. The main cut here is modulation rate against time,
 # pooled over the acoustic bands. The other is acoustic frequency against modulation rate at one
 # moment (Atlas & Shamma, 2003). Beside the player this cut follows the sound as it plays, and
@@ -359,7 +359,7 @@ sound = finish(so.concat(parts))
 fig, playhead, live = show(sound, marks=[4.0, 8.0, 12.0], start=2.0)
 
 # %% [markdown]
-# ## Speech, babble and noise
+# ## Speech, babble, and noise
 #
 # For each talker ([What is a voice](whatisavoice.html)), the sound is the sentence from the CMU
 # ARCTIC corpus (Kominek & Black, 2004), followed by 4 s of babble and then 4 s of noise with the
@@ -429,7 +429,7 @@ fig, playhead = show_pair(sounds, marks, moments)
 # %% [markdown]
 # ## Three textures
 #
-# This section uses 3.5 s each of crickets, applause and rain, from the recordings on the [Sound
+# This section uses 3.5 s each of crickets, applause, and rain, from the recordings on the [Sound
 # textures](textures.html) page ([crickets](textures.html#d-t02a),
 # [applause](textures.html#d-t03a), [rain](textures.html#d-t00a)). A texture is a sound whose
 # statistics stay the same over time, so its modulation spectrogram should hold still while each
@@ -470,11 +470,11 @@ fig, playhead, live = show(sound, marks=[3.5, 7.0], start=1.75)
 #
 # `msg.slices(t, rate)` draws three cuts through the cube at once, on one color scale: rate
 # against time pooled over bands, frequency against time at one rate, and frequency against
-# rate at one moment. Here they are for each talker's speech, babble and noise from above, at
+# rate at one moment. Here they are for each talker's speech, babble, and noise from above, at
 # 4 Hz and at a moment in the sentence.
 
 # %% [about]
-# These are the male talker's sentence, babble and noise from above, cut at 4 Hz and at 1.3 s. The
+# These are the male talker's sentence, babble, and noise from above, cut at 4 Hz and at 1.3 s. The
 # middle panel shows which bands carry the 4 Hz rhythm and when. During the sentence nearly all of
 # them do, in step with the syllables, since a syllable's onset raises the level across the
 # spectrum. In the babble many bands still do, but no longer in step with each other, and in the

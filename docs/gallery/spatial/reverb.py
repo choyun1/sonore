@@ -41,7 +41,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # - `drr_db`, the direct-to-reverberant ratio: the energy of the direct sound, a unit impulse at
 #   time zero, over that of the tail. Without it, only the tail is returned.
 # - `n_channels`, independent tails per channel, for example 2 for a decorrelated binaural tail.
-# - `decay_shape`, `rt60_profile` and `drr_profile`, which leave the regularities of real rooms
+# - `decay_shape`, `rt60_profile`, and `drr_profile`, which leave the regularities of real rooms
 #   behind: they make the paper's atypical rooms, heard below.
 #
 # `so.band_rt60s` gives the RT60s of each band for a broadband RT60, and `so.measure_rt60`
@@ -358,7 +358,7 @@ for profile in ("ecological", "inverted", "exaggerated", "reduced"):
 # %% [about]
 # This is the natural decay run backwards, so the reverberation swells up to the shot instead of
 # dying away after it. In the paper, listeners readily heard this decay, and the two linear ones
-# after it, as synthetic, with impulses, speech and noise alike.
+# after it, as synthetic, with impulses, speech, and noise alike.
 
 # %% [demo 18] Time-reversed decay
 kw = {"decay_shape": "time_reversed"}

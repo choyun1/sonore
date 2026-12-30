@@ -174,13 +174,13 @@ def show_talkers(sounds, title, contours=None, win_dur=0.0333):
 # ### A vowel, piece by piece
 #
 # The examples in this section build the vowel of "hod" with Peterson and Barney's (1952) average
-# male formants, 730, 1090 and 2440 Hz. The pitch falls from 130 to 100 Hz, as at the end of a
+# male formants, 730, 1090, and 2440 Hz. The pitch falls from 130 to 100 Hz, as at the end of a
 # statement. Here the pieces are put together by hand with `so.resonator`, the second-order
 # resonator of Klatt's (1980) synthesizer,
 #
 # $$y[n] = A\,x[n] + B\,y[n-1] + C\,y[n-2],$$
 #
-# with $C = -e^{-2\pi B_k T}$, $B = 2e^{-\pi B_k T}\cos(2\pi F_k T)$ and $A = 1 - B - C$ for a
+# with $C = -e^{-2\pi B_k T}$, $B = 2e^{-\pi B_k T}\cos(2\pi F_k T)$, and $A = 1 - B - C$ for a
 # formant at $F_k$ Hz, $B_k$ Hz wide, sampled every $T$ seconds.
 
 # %%
@@ -335,9 +335,9 @@ fig, playhead = show(sound, "so.klatt_synthesize", [730, 1090, 2440, 3500, 4500]
 # ### Six vowels
 #
 # Peterson and Barney (1952) measured the formants of ten American English vowels, spoken in words
-# of the form h-vowel-d by 33 men, 28 women and 15 children, and published the averages of each
+# of the form h-vowel-d by 33 men, 28 women, and 15 children, and published the averages of each
 # group. Their male and female averages for six of the vowels are below, each set synthesized with
-# everything else the same within the set: the pitch, the higher formants and the bandwidths.
+# everything else the same within the set: the pitch, the higher formants, and the bandwidths.
 #
 # Every female formant is higher than the male one, since female vocal tracts are on average
 # shorter, but not by one common factor, and the cell prints the ratios. The female pitch is
@@ -400,7 +400,7 @@ lowest, highest = min(r.min() for r in ratios.values()), max(r.max() for r in ra
 
 # %% [about]
 # This plays the six vowels in turn, from "heed" to "who'd", with each set's formants and pitch.
-# The dashed lines are each vowel's F1, F2 and F3. The female harmonics are farther apart, so each
+# The dashed lines are each vowel's F1, F2, and F3. The female harmonics are farther apart, so each
 # formant peak is drawn by fewer of them, as [Harmonics sample the
 # envelope](#h-harmonics-sample-the-envelope) shows for one vowel. [Timbre](timbre.html#d-tb6)
 # sings three of the female vowels on one note.
@@ -984,7 +984,7 @@ fig, playhead = show_talkers(sounds, "sawtooth on so.f0_track", tracks)
 # $e^{-\pi B_k T}$ and angle $2\pi F_k T$). `so.LPC` fits the predictor to every time window, and
 # `so.formant_track` follows Praat's recipe for formants (resample to twice a ceiling, 5000 Hz for
 # a male voice and 5500 Hz for a female one, fit ten poles, keep every root) and then links the
-# roots of neighboring windows into F1, F2 and F3.
+# roots of neighboring windows into F1, F2, and F3.
 #
 # On a synthesized vowel the answer is known, so the estimate can be checked. The numbers below
 # come from this page's sounds; docs/design/views/lpc.md measures them more widely, including how
@@ -1124,9 +1124,9 @@ sounds = talkers
 # five-window median to take out single-window jumps), the measured $F_0$ while voiced, a
 # voicing level that follows the recording's level, and, where the voice is unvoiced,
 # aspiration noise at that level through the same tracked formants (none where the recording
-# is more than 35 dB below its loudest). F4 and F5, the bandwidths
+# is more than 35 dB below its loudest). F4 and F5, the bandwidths,
 # and the source are the synthesizer's defaults. This is a crude copy: it keeps the formants,
-# the pitch and the level, and drops everything else, including the shape of the fricatives
+# the pitch, and the level, and drops everything else, including the shape of the fricatives
 # and bursts, which go through the formants as breath noise.
 
 # %%
@@ -1165,7 +1165,7 @@ copies = {
 
 # %% [about]
 # This plays the male talker's recording, then the copy. The formant movements and the melody
-# carry over, and the voice quality, the consonants and the higher formants do not. The copy is
+# carry over, and the voice quality, the consonants, and the higher formants do not. The copy is
 # also darker above 1 kHz, most likely because the synthesizer's default source falls off faster
 # than this talker's voice. How intelligible the copy is has not been measured.
 
@@ -1617,7 +1617,7 @@ sounds = {label: finish(voice) for label, voice in harmonics_only.items()}
 fig, playhead = show_talkers(sounds, "harmonics, liftered envelope", tracks)
 
 # %% [markdown]
-# Where the track says unvoiced, the sound is noise: fricatives, bursts and breath. The classic
+# Where the track says unvoiced, the sound is noise: fricatives, bursts, and breath. The classic
 # source-filter vocoder switches between two sources, a buzz where voiced and a hiss where not,
 # and `so.source_filter_synthesize` given only a pitch track and an envelope does the same. It
 # uses the harmonics above where the track is voiced, and white noise whose STFT is shaped by the
@@ -1656,7 +1656,7 @@ for label, snd in talkers.items():
 
 # %% [about]
 # Here the same harmonics have envelope-shaped noise where the track says unvoiced, all from one
-# call to `so.source_filter_synthesize`. The *s*, *t* and *h* sounds come back. Each sentence is
+# call to `so.source_filter_synthesize`. The *s*, *t*, and *h* sounds come back. Each sentence is
 # rebuilt from two measurements, a pitch track and a spectral envelope every 5 ms.
 
 # %% [demo hu2] Shaped noise in the gaps
@@ -1749,7 +1749,7 @@ for ax, (label, pair), color in zip(axes, spectra.items(), ("C0", "C3"), strict=
 # - **Rules.** Text-to-speech systems drive formant synthesizers from phonetic rules, which
 #   generate the tracks from a transcription. Here every track is set by hand or measured.
 # - **Drawing the tracks.** [sonore-sketch](https://choyun1.github.io/sonore-sketch/), a separate
-#   browser app built on sonore, draws formant, $F_0$, voicing and bandwidth tracks with a mouse
+#   browser app built on sonore, draws formant, $F_0$, voicing, and bandwidth tracks with a mouse
 #   and plays what the synthesizer makes of them.
 # - **Tracking from the cepstrum.** Cepstral F0 judges each time window alone. `so.f0_track`
 #   chooses a path through candidates from the waveform; the same could be done with cepstral
@@ -1757,8 +1757,8 @@ for ax, (label, pair), color in zip(axes, spectra.items(), ("C0", "C3"), strict=
 # - **A reference for the pitch.** The tracks are compared with each other, not with the vocal
 #   folds. The checks against laryngograph recordings are in
 #   [`docs/design/views/f0.md`](https://github.com/choyun1/sonore/blob/main/docs/design/views/f0.md).
-# - **A better formant copy.** [Copy synthesis](#h-copy-synthesis) keeps three formants, the pitch
-#   and the level. A fuller copy would also fit F4, the bandwidths, the voicing source and the
+# - **A better formant copy.** [Copy synthesis](#h-copy-synthesis) keeps three formants, the pitch,
+#   and the level. A fuller copy would also fit F4, the bandwidths, the voicing source, and the
 #   parallel branch for the consonants.
 # - **Other cepstra on a warped axis.** The mel-generalized cepstra of speech synthesis warp the
 #   frequency axis inside the cepstrum rather than with bands; PLP and gammatone cepstra use other
