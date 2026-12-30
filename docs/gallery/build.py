@@ -733,13 +733,21 @@ JS = """
 """
 
 # TeX and code highlighting are drawn in the browser; without scripts the TeX source and plain code show.
+# The files come from public CDNs, pinned to exact versions. Each tag carries the file's hash
+# (subresource integrity), so a browser refuses a file that the CDN changes. The hashes were
+# computed from the files the CDNs served on 2026-12-30; highlight.js's matches the one cdnjs
+# publishes. A version change needs new hashes:
+#   curl -sL URL | openssl dgst -sha384 -binary | openssl base64 -A
 KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/"
+KATEX_CSS_SRI = "sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+"
+KATEX_JS_SRI = "sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg"
 HLJS = "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/"
-EXAMPLE_HEAD = f"""<link rel="stylesheet" href="{KATEX}katex.min.css" crossorigin="anonymous">
+HLJS_SRI = "sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp"
+EXAMPLE_HEAD = f"""<link rel="stylesheet" href="{KATEX}katex.min.css" integrity="{KATEX_CSS_SRI}" crossorigin="anonymous">
 <script>function renderTex() {{ document.querySelectorAll(".tex").forEach((el) => katex.render(el.textContent, el,
   {{ displayMode: el.classList.contains("display"), throwOnError: false }})); }}</script>
-<script defer src="{KATEX}katex.min.js" crossorigin="anonymous" onload="renderTex()"></script>
-<script defer src="{HLJS}highlight.min.js" onload="hljs.highlightAll()"></script>"""
+<script defer src="{KATEX}katex.min.js" integrity="{KATEX_JS_SRI}" crossorigin="anonymous" onload="renderTex()"></script>
+<script defer src="{HLJS}highlight.min.js" integrity="{HLJS_SRI}" crossorigin="anonymous" onload="hljs.highlightAll()"></script>"""
 
 TITLES = {
     "index.html": "Listening gallery",
