@@ -100,8 +100,15 @@ As in the other design documents, each claim is numbered and tagged:
 - Aspiration (AH) goes through the cascade branch with voicing; frication
   (AF) goes through a parallel branch of six resonators with their own
   amplitudes (A2–A6) and a bypass (AB). Parallel formant outputs are
-  combined with alternating signs, and a first difference removes low
-  frequencies from the higher formants' input.
+  combined with alternating signs. (Corrected 2026-12-30: this bullet used
+  to say that a first difference removes low frequencies from the higher
+  formants' input. In Klatt's listing the first difference is taken of the
+  voicing, not the frication: "EXCITE FORMANTS R2'-R4' WITH FRIC NOISE
+  PLUS FIRST-DIFF. VOICING", with `Y2P=A2*A2PAR*(UFRIC+UGLOT1)+…`,
+  `UGLOT1=UGLOT-UGLOTL` and `UFRIC=AFRIC*NOISE`; R5' and R6' get `UFRIC`
+  alone, R1' is "EXCITED BY VOICING ONLY", and the outputs are summed as
+  `ULIPSF=Y1P-Y2P+Y3P-Y4P+Y5P-Y6P+YN-ABPAR*UFRIC`, so the bypass is
+  subtracted. Fig. 6 shows the same: AF joins after the FIRST DIFF box.)
 - Radiation is a first difference, p[n] = u[n] − u[n−1].
 - The paper notes that sudden large parameter changes can cause clicks, and
   discusses quantizing the pitch period to whole samples.
@@ -138,9 +145,14 @@ rate, so sonore need not fix one.
 [check] Five /a/ formants, each parallel resonator's gain set to the
 cascade's gain at its peak: summed with the same sign, the parallel response
 differs from the cascade by up to 15.5 dB between 100 and 4000 Hz (spurious
-zeros between formants); with alternating signs, by 0.15 dB. This is why
-Klatt alternates them, and why the parallel branch is reserved for
-frication, where formant levels are set one by one.
+zeros between formants); with alternating signs, by 0.15 dB. Klatt
+alternates them for this reason, though he reports that even his parallel
+configuration has "notches between formant peaks" (Fig. 12), so the
+parallel branch is reserved for frication, where formant levels are set one
+by one. Since 2026-12-30 the check matches what is built: every parallel
+formant gets the same undifferenced input. Before that, the built branch
+differenced the input of formants 2–6 but not formant 1, which departed
+from the cascade by up to 17 dB on /a/.
 
 **C3. Updating every 5 ms is clean if the filter state is carried.**
 [check] A /da/-like transition (F1 300 → 700 Hz and F2 1700 → 1200 Hz over
@@ -186,7 +198,8 @@ Layers follow `layout.md`:
   modulation, beside `harmonic_complex`.
 - **stimuli**: `klatt_synthesize(params, fs)` assembling the cascade
   (voicing and aspiration), the parallel branch (frication, alternating
-  signs, first difference for the upper formants, bypass) and radiation,
+  signs, first difference for the upper formants, bypass) and radiation
+  (the first difference here was a misreading of Klatt; see "As built"),
   from a parameter table: a mapping of Klatt's names (F0, AV, AH, AF, F1–F6,
   B1–B6, A2–A6, AB, FNP, FNZ…) to tracks at 5 ms time windows, with defaults for
   everything not given (D3). Helpers for the classic cases: a steady vowel
@@ -293,8 +306,20 @@ What changed from the proposal above while writing the code:
   with the impulse source; a lax LF source comes out quieter, because its
   energy sits at F0, where the cascade passes little).
   Each parallel formant is scaled to unit gain at its own frequency, so
-  `A1`–`A6` are peak levels. The output is normalized to RMS 1, like the
+  `A2`–`A6` are peak levels. The output is normalized to RMS 1, like the
   generators.
+- The parallel branch follows Klatt's program since 2026-12-30: frication
+  reaches formants 2–6 as white noise, the outputs are summed with
+  alternating signs (F2 negative, F3 positive, and so on), and the bypass
+  is subtracted. Klatt's parallel F1 is excited by voicing only, and his
+  code zeroes that input when the cascade is used; voicing always goes
+  through the cascade here, so `A1` would excite nothing and a nonzero
+  `A1` raises an error. Until then the code differenced the frication
+  going into formants 2–6, sent frication to formant 1 and added the
+  bypass, and its docstring called this "as in Klatt's". That made
+  frication through F2–F6 rise 6 dB per octave relative to Klatt's. The
+  change was found by an adversarial review (a fresh Claude reviewer, so
+  still Claude checking Claude) and decided by Cho on 2026-12-30.
 - A default formant at or above Nyquist is dropped (F5 below 9 kHz); one
   given explicitly raises an error.
 - Klatt's quasi-sinusoidal voicing (AVS, RGS) and RGZ are left out (D4).

@@ -15,6 +15,16 @@ version (0.x.y) only fixes bugs.
 
 ### Fixed
 
+- `klatt_synthesize`'s parallel branch now follows Klatt's (1980) program.
+  The frication reaches formants 2–6 as white noise instead of differenced,
+  the bypass `AB` is subtracted instead of added, and a nonzero `A1` raises
+  an error, because Klatt's parallel F1 is excited by voicing only and
+  voicing goes through the cascade here. Frication through the parallel
+  formants changes by up to about 6 dB per octave: for `F2` alone at
+  1500 Hz, the level at 300 Hz rises from −39 to −24 dB re the peak and
+  the level at 6 kHz falls from −34 to −44 dB. On a Table III /s/ the share
+  of frication power below 500 Hz rises from −48 to −23 dB. Sounds with no
+  frication (`AF` 0) are unchanged sample for sample.
 - `move_sound` and `spatialize` with an HRIR set whose onsets hold less
   travel time than a near position needs (a set whose leading silence was
   trimmed, such as MIT KEMAR, nearer than about 1.1 m): `move_sound` raised
