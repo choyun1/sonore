@@ -14,42 +14,28 @@ time it runs.
 # %% [markdown]
 # # A "cocktail party"
 #
-# Two to six talkers walk around the listener for 20 to 30 s, each reading a passage from an
-# audiobook.
-#
-# - [How the talkers walk](#h-how-the-talkers-walk): the rules the paths follow, and how fast
-#   a walking talker moves in azimuth.
-# - [The voices and the room](#h-the-voices-and-the-room): who reads, and what the rendering
-#   leaves out.
-# - [Code the examples share](#h-code-the-examples-share): the casts, the walks and the
-#   rendering.
-# - [Five scenes](#h-five-scenes): two, three, four and six talkers, and four without the room.
-#
-# Every sound here is rendered through measured head-related impulse responses (HRIRs) of a
-# KEMAR manikin (Qu et al., 2009) with `so.move_sound`, as on [Moving talkers](moving.html),
-# which shows how the motion is rendered. Listen with headphones.
-#
-# **In short.** Two to six talkers, each reading an audiobook passage, walk around the listener for
-# 20 to 30 s, rendered through measured HRIRs as on [Moving talkers](moving.html). Their paths
-# follow rules chosen for this page, not fitted to how people move at a party: speeds of 0.9 to 1.3
-# m/s, inside the range of mean walking speeds Bohannon & Andrews (2011) report, headings that
-# drift, and turns away from the walls, the listener and each other. At 3 m such a walker changes
-# azimuth by at most 21° per second. The page says what the rendering leaves out.
+# On this page, two to six talkers walk around the listener for 20 to 30 s, each reading a passage
+# from an audiobook. Their paths follow rules chosen for this page, not fitted to how people move
+# at a party. Every sound here is rendered through measured head-related impulse responses (HRIRs)
+# of a KEMAR manikin (Qu et al., 2009) with `so.move_sound`, as on [Moving talkers](moving.html),
+# which shows how the motion is rendered. Listen with headphones. The section on the voices and
+# the room says what the rendering leaves out.
 
 # %% [markdown]
 # ## How the talkers walk
 #
 # Each talker keeps a speed of its own between 0.9 and 1.3 m/s, inside the range of mean normal
 # walking speeds reported for adults (0.94 to 1.43 m/s across 41 studies; Bohannon & Andrews,
-# 2011), that drifts by up to 10 % over several seconds, and some talkers hurry once, 25 to 50 %
-# faster for 2 to 3 s. A talker walks straight ahead while its heading drifts slowly at random,
-# and bends away from the walls of a 16 m by 16 m room, from the listener in the middle (no talker
-# comes nearer than 1.5 m) and from the other talkers, slowing down when someone is close ahead.
-# These rules were chosen for this page; they are not fitted to how people move at a party.
+# 2011). The speed drifts by up to 10 % over several seconds, and some talkers hurry once, 25 to
+# 50 % faster for 2 to 3 s. A talker walks straight ahead while its heading drifts slowly at
+# random, and bends away from the walls of a 16 m by 16 m room, from the listener in the middle
+# (no talker comes nearer than 1.5 m) and from the other talkers, slowing down when someone is
+# close ahead. These rules were chosen for this page and are not fitted to how people move at a
+# party.
 #
-# A talker 3 m away walking across the line of sight at 1.1 m/s changes azimuth by at most 21°
-# per second (1.1/3 radians per second), and less when it walks toward or away from the
-# listener; the swing of 30° at 2 Hz on [Moving talkers](moving.html#d-m4) peaks at 377° per
+# A talker 3 m away walking across the line of sight at 1.1 m/s changes azimuth by at most 21° per
+# second (1.1/3 radians per second), and less when it walks toward or away from the listener. For
+# comparison, the swing of 30° at 2 Hz on [Moving talkers](moving.html#d-m4) peaks at 377° per
 # second ($2\pi \cdot 2 \cdot 30$).
 
 # %% [markdown]
@@ -57,12 +43,13 @@ time it runs.
 #
 # The voices are LibriSpeech readers (Panayotov et al., 2015), a different cast in each scene,
 # each scaled to the same RMS before rendering, so a talker's level at the ears depends on its
-# distance alone. The room is drier than the one in [Coming closer](moving.html#h-coming-closer):
-# RT60 0.3 s, with direct and reverberant sound equal 5.6 m from a talker (15 dB more direct sound
-# at 1 m than that walk). Each scene fades in and out over 2 s. The four-talker scene is also
-# played without the room. Not rendered: talkers sound the same whichever way they face (real
-# voices radiate unevenly, and differently at high frequencies; Monson et al., 2012), and every
-# voice keeps the same level however many others talk.
+# distance alone. The room is drier than the one in [Coming closer](moving.html#h-coming-closer).
+# Its RT60 is 0.3 s, and direct and reverberant sound are equal 5.6 m from a talker, which gives
+# 15 dB more direct sound at 1 m than in that walk. Each scene fades in and out over 2 s. The
+# four-talker scene is also played without the room. Two things are not rendered. Talkers sound
+# the same whichever way they face, although real voices radiate unevenly, and differently at high
+# frequencies (Monson et al., 2012). And every voice keeps the same level however many others
+# talk.
 
 # %% [markdown]
 # ## Code the examples share
@@ -301,7 +288,7 @@ def party_scene(cast, paths):
 # time, and a view from above follows the talkers as the scene plays.
 
 # %% [about]
-# Two talkers, one female and one male, for 20 s.
+# This scene has two talkers, one female and one male, for 20 s.
 
 # %% [demo cp1] A party of two
 mix, paths, hurries = party(PAIR, duration=20.0, seed=0)
@@ -310,7 +297,7 @@ scene = party_scene(PAIR, paths)
 sound = finish(mix)
 
 # %% [about]
-# Three new talkers, one female and two male, for 25 s.
+# This scene has three new talkers, one female and two male, for 25 s.
 
 # %% [demo cp2] A party of three
 mix, paths, hurries = party(TRIO, duration=25.0, seed=0)
@@ -319,7 +306,7 @@ scene = party_scene(TRIO, paths)
 sound = finish(mix)
 
 # %% [about]
-# Four more talkers, two female and two male, for 30 s.
+# This scene has four more talkers, two female and two male, for 30 s.
 
 # %% [demo cp3] A party of four
 mix, paths, hurries = party(FOURSOME, duration=30.0, seed=0)
@@ -328,8 +315,8 @@ scene = party_scene(FOURSOME, paths)
 sound = finish(mix)
 
 # %% [about]
-# The same four talkers on the same paths, without the room: only the direct sound, so each
-# voice is sharper and its direction and distance easier to follow.
+# Here the same four talkers walk the same paths without the room. Only the direct sound reaches
+# the ears, so each voice is sharper and its direction and distance easier to follow.
 
 # %% [demo cp4] A party of four, without the room
 mix, paths, hurries = party(FOURSOME, duration=30.0, seed=0, room=None)
@@ -338,8 +325,8 @@ scene = party_scene(FOURSOME, paths)
 sound = finish(mix)
 
 # %% [about]
-# Six talkers, three female and three male, for 30 s. Three of them also read in the scenes
-# above, here from another chapter.
+# This scene has six talkers, three female and three male, for 30 s. Three of them also read in
+# the scenes above, here from another chapter.
 
 # %% [demo cp5] A party of six
 mix, paths, hurries = party(SIXSOME, duration=30.0, seed=0)

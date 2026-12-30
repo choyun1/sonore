@@ -14,55 +14,34 @@ time it runs.
 # %% [markdown]
 # # Moving talkers
 #
-# Three talkers speak at once, one straight ahead and one 40° to each side. Which one do you
-# follow? If the one ahead moves, does that help, and how does it compare with a voice that
-# differs from the other two? Cho & Kidd (2022) asked about motion with stimuli like the ones on
-# this page, made with sonore's predecessor sigtools.
+# This page plays three talkers who speak at once, one straight ahead and one 40° to each side.
+# The questions behind it are whether the talker ahead is easier to follow when it moves, and how
+# that compares with a voice that differs from the other two. Cho & Kidd (2022) studied motion
+# among talkers with stimuli like the ones on this page, made with sonore's predecessor sigtools.
+# The page also plays a talker walking up to the listener, a buzz passing by with the Doppler
+# glide of its pitch, the same buzz on straight paths across the horizontal plane, and a path no
+# real source could take. It reports no listening results.
 #
-# - [The talkers and the trajectories](#h-the-talkers-and-the-trajectories): the target sentence
-#   read by the male and by the female talker, the maskers, and the paths the target takes.
-# - [One talker, moving](#h-one-talker-moving): what motion alone sounds like.
-# - [Three talkers](#h-three-talkers): the male or the female target among two male or two
-#   female maskers, standing still and then swinging back and forth in azimuth.
-# - [Coming closer](#h-coming-closer): a talker walking up to the listener, without and with a
-#   room.
-# - [Passing by](#h-passing-by): a buzz going past at 15 m/s, and the Doppler glide of its pitch.
-# - [Straight paths across the plane](#h-straight-paths-across-the-plane): the buzz in front,
-#   close by, down the side, behind, crossing at an angle and coming straight at the listener.
-# - [A path no source could take](#h-a-path-no-source-could-take): the buzz jumping around the
-#   head far faster than anything can move, and what the renderer makes of it.
-# - [How the motion is rendered](#h-how-the-motion-is-rendered): filtering with HRIRs that change
-#   over time, without clicks or comb filtering.
+# Every sound here is rendered by `so.move_sound` through head-related impulse responses (HRIRs)
+# measured on a KEMAR manikin at eight distances from 20 cm to 1.6 m (Qu et al., 2009), so listen
+# with headphones. Farther than 1.6 m, distance changes only the travel time and the level. The
+# last section explains how the renderer follows each sample's travel time to each ear, so that
+# the Doppler shift comes out of the changing delay rather than being added.
 #
 # [A "cocktail party"](cocktail.html) has two to six talkers walking around the listener for 20 to
-# 30 s. For the interaural cues one at a time, timing alone and correlation that changes, see
-# [Binaural cues](binaural.html).
-#
-# Every sound here is rendered through measured head-related impulse responses (HRIRs) of a
-# KEMAR manikin at eight distances from 20 cm to 1.6 m (Qu et al., 2009), so listen with
-# headphones. Farther than 1.6 m, distance changes only the travel time and the level.
-#
-# **In short.** Every sound is rendered by `so.move_sound` through head-related impulse responses
-# measured on a KEMAR manikin at eight distances from 20 cm to 1.6 m (Qu et al., 2009): a target
-# talker among two maskers, still and swinging in azimuth; a talker walking up to the listener; a
-# buzz passing at 15 m/s with its Doppler glide; straight paths across the plane; and a path no
-# source could take. The renderer follows each sample's travel time to each ear, so the Doppler
-# shift comes out of the delay rather than being added, and it interpolates responses with their
-# onsets aligned, which avoids the comb filtering that cross-fading two responses at different
-# distances would add. Cho & Kidd (2022) studied motion among talkers with similar stimuli; this
-# page reports no listening results.
+# 30 s. For the interaural cues one at a time, see [Binaural cues](binaural.html).
 
 # %% [markdown]
 # ## The talkers and the trajectories
 #
-# The target is the sentence from [Seeing speech](speech.html), read by the male talker and by
-# the female talker of [What is a voice](whatisavoice.html). There are two sets of maskers. The male
+# The target is the sentence from [Seeing speech](speech.html), read by the male talker and by the
+# female talker of [What is a voice](whatisavoice.html). There are two sets of maskers. The male
 # maskers are two sentences by a third talker in the CMU ARCTIC corpus, also male (Kominek &
 # Black, 2004). The corpus files here hold no other female sentences, so the female maskers are
-# the opening seconds of two audiobook passages read by female readers in LibriSpeech
-# (Panayotov et al., 2015), cut between words to about the lengths of the male maskers; they are
-# read aloud like the sentences, but recorded differently. Sources are in docs/speech/SOURCES.md.
-# Every recording is scaled to the same RMS before rendering.
+# the opening seconds of two audiobook passages read by female readers in LibriSpeech (Panayotov
+# et al., 2015), cut between words to about the lengths of the male maskers. They are read aloud
+# like the sentences, but recorded differently. Sources are in docs/speech/SOURCES.md. Every
+# recording is scaled to the same RMS before rendering.
 #
 # Azimuth is measured clockwise from straight ahead, so $+40°$ is to the right. A talker at
 # center azimuth $\theta_0$ that oscillates with amplitude $A$ at rate $f$ follows
@@ -244,16 +223,16 @@ def three_talkers(amplitude, phase=0.0, maskers="male", title=""):
 # ## One talker, moving
 #
 # Alone, a talker swinging 30° to each side twice a second is easy to hear moving. The motion
-# reaches the ears as interaural differences that change over time: the sound arrives earlier
-# and louder at the ear it moves toward (the cues are measured as on [Binaural
-# cues](binaural.html#h-how-the-cues-are-measured)). The cues come from the direction more than from
-# the voice, so one talker is enough here: the female talker. The view from above, beside the
-# example, follows the talker as the sound plays.
+# reaches the ears as interaural differences that change over time: the sound arrives earlier and
+# louder at the ear it moves toward (the cues are measured as on [Binaural
+# cues](binaural.html#h-how-the-cues-are-measured)). The cues come from the direction more than
+# from the voice, so one talker, the female talker, is enough here. The view from above, beside
+# the example, follows the talker as the sound plays.
 
 # %% [about]
-# The female talker alone, swinging 30° to either side of straight ahead at 2 Hz. The interaural
-# time and level differences, measured from the rendered sound in 20 ms windows, follow the
-# azimuth. Time differences are drawn only where the two ears are well correlated.
+# Here the female talker, alone, swings 30° to either side of straight ahead at 2 Hz. The
+# interaural time and level differences, measured from the rendered sound in 20 ms windows, follow
+# the azimuth. Time differences are drawn only where the two ears are well correlated.
 
 # %% [demo m1] One talker, moving
 rendered = render("Female talker", 30.0)
@@ -282,13 +261,14 @@ sound = finish(rendered[0])
 # stretches it dominates.
 
 # %% [about]
-# Nobody moves: the target straight ahead, two male maskers 40° to the left and right.
+# Here nobody moves. The target is straight ahead, and two male maskers are 40° to the left and
+# right.
 
 # %% [demo m2] Three talkers, standing still
 fig, playhead, sounds, scene = three_talkers(0.0, maskers="male", title="nobody moves")
 
 # %% [about]
-# The same, with two female maskers in place of the male ones.
+# This is the same scene with two female maskers in place of the male ones.
 
 # %% [demo m10] Three talkers, standing still, female maskers
 fig, playhead, sounds, scene = three_talkers(0.0, maskers="female", title="nobody moves")
@@ -309,11 +289,11 @@ fig, playhead, sounds, scene = three_talkers(30.0, phase=0.5, maskers="male", ti
 # %% [markdown]
 # ## Coming closer
 #
-# Now a talker walks toward the listener while it says the sentence, from 3 m to 30 cm, 30° to
-# the right; this time it is the male talker. How distance sets the level of the direct sound
-# (the inverse square law) and its ratio to the reverberation of a room is taught with still
-# talkers on [Rooms](reverb.html#h-farther-away). Here the distance changes while the sentence
-# plays.
+# Now a talker walks toward the listener while it says the sentence, from 3 m to 30 cm, 30° to the
+# right. This time it is the male talker. How distance sets the level of the direct sound (the
+# inverse square law) and its ratio to the reverberation of a room is shown with still talkers on
+# [Rooms](reverb.html#h-a-talker-four-times-farther-away). Here the distance changes while the
+# sentence plays.
 
 # %%
 WALK = (300.0, 30.0)  # cm: from 3 m to 30 cm
@@ -381,15 +361,15 @@ def walk_scene():
 
 
 # %% [markdown]
-# Without a room, the direct sound is all there is: it grows as 1/r and arrives sooner as the
-# talker comes in (printed above). Closer than 1.6 m the measured responses (Qu et al., 2009)
-# take over, and the ear on the talker's side gains more than the far ear, so the level
+# Without a room, the listener hears only the direct sound, which grows as 1/r and arrives sooner
+# as the talker comes in (printed above). Closer than 1.6 m the measured responses (Qu et al.,
+# 2009) take over, and the ear on the talker's side gains more than the far ear, so the level
 # difference between the ears grows as the talker comes near. In a room, the reverberation keeps
 # about the same level wherever the talker stands, so the walk turns the sound from mostly room
 # into mostly direct sound.
 
 # %% [about]
-# The male talker walking in from 3 m to 30 cm, with no room. The level at each ear follows 1/r
+# Here the male talker walks in from 3 m to 30 cm, with no room. The level at each ear follows 1/r
 # (dashed). The right ear, on the talker's side, is louder throughout, and more so in the last
 # meter.
 
@@ -400,10 +380,11 @@ scene = walk_scene()
 sound = finish(rendered)
 
 # %% [about]
-# The same walk in a room with an RT60 of 0.6 s, where direct and reverberant sound are equal at
-# 1 m. Far away the level changes little, because the room sets it; it rises with 1/r only once
-# the direct sound takes over. For the inverse square law and the direct-to-reverberant ratio
-# with a still talker, hear [the same sentence four times farther](reverb.html#d-r2) on Rooms.
+# This is the same walk in a room with an RT60 of 0.6 s, where direct and reverberant sound are
+# equal at 1 m. Far away the level changes little, because the room sets it, and it rises with 1/r
+# only once the direct sound takes over. For the inverse square law and the direct-to-reverberant
+# ratio with a still talker, hear [the same sentence four times farther](reverb.html#d-r2) on
+# Rooms.
 
 # %% [demo m6] Walking in, in a room
 rendered = walk_in(room)
@@ -414,12 +395,13 @@ sound = finish(rendered)
 # %% [markdown]
 # ## Passing by
 #
-# A source that changes distance also changes pitch: approaching, each wave starts a little
-# closer than the last and arrives sooner, so the waves are squeezed together, and receding they
-# are stretched apart. Here a 120 Hz buzz passes 3 m in front of the listener, left to right, at
-# 15 m/s (54 km/h). Its pitch is highest while it approaches and falls as it passes, most of the
-# way in the second around the moment of passing; the cell below prints the shift at the start
-# and at the end. Nothing makes the shift happen but the delay changing from sample to sample.
+# A source that changes distance also changes pitch. As it approaches, each wave starts a little
+# closer than the last and arrives sooner, so the waves are squeezed together, and as it recedes
+# they are stretched apart. Here a 120 Hz buzz passes 3 m in front of the listener, left to right,
+# at 15 m/s (54 km/h). Its pitch is highest while it approaches and falls as it passes, most of
+# the way in the second around the moment of passing. The cell below prints the shift at the start
+# and at the end. The renderer adds no shift of its own: the shift comes only from the delay
+# changing from sample to sample.
 #
 # How much listeners use the Doppler shift depends on speed. In the studies reviewed by Carlile &
 # Leung (2016), judgments of a source passing at 10 m/s went with its changes in level and ITD,
@@ -450,7 +432,7 @@ print(f"approaching: {shift_cents[0]:+.0f} cents; receding: {shift_cents[-1]:+.0
 
 
 # %% [about]
-# A 120 Hz buzz passing 3 m in front at 15 m/s. Its pitch falls by
+# Here a 120 Hz buzz passes 3 m in front at 15 m/s. Its pitch falls by
 # {{ f"{shift_cents[0] - shift_cents[-1]:.0f}" }} cents in all, about a semitone and a half. The
 # pitch measured at the left ear (dots, by so.f0_track) follows the Doppler shift computed from
 # the path (line).
@@ -488,11 +470,11 @@ sound = finish(rendered)
 # %% [markdown]
 # ## Straight paths across the plane
 #
-# The same buzz, at the same 15 m/s, now along six straight lines through different parts of the
-# horizontal plane. The Doppler shift depends only on how fast the distance changes, so every
-# path that passes the listener starts about as sharp as it ends flat. What differs is how
-# quickly the change comes and what the ears hear meanwhile; the cell after the code for the
-# paths measures both.
+# Here the same buzz, at the same 15 m/s, moves along six straight lines through different parts
+# of the horizontal plane. The Doppler shift depends only on how fast the distance changes, so
+# every path that passes the listener starts about as sharp as it ends flat. What differs is how
+# quickly the change comes and what the ears hear meanwhile. The cell after the code for the paths
+# measures both.
 #
 # The buzz stops at 5 kHz (`f_max`), so that a shift of several semitones up still keeps every
 # harmonic below 8 kHz, half the sampling rate (see [A path no source could
@@ -621,16 +603,16 @@ crossing_delay = (
 # Every path that passes the listener starts
 # {{ f"{min(STATS[p]['sharp'] for p in passing_paths):.0f}" }} to
 # {{ f"{max(STATS[p]['sharp'] for p in passing_paths):.0f}" }} cents sharp and ends about as flat.
-# The glide takes longer the farther away the path passes, in proportion at this speed: from 95%
-# to 5% of its range, {{ f"{STATS['Close in front']['glide']:.2f}" }} s at 50 cm,
+# The glide takes longer the farther away the path passes, in proportion at this speed. From 95%
+# to 5% of its range, it takes {{ f"{STATS['Close in front']['glide']:.2f}" }} s at 50 cm,
 # {{ f"{STATS['Down the right side']['glide']:.2f}" }} s at 1 m and
 # {{ f"{STATS['Behind']['glide']:.2f}" }} s at 2 m. The level rises and falls as 1/r, by
 # {{ f"{STATS['Far in front']['level']:.1f}" }} dB on the path 10 m away and
 # {{ f"{STATS['Close in front']['level']:.0f}" }} dB on the one 50 cm away.
 
 # %% [about]
-# The six paths seen from above, the listener at the center facing up. Each covers 37.5 m in
-# 2.5 s; the dot marks where it starts.
+# The figure shows the six paths from above, with the listener at the center facing up. Each path
+# covers 37.5 m in 2.5 s, and the dot marks where it starts.
 
 # %% [figure ml0] Six straight paths
 fig = plt.figure(figsize=(10, 5.0), layout="constrained")
@@ -659,15 +641,15 @@ axes[1].set(title="The middle 6 m (the head drawn to scale)")
 axes[0].legend(loc="lower left", fontsize=8)
 
 # %% [about]
-# 10 m in front, left to right. Far away, the direction changes slowly and the level only by
-# {{ f"{STATS['Far in front']['level']:.1f}" }} dB, and the pitch glides gently over most of two
-# seconds.
+# This path runs 10 m in front, left to right. Far away, the direction changes slowly and the
+# level changes only by {{ f"{STATS['Far in front']['level']:.1f}" }} dB, and the pitch glides
+# gently over most of two seconds.
 
 # %% [demo ml1] Far in front
 fig, playhead, scene, sound = render_path(0)
 
 # %% [about]
-# 50 cm in front, left to right, inside the measured distances. The level jumps by
+# This path runs 50 cm in front, left to right, inside the measured distances. The level jumps by
 # {{ f"{STATS['Close in front']['level']:.0f}" }} dB, the azimuth swings from 45° on one side to
 # 45° on the other in {{ f"{STATS['Close in front']['swing']:.2f}" }} s, and the pitch drops
 # almost at once.
@@ -676,34 +658,36 @@ fig, playhead, scene, sound = render_path(0)
 fig, playhead, scene, sound = render_path(1)
 
 # %% [about]
-# 1 m to the right, from front to back. The interaural differences grow as the buzz comes
-# alongside and shrink as it goes behind, just as they would if it turned back the way it came;
-# front and back differ only in the spectral cues of the outer ear, here a KEMAR's, not yours.
-# Once behind, both ears fall a few dB below 1/r, in the shadow of the outer ear.
+# This path runs 1 m to the right, from front to back. The interaural differences grow as the buzz
+# comes alongside and shrink as it goes behind, just as they would if it turned back the way it
+# came. Front and back differ only in the spectral cues of the outer ear, here a KEMAR's rather
+# than the listener's. Once behind, both ears fall a few dB below 1/r, in the shadow of the outer
+# ear.
 
 # %% [demo ml3] Down the right side
 fig, playhead, scene, sound = render_path(2)
 
 # %% [about]
-# 2 m behind, right to left: the front pass in a mirror. Interaural time and level differences
-# are almost the same for a source in front and behind, so with someone else's ears it may well
-# sound in front.
+# This path runs 2 m behind, right to left, a mirror image of the pass in front. Interaural time
+# and level differences are almost the same for a source in front and behind, so with someone
+# else's ears it may well sound in front.
 
 # %% [demo ml4] Behind
 fig, playhead, scene, sound = render_path(3)
 
 # %% [about]
-# From ahead on the left to behind on the right, passing 1 m away 45° to the front right. It
-# crosses the line through the ears {{ f"{crossing_delay:.2f}" }} s after it passes closest.
+# This path runs from ahead on the left to behind on the right, passing 1 m away at 45° to the
+# front right. It crosses the line through the ears {{ f"{crossing_delay:.2f}" }} s after it
+# passes closest.
 
 # %% [demo ml5] Crossing at an angle
 fig, playhead, scene, sound = render_path(4)
 
 # %% [about]
-# Straight at the listener along 30° to the right, from
+# This path comes straight at the listener along 30° to the right, from
 # {{ f"{STATS['Straight at the listener']['start']:.0f}" }} m to
-# {{ f"{100 * STATS['Straight at the listener']['closest']:.0f}" }} cm, where it stops with the
-# sound. The distance shrinks at a steady 15 m/s, so the pitch stays put,
+# {{ f"{100 * STATS['Straight at the listener']['closest']:.0f}" }} cm, where it stops when the
+# sound ends. The distance shrinks at a steady 15 m/s, so the pitch stays
 # {{ f"{STATS['Straight at the listener']['sharp']:.0f}" }} cents sharp throughout, while the
 # level climbs by {{ f"{STATS['Straight at the listener']['level']:.0f}" }} dB. If the pitch seems
 # to rise, that comes from the loudness, as described under [Passing by](#h-passing-by).
@@ -717,8 +701,8 @@ fig, playhead, scene, sound = render_path(5)
 # Last, a path that is continuous but that nothing in the world could follow. The buzz stays put
 # for 0.1 s, then jumps 60° to 150° around the head and to a new distance between 40 cm and 4 m,
 # in 50 ms, sixteen times over. Each jump follows a quintic "smoothstep" in azimuth and log
-# distance, so position, velocity and acceleration all change without a break; the path is
-# smooth, only absurdly fast.
+# distance, so position, velocity and acceleration all change without a break. The path is smooth,
+# but far faster than any real source.
 
 # %%
 HOLD, MOVE = 0.10, 0.05  # s: still, then a jump
@@ -753,7 +737,7 @@ doppler_range = np.percentile(as_heard(jumping_path, 250001)[3], [0, 100])
 
 
 # %% [markdown]
-# Measured on the path:
+# Measurements of the path give these numbers:
 #
 # - its top speed is {{ f"{top_speed:.0f}" }} m/s, {{ f"{top_speed / so.SPEED_OF_SOUND:.2f}" }}
 #   of the speed of sound, reached from rest within 25 ms (the buzz passing by above moves at a
@@ -762,15 +746,15 @@ doppler_range = np.percentile(as_heard(jumping_path, 250001)[3], [0, 100])
 # - the longest jump covers {{ f"{longest_jump:.1f}" }} m in 50 ms, and the fastest turns sweep
 #   {{ f"{fastest_turn:.0f}" }}° of azimuth in 5 ms.
 #
-# The Doppler shift follows the path as faithfully as before: {{ f"{doppler_range[1]:+.0f}" }}
-# cents (more than four semitones) as the buzz dives in, {{ f"{doppler_range[0]:+.0f}" }} cents
+# The Doppler shift follows the path as it did before. It reaches {{ f"{doppler_range[1]:+.0f}" }}
+# cents (more than four semitones) as the buzz dives in and {{ f"{doppler_range[0]:+.0f}" }} cents
 # as it leaps out, so here the pitch jumps around as much as the place.
 
 # %% [about]
-# The buzz jumping around the head. HRIR shapes are switched every 0.5 ms instead of the usual
+# Here the buzz jumps around the head. HRIR shapes are switched every 0.5 ms instead of the usual
 # 5 ms, since a turn of 28° in 5 ms is too coarse a step. The pitch tracker finds the pitch only
-# while the buzz holds still; during the jumps it changes too fast for the tracker's time windows,
-# and the dots stop.
+# while the buzz holds still. During the jumps the pitch changes too fast for the tracker's time
+# windows, and the dots stop.
 
 # %% [demo mw1] A path no source could take
 rendered = so.move_sound(buzz, jumping_path, hrirs, hop=0.5e-3)
@@ -793,10 +777,11 @@ sound = finish(rendered)
 #   (95th percentile). During the jumps, where the tracker finds none, the shift was checked on a
 #   1 kHz tone instead: its frequency at each ear follows the shift computed from the distance to
 #   that ear to within 7 cents (median) and 43 cents (95th percentile), while the shift itself
-#   spans more than ±500 cents. The rest of the difference is not yet explained; the HRIRs'
+#   spans more than ±500 cents. The rest of the difference is not yet explained, and the HRIRs'
 #   phase, changing with direction, is one candidate.
-# - Switching HRIR shapes at the usual 5 ms leaves an error 13 dB below the signal in the worst
-#   20 ms window, against switching every 0.0625 ms; every 0.5 ms, as here, 30 dB below.
+# - Compared with switching every 0.0625 ms, switching HRIR shapes at the usual 5 ms leaves an
+#   error 13 dB below the signal in the worst 20 ms window, and switching every 0.5 ms, as here,
+#   leaves one 30 dB below.
 # - Nothing aliases, by design: the largest upward shift, a factor of 1.35, takes the top harmonic
 #   to 6.6 kHz, below the 8 kHz limit. A buzz with every harmonic up to 8 kHz, which is what
 #   `so.harmonic_complex` makes without `f_max`, does alias: coming straight at the listener at
@@ -805,30 +790,33 @@ sound = finish(rendered)
 # - The source comes toward the head at up to 130 m/s here. `so.move_sound` refuses a source
 #   coming at the head faster than sound, whose sound would arrive in reverse order. It renders
 #   one at 300 m/s, 0.87 of the speed of sound, and refuses one at 400 m/s.
-# - Not modeled at all is the noise a body moving through air that fast would make itself.
+# - The renderer does not model the noise that a body moving through air this fast would itself
+#   make.
 
 # %% [markdown]
 # ## How the motion is rendered
 #
-# A sample the source emits reaches each ear after a delay: the onset of the head-related impulse
-# response at the source's position. PKU-IOA's responses keep the travel time from the source, so
-# at 1.6 m the onset comes 1.7 ms later than at 1 m. `so.move_sound` follows the path sample by
-# sample: for every output sample and each ear it finds when the sound now arriving was emitted,
-# and reads the source's waveform at that moment, between samples. The delay therefore changes
-# smoothly, and the Doppler shift above comes out of it. What is left of each response once its
-# onset is removed, its shape, is interpolated every 5 ms and cross-faded with raised-cosine
-# windows. Responses between measured directions and distances are interpolated with their onsets
-# aligned and the onsets interpolated separately, which avoids the comb filtering of averaging two
-# responses that arrive at different times; the 3D Tune-In toolkit removes each HRIR's
-# interaural delay before interpolating for the same reason (Cuevas-Rodríguez et al., 2019).
+# A sample the source emits reaches each ear after a delay, which is the onset of the head-related
+# impulse response at the source's position. PKU-IOA's responses keep the travel time from the
+# source, so at 1.6 m the onset comes 1.7 ms later than at 1 m. `so.move_sound` follows the path
+# sample by sample. For every output sample and each ear, it finds when the sound now arriving was
+# emitted and reads the source's waveform at that moment, between samples. The delay therefore
+# changes smoothly, and the Doppler shift above comes out of it. What is left of each response
+# once its onset is removed, its shape, is interpolated every 5 ms and cross-faded with
+# raised-cosine windows. Responses between measured directions and distances are interpolated with
+# their onsets aligned and the onsets interpolated separately, which avoids the comb filtering of
+# averaging two responses that arrive at different times. The 3D Tune-In toolkit removes each
+# HRIR's interaural delay before interpolating for the same reason (Cuevas-Rodríguez et al.,
+# 2019).
 #
 # Before, `so.move_sound` switched whole responses every 5 ms, a smoothed form of a long-standing
-# way to filter with a filter that changes; crossfading the outputs of the old and new filter and
+# way to filter with a filter that changes. Crossfading the outputs of the old and new filter and
 # swapping parts of a partitioned convolution are the others (Brandtsegg et al., 2018, review all
-# three). That is accurate while the source keeps its distance, as in the swings above. When the
-# distance changes, neighboring responses hold different travel times, and cross-fading two
-# copies of a sound a fraction of a millisecond apart comb-filters it: passing at 15 m/s, copies
-# 5 ms apart in the path differ by 0.2 ms, with the first notch near 2.3 kHz.
+# three). Switching responses is accurate while the source keeps its distance, as in the swings
+# above. When the distance changes, neighboring responses hold different travel times, and
+# cross-fading two copies of a sound a fraction of a millisecond apart comb-filters it. For a
+# source passing at 15 m/s, copies 5 ms apart along the path differ by 0.2 ms, which puts the
+# first notch near 2.3 kHz.
 
 # %% [markdown]
 # ## References
