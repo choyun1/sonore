@@ -74,7 +74,7 @@ window, not a frame, as :doc:`conventions` explains.
   expansions. *Journal of Mathematical Physics*, 27(5), 1271–1283.
 - Duffin, R. J., & Schaeffer, A. C. (1952). A class of nonharmonic Fourier
   series. *Transactions of the American Mathematical Society*, 72(2),
-  341–366.
+  341–366. doi:10.1090/S0002-9947-1952-0047179-6
 
 The STFT
 --------
