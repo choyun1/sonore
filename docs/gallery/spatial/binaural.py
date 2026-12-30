@@ -12,40 +12,27 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Binaural cues
 #
-# A sound off to one side reaches the nearer ear sooner and louder: an interaural time
-# difference (ITD) and an interaural level difference (ILD). How alike the two ears' signals are,
-# their interaural correlation, decides whether the image is a compact point or a diffuse cloud.
-# Each example on this page changes one of these and holds the others still. They need
-# headphones: over speakers the two ears' signals mix in the room and the effects disappear.
+# A sound off to one side reaches the nearer ear sooner and louder. The difference in arrival time
+# is the interaural time difference (ITD), and the difference in level is the interaural level
+# difference (ILD). How alike the two ears' signals are, their interaural correlation, decides
+# whether the image is compact or diffuse. Each example on this page changes one of these and
+# holds the others still. The examples need headphones, because over loudspeakers the two ears'
+# signals mix in the room and the effects disappear.
 #
-# - [Timing alone](#h-timing-alone): a sound moved sideways by an ITD with no level difference.
-# - [Correlation that changes](#h-correlation-that-changes): binaural beats, phasewarp and Oscor,
-#   sounds whose interaural phase or correlation changes over time while each ear alone hears
-#   something steady.
-# - [Up and down](#h-up-and-down): a source that rises in front of the head and drops behind it,
-#   where none of these change and the spectrum does.
-#
-# For real sources at real positions, with every cue together, see [Moving talkers](moving.html),
-# where three talkers are rendered through measured head-related impulse responses and one of them
-# moves.
-#
-# **In short.** Each sound changes one interaural cue and holds the others: an interaural time
-# difference (ITD) with no level difference, interaural phase or correlation that changes while each
-# ear alone hears something steady (binaural beats, phasewarp, Oscor), and a source moving in
-# elevation, where neither changes and only the spectrum does. Every figure measures the cues back
-# from the sound played, with `so.interaural_cues` in 10 ms windows: the ITD as the lag of the
-# cross-correlation peak within ±1 ms, the ILD in dB, and the correlation at zero lag and at its
-# peak.
+# Every figure measures the cues back from the sound that is played, so it shows what reaches the
+# two ears, not what a listener hears. For real sources at real positions, with every cue
+# together, see [Moving talkers](moving.html), where three talkers are rendered through measured
+# head-related impulse responses and one of them moves.
 
 # %% [markdown]
 # ## How the cues are measured
 #
-# `so.interaural_cues` cuts the two ears' signals into short windows (10 ms here) and, in each,
-# finds the ITD as the lag (within ±1 ms) of the peak of the interaural cross-correlation, the ILD
-# as the level difference in dB, and the correlation both at zero lag and at its peak over lags
-# (the coherence). It can also do this per frequency band, given a filterbank; here it uses the
-# whole signal. Each figure shows the waveforms, the ITD and ILD, and the two correlations, all
-# measured from the sound you hear.
+# `so.interaural_cues` cuts the two ears' signals into short windows (10 ms here). In each window
+# it finds the ITD as the lag, within ±1 ms, of the peak of the interaural cross-correlation, the
+# ILD as the level difference in dB, and the correlation both at zero lag and at its peak over
+# lags (the coherence). It can also do this in each frequency band of a filterbank, but here it
+# uses the whole signal. Each figure shows the waveforms, the ITD and ILD, and the two
+# correlations, all measured from the sound you hear.
 
 # %% [setup]
 import os
@@ -99,11 +86,11 @@ def show(snd):
 # ## Timing alone
 
 # %% [about]
-# Noise with a 500 µs interaural time difference, leading in the left ear and then in the right.
-# The level difference is zero except in the first and last few milliseconds, where one ear has
-# started or stopped and the other not yet; the sideways shift comes from timing. The zero-lag
-# correlation is near 0, since broadband noise is uncorrelated with itself 500 µs later, while the
-# coherence is 1: the two ears hold the same noise, 500 µs apart.
+# This is noise with a 500 µs interaural time difference, leading first in the left ear and then
+# in the right. The level difference is zero except in the first and last few milliseconds, where
+# one ear has started or stopped and the other has not yet, so the sideways shift comes from the
+# timing. The zero-lag correlation is near 0, because broadband noise is uncorrelated with itself
+# 500 µs later. The coherence is 1, because the two ears hold the same noise 500 µs apart.
 
 # %% [demo 10] Timing alone
 noise = so.gaussian_noise(0.8, FS, rng=0).ramp(20e-3)
@@ -120,25 +107,26 @@ sound = finish(
 fig, playhead = show(sound)
 
 # %% [markdown]
-# ## Correlation that changes
+# ## Interaural correlation that changes over time
 #
-# Three sounds whose two ears, heard alone, are steady: a tone, or plain noise. What changes over
-# time is how the two ears relate. In the first two, the interaural phase turns round and round;
-# in the third, the interaural phase stays put and the correlation falls and rises because the
-# right ear's noise is mixed with an independent one. Each panel of zero-lag correlation follows a
-# cosine or a sine at the rate of the change.
+# In the next three sounds, each ear alone hears something steady, a tone or plain noise. What
+# changes over time is how the two ears' signals relate. In the first two, the interaural phase
+# turns round and round. In the third, the interaural phase stays put, and the correlation falls
+# and rises because the right ear's noise is mixed with an independent one. In each figure the
+# zero-lag correlation follows a cosine or a sine at the rate of the change.
 
 # %% [about]
-# 440 Hz in the left ear, 444 Hz in the right: two steady tones, so nothing in either ear beats.
-# Their interaural phase difference turns through a full cycle four times a second, and the
-# binaural system, which follows the phase of low-frequency tones, hears that: the image moves or
-# wobbles inside the head. The zero-lag correlation, measured in 10 ms windows, follows
-# $\cos(2\pi \cdot 4\,t)$ (dotted). The ITD sweeps across the ±1 ms the measurement searches and
-# jumps back when the next cycle of the tone comes closer, while the coherence (the peak over lags)
-# stays close to 1. Binaural beats are heard only at low frequencies, and only for small
-# differences (Licklider, Webster & Hedlun, 1950). Mixed into the same sound, the same two tones
-# beat in loudness instead: [Tones and noises](classic.html#d-b1) plays 440 and 444 Hz added
-# together, and [440 and 480 Hz](classic.html#d-b2), whose 40 Hz beat is heard as roughness.
+# Here the left ear hears a 440 Hz tone and the right ear a 444 Hz tone. Each ear hears one steady
+# tone, so nothing beats in either ear. Their interaural phase difference turns through a full
+# cycle four times a second, and the binaural system, which follows the phase of low-frequency
+# tones, hears that: the image moves or wobbles inside the head. The zero-lag correlation,
+# measured in 10 ms windows, follows $\cos(2\pi \cdot 4\,t)$ (dotted). The ITD sweeps across the
+# ±1 ms the measurement searches and jumps back when the next cycle of the tone comes closer,
+# while the coherence (the peak over lags) stays close to 1. Binaural beats are heard only at low
+# frequencies, and only for small differences (Licklider, Webster & Hedlun, 1950). When the same
+# two tones are added in one sound, they beat in loudness instead. [Tones and
+# noises](classic.html#d-b1) plays 440 and 444 Hz added together, and [440 and 480
+# Hz](classic.html#d-b2) plays a pair whose 40 Hz beat is heard as roughness.
 
 # %% [demo b4] Binaural beats, 4 Hz
 sound = finish(so.Sound.from_channels(so.pure_tone(3, FS, 440), so.pure_tone(3, FS, 444), fs=FS))
@@ -158,7 +146,7 @@ playhead[2].legend(loc="lower right", fontsize=8)
 # phase is only ever 0 or 180°, so there is no ITD that moves.
 
 # %% [about]
-# Phasewarp at 2 Hz. The interaural phase of every component rotates through 360° twice a
+# This is phasewarp at 2 Hz. The interaural phase of every component rotates through 360° twice a
 # second, so the zero-lag correlation follows a 2 Hz cosine. Siveke et al. describe it as a noise
 # that rotates around the head.
 
@@ -167,26 +155,26 @@ sound = finish(so.phasewarp(4, FS, f_mod=2, rng=0))
 fig, playhead = show(sound)
 
 # %% [about]
-# Oscor at 3 Hz. The interaural correlation follows a 3 Hz sine between +1 and −1, and the image
-# alternates between focused and diffuse rather than moving. Each ear alone is plain noise; only
-# the correlation panel shows what changes.
+# This is Oscor at 3 Hz. The interaural correlation follows a 3 Hz sine between +1 and −1, and the
+# image alternates between focused and diffuse rather than moving. Each ear alone hears plain
+# noise, and only the correlation panel shows what changes.
 
 # %% [demo 07] Oscor
 sound = finish(so.oscor(4, FS, f_mod=3, rng=0))
 fig, playhead = show(sound)
 
 # %% [markdown]
-# ## Up and down
+# ## Moving up and down in front of and behind the head
 #
 # A source straight ahead that rises overhead and drops behind the head stays the same distance
 # from both ears, so the cues above hardly change. In the head-related impulse responses (HRIRs)
-# used here, measured on a KEMAR manikin at 1 m (PKU-IOA, Qu et al., 2009), the ITD stays under
-# 46 µs and the ILD under 1.8 dB at every measured direction on that path (the median plane),
-# against 763 µs and 15.2 dB for a source at the right. What changes is the spectrum both ears
-# hear, shaped mostly by the outer ear (Middlebrooks & Green, 1991). These HRIRs are one
-# manikin's, not yours: with HRIRs measured on someone else, elevation and front versus back are
-# where listeners make the most errors (Wenzel et al., 1993), so these sounds may not rise or pass
-# behind for every listener. PKU-IOA measures nothing below −40°, and sonore will not interpolate
+# used here, measured on a KEMAR manikin at 1 m (PKU-IOA, Qu et al., 2009), the ITD stays under 46
+# µs and the ILD under 1.8 dB at every measured direction on that path (the median plane), against
+# 763 µs and 15.2 dB for a source at the right. What changes is the spectrum both ears hear,
+# shaped mostly by the outer ear (Middlebrooks & Green, 1991). These HRIRs are one manikin's, not
+# the listener's. With HRIRs measured on someone else, elevation and front versus back are where
+# listeners make the most errors (Wenzel et al., 1993), so these sounds may not rise or pass
+# behind for every listener. PKU-IOA measures nothing below −40°, and sonore does not interpolate
 # there.
 
 # %%
@@ -199,10 +187,10 @@ def in_front(elevation):
 
 
 # %% [about]
-# Noise from four heights in front: 40° below, level, 40° and 80° above. Each is the same noise
-# filtered by the HRIRs measured there. In the left ear's response (right panel), the clearest
-# differences are the dips above about 5 kHz, which sit at different frequencies at each height;
-# the spectrogram shows them as dark bands in each burst.
+# This plays noise from four heights in front: 40° below, level, and 40° and 80° above. Each burst
+# is the same noise filtered by the HRIRs measured at that height. In the left ear's response
+# (right panel), the clearest differences are the dips above about 5 kHz, which sit at a different
+# frequency at each height. The spectrogram shows them as dark bands in each burst.
 
 # %% [demo u1] Four heights in front
 HEIGHTS = [-40, 0, 40, 80]
@@ -226,10 +214,11 @@ axes[1].grid(ls=":")
 playhead = [axes[0]]
 
 # %% [about]
-# Noise moving through the median plane over 6 s: from 40° below in front, up and over the head,
-# down to 40° below behind. `so.hcc_trajectory` takes elevations past 90°, which come down behind
-# the head. The spectrogram's dark bands slide as the source moves. The ITD and ILD panel is drawn
-# to the scale of a source at the right (±800 µs, ±16 dB), and on it they barely leave zero.
+# Here noise moves through the median plane over 6 s, from 40° below in front, up and over the
+# head, and down to 40° below behind. `so.hcc_trajectory` accepts elevations past 90°, which come
+# down behind the head. The spectrogram's dark bands slide as the source moves. The ITD and ILD
+# panel is drawn to the scale of a source at the right (±800 µs, ±16 dB), and on it the two cues
+# barely leave zero.
 
 # %% [demo u2] Over the head
 DURATION = 6.0

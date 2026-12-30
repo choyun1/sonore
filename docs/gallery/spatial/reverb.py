@@ -13,30 +13,17 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Rooms
 #
-# A room's reverberation is its impulse response (IR): what a microphone records after a single
-# click. Convolve any dry sound with it and the sound is in that room. Traer & McDermott (2016)
-# measured the IRs of 271 spaces that people found themselves in during daily life and found
-# them tightly constrained, and `so.synth_ir` builds new ones from their statistics. Distance is
-# taught here too: moving a source away weakens its direct sound, but not the room's
-# reverberation.
+# A room's reverberation is described by its impulse response (IR), which is what a microphone
+# records after a single click. Convolving a dry sound with the IR places the sound in that room.
+# Traer & McDermott (2016) measured the IRs of 271 spaces that people found themselves in during
+# daily life and found their properties tightly constrained. `so.synth_ir` builds new IRs from the
+# statistics they reported.
 #
-# - [How a room is synthesized](#h-how-a-room-is-synthesized): decaying noise in cochlear bands,
-#   and the parameters that shape it.
-# - [Natural rooms](#h-natural-rooms): a starter pistol, then the sentence read by the male and
-#   the female talker, in a synthetic room of the kind Traer & McDermott's listeners could not
-#   tell from real ones.
-# - [Farther away](#h-farther-away): the inverse square law and the direct-to-reverberant ratio,
-#   with both talkers four times as far from the listener.
-# - [Rooms that break the rules](#h-rooms-that-break-the-rules): the paper's atypical rooms,
-#   each heard with the starter pistol and then with the sentence.
-#
-# **In short.** `so.synth_ir` builds a room's impulse response as Gaussian noise decaying
-# exponentially in ERB-spaced bands, with each band's decay time and starting level from the
-# regressions Traer & McDermott (2016) fitted to 271 measured everyday spaces, scaled to a chosen
-# broadband RT60 (the median over bands of the time to fall 60 dB). The page plays a starter pistol
-# and both talkers in such a room, moves the talkers four times farther (the direct sound falls 12
-# dB, by the inverse square law, and with the tail held fixed the direct-to-reverberant ratio falls
-# by the same 12 dB, measured on the IRs), and plays the paper's atypical rooms.
+# The page plays a starter pistol and then the sentence, read by the male and the female talker,
+# in a synthetic room of the kind Traer & McDermott's listeners could not tell from real ones. It
+# then moves both talkers four times farther from the listener, which weakens their direct sound
+# but not the room's reverberation. Last, it plays the paper's atypical rooms, each heard with the
+# starter pistol and then with the sentence.
 
 # %% [markdown]
 # ## How a room is synthesized
@@ -233,8 +220,8 @@ def show_pair(sounds, ir, kw=None, panels=show_room):
 pistol = starter_pistol()
 
 # %% [markdown]
-# The RT60s the natural room below asks for in a few of `so.synth_ir`'s bands, and the band
-# that rings longest:
+# The cell below prints the RT60s that the natural room asks for in a few of `so.synth_ir`'s
+# bands, and the band that rings longest.
 
 # %%
 bands = so.cosine_filterbank(32, 20, 16000).cfs
@@ -245,11 +232,11 @@ for f in (125, 250, 500, 1000, 2000, 4000, 8000):
 print(f"longest: {natural_rt60s.max():.2f} s at {bands[natural_rt60s.argmax()]:.0f} Hz")
 
 # %% [markdown]
-# ## Natural rooms
+# ## A room that follows the statistics of real rooms
 
 # %% [about]
-# The source for the room examples: a sharp, broadband crack lasting a fraction of a
-# millisecond. Its cochleagram shows the filterbank's own response to a click: the filters are
+# The room examples start with a starter pistol, a sharp, broadband crack lasting a fraction of a
+# millisecond. Its cochleagram shows the filterbank's own response to a click. The filters are
 # zero-phase, so they ring symmetrically before and after it (visible at this 60 dB range),
 # whereas a real cochlea rings only afterwards.
 
@@ -258,9 +245,9 @@ sound = finish(pistol)
 fig, playhead = show(sound, None)
 
 # %% [about]
-# A synthetic room with RT60 = 1 s whose decay follows the statistics of the 271 real rooms:
-# exponential, with mid frequencies ringing longest. In Traer & McDermott's experiments,
-# listeners could not tell IRs synthesized this way from real ones.
+# This is a synthetic room with an RT60 of 1 s whose decay follows the statistics of the 271 real
+# rooms. The decay is exponential, and mid frequencies ring longest. In Traer & McDermott's
+# experiments, listeners could not tell IRs synthesized this way from real ones.
 
 # %% [demo 17] In a natural room
 ir = ir_natural = room()
@@ -268,29 +255,28 @@ sound = finish(pistol.convolve(ir))
 fig, playhead = show(sound, ir)
 
 # %% [about]
-# The sentence from [Seeing speech](speech.html), read by each of the [two
-# talkers](whatisavoice.html#h-the-two-talkers), in the same room. The reverberation fills the gaps
+# Here the sentence from [Seeing speech](speech.html) is read by each of the [two
+# talkers](whatisavoice.html#h-the-two-talkers) in the same room. The reverberation fills the gaps
 # between words and smears each syllable into the next. The impulse response belongs to the room,
-# not to the talker, so the panels at the bottom are the same for both voices: the room does the
-# same thing to each.
+# not to the talker, so the panels at the bottom are the same for both voices.
 
 # %% [demo r1] A sentence in the same room
 sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
 fig, playhead = show_pair(sounds, ir)
 
 # %% [markdown]
-# ## Farther away
+# ## A talker four times farther away
 #
-# The direct sound from a point source falls with distance by the inverse square law: its
-# energy as one over the distance squared, its level by 20 log10 of the distance ratio, which is
-# 6 dB for every doubling (`so.distance_gain_db`). The reverberant tail is built up from
+# The direct sound from a point source falls with distance by the inverse square law. Its energy
+# falls as one over the distance squared, and its level by 20 log10 of the distance ratio, which
+# is 6 dB for every doubling (`so.distance_gain_db`). The reverberant tail is built up from
 # reflections off every wall, and on this page it is held at the same level wherever the talker
 # stands, as in the simplest model of a room. So moving a talker away lowers the
 # direct-to-reverberant ratio by exactly as much as it lowers the direct sound. The cell below
-# prints the direct sound's change at two and four times the distance, then builds the room
-# with the talker four times farther and measures the ratio in both IRs. For a talker walking up
-# to the listener, without and with a room, see [Coming closer](moving.html#h-coming-closer)
-# on the Moving talkers page.
+# prints the direct sound's change at two and four times the distance, then builds the room with
+# the talker four times farther and measures the ratio in both IRs. For a talker walking up to the
+# listener, without and with a room, see [Coming closer](moving.html#h-coming-closer) on the
+# Moving talkers page.
 
 # %%
 for distance_ratio in [2, 4]:
@@ -342,20 +328,20 @@ def show_distance(ax_level, ax_drr, ir, kw=None):
 
 
 # %% [about]
-# The same sentence, read by each talker, in the same room, with the direct sound
-# {{ f"{-far_gain:.0f}" }} dB weaker: the direct-to-reverberant ratio drops from
-# {{ f"{drr_db(ir_natural):.0f}" }} to {{ f"{drr_db(ir_far):.0f}" }} dB. Every sound on this
-# page is played at the same RMS, so what changes is not the loudness but how much of the
-# sentence is room. Compare [the sentence nearby](#d-r1), and the walk in a room on the Moving
-# talkers page ([Walking in, in a room](moving.html#d-m6)), where the same balance shifts the
-# other way as the talker comes close.
+# Here each talker reads the same sentence in the same room, with the direct sound
+# {{ f"{-far_gain:.0f}" }} dB weaker, so the direct-to-reverberant ratio drops from
+# {{ f"{drr_db(ir_natural):.0f}" }} to {{ f"{drr_db(ir_far):.0f}" }} dB. Every sound on this page
+# is played at the same RMS, so what changes is not the loudness but how much of the sentence is
+# room. Compare [the sentence nearby](#d-r1), and the walk in a room on the Moving talkers page
+# ([Walking in, in a room](moving.html#d-m6)), where the same balance shifts the other way as the
+# talker comes close.
 
 # %% [demo r2] The same sentence, four times farther
 sounds = {label: finish(snd.convolve(ir_far)) for label, snd in sentences.items()}
 fig, playhead = show_pair(sounds, ir_far, panels=show_distance)
 
 # %% [markdown]
-# ## Rooms that break the rules
+# ## Rooms that break the regularities of real rooms
 #
 # Synthetic rooms that break the regularities of real ones sound wrong (Traer & McDermott,
 # 2016). Each room below changes one thing about the natural room above, and is heard twice:
@@ -370,9 +356,9 @@ for profile in ("ecological", "inverted", "exaggerated", "reduced"):
     print(f"{profile:12s} median RT60 {np.median(so.band_rt60s(1.0, bands, profile=profile)):.2f} s")
 
 # %% [about]
-# The same decay run backwards: the reverberation swells up to the shot instead of dying away
-# after it. In the paper, listeners readily heard this decay, and the two linear ones after it,
-# as synthetic, with impulses, speech and noise alike.
+# This is the natural decay run backwards, so the reverberation swells up to the shot instead of
+# dying away after it. In the paper, listeners readily heard this decay, and the two linear ones
+# after it, as synthetic, with impulses, speech and noise alike.
 
 # %% [demo 18] Time-reversed decay
 kw = {"decay_shape": "time_reversed"}
@@ -381,17 +367,17 @@ sound = finish(pistol.convolve(ir))
 fig, playhead = show(sound, ir, kw)
 
 # %% [about]
-# The sentence in the time-reversed room. Each sound's reverberation now grows after it rather
-# than fading, cresting {{ f"{len(ir) / FS:.1f}" }} s later, so every syllable is followed by a
-# swell of itself and the swells pile up across the sentence.
+# Here the sentence is played in the time-reversed room. Each sound's reverberation now grows
+# after it rather than fading, cresting {{ f"{len(ir) / FS:.1f}" }} s later, so every syllable is
+# followed by a swell of itself and the swells pile up across the sentence.
 
 # %% [demo r4] The sentence, time-reversed decay
 sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
 fig, playhead = show_pair(sounds, ir, kw)
 
 # %% [about]
-# Starts at the natural level but falls linearly (in amplitude) rather than exponentially, with
-# the same energy per band; it has to end early to do so.
+# This decay starts at the natural level but falls linearly (in amplitude) rather than
+# exponentially, with the same energy in each band, and it has to end early to do so.
 
 # %% [demo 19] Linear decay, matched start
 kw = {"decay_shape": "linear_matched_start"}
@@ -400,8 +386,8 @@ sound = finish(pistol.convolve(ir))
 fig, playhead = show(sound, ir, kw)
 
 # %% [about]
-# The sentence in the room whose decay falls linearly from the natural starting level. Its IR
-# is {{ f"{len(ir) / FS:.2f}" }} s long, where the natural one is
+# Here the sentence is played in the room whose decay falls linearly from the natural starting
+# level. Its IR is {{ f"{len(ir) / FS:.2f}" }} s long, where the natural one is
 # {{ f"{len(ir_natural) / FS:.2f}" }} s, so less of each word spills into the gaps after it.
 
 # %% [demo r5] The sentence, linear decay, matched start
@@ -409,8 +395,8 @@ sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
 fig, playhead = show_pair(sounds, ir, kw)
 
 # %% [about]
-# Linear decay that reaches zero where the natural decay is 60 dB down, again with the same
-# energy per band. On a dB scale the decay bows outward instead of falling in a straight line.
+# This decay falls linearly and reaches zero where the natural decay is 60 dB down, again with the
+# same energy in each band. On a dB scale it bows outward instead of falling in a straight line.
 
 # %% [demo 20] Linear decay, matched end
 kw = {"decay_shape": "linear_matched_end"}
@@ -419,19 +405,19 @@ sound = finish(pistol.convolve(ir))
 fig, playhead = show(sound, ir, kw)
 
 # %% [about]
-# The sentence in the room whose linear decay ends where the natural one is 60 dB down. Half a
-# second in, its tail is {{ f"{-level_db(ir, 0.5):.0f}" }} dB below its first 50 ms, the natural
-# one's {{ f"{-level_db(ir_natural, 0.5):.0f}" }} dB, so each word lingers at nearly full
-# strength before it falls away.
+# Here the sentence is played in the room whose linear decay ends where the natural one is 60 dB
+# down. Half a second in, its tail is {{ f"{-level_db(ir, 0.5):.0f}" }} dB below its first 50 ms,
+# against {{ f"{-level_db(ir_natural, 0.5):.0f}" }} dB for the natural one, so each word lingers
+# at nearly full strength before it falls away.
 
 # %% [demo r6] The sentence, linear decay, matched end
 sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
 fig, playhead = show_pair(sounds, ir, kw)
 
 # %% [about]
-# Exponential, but low and high frequencies ring longest and the middle dies fastest, the
-# reverse of real rooms. Listeners in the paper readily heard it as synthetic, and several
-# reported noticing a high-frequency hiss.
+# This decay is exponential, but low and high frequencies ring longest and the middle dies
+# fastest, the reverse of real rooms. Listeners in the paper readily heard it as synthetic, and
+# several reported noticing a high-frequency hiss.
 
 # %% [demo 21] Inverted frequency dependence
 kw = {"rt60_profile": "inverted"}
@@ -440,8 +426,8 @@ sound = finish(pistol.convolve(ir))
 fig, playhead = show(sound, ir, kw)
 
 # %% [about]
-# The sentence in the room where low and high frequencies ring longest. Above 4 kHz lies
-# {{ f"{100 * share_above(sentences['Male talker']):.1f}" }}% of the male talker's energy and
+# Here the sentence is played in the room where low and high frequencies ring longest. Above 4 kHz
+# lies {{ f"{100 * share_above(sentences['Male talker']):.1f}" }}% of the male talker's energy and
 # {{ f"{100 * share_above(sentences['Female talker']):.1f}" }}% of the female talker's, against
 # {{ f"{100 * share_above(pistol):.0f}" }}% of the shot's, so the long high-frequency tail has
 # much less to ring with here.
@@ -451,9 +437,9 @@ sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
 fig, playhead = show_pair(sounds, ir, kw)
 
 # %% [about]
-# The profile of a room twice as reverberant, scaled down: more sharply peaked than real rooms
-# of this size. The subtlest variant: in the paper, it and the reduced profile below were
-# detected as synthetic with impulses but not with speech or noise.
+# This room uses the profile of a room twice as reverberant, scaled down, which is more sharply
+# peaked than real rooms of this size. It is the subtlest variant. In the paper, it and the
+# reduced profile below were detected as synthetic with impulses but not with speech or noise.
 
 # %% [demo 22] Exaggerated frequency dependence
 kw = {"rt60_profile": "exaggerated"}
@@ -462,16 +448,17 @@ sound = finish(pistol.convolve(ir))
 fig, playhead = show(sound, ir, kw)
 
 # %% [about]
-# The sentence in the room with the sharply peaked profile, a room the paper's listeners did not
-# tell from a natural one when they heard it with speech.
+# Here the sentence is played in the room with the sharply peaked profile, which the paper's
+# listeners did not tell from a natural one when they heard it with speech.
 
 # %% [demo r8] The sentence, exaggerated frequency dependence
 sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
 fig, playhead = show_pair(sounds, ir, kw)
 
 # %% [about]
-# The profile of a room half as reverberant, scaled up: flatter than real rooms of this size.
-# Also subtle.
+# This room uses the profile of a room half as reverberant, scaled up, which is flatter than real
+# rooms of this size. As with the previous room, the paper's listeners detected it as synthetic
+# only with impulses.
 
 # %% [demo 23] Reduced frequency dependence
 kw = {"rt60_profile": "reduced"}
@@ -480,8 +467,8 @@ sound = finish(pistol.convolve(ir))
 fig, playhead = show(sound, ir, kw)
 
 # %% [about]
-# The sentence in the room with the flatter profile, which the paper's listeners, too, did not
-# tell from a natural one with speech.
+# Here the sentence is played in the room with the flatter profile, which the paper's listeners
+# also did not tell from a natural one with speech.
 
 # %% [demo r9] The sentence, reduced frequency dependence
 sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
