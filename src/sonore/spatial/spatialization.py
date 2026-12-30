@@ -593,7 +593,10 @@ def spatialize(
     single-distance set) the HRIR of the nearest measured distance in the
     same direction is delayed by the extra distance over ``speed_of_sound``
     and scaled by the ratio of distances (1/r). With several distances, a
-    position nearer than the nearest measured one is refused.
+    position nearer than the nearest measured one is refused. Where the
+    set's onsets hold less travel time than a nearer position saves, the
+    output keeps the start of the response and comes that much later,
+    as in :func:`move_sound`.
     """
     point = np.atleast_2d(np.asarray(position, float))
     measured_point, radius = hrirs._nearest_measured(point)
@@ -609,7 +612,18 @@ def spatialize(
     n_out = len(sound) + lead + max(0, int(np.ceil(extra_delay)))
     delayed = _read_between_samples(sound.data[:, 0], np.arange(n_out) - lead - extra_delay)
     near = Sound(delayed * (measured_radius / radius[0]), sound.fs)
-    return Sound(near.convolve(Sound(hrir.T, sound.fs)).data[lead:], sound.fs)
+    # Dropping all of the lead would cut the start of the response when the HRIR
+    # onsets hold less travel time than the advance (a set whose leading silence
+    # was trimmed); keep that many samples, as move_sound does.
+    onset = (hrirs._onset_times(measured_point)[0] - hrirs._pre / hrirs.fs) * sound.fs
+    kept = int(_shortfall_samples(-extra_delay - onset.min()))
+    return Sound(near.convolve(Sound(hrir.T, sound.fs)).data[lead - kept :], sound.fs)
+
+
+def _shortfall_samples(shortfall: float) -> float:
+    """Whole samples by which delays short of zero by ``shortfall`` samples are
+    raised: 0 when nothing is short, else the shortfall rounded up."""
+    return float(np.ceil(shortfall)) if shortfall > 0 else 0.0
 
 
 _DELAY_STEP = 1e-3  # s; spacing at which ear delays are looked up before smoothing
@@ -697,6 +711,10 @@ def move_sound(
     source changing distance glides in pitch (Doppler) instead of being
     cross-faded between fixed delays, which would comb-filter. The output
     starts when the source starts emitting; each ear hears it a delay later.
+    With a set whose onsets hold less travel time than the path needs (one
+    whose leading silence was trimmed, such as MIT KEMAR, for a source
+    nearer than it was measured), every delay is raised by the shortfall,
+    rounded up to whole samples, so the output starts that much later.
     """
     signal = sound.mono().data[:, 0]
     fs = sound.fs
@@ -710,8 +728,13 @@ def move_sound(
     measured_radii = np.linalg.norm(measured_points, axis=1)
     extra_delays = (radii - measured_radii) / speed_of_sound
     ear_delays = hrirs._onset_times(measured_points) + extra_delays[:, None] - hrirs._pre / hrirs.fs
-    if np.any(ear_delays < 0):
-        raise ValueError("the path comes closer than sound can travel from it; check the distances")
+    # A set whose onsets hold less travel time than the path needs (one whose
+    # leading silence was trimmed, such as MIT KEMAR) would give a source nearer
+    # than it was measured a negative delay. Every delay is then raised by the
+    # same whole number of samples, so nothing is cut and spatialize, which does
+    # the same, still agrees; the output's time zero is then that much after the
+    # source starts.
+    ear_delays += _shortfall_samples(-ear_delays.min() * fs) / fs
     level = CubicSpline(lookup_times, measured_radii / radii)
 
     # HRIR shapes every hop; the shapes hold no delay, so switching them is clean.

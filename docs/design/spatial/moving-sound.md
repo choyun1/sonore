@@ -185,8 +185,9 @@ and fixed-point iteration t_e ← t − r(t_e)/c, started from t − r(t)/c,
 converges with contraction factor |ṙ|/c (C3).
 
 Two refinements are left out on purpose. A moving monopole's amplitude
-also carries a convective factor 1/(1 − M_r)², with M_r = ṙ/c the radial
-Mach number toward the listener; it is below 0.8 dB at 15 m/s (C1) and
+also carries a convective factor 1/(1 − M_r)², with M_r = −ṙ/c the radial
+Mach number toward the listener (positive when approaching, since ṙ < 0
+then; written ṙ/c until 2026-12-30, the wrong sign); it is below 0.8 dB at 15 m/s (C1) and
 depends on what one calls "the source signal", so the renderer treats
 the input as the sound a still listener at 1 m would record from a still
 source. Air absorption is a few tenths of a dB per 10 m below 4 kHz
@@ -288,6 +289,8 @@ level from them rather than from geometry (D4).
 
 `move_sound` keeps its name and signature and gains stages; `spatialize`
 stays `move_sound` with one fixed point, so the two always agree.
+(Until 2026-12-30 they did not for a set whose onsets hold less travel
+time than a near position needs: see D4's second "What came of it".)
 
 1. **Path.** The trajectory becomes a function of emission time (D1):
    given as a function, as `(times, points)`, or as today's `(N, 3)`
@@ -321,7 +324,10 @@ and further distance acts only through the extra (r − r_outer)/c and
 r_outer/r (far field). Because PKU-IOA's 1.6 m shell already follows r/c
 and 1/r (C7), this continues it without a step. A set measured at one
 distance only (the 1 m default) is extended the same way in both
-directions, so it still renders distance, without near-field cues. With
+directions, so it still renders distance, without near-field cues, as
+long as its onsets hold the travel time; for a set whose leading silence
+was trimmed (MIT KEMAR: mean onset 0.91 ms, against 4.08 ms of travel at
+its 1.4 m) the nearer positions come out late by the shortfall (D4). With
 several shells, a point inside the innermost one (20 cm for PKU-IOA)
 raises an error, as
 `HRIRSet.at` does today for points outside the measured region.
@@ -396,6 +402,22 @@ Each decision ends with what came of it.
   marks the mirrored SOFA copy.
   *What came of it (2026-12-12):* (a); later, onsets fitted across distances replace
   the measured ones by default (see "Onsets fitted across distances").
+  *What came of it (2026-12-30):* the registry flag for trimmed sets was
+  never built, and an adversarial review found what (a) does without it.
+  On MIT KEMAR, whose onsets hold far less than the travel time, a
+  position nearer than about 1.1 m gave an ear a negative delay:
+  `move_sound` refused it ("the path comes closer than sound can travel
+  from it"), while `spatialize` rendered it with the start of the
+  response cut off. Both now raise every delay by the same whole number
+  of samples, the shortfall rounded up, so nothing is cut and the two
+  agree (on KEMAR at azimuth 30°, from 25 to 110 cm, their difference is
+  −77 to −83 dB of the output's power, against −68 and −69 dB at 120 and
+  200 cm, which rendered before; printed by
+  `tools/check_trimmed_hrir_sets.py`); the output's time zero is then
+  that much after the source starts. Wherever no delay falls short the
+  shift is zero, so sets that hold the travel time, such as PKU-IOA from
+  20 cm out, render exactly as before. (b) remains the way to get
+  geometric delays for such sets.
 - **D5. How the changing filter is applied.** (a) The continuous
   per-ear delay of stage 2 plus switched aligned shapes (recommended:
   exact for distance and timing, C3, and leaves only slowly changing
@@ -407,7 +429,11 @@ Each decision ends with what came of it.
   with `tools/moving_sound_benchmark.py` (sonore, MIT KEMAR set, 3 s at
   48 kHz, the 30° swing; re-measured 2026-12-30 in a cloud container,
   where every timing in this paragraph was taken): 15.7 s, against 0.33 s
-  for today's switching. Of the 15.7 s, 15.4 s go to interpolating and
+  for today's switching. (Correction 2026-12-30: by then the benchmark's
+  `so.move_sound` was the built (a), not the old switching, so 0.33 s is
+  (a)'s measured cost and (a) is about 48 times faster than (c) on these
+  numbers; the estimate below was written before (a) existed and is kept
+  as written.) Of the 15.7 s, 15.4 s go to interpolating and
   resampling 144,000 HRIRs, and only 0.3 s to the filtering itself. (a)
   is (c) factored: delay continuous, shape at the hop rate. Its cost is
   not measured yet; its parts are about 0.33 s of switching plus 0.6 s
@@ -460,7 +486,8 @@ Each decision ends with what came of it.
 ## What a listener hears
 
 The Moving talkers page gains a section on distance, all of it built
-locally by Cho (the cloud container cannot download the HRIRs): a talker
+locally by Cho (the cloud container could not download the HRIRs when
+this was written; it can since 2026-10-18): a talker
 walking toward the listener from 3 m to 50 cm, dry and in a room, where
 the room makes the approach audible as the direct sound grows out of the
 reverberation; and a pass-by at 15 m/s, where the pitch glides about 150
@@ -471,7 +498,8 @@ and should sound the same (C5).
 
 - A still source matches today's `spatialize` (to float precision).
 - A tone on a pass-by, through a set whose shapes are unit impulses,
-  matches the closed form p(t) to within C3's −90 dB.
+  matches the closed form p(t) to within C3's −90 dB. (As built, the
+  test asserts −80 dB, the read's error at 20 kHz.)
 - The interaural delay of a swing follows the HRIR onsets.
 - Beyond the outermost shell, level falls as r_outer/r and the delay
   grows as (r − r_outer)/c, with no step at the shell.
@@ -479,7 +507,11 @@ and should sound the same (C5).
   falls 6 dB per doubling.
 - At build time, measured on the MIT KEMAR set: aligned shapes switched
   at 5 ms against the same shapes switched at 0.5 ms, to show the
-  switching left in stage 3 is inaudible.
+  switching left in stage 3 is inaudible. (Not built, as the 2026-12-30
+  review found; no listening test or literature supports "inaudible".
+  The one measurement of the switching is on the jumping path in
+  `tools/check_moving_trajectories.py`, −13 dB in the worst 20 ms
+  window at a 5 ms hop.)
 
 ## As built
 
@@ -491,7 +523,9 @@ and should sound the same (C5).
   smoothed with a cubic spline. Each output sample's emission time is
   found to 1e-12 s (see the fast-paths item below for how), and the sound
   is read there with the 32-tap Kaiser sinc. Measured on tones at 48 kHz, its error is
-  about −90 dB up to 16 kHz and −78 dB at 20 kHz, rolling off above that,
+  about −90 dB up to 16 kHz and −80 dB at 20 kHz (printed by
+`tools/check_move_sound_speed.py`; this line said −78 dB until
+2026-12-30, a figure no script prints), rolling off above that,
   so C3's "flat −97 dB" holds only to about a third of the sampling rate.
 - Shapes are interpolated every `hop` along the path and cross-faded with
   raised cosines in each ear's own emission time, so the cross-fades
