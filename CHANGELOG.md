@@ -20,6 +20,14 @@ version (0.x.y) only fixes bugs.
 
 ### Fixed
 
+- `source_filter_synthesize` reads the envelope once for every voiced time
+  window together, instead of once per window. Each read takes the logarithm
+  of the whole envelope, so the time grew with the square of the duration:
+  sonore-sketch's Draw a voice took 0.59 s at 2 s, 8.4 s at 10 s, and about
+  93 s at 30 s natively, and now takes 0.36 s, 1.5 s, and 5.4 s
+  (sonore-sketch issue #153; one run each on a cloud container). The
+  output differs only by rounding, at most 1.8e-15 on samples of peak 5.6.
+
 - `klatt_synthesize`'s parallel branch now follows Klatt's (1980) program.
   The frication reaches formants 2–6 as white noise instead of differenced,
   the bypass `AB` is subtracted instead of added, and a nonzero `A1` raises
