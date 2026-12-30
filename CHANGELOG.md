@@ -27,6 +27,15 @@ version (0.x.y) only fixes bugs.
 
 ### Changed
 
+- `ModulationSpectrogram.valid` now stops a band's rates where its filter
+  passes a modulation at a tenth (−20 dB) of its depth, read from the
+  filter's sideband gains, instead of at the band's −3 dB width. For a
+  cosine bank that is 0.93 times the width (slightly more cells grayed),
+  for a gammatone bank 1.69 times (fewer). `average()` and `pooled_depth`
+  change where a cell flips; `power`, `mean` and `depth` do not change. The
+  gallery page's spectrograms gray no cell differently
+  (docs/design/views/modulation-spectrogram.md, D10).
+
 - Documentation only, no output changes: what `period_marks`' jitter can be
   trusted to. On synthetic vowels its reading is 0.49 to 1.23 times the true
   jitter as F0 goes from 90 to 250 Hz, and Praat's 0.53 to 1.09 times; the

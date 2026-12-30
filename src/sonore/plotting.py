@@ -388,7 +388,7 @@ def plot_modulation_spectrogram(
     colorbar: bool = True,
 ) -> Axes:
     """Modulation depth in dB as an image; cells the analysis marks invalid
-    (rate above the band's width, window past either end) are gray. The
+    (rate too fast for the band to pass, window past either end) are gray. The
     default view is modulation rate against time, pooled over bands;
     ``band=`` [Hz] picks one acoustic band, ``rate=`` [Hz] shows acoustic
     band against time at one modulation rate. 0 dB is 100% modulation."""
