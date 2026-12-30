@@ -275,10 +275,15 @@ derivative at 0.45 fs; so the LF source should enter as flow coefficients
 c_k / (2πik) through the same difference, keeping radiation in one place.
 
 **C8. A voice quality that changes over time is cheap.** [check] Solving
-the LF shape for one Rd and its first 80 harmonics takes 0.15 ms. A table
+the LF shape for one Rd and its first 80 harmonics takes 0.15 ms (0.20 ms
+on 2026-12-30's cloud container; the time depends on the machine). A table
 over Rd at 0.002 steps (1,201 shapes, about 0.2 s once), interpolated
-linearly in level and unwrapped phase, is within 0.001 dB and 0.0004 rad of
-the exact harmonics within 40 dB of the strongest. At 0.01 steps the levels
+linearly in level and unwrapped phase, is within 0.001 dB (0.0011 as
+printed) and 0.0004 rad of the exact harmonics within 40 dB of the
+strongest. This was checked for the first 80 harmonics only;
+`glottal_source` uses every harmonic below Nyquist, and above about
+harmonic 200 the phase can change by π between rows (noted 2026-12-30,
+issue #348). At 0.01 steps the levels
 are still within 0.02 dB but the phases of high harmonics wrap between
 steps (errors up to π), so the finer table is needed.
 
@@ -393,7 +398,10 @@ What changed from the proposal above while writing the code:
 
 `tests/sources/test_glottal.py` checks the coefficients against numerical
 integration (C1), zero net flow and E(te) = −1, Fant's Fig. 5A parameters
-at Rd 1 and the pulse's own Rd (C2), the source's line spectrum against
+at Rd 1 and the pulse's own Rd (C2) (corrected 2026-12-30: Fig. 5A has no
+Rd 1 column, and the test checks Ra and Rk at Rd 1 from Eqs. 2–3, the
+formulas the code itself uses; Fant's printed Fig. 5A values are compared
+only in `tools/check_glottal_source_claims.py`), the source's line spectrum against
 `2|c_k|`, the Rd track against the exact coefficients at every sample
 (within 1e-3 of RMS), and no aliasing on a rising F0.
 `tests/sources/test_klatt.py` checks an LF vowel against LF flow ×
@@ -487,4 +495,7 @@ prototype for the pulse spectra and the library's `harmonic_complex` and
   natural vowels. *JASA* 49, 583–590. Not read; cited through Klatt &
   Klatt (1990).
 - Brookes, M. VOICEBOX: speech processing toolbox for MATLAB, `v_glotlf.m`
-  (version 10865, 2018). Read: code and comments.
+  (version 10865, 2018). Read: code and comments. VOICEBOX is under a
+  copyleft license, so nothing was taken from its code: sonore computes
+  the LF harmonics in closed form from Fant's equations, where `v_glotlf`
+  samples the waveform (noted 2026-12-30).

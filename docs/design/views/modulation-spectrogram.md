@@ -30,6 +30,16 @@ This is the document rewritten on 2026-12-12 to the writing rule (see
 kept at
 [commit ffa9708](https://github.com/choyun1/sonore/blob/ffa9708/docs/design/views/modulation-spectrogram.md).
 
+**Names since renamed (noted 2026-12-30).** This document predates the
+reorganization and the envelope classes. Where it says `sonore.analysis`
+or `sonore/analysis/modspectrogram.py`, read `sonore.views` and
+`src/sonore/views/modspectrogram.py`; `representations.py` is now
+`views/modulation.py` (where `ModulationSpectrum` lives); `Envelopes` is
+`so.TemporalEnvelope` and `envelopes.py` is `views/temporal_envelope.py`;
+`ERBFilterbank` is `so.cosine_filterbank`; and `modulation_spectrum` was
+never a public name (the edge bands are dropped as `ModulationSpectrum`
+drops them). The API sketch below uses today's names and runs.
+
 ## In short
 
 **The problem.** sonore's views of modulation (`ModulationSpectrum` and
@@ -206,7 +216,11 @@ parabola on the log axis. Constant-Q (3 cycles): median error 0.021 octave
 (max 0.034) while the rate goes from 3.2 to 6.3 Hz, and 0.017 (max 0.031)
 from 6.4 to 20 Hz. A fixed 1 s window does as well on this glide (0.014 and
 0.013 median, 0.049 and 0.024 max). A fixed 0.25 s window can only look above
-8 Hz (its DC lobe reaches 2/T = 8 Hz, C1) and errs by up to 0.17 octave.
+8 Hz (its DC lobe reaches 2/T = 8 Hz, C1) and errs by up to 0.17 octave. (The
+checker's fixed-window rows search quarter-octave rates, as the
+constant-Q rows do, while `so.ModulationSpectrogram(env, window=T)` uses
+a linear grid in steps of 1/T, so those rows describe a variant, not the
+class's `window=` mode; noted 2026-12-30.)
 
 **C5. Separating two modulation rates Δ Hz apart needs a window of about
 2 / Δ seconds.** [check] One envelope modulated at 4 and 5 Hz at once. With
@@ -236,6 +250,13 @@ agree to 9e-16 relative, over all half-octave bands. So the time average of
 the new representation is the per-band modulation power spectrum, the same
 kind of quantity as the texture statistics' `mod_power`, with slightly
 different filter shapes. The spectrogram unfolds that statistic in time.
+(Corrected 2026-12-30: the two are not the same number. `mod_power` is
+the mean square of the real filtered envelope divided by the envelope's
+variance (`texture/grad.py`, `mod_power_core`), while the spectrogram
+stores |2y|² in envelope units squared, which for one sinusoidal
+component is twice the real output's mean square. So `msg.average()` and
+`mod_power` differ by a factor of about 2 / variance, besides the filter
+shapes, and are comparable in shape across rates, not in value.)
 
 **C8. A causal version is the centered one delayed by half a kernel, and
 block-by-block processing reproduces it exactly.** [proof, check] The
@@ -259,7 +280,13 @@ summed squared response varies by 0.15 dB over 1–32 Hz (0.013 dB with
 quarter-octave bands), so a least-squares synthesis would give back the
 envelope's 1–32 Hz content, and the fixed window at hop T/4 is an STFT of the
 envelope whose squared Hann windows overlap-add to a constant (ripple
-1e-15), so it inverts exactly. But an envelope is not a sound: getting a
+1e-15), so it inverts exactly. (Corrected 2026-12-30: only for a
+complete STFT grid. The stored fixed-window bank runs from 2/T to `f_hi`
+in steps of 1/T, without the bins at 0 and 1/T or anything above `f_hi`,
+so it gives back only the envelope's content between about 2/T and
+`f_hi`, as the constant-Q bank gives back its 1–32 Hz content; a review
+script found an operator of rank 713 of 2000 for T = 0.2 s and 10 to 60
+Hz.) But an envelope is not a sound: getting a
 sound back needs the fine structure as well (sonore already does
 `env * subbands.tfs()`), and modulation filtering a sound is already
 possible with the existing circular banks. Atlas & Shamma (2003) discuss the
@@ -336,6 +363,9 @@ envelope, the didactic contrast of C5. Three cycles is the same rule the
 cepstrum uses for F0 (three periods), and gives Q ≈ 2 as in the texture bank
 and Dau et al. The envelope rate must be at least 3 × `f_hi` (the top band
 reaches about 1.25 × `f_hi`); the constructor raises otherwise, and the docs recommend envelopes at 1000 Hz.
+(As built, the check is against 3 times the highest band center, which
+is below 3 × `f_hi` when `f_hi` is not itself a band center; noted
+2026-12-30.)
 The existing `ConstantQModulationFilterbank` is not reused: it is defined in
 frequency and circular, so it has no causal form (C8). *What came of it (2026-12-12):*
 built; `cycles=3` is the default, and the gallery page uses fixed windows.
@@ -377,7 +407,9 @@ came of it (2026-12-12):* built.
 **D6. Streaming: designed for, built later. (accepted 2026-10-01)** The block formulation of C8
 is the contract: a later `ModulationTracker` would keep the last L_k − 1
 envelope samples per band and emit time windows as blocks arrive, matching
-`align="causal"` exactly. Not in this step, because the audio filterbanks
+`align="causal"` exactly. (As built, `ModulationSpectrogramStream` matches
+it to about 3e-14 of the peak, not bit for bit, as its docstring says;
+noted 2026-12-30.) Not in this step, because the audio filterbanks
 in sonore are FFT-based and whole-signal, so a live version also needs a
 causal audio stage (gammatone as IIR, envelope by rectify and lowpass). That
 belongs with the phone work (`notes/distribution/pypi-browser-phone.md`).
@@ -386,7 +418,10 @@ with a time-domain gammatone front end (`streaming.md`).
 
 **D7. Display. (accepted 2026-10-01)** `msg.plot()` draws modulation rate (log axis) against time,
 depth in dB, pooled over acoustic bands as 2 sqrt(Σ_b |y_b|²) / sqrt(Σ_b μ_b²),
-which weights bands by their level. `plot(band=...)` shows one acoustic band.
+which weights bands by their level. (As built, `pooled_depth` sums only
+the bands whose cell is valid, so at fast rates the narrow low bands are
+left out and different rates pool different sets of bands; noted
+2026-12-30.) `plot(band=...)` shows one acoustic band.
 `plot(rate=4)` shows acoustic band against time at one modulation rate,
 Greenberg and Kingsbury's display. `msg.at(t)` returns the acoustic band ×
 modulation rate image at one time, Atlas and Shamma's joint display, and
@@ -396,7 +431,8 @@ other representations.
 
 The data is a cube per channel (time × acoustic band × modulation rate), and
 two more views show it as one. `msg.animate(path)` writes a video of the
-band × rate image moving with the sound, with the audio track (through
+band × rate image moving with the sound, with the audio track when
+given the sound as `sound=` (through
 matplotlib's animation writer, which needs ffmpeg), so the joint
 display plays like a moving 2-D modulation spectrum. `msg.slices(t)` draws
 three linked cuts through the cube with a shared cursor at time t: rate
@@ -499,7 +535,7 @@ still above 64 Hz (67.7 Hz for the 16-band bank).
 
 ```python
 snd = so.load("docs/speech/bdl_arctic_a0131.flac")
-fb = so.ERBFilterbank(n_bands=24, f_lo=100, f_hi=7000)
+fb = so.cosine_filterbank(n_bands=24, f_lo=100, f_hi=7000)
 env = fb.analyze(snd).envelopes(fs=1000)
 
 msg = so.ModulationSpectrogram(env)          # constant-Q, 0.5-64 Hz, 10 ms hop
@@ -508,7 +544,7 @@ msg.plot()                                   # rate vs time, pooled over bands
 msg.plot(rate=4)                             # acoustic band vs time at 4 Hz
 img = msg.at(1.2)                            # bands x rates at t = 1.2 s
 msg.slices(1.2)                              # three linked cuts, cursor at 1.2 s
-msg.animate(path="sentence.mp4")             # band x rate image playing with the audio
+msg.animate(path="sentence.mp4", sound=snd)  # band x rate image playing with the audio
 
 slow = so.ModulationSpectrogram(env, cycles=6)     # longer windows, finer rate resolution
 fixed = so.ModulationSpectrogram(env, window=2.0)  # one 2 s window for all rates: STFT of each envelope
@@ -516,6 +552,9 @@ live = so.ModulationSpectrogram(env, align="causal")
 ```
 
 ## Tests (target: under 1 s added)
+
+(As built, `tests/views/test_modspectrogram.py` takes about 13 s; how
+much of it this step added was not measured. Noted 2026-12-30.)
 
 - C2: every default kernel's DC gain below −60 dB.
 - C3: a 4 Hz, depth 0.5 AM tone reads −6.0 ± 0.1 dB in the right cell

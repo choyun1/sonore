@@ -657,8 +657,9 @@ def iterated_ripple_noise(
 
 #: Fant's (1995) main range of Rd, from tight, adducted to breathy phonation:
 #: the range his predictions of Ra, Rg and Rk were fitted to, and the only one
-#: sonore accepts (above it the pulse no longer peaks at -1 at the excitation,
-#: and near 7 its flow goes negative).
+#: sonore accepts (from about 2.6 the pulse no longer peaks at -1 at the
+#: excitation, and it grows ever larger as Rd nears 6.6, where Fant's Rk
+#: reaches 1).
 RD_RANGE = (0.3, 2.7)
 
 
