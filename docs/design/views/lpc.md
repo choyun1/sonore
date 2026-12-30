@@ -4,10 +4,11 @@ The design of linear prediction in sonore: an all-pole model of each time
 window, its smooth spectral envelope, the formant frequencies read from the
 roots of its polynomial, and a formant tracker that links them into F1, F2
 and F3 over time. Cho asked on 2026-10-10 for an LPC demo, perhaps
-on the Formant synthesis page. sonore has no LPC today: nothing in `src/`
-matches `lpc`, `levinson` or `linear predict`, and the only mentions are
-`views/world.md` and `views/voice-change.md`, which name LPC as a possible
-envelope "later, under its own name".
+on the Formant synthesis page. When this was written sonore had no LPC:
+nothing in `src/` matched `lpc`, `levinson` or `linear predict`, and the
+only mentions were `views/world.md` and `views/voice-change.md`, which name
+LPC as a possible envelope "later, under its own name". It is built now, as
+`so.LPC`, `so.levinson` and `so.formant_track` in `views/lpc.py`.
 
 Status: accepted 2026-10-10, with decisions D1–D9 as recommended below.
 The first draft left the formant tracker out of scope; Cho asked that it be
@@ -184,6 +185,14 @@ given ones are 60 to 150 Hz, so a 39 Hz median error is a large fraction.
 These are errors against the formants *given to the synthesizer*; for a
 recording there is no such truth (C7).
 
+(Added 2026-12-30.) In C4 to C12 `tools/check_lpc_claims.py` keeps only
+roots narrower than 400 Hz and above 90 Hz (`formants_from_roots`) before
+it takes the nearest one, so these numbers are for that rule, not for every
+root. Its labels also differ from this document's in two places: what it
+prints as C7 (pre-emphasis) is the pre-emphasis sentence of C8 here, and
+this document's C7 and C13 are printed by `tools/crosscheck_lpc.py` as
+C13.
+
 **C5. The error depends on the pitch, and not smoothly.** [source, check]
 With higher F0 the harmonics sample the envelope more sparsely, and the
 all-pole fit is pulled toward the harmonics near a formant rather than the
@@ -261,7 +270,10 @@ one), fits 2 × 5 poles, and keeps *every* root between 50 Hz and 50 Hz below
 the ceiling, whatever its bandwidth. Done with the autocorrelation method
 on a 25 ms Hamming window, the root nearest each given formant is off by a
 median of 6.0, 7.4 and 9.9 Hz (F1–F3, male, at most 21 Hz) and 29, 28 and
-15 Hz (female, at most 44 Hz): the same accuracy as C4.
+15 Hz (female, at most 44 Hz): the same accuracy as C4. (Corrected
+2026-12-30.) Not for every formant: male F3 is 9.9 Hz here against 3.8 Hz
+in C4. For F1 and F2 and for the female set the two are within a few hertz
+or Praat's recipe is better.
 
 **C11. On synthesized speech with moving formants, labeling the k-th root
 as Fk is already right, so a tracker has nothing to fix.** [check] The test
@@ -321,7 +333,10 @@ and keeping all roots matters more than tracking.
 
 **C14. Of the four envelopes, only LPC gives the formants directly; reading
 peaks off the others is less accurate, and off the cepstral and MFCC
-envelopes it needs to know where to look.** [crosscheck] F1–F3 of the
+envelopes it needs to know where to look.** [crosscheck] (Since 0.8.0 this
+heading holds for CheapTrick too: by count its male error is now 394 Hz
+with 78% gross errors, about 50 times the LPC roots' 7.5 Hz, not three to
+four times; see the 2026-10-28 amendment below. Noted 2026-12-30.) F1–F3 of the
 synthesized vowels at 40 time windows each, taken as the k-th peak of each
 envelope ("by count") and, as a best case no real use could reach, as the
 peak nearest each true formant; the sound pre-emphasized for every method:
@@ -349,7 +364,8 @@ Amendment (2026-10-28, audit sitting 15b). Since 0.8.0 rewrote CheapTrick
 from its paper, `tools/crosscheck_lpc.py` prints a different CheapTrick row:
 27 Hz and 11% become 394 Hz and 78% (male, by count), and 71 Hz and 39%
 become 76 Hz and 52% (female, by count); the nearest-peak columns are
-unchanged (26 Hz, 11%; 67 Hz, 28%). The rewritten envelope has a shallow
+nearly unchanged (26 Hz, 11%; 67 Hz, 28%, where the table has 27 Hz and
+67 Hz). The rewritten envelope has a shallow
 peak near the first harmonic (141 to 155 Hz on male "hod", under 1 dB),
 which counting takes for F1. It is there at WORLD's `q1` of -0.15 too, so it
 does not come from the `q1` choice; that it comes from the envelope's
@@ -547,7 +563,7 @@ built.
     lpc.plot(ax)      # the envelope as a spectrogram, candidates as dots
 
     track = so.formant_track(snd, ceiling=5500)   # Praat's recipe plus the tracker
-    track.t, track.frequencies, track.bandwidths  # (n_channels, 3, n_windows)
+    track.t, track.frequencies, track.bandwidths  # t: (n_windows,); the others (n_channels, 3, n_windows)
     track.candidates                              # what the tracker chose from
     track.plot(ax)                                # over a spectrogram
     so.klatt_synthesize(dur, fs, F1=(track.t, track.frequencies[0, 0]), ...)

@@ -68,7 +68,9 @@ recorded speech.
 1. **Synthetic vowels**, where the truth is exact. There are three vowels
    (heed, hod, who'd) with male and with female average formants
    (Hillenbrand et al. 1995), each at a steady F0 from 100 to 350 Hz. They
-   are built as `tools/check_world_claims.py` builds its test vowel, so the
+   are built as the old `tools/check_world_claims.py` built its test vowel
+   (that script was removed on 2026-10-18; `vowel()` in
+   `tools/check_female_voices.py` is the recipe today), so the
    envelope and the share of noise (−30 dB at 0 Hz rising to −5 dB at
    8 kHz) are known at every frequency. The envelope and aperiodicity
    measures are given the true F0.

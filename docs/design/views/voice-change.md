@@ -164,7 +164,7 @@ is compared with the same sources synthesized unchanged.
 A second script, `tools/compare_voice_methods.py`, compares the methods
 against each other ("Comparing methods" below); it runs in about five
 minutes, and uses pyworld 0.3.5 (development only, as in
-`crosscheck_world_vocoder.py`) for Harvest, which it skips if pyworld is
+the WORLD crosscheck that was removed on 2026-10-18) for Harvest, which it skips if pyworld is
 missing.
 
 The checker runs in about a minute (NumPy 2.4.6, SciPy 1.17.1).
@@ -193,7 +193,11 @@ formants in place; the phase vocoder's moves both.** On the bdl sentence:
 `so.f0_track` still calls voiced in the output. At ratio 0.5 most of bdl's
 F0 (median 119 Hz) falls below the tracker's default floor of 60 Hz, so
 the low share is the tracker's range, not the change. The output envelope
-is measured with the imposed track. [check]
+is measured with the imposed track. [check] (Noted 2026-12-30: the
+explanation did not fit the 17%, since 49% of bdl's voiced windows are at
+or above 120 Hz and stay above 60 Hz when halved. The checker now prints
+43% at ratio 0.5, and 94%, 97% and 97% for the other rows, which it does
+fit.)
 
 **C3. A formant shift moves a synthetic vowel's formants by the ratio.**
 CheapTrick sees the input's F1–F3 at 719, 1312 and 2516 Hz (true 768, 1333,
@@ -257,7 +261,11 @@ settled by the data.**
   rather than the voice.
 - *How much it matters:* at ratio 1.2 the difference between the warped-
   and kept-aperiodicity outputs is −28 dB relative to the output with D4C,
-  and −15 dB with the harmonic residual. [check]
+  and −15 dB with the harmonic residual. [check] (On 2026-12-30 the
+  checker prints −25.7 and −22.2 dB, the bdl correlation −0.37 instead of
+  −0.33, the steady vowel −0.04, D4C on the vowel +0.63 and on bdl +0.01,
+  and 0.9 and 2.5 dB for the shifted vowel with the aperiodicity kept and
+  warped.)
 
 **C6. One pitch ratio and one warp do not turn bdl into slt, but they
 close about a quarter of the distance.** On the same sentence, median voiced F0 is
@@ -271,6 +279,14 @@ bdl, the mean voiced envelope's distance to slt's (level removed, 100–5000
 Hz) goes from 6.24 dB with F0 alone to 4.54 dB with warp 1.65, 4.97 dB
 with 1.22 and 4.86 dB with 1.174. These are distances between average
 envelopes, not a statement about how the result sounds. [check]
+(Added 2026-12-30.) The fit has two nearly equal minima, 4.34 dB at 1.646
+and 4.63 dB at 1.174 (review script `c6_flatness.py` in the project notes,
+`notes/design-doc-review/2026-12-30-batch2/voicechange/`), so "the warp
+that best fits" barely separates 1.65 from Hillenbrand's 1.174. Today the
+checker prints 1.646 (4.34 dB, 6.10 unwarped), 1.218 with a slope
+(2.89 dB), and distances of 5.74 dB with F0 alone, 4.23 with 1.646, 4.43
+with 1.218 and 4.29 with 1.174: closer to a quarter for every warp, and
+1.174 now does nearly as well as the fitted one.
 
 **C7. Both operations do the same thing whatever measured the voice and
 whatever synthesizes it.** Pitch × 1.5 and formants × 1.2 on the bdl
@@ -286,6 +302,11 @@ sentence, against the same sources unchanged:
 | Harvest | cepstral | `harmonic_complex` | 1.500 | 100% | 1.200 (0.55 dB) |
 | `Cepstrum.f0` | CheapTrick | `source_filter_synthesize` | 1.500 | 100% | 1.200 (0.34 dB) |
 | `Cepstrum.f0` | cepstral | `source_filter_synthesize` | 1.500 | 100% | 1.199 (0.57 dB) |
+
+(Noted 2026-12-30: with today's code the checker prints fitted warps of
+1.205 to 1.210 for the `source_filter_synthesize` rows and 1.200 to 1.201
+for `harmonic_complex`, residuals 0.25 to 0.55 dB, and 99% to 100% within
+5%.)
 
 `source_filter_synthesize` uses D4C measured with the same F0; `harmonic_complex`
 has no noise (unvoiced stretches silent). The prototypes need only the
@@ -322,7 +343,14 @@ the MFCC envelope does and so favors it. It is a sanity check, not a
 ranking.
 
 **C8. The envelope decides the result; the F0 source and the synthesizer
-barely matter on steady vowels.** [compare] Median (worst) error over the
+barely matter on steady vowels.** [compare] (Corrected 2026-12-30: the
+table below is from the WORLD port. With today's synthesizer
+`tools/compare_voice_methods.py` prints 0.44 dB (0.63) for CheapTrick's
+resynthesis, 0.35 and 0.47 dB by voice, with the other rows within about
+0.1 dB of the table. With `so.f0_track` instead of the true F0 the
+CheapTrick median is 0.51 dB but the worst vowel is 3.51 dB (female "heed"
+at 250 Hz, F0 off by at most 0.2%), so the F0 source matters for the worst
+case; Harvest and `Cepstrum.f0` stay within 0.03 dB of the true F0.) Median (worst) error over the
 twelve vowels, true F0, `source_filter_synthesize`:
 
 | envelope | resynthesis | pitch × 1.5, formants × 1.2 |
@@ -364,7 +392,9 @@ the error is 7.04 dB at WORLD's FFT size (1024 at 16 kHz), 2.08 dB at 4096
 and 1.86 dB at 16384, so most of it comes from computing the
 minimum-phase response of a deep-valleyed envelope on too few points.
 CheapTrick's estimate is within 0.74 dB of the truth at the harmonics and
-much smoother between them. This matters for method-agnostic synthesis: an
+much smoother between them. (Its error grows with F0:
+`tools/check_female_voices.py` prints a mean of 0.74 dB over six vowels at
+100 Hz and 3.33 dB at 350 Hz; noted 2026-12-30.) This matters for method-agnostic synthesis: an
 envelope from another source (a formant model, a hand-drawn one) may need
 a larger FFT or smoothing before WORLD's synthesis, which D4 has to
 handle.
@@ -415,7 +445,7 @@ Two functions on two interfaces, both of which sonore already half has:
   convention; `Aperiodicity` reads the same way).
 
 ```python
-track = so.f0_track(snd)               # or a Harvest pair, or Cepstrum.f0
+track = so.f0_track(snd)               # or a Harvest pair, or the first two outputs of Cepstrum.f0()
 env = so.pitch_adaptive_envelope(snd, track)        # or cepstrum.lifter(...).envelope_view()
 ap = so.band_aperiodicity(snd, track)
 
@@ -539,7 +569,8 @@ large part of what separates bdl from slt.
   WORLD's own, or says in the docstring that a smooth envelope is
   expected; which one is part of this decision. The adaptations are listed in
   `DIFFERENCES_FROM_WORLD` only if they change an output WORLD could give,
-  which they do not.
+  which they do not. (`DIFFERENCES_FROM_WORLD` was removed with the WORLD
+  port on 2026-10-18; noted 2026-12-30.)
 - *An explicit conversion*, `so.to_world_grid(env, aperiodicity)` and
   `env.amplitude` for `harmonic_complex`: nothing implicit, at the cost of
   a step the reader must know about for each synthesizer.

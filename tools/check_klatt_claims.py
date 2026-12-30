@@ -93,6 +93,15 @@ def c1_resonator():
         report("C1", f"F={f} BW={bw}: gain at 0 Hz", m[0])
         report("C1", f"F={f} BW={bw}: peak frequency error [Hz]", abs(freqs[i] - f))
         report("C1", f"F={f} BW={bw}: -3 dB width error [Hz]", abs(band.max() - band.min() - bw))
+    # Where BW is not small next to F, or F is near Nyquist, F and BW stop
+    # being the peak and the -3 dB width (Klatt's F6 default at his 10 kHz).
+    for fs, f, bw in [(FS, 250, 300), (10000.0, 4900, 1000)]:
+        grid = np.linspace(0, fs / 2, 2**18)
+        m = np.abs(response(f, bw, grid, fs))
+        i = np.argmax(m)
+        band = grid[m >= m[i] / np.sqrt(2)]
+        report("C1", f"fs={fs:g} F={f} BW={bw}: peak frequency - F [Hz]", grid[i] - f)
+        report("C1", f"fs={fs:g} F={f} BW={bw}: -3 dB width [Hz]", band.max() - band.min())
 
 
 def c2_cascade_parallel():
@@ -223,6 +232,18 @@ def c5_noise():
         "50% F0-synchronous modulation: envelope line at F0 vs neighbors [dB]",
         20 * np.log10(env[k0] / np.median(env[k0 + 5 : k0 + 200])),
     )
+    # A spectral line rises above a noise floor as the analysis gets longer,
+    # so the number above is a property of its 2**18 samples, not of the noise.
+    for n_long in (2**16, 2**20):
+        noise = np.random.default_rng(0).standard_normal(n_long)
+        square = 1 - 0.5 * (np.mod(np.arange(n_long) / FS * f0, 1) >= 0.5)
+        line = np.abs(np.fft.rfft((noise * square) ** 2))
+        k_line = np.argmin(np.abs(np.fft.rfftfreq(n_long, 1 / FS) - f0))
+        report(
+            "C5",
+            f"  the same over {n_long} samples [dB]",
+            20 * np.log10(line[k_line] / np.median(line[k_line + 5 : k_line + 200])),
+        )
 
 
 def _psd(x):
