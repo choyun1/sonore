@@ -6,6 +6,13 @@ version (0.x.y) only fixes bugs.
 
 ## [Unreleased]
 
+### Added
+
+- `docs/psychopy.md`: how to play sonore sounds in PsychoPy, as samples or
+  WAV files, with one shared reduction so peaks stay below 1. The numbers it
+  quotes come from `tools/measure_psychopy_handoff.py`, which plays sounds
+  through PsychoPy into a virtual sound card and reads back what arrived.
+
 ## [0.11.0] - 2026-12-21
 
 A release for voice measures and sharper resynthesis. `period_marks` finds
