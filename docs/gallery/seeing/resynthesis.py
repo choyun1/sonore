@@ -558,7 +558,7 @@ playhead = dict(zip(sounds, ([ax] for ax in axes), strict=True))
 # - Balazs, Dörfler, Jaillet, Holighaus & Velasco (2011). Theory, implementation and applications of
 #   nonstationary Gabor frames. *J. Comput. Appl. Math.* 236, 1481–1496.
 #   [doi:10.1016/j.cam.2011.09.011](https://doi.org/10.1016/j.cam.2011.09.011).
-#   [`filterbank.DecimatedFilterbank`](https://github.com/choyun1/sonore/blob/main/src/sonore/frames/filterbank.py#L1101)
+#   [`filterbank.DecimatedFilterbank`](https://github.com/choyun1/sonore/blob/main/src/sonore/frames/filterbank.py#L1117)
 # - Fitz & Haken (2002). On the use of time-frequency reassignment in additive sound modeling.
 #   *J. Audio Eng. Soc.* 50(11), 879–893. [AES E-Library](https://www.aes.org/e-lib/browse.cfm?elib=11058).
 #   [`partials.partial_tracks`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/partials.py#L177)

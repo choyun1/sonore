@@ -57,7 +57,7 @@ KLATT_DEFAULTS = MappingProxyType(
         "B5": 250.0,
         "F6": 4900.0,  # parallel branch only
         "B6": 1000.0,
-        "A1": 0.0,  # parallel formant amplitudes
+        "A1": 0.0,  # parallel formant amplitudes; A1 must stay 0 (voicing goes through the cascade)
         "A2": 0.0,
         "A3": 0.0,
         "A4": 0.0,
@@ -71,7 +71,7 @@ KLATT_DEFAULTS = MappingProxyType(
 )
 
 _CASCADE = (1, 2, 3, 4, 5)
-_PARALLEL = (1, 2, 3, 4, 5, 6)
+_PARALLEL = (2, 3, 4, 5, 6)
 
 
 def _gain(level_db):
@@ -85,13 +85,6 @@ def _resonator_gain(f_res, bw, f, fs: float):
     a, b, c = _resonator_coefs(f_res, bw, fs)
     z_inv = np.exp(-2j * np.pi * np.asarray(f, float) / fs)
     return np.abs(a / (1 - b * z_inv - c * z_inv**2))
-
-
-def _peak_gain(f, bw, fs: float, difference: bool):
-    """A resonator's gain at its own frequency, times the first difference's
-    gain there when its input is differenced."""
-    gain = _resonator_gain(f, bw, f, fs)
-    return gain * np.abs(1 - np.exp(-2j * np.pi * np.asarray(f, float) / fs)) if difference else gain
 
 
 def _rgp(f, fs: float):
@@ -142,12 +135,13 @@ def klatt_synthesize(
       (``F1``-``F5``, bandwidths ``B1``-``B5``) in series: formant levels
       follow from the frequencies, as in a vowel. A formant default at or
       above Nyquist is left out (``F5`` at ``fs`` below 9 kHz).
-    - **Parallel branch.** Frication passes through formants 1-6 side by
-      side, each at its own level ``A1``-``A6`` (dB at the formant's peak),
-      added with alternating signs so that they sum like the cascade between
-      peaks; formants 2-6 get a differenced input, as in Klatt's, to keep
-      low frequencies out. ``AB`` adds the frication (at level ``AF``) with
-      no formants, so it is silent unless ``AF`` is on.
+    - **Parallel branch.** Frication passes through formants 2-6 side by
+      side, each at its own level ``A2``-``A6`` (dB at the formant's peak),
+      added with alternating signs, as in Klatt's (1980) program: there
+      formants 2-6 get the frication as white noise, and formant 1 gets
+      voicing only, which goes through the cascade here, so ``A1`` must stay
+      0. ``AB`` subtracts the frication (at level ``AF``) with no formants,
+      as Klatt's bypass does, so it is silent unless ``AF`` is on.
     - **Radiation.** The voiced source is differenced (+6 dB per octave), the
       radiation from the lips; the noises are white as they leave the lips.
 
@@ -225,9 +219,19 @@ def klatt_synthesize(
     out = cascade.data[:, 0]
 
     # --- parallel: frication
+    # In Klatt's (1980) listing, formants 2-4 get "fric noise plus first-diff.
+    # voicing", formants 5 and 6 the frication alone, and formant 1 voicing
+    # only; the bypass is subtracted. Voicing goes through the cascade here,
+    # as in Klatt's cascade configuration, where his code zeroes the voicing
+    # input to the parallel branch. So the frication reaches formants 2-6 as
+    # white noise, not differenced, and A1 has nothing to excite.
+    if np.any(_gain(track("A1")) > 0):
+        raise ValueError(
+            "A1 is on, but in Klatt's synthesizer the parallel first formant is excited by voicing "
+            "only, and voicing goes through the cascade here; frication reaches formants 2-6 (A2-A6)"
+        )
     frication = _gain(track("AF")) * noise
     if np.any(frication):
-        differenced = np.diff(frication, prepend=0.0)
         for k in _PARALLEL:
             a_k = _gain(track(f"A{k}"))
             if not np.any(a_k > 0):
@@ -235,11 +239,10 @@ def klatt_synthesize(
             formant_pair = formant(k)
             if formant_pair is None:
                 raise ValueError(f"A{k} is on, but F{k} is at or above Nyquist ({fs / 2:g} Hz)")
-            source = frication if k == 1 else differenced
-            formant_out = resonator(Sound(source, fs), *formant_pair).data[:, 0]
-            peak = _peak_gain(track(f"F{k}"), track(f"B{k}"), fs, difference=k > 1)
+            formant_out = resonator(Sound(frication, fs), *formant_pair).data[:, 0]
+            peak = _resonator_gain(track(f"F{k}"), track(f"B{k}"), track(f"F{k}"), fs)
             out = out + (-1) ** (k + 1) * a_k / peak * formant_out
-        out = out + _gain(track("AB")) * frication
+        out = out - _gain(track("AB")) * frication
 
     return _finish(out, fs)
 

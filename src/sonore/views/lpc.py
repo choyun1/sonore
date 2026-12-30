@@ -243,7 +243,16 @@ class LPC(View):
         padded with NaN. Real roots, which shape the tilt rather than a
         resonance, are left out. No root is dropped for being wide: on
         speech, a fixed bandwidth limit drops a formant now and then, and
-        every formant above it is then mislabeled."""
+        every formant above it is then mislabeled.
+
+        Calling the k-th candidate Fk works only when the model covers the
+        formant range and no more. At 16 kHz and the default order 18, the
+        model also has resonances above F3 and between formants. On a
+        female talker's sentence, labeling every candidate by count put the
+        median F2 and F3 310 and 768 Hz from Praat's, against 53 and 65 Hz
+        when roots wider than 400 Hz were dropped (lpc.md, C7). For
+        formants, use :func:`formant_track`, which resamples to twice the
+        formant ceiling and fits two poles per formant first."""
         n_channels, _, n_windows = self.data.shape
         predictors = np.moveaxis(self.data, 1, -1).reshape(-1, self.order + 1)
         roots = _roots(predictors)

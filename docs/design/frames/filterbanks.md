@@ -8,7 +8,7 @@ Status: accepted 2026-10-03. Cho accepted D1–D12 as recommended and added
 D13: the tests must cover enough kinds of bank and choices of centers that
 a bank is never reported tight when it is not, because then `to_sound`
 would lose part of the sound without saying so. The claims are checked by
-`tools/check_filterbank_claims.py` (C1–C10), which uses only NumPy and
+`tools/check_filterbank_claims.py` (C1–C11), which uses only NumPy and
 SciPy, with every scale and filter written out from its formula, so it
 shares no code with the implementation it will later test.
 
@@ -38,6 +38,14 @@ ripples and modulation spectra stayed bit for bit identical. The scales
 are the public `so.FrequencyScale`, and the decimated constant-Q
 transform that D12 left out was built later as `so.DecimatedFilterbank`
 (`frames/decimated-filterbanks.md`).
+
+**What came of it (2026-12-30).** An adversarial review (a fresh Claude
+reviewer, so still Claude checking Claude) found that C10 had been read
+past what it measured: it holds for unmodified coefficients, but a
+poorly conditioned bare bank amplifies what a mask leaves where the bank
+barely reaches (C11). No output changed. C10 now says so, C11 was added,
+and the `synthesize` and `gammatone_filterbank` docstrings tell users to
+keep the edges when coefficients will be changed.
 
 ## Terms
 
@@ -150,9 +158,24 @@ Each claim gives the number `tools/check_filterbank_claims.py` printed on
   The canonical dual divides by `s`, so round-off in the bands is
   amplified where `s` is small. With one rounding step in the bands, the
   error is 3.4e-15 of the peak at `B/A` = 1e2, 3.5e-13 at 1e6, 3.2e-11
-  at 1e10 and 3.3e-10 at 1e12, just above the point (`A <= 1e-12 B`)
-  where synthesis already refuses. So the loss to guard against is a
-  wrong "tight", not a poorly conditioned frame.
+  at 1e10 and 3.3e-10 at 1e12, which is the point (`A <= 1e-12 B`)
+  where synthesis refuses. So for unmodified coefficients the loss to
+  guard against is a wrong "tight", not a poorly conditioned frame. C11
+  shows this does not carry over to masked coefficients. (Corrected
+  2026-12-30: this claim used to end without the words "for unmodified
+  coefficients", and said "just above" the refusal point.)
+- **C11. With masked coefficients a poorly conditioned frame costs a
+  lot.** The dual divides by `s`, so whatever a mask leaves in the bands
+  at frequencies where `s` is small is multiplied by up to `B / A`. With
+  an ideal binary mask on 1 s of noise in noise at 16 kHz (keep a band
+  sample where the target's band is the stronger), 30 bare 4th-order
+  gammatones from 100 to 6000 Hz on the ERB scale (`A / B` = 7.9e-5 on the
+  DFT grid) give a masked output 1.70 times the target's RMS, with 76% of
+  its power above 6.5 kHz, where the bank barely reaches. The cosine bank
+  with flat edges gives 0.89 times, with 18% above 6.5 kHz, about the
+  share of white noise there. Such a bare bank is a frame and synthesis
+  accepts it. Measured once, on noise, with one mask; other masks and
+  sounds will give other numbers.
 - **C8. Measuring `s` is cheap.** For 5 s at 44.1 kHz and 32 filters,
   computing `max |s - 1|` takes 5% of the time of one synthesis (4% in an
   earlier run; timings vary by machine and run).
@@ -220,7 +243,11 @@ outermost centers), so only the arguments move, not the geometry.
 highpass, which is what makes them tight. Other filter types keep today's
 raised-cosine edges at the level `sqrt(s_floor)`. `edges=False` gives the
 bare bank (a cochleagram with no edge bands), which may not be a frame;
-`synthesize` refuses then, as today.
+`synthesize` refuses then, as today. A bare bank that is a frame but a
+poorly conditioned one is accepted, and C11 shows it amplifies what a
+mask leaves where the bank barely reaches; the `synthesize` and
+`gammatone_filterbank` docstrings say to keep the edges when coefficients
+will be changed (added 2026-12-30).
 
 ### Other properties
 

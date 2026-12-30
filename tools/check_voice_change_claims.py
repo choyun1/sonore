@@ -161,6 +161,31 @@ def vowel(f0, formants, rng, duration=0.8):
     return so.Sound(x / np.std(x) * 0.1, FS)
 
 
+def gliding_vowel(f0_start, f0_end, formants, rng, duration=0.8):
+    """The vowel of vowel(), with its F0 gliding in a straight line from
+    f0_start to f0_end over the duration, as speech F0 moves. Returns the
+    sound and its exact F0 at every sample."""
+    f_max = 0.45 * FS
+    n = int(duration * FS)
+    f0 = np.linspace(f0_start, f0_end, n)
+    phase = 2 * np.pi * np.cumsum(f0) / FS
+    x = np.zeros(n)
+    for k in range(1, int(f_max / f0.max()) + 1):
+        fk = k * f0
+        x += (
+            envelope_amplitude(fk, formants)
+            * np.sqrt(1 - 10 ** (noise_share_db(fk) / 10))
+            * np.cos(k * phase)
+        )
+    freqs = np.fft.rfftfreq(n, 1 / FS)
+    gain = envelope_amplitude(freqs, formants) * np.sqrt(
+        10 ** (noise_share_db(freqs) / 10) * FS / (4 * np.mean(f0))
+    )
+    gain[freqs >= f_max] = 0
+    x += np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) * gain, n)
+    return so.Sound(x / np.std(x) * 0.1, FS), f0
+
+
 def formant_peaks(envelope_db, freqs, expected):
     """For each expected formant, the highest peak of envelope_db within 15%
     of it (peaks found with 1 dB prominence)."""
@@ -312,6 +337,25 @@ def c5_aperiodicity(sentence, track, envelope, rng):
         print(
             f"  synthetic vowel (noise share a straight line in frequency, so the truth's detrended"
             f" correlation is 0): {name} median {np.median(correlations):+.2f}"
+        )
+    # The same vowel with a gliding F0, analyzed with its exact F0: the noise
+    # share is still a straight line in frequency, so any correlation is made
+    # by the estimator.
+    glide_rng = np.random.default_rng(2)
+    for f0_start, f0_end in ((100.0, 140.0), (140.0, 100.0), (100.0, 180.0)):
+        glide, exact_f0 = gliding_vowel(f0_start, f0_end, formants, glide_rng)
+        glide_times = np.arange(int(glide.duration / HOP)) * HOP
+        glide_track = (glide_times, np.interp(glide_times, np.arange(len(exact_f0)) / FS, exact_f0))
+        glide_inner = (glide_times > 0.1) & (glide_times < glide.duration - 0.1)
+        glide_env = so.pitch_adaptive_envelope(glide, glide_track)
+        glide_ap = so.harmonic_aperiodicity(glide, glide_track)
+        correlations = [
+            detrended_correlation(glide_env.db[0][inside, w], glide_ap.db[0][inside, w], glide_env.f[inside])
+            for w in np.flatnonzero(glide_inner)
+        ]
+        print(
+            f"  synthetic vowel gliding {f0_start:.0f} to {f0_end:.0f} Hz, exact F0 (truth's detrended"
+            f" correlation 0): harmonic residual median {np.median(correlations):+.2f}"
         )
     truth = noise_share_db(vowel_env.f[band])
     for label, ap in (("kept", vowel_ap), ("warped", warp_aperiodicity(vowel_ap, 1.2))):

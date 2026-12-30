@@ -219,10 +219,20 @@ sound, keeping roots narrower than 400 Hz and calling the k-th one Fk, the
 median difference from Praat's F1, F2 and F3 is 7, 35 and 74 Hz for the male
 talker and 27, 53 and 65 Hz for the female one, and the tracks jump by more
 than 20% between neighboring time windows far more often than Praat's (F3:
-24% against 0.9% of voiced neighbors, male; 42% against 5.5%, female). C13
-shows that the cause is the bandwidth threshold: a root that widens past
-400 Hz for one time window drops out and every label above it shifts by
-one.
+24% against 0.9% of voiced neighbors, male; 42% against 5.5%, female). The
+bandwidth threshold causes the jumps: a root that widens past 400 Hz for
+one time window drops out and every label above it shifts by one. It does
+not cause the median differences. With every root above 90 Hz kept at
+the same rate and order, the F3 jumps fall to 7% (male) and 14% (female),
+but the median differences from Praat become 7, 38 and 85 Hz (male) and
+42, 310 and 768 Hz (female). At 16 kHz and order 18 the model has
+resonances above the third formant and between formants, and counting all
+of them puts the wrong root in each label. Praat's recipe (C13) avoids
+that by fitting only the band below the ceiling, with two poles per
+formant; with it, keeping all roots gives medians of 1 to 7 Hz. (This
+paragraph was corrected on 2026-12-30. It used to say that C13 shows the
+threshold to be the cause, but C13 changes the rate, the order and the
+threshold at once.)
 
 **C8. The window's shape and length matter little.** [check] Median over
 vowels of the median |F1–F3 error|, and the worst vowel's median:
@@ -304,7 +314,10 @@ release), and with no hand-labeled formants for these sentences the
 tracker's gain on recordings is shown as smoothness only. The tracker
 applied to the textbook recipe (16 kHz, bandwidth under 400 Hz) cuts the
 F3 jumps from 24% to 14% (male) and from 42% to 30% (female), but not to
-Praat's level: picking all roots matters more than tracking.
+Praat's level. On that recipe it also raises the F1 jumps (7.2% to 10.3%
+male, 20% to 24% female) and moves the F3 median further from Praat (74
+to 79 Hz male, 65 to 76 Hz female). Fitting the band below the ceiling
+and keeping all roots matters more than tracking.
 
 **C14. Of the four envelopes, only LPC gives the formants directly; reading
 peaks off the others is less accurate, and off the cepstral and MFCC
@@ -373,8 +386,12 @@ window plus `order`, `LPC` raises and says which `n_fft` would work (C3: the
 error is small, 4.5 Hz in the example, but a view called "the
 autocorrelation method" should compute it). `LPC.candidates()` returns every
 root in the upper half plane, with its frequency and bandwidth, sorted and
-NaN-padded; filtering by bandwidth is left to the caller, since C7 and C13
-show a fixed threshold is what breaks labeling. Alternatives:
+NaN-padded; filtering by bandwidth is left to the caller, since C7 shows a
+fixed threshold makes the labels jump. Keeping every root is not enough
+on its own, though: at 16 kHz and order 18, labeling all roots by count
+puts the female talker's F2 and F3 hundreds of hertz from Praat's (C7).
+Labels come out right when the fit covers only the formant range, which
+is what `so.formant_track` does. Alternatives:
 
 - **A function `so.lpc(segment, order) -> ndarray`**, as in librosa. The
   simplest, but it loses the time grid, the envelope and the plot that
@@ -384,6 +401,13 @@ show a fixed threshold is what breaks labeling. Alternatives:
   already does; the FFT route keeps one copy.
 
 *What came of it (2026-12-12):* built as described.
+
+*What came of it (2026-12-30):* an adversarial review (a fresh Claude
+reviewer, so still Claude checking Claude) found that C7's reason for
+leaving `candidates()` unfiltered was half right: the threshold makes the
+labels jump, but dropping it at the native rate makes the female talker's
+F2 and F3 much worse. C7, this decision and the `candidates()` docstring
+now say so, and `tools/crosscheck_lpc.py` prints the all-roots rows.
 
 **D2. The autocorrelation method with Levinson–Durbin.** Stable by
 construction (C2), exact from an STFT (C3), and the textbook method. Burg's

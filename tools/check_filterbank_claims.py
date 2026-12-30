@@ -1,4 +1,4 @@
-"""Numerical checks for the claims in docs/design/frames/filterbanks.md (C1-C10).
+"""Numerical checks for the claims in docs/design/frames/filterbanks.md (C1-C11).
 
 Like the frames checkers, this is independent of sonore: only NumPy and
 SciPy, with every scale and filter written out from its formula, so the
@@ -187,3 +187,45 @@ for condition in (1e2, 1e6, 1e10, 1e12):
     rebuilt = np.fft.irfft(np.fft.rfft(bands) * responses / s_bounds, n=N_SAMPLES)
     error = np.abs(rebuilt - signal).max() / np.abs(signal).max()
     report("C10", f"B/A = {condition:g}, one rounding step in the bands: error / peak", error)
+
+
+# C11. With modified coefficients a poorly conditioned frame costs a lot. The
+# canonical dual divides by s, so whatever a mask leaves in the bands at
+# frequencies where s is small comes back multiplied by up to B / A. Noise in
+# noise, an ideal binary mask on band signals (target band power above the
+# masker's), 30 bare 4th-order gammatones 100-6000 Hz on the ERB scale, and,
+# for comparison, the cosine bank with flat edges (s = 1).
+def masked_resynthesis(transfer, target, masker):
+    """Mask the band signals of target + masker where the target's band is the
+    stronger one, then resynthesize with the canonical dual conj(H) / s."""
+    s = np.sum(np.abs(transfer) ** 2, axis=1)
+
+    def bands(x):
+        return np.fft.irfft(np.fft.rfft(x)[:, None] * transfer, n=len(x), axis=0)
+
+    keep = bands(target) ** 2 > bands(masker) ** 2
+    masked = keep * bands(target + masker)
+    rebuilt = np.fft.irfft((np.fft.rfft(masked, axis=0) * np.conj(transfer)).sum(axis=1) / s, n=len(target))
+    return rebuilt, s
+
+
+target, masker = rng.standard_normal(N_SAMPLES), rng.standard_normal(N_SAMPLES)
+bare_centers = erb_from(np.linspace(erb_to(100.0), erb_to(6000.0), 30))
+bare = np.stack(
+    [gammatone_response(rfft_freqs, fc, 1.019 * 24.7 * (4.37e-3 * fc + 1)) for fc in bare_centers], axis=1
+)
+for name, transfer in (
+    ("bare gammatone 100-6000 Hz", bare),
+    ("cosine with flat edges", cosine_uniform(rfft_freqs, erb_to, uniform_knots)),
+):
+    rebuilt, s = masked_resynthesis(transfer, target, masker)
+    report("C11", f"{name}: A / B on the DFT grid", s.min() / s.max())
+    report(
+        "C11", f"{name}: masked output RMS / target RMS", np.sqrt(np.mean(rebuilt**2) / np.mean(target**2))
+    )
+    power = np.abs(np.fft.rfft(rebuilt)) ** 2
+    report(
+        "C11",
+        f"{name}: share of the output's power above 6.5 kHz",
+        power[rfft_freqs > 6500].sum() / power.sum(),
+    )
