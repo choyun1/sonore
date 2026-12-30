@@ -384,11 +384,11 @@ def show_talkers(sounds, title, contours=None, win_dur=0.0333):
 <h2 id="h-source-times-filter">Source times filter</h2>
 <h3 class="sub" id="h-a-vowel-piece-by-piece">A vowel, piece by piece</h3>
 <p>The examples in this section build the vowel of "hod" with Peterson and Barney's (1952) average
-male formants, 730, 1090 and 2440 Hz. The pitch falls from 130 to 100 Hz, as at the end of a
+male formants, 730, 1090, and 2440 Hz. The pitch falls from 130 to 100 Hz, as at the end of a
 statement. Here the pieces are put together by hand with <code>so.resonator</code>, the second-order
 resonator of Klatt's (1980) synthesizer,</p>
 <div class="tex display">y[n] = A\,x[n] + B\,y[n-1] + C\,y[n-2],</div>
-<p>with <span class="tex">C = -e^{-2\pi B_k T}</span>, <span class="tex">B = 2e^{-\pi B_k T}\cos(2\pi F_k T)</span> and <span class="tex">A = 1 - B - C</span> for a
+<p>with <span class="tex">C = -e^{-2\pi B_k T}</span>, <span class="tex">B = 2e^{-\pi B_k T}\cos(2\pi F_k T)</span>, and <span class="tex">A = 1 - B - C</span> for a
 formant at <span class="tex">F_k</span> Hz, <span class="tex">B_k</span> Hz wide, sampled every <span class="tex">T</span> seconds.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">DUR = 1.0
 F0 = ([0, DUR], [130, 100])
@@ -592,9 +592,9 @@ fig, playhead = show(sound, &quot;so.klatt_synthesize&quot;, [730, 1090, 2440, 3
 </article>
 <h3 class="sub" id="h-six-vowels">Six vowels</h3>
 <p>Peterson and Barney (1952) measured the formants of ten American English vowels, spoken in words
-of the form h-vowel-d by 33 men, 28 women and 15 children, and published the averages of each
+of the form h-vowel-d by 33 men, 28 women, and 15 children, and published the averages of each
 group. Their male and female averages for six of the vowels are below, each set synthesized with
-everything else the same within the set: the pitch, the higher formants and the bandwidths.</p>
+everything else the same within the set: the pitch, the higher formants, and the bandwidths.</p>
 <p>Every female formant is higher than the male one, since female vocal tracts are on average
 shorter, but not by one common factor, and the cell prints the ratios. The female pitch is
 higher too, falling from 230 to 200 Hz where the male one falls from 125 to 105 Hz, and F4 and
@@ -659,7 +659,7 @@ not the male ones moved up as a whole. Each vowel, and each formant, moves by it
   <div class="about">
     <h3>Six vowels</h3>
     <div class="desc"><p>This plays the six vowels in turn, from "heed" to "who'd", with each set's formants and pitch.
-The dashed lines are each vowel's F1, F2 and F3. The female harmonics are farther apart, so each
+The dashed lines are each vowel's F1, F2, and F3. The female harmonics are farther apart, so each
 formant peak is drawn by fewer of them, as <a href="#h-harmonics-sample-the-envelope">Harmonics sample the
 envelope</a> shows for one vowel. <a href="timbre.html#d-tb6">Timbre</a>
 sings three of the female vowels on one note.</p></div>
@@ -1355,7 +1355,7 @@ resonators of <a href="#h-a-vowel-piece-by-piece">A vowel, piece by piece</a>, a
 <span class="tex">e^{-\pi B_k T}</span> and angle <span class="tex">2\pi F_k T</span>). <code>so.LPC</code> fits the predictor to every time window, and
 <code>so.formant_track</code> follows Praat's recipe for formants (resample to twice a ceiling, 5000 Hz for
 a male voice and 5500 Hz for a female one, fit ten poles, keep every root) and then links the
-roots of neighboring windows into F1, F2 and F3.</p>
+roots of neighboring windows into F1, F2, and F3.</p>
 <p>On a synthesized vowel the answer is known, so the estimate can be checked. The numbers below
 come from this page's sounds; docs/design/views/lpc.md measures them more widely, including how
 the estimate drifts as the pitch rises.</p>
@@ -1501,9 +1501,9 @@ than by hand. Here <code>so.klatt_synthesize</code> gets, every 5 ms, the measur
 five-window median to take out single-window jumps), the measured <span class="tex">F_0</span> while voiced, a
 voicing level that follows the recording's level, and, where the voice is unvoiced,
 aspiration noise at that level through the same tracked formants (none where the recording
-is more than 35 dB below its loudest). F4 and F5, the bandwidths
+is more than 35 dB below its loudest). F4 and F5, the bandwidths,
 and the source are the synthesizer's defaults. This is a crude copy: it keeps the formants,
-the pitch and the level, and drops everything else, including the shape of the fricatives
+the pitch, and the level, and drops everything else, including the shape of the fricatives
 and bursts, which go through the formants as breath noise.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">from scipy.ndimage import median_filter
 
@@ -1542,7 +1542,7 @@ copies = {
   <div class="about">
     <h3>The male talker and the copy</h3>
     <div class="desc"><p>This plays the male talker's recording, then the copy. The formant movements and the melody
-carry over, and the voice quality, the consonants and the higher formants do not. The copy is
+carry over, and the voice quality, the consonants, and the higher formants do not. The copy is
 also darker above 1 kHz, most likely because the synthesizer's default source falls off faster
 than this talker's voice. How intelligible the copy is has not been measured.</p></div>
     <div class="players">
@@ -2048,7 +2048,7 @@ farther apart, so each formant is drawn by fewer of them.</p></div>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(voice) for label, voice in harmonics_only.items()}
 fig, playhead = show_talkers(sounds, &quot;harmonics, liftered envelope&quot;, tracks)</code></pre></details>
 </article>
-<p>Where the track says unvoiced, the sound is noise: fricatives, bursts and breath. The classic
+<p>Where the track says unvoiced, the sound is noise: fricatives, bursts, and breath. The classic
 source-filter vocoder switches between two sources, a buzz where voiced and a hiss where not,
 and <code>so.source_filter_synthesize</code> given only a pitch track and an envelope does the same. It
 uses the harmonics above where the track is voiced, and white noise whose STFT is shaped by the
@@ -2088,7 +2088,7 @@ Female talker: unvoiced stretches -17.0 dB re the voiced ones in the recording, 
   <div class="about">
     <h3>Shaped noise in the gaps</h3>
     <div class="desc"><p>Here the same harmonics have envelope-shaped noise where the track says unvoiced, all from one
-call to <code>so.source_filter_synthesize</code>. The <em>s</em>, <em>t</em> and <em>h</em> sounds come back. Each sentence is
+call to <code>so.source_filter_synthesize</code>. The <em>s</em>, <em>t</em>, and <em>h</em> sounds come back. Each sentence is
 rebuilt from two measurements, a pitch track and a spectral envelope every 5 ms.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
@@ -2176,7 +2176,7 @@ this page can point to, each taken up by <a href="richer.html">A richer source-f
 </section>
 <section aria-labelledby="h-what-this-page-leaves-out">
 <h2 id="h-what-this-page-leaves-out">What this page leaves out</h2>
-<ul><li><strong>The rest of voice quality.</strong> KLSYN88 (Klatt &amp; Klatt, 1990) has more voice controls than the LF pulse: open quotient, a spectral tilt filter, flutter (slow random jitter of <span class="tex">F_0</span>) and double pulsing, and its own polynomial pulse (KLGLOTT88). sonore has the LF pulse only.</li><li><strong>Rules.</strong> Text-to-speech systems drive formant synthesizers from phonetic rules, which generate the tracks from a transcription. Here every track is set by hand or measured.</li><li><strong>Drawing the tracks.</strong> <a href="https://choyun1.github.io/sonore-sketch/">sonore-sketch</a>, a separate browser app built on sonore, draws formant, <span class="tex">F_0</span>, voicing and bandwidth tracks with a mouse and plays what the synthesizer makes of them.</li><li><strong>Tracking from the cepstrum.</strong> Cepstral F0 judges each time window alone. <code>so.f0_track</code> chooses a path through candidates from the waveform; the same could be done with cepstral peaks as the candidates, which would remove most of the octave slips above.</li><li><strong>A reference for the pitch.</strong> The tracks are compared with each other, not with the vocal folds. The checks against laryngograph recordings are in <a href="https://github.com/choyun1/sonore/blob/main/docs/design/views/f0.md" target="_blank" rel="noopener"><code>docs/design/views/f0.md</code></a>.</li><li><strong>A better formant copy.</strong> <a href="#h-copy-synthesis">Copy synthesis</a> keeps three formants, the pitch and the level. A fuller copy would also fit F4, the bandwidths, the voicing source and the parallel branch for the consonants.</li><li><strong>Other cepstra on a warped axis.</strong> The mel-generalized cepstra of speech synthesis warp the frequency axis inside the cepstrum rather than with bands; PLP and gammatone cepstra use other auditory bands. MFCC deltas (<code>mfcc.deltas()</code>) are not shown.</li><li><strong>The complex cepstrum.</strong> It keeps the phase as well, but needs phase unwrapping, which is fragile on real sounds; sonore provides the real cepstrum and takes phase from the STFT or from the minimum-phase fold.</li></ul>
+<ul><li><strong>The rest of voice quality.</strong> KLSYN88 (Klatt &amp; Klatt, 1990) has more voice controls than the LF pulse: open quotient, a spectral tilt filter, flutter (slow random jitter of <span class="tex">F_0</span>) and double pulsing, and its own polynomial pulse (KLGLOTT88). sonore has the LF pulse only.</li><li><strong>Rules.</strong> Text-to-speech systems drive formant synthesizers from phonetic rules, which generate the tracks from a transcription. Here every track is set by hand or measured.</li><li><strong>Drawing the tracks.</strong> <a href="https://choyun1.github.io/sonore-sketch/">sonore-sketch</a>, a separate browser app built on sonore, draws formant, <span class="tex">F_0</span>, voicing, and bandwidth tracks with a mouse and plays what the synthesizer makes of them.</li><li><strong>Tracking from the cepstrum.</strong> Cepstral F0 judges each time window alone. <code>so.f0_track</code> chooses a path through candidates from the waveform; the same could be done with cepstral peaks as the candidates, which would remove most of the octave slips above.</li><li><strong>A reference for the pitch.</strong> The tracks are compared with each other, not with the vocal folds. The checks against laryngograph recordings are in <a href="https://github.com/choyun1/sonore/blob/main/docs/design/views/f0.md" target="_blank" rel="noopener"><code>docs/design/views/f0.md</code></a>.</li><li><strong>A better formant copy.</strong> <a href="#h-copy-synthesis">Copy synthesis</a> keeps three formants, the pitch, and the level. A fuller copy would also fit F4, the bandwidths, the voicing source, and the parallel branch for the consonants.</li><li><strong>Other cepstra on a warped axis.</strong> The mel-generalized cepstra of speech synthesis warp the frequency axis inside the cepstrum rather than with bands; PLP and gammatone cepstra use other auditory bands. MFCC deltas (<code>mfcc.deltas()</code>) are not shown.</li><li><strong>The complex cepstrum.</strong> It keeps the phase as well, but needs phase unwrapping, which is fragile on real sounds; sonore provides the real cepstrum and takes phase from the STFT or from the minimum-phase fold.</li></ul>
 </section>
 <section aria-labelledby="h-references">
 <h2 id="h-references">References</h2>

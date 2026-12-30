@@ -277,7 +277,7 @@ for label in talkers:
 
 # %% [about]
 # The figure shows the vowel's buzz at the female talker's pitch, where the harmonics are farther
-# apart. The left panel shows one window position, for windows one, three and six periods long,
+# apart. The left panel shows one window position, for windows one, three, and six periods long,
 # against the true envelope (each shifted to it). The right panel shows the level at the harmonic
 # nearest F1 as the window slides over two periods.
 
@@ -980,7 +980,7 @@ fig, playhead = show_pair(sounds, titled("equal harmonics, random phase"), conto
 # ## Putting it back
 #
 # `so.source_filter_synthesize` puts a voice back together from the three views as two parts
-# added. With the envelope $S(t, f)$ (power per hertz), the aperiodicity $A(t, f)$ and the pitch
+# added. With the envelope $S(t, f)$ (power per hertz), the aperiodicity $A(t, f)$, and the pitch
 # track $F_0(t)$:
 #
 # - **Harmonics** on the pitch track, $\sum_n a_n \cos\bigl(n\,\Phi(t)\bigr)$, carrying the
@@ -1170,7 +1170,7 @@ fig, playhead = show_pair(sounds, titled("CheapTrick and D4C"), fmax=8000, conto
 # and filters. What settles the ambiguity of splitting a sound into a source and a filter ([The
 # source-filter model](sourcefilter.html)) is, for them, a prior learned from many hours of
 # speech, where the methods on this page have a few fixed constants (`q1`, the window of three
-# periods, D4C's tuning). On this page the envelope, the aperiodicity and the phase are each an
+# periods, D4C's tuning). On this page the envelope, the aperiodicity, and the phase are each an
 # array that can be measured against a known vowel and changed on its own. In a learned vocoder
 # they are not separate arrays.
 

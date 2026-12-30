@@ -16,9 +16,9 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # `so.event_train`, then measures the events of a real texture, a fire's pops, and what a
 # synthesis from the texture model of [Sound textures](textures.html) keeps of them.
 #
-# `so.event_train` builds a texture from one 30 ms chirp copied at random onsets. At 3, 30 and 300
+# `so.event_train` builds a texture from one 30 ms chirp copied at random onsets. At 3, 30, and 300
 # events a second the long-term spectrum stays the chirp's, while the envelope's variance over its
-# squared mean falls toward that of Gaussian noise. Spreads in level, pitch and timing change that
+# squared mean falls toward that of Gaussian noise. Spreads in level, pitch, and timing change that
 # measure and the spectrum in the ways the figures show. A fire's pop sizes follow a power law.
 # Its exponent, measured with the Hill estimator by `so.envelope_peaks`, stays the same as the
 # recording gets longer, while the envelope kurtosis that the texture model matches keeps growing.
@@ -224,7 +224,7 @@ ax.legend(fontsize=8)
 ax.grid(ls=":", which="both", lw=0.5)
 
 # %% [markdown]
-# ### Level, pitch and timing
+# ### Level, pitch, and timing
 #
 # Each copy's level and pitch can be drawn from a distribution too, and so can the timing. All the
 # examples below are at 30 events per second, the rate where events start to run into each other.
@@ -300,7 +300,7 @@ fig, playhead = events_fig(sound)
 # with a standard error of about $\hat\alpha / \sqrt{k}$. `so.envelope_peaks` applies it to the
 # largest envelope value in each 5 ms bin of the sound high-passed at 300 Hz and at 2 kHz,
 # fitting the largest 5%. Below about 2 a sound is made of pops; of the recordings on [Sound
-# textures](textures.html), the stream gives about 3, the rain about 5 and the crickets about
+# textures](textures.html), the stream gives about 3, the rain about 5, and the crickets about
 # 10. The design notes give the measurement, how far to trust it, and a survey of the 168
 # recordings of McDermott & Simoncelli (2011):
 # [envelope-peaks.md](https://github.com/choyun1/sonore/blob/main/docs/design/views/envelope-peaks.md).

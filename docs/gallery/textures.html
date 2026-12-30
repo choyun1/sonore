@@ -232,7 +232,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 })();</script></nav>
 <header>
   <h1>Sound textures</h1>
-<p>Rain, a creek, crickets, applause and fire are sounds made of many similar events, and their
+<p>Rain, a creek, crickets, applause, and fire are sounds made of many similar events, and their
 character lies in their statistics rather than in any one waveform. Following McDermott &amp;
 Simoncelli (2011), sonore summarizes a texture by time-averaged statistics of a model of the
 cochlea, and synthesizes a new sample by imposing those statistics on noise. The <a href="events.html">Events and
@@ -358,7 +358,7 @@ plus two edge filters). Each band's envelope is compressed and downsampled to 40
 <p>with <span class="tex">\mathcal{H}</span> the Hilbert transform, and each envelope is in turn split into 20 modulation
 bands <span class="tex">b_{k,n}(t)</span>, 0.5 to 200 Hz, constant-Q. All averages <span class="tex">\langle\cdot\rangle</span> are over time,
 weighted by a window that tapers the recording's ends. The statistics are those of the paper:</p>
-<ul><li><strong>Envelope marginals</strong>: the mean <span class="tex">\mu_k = \langle s_k \rangle</span>, the sparsity <span class="tex">\sigma_k^2 / \mu_k^2</span>, skewness and kurtosis of each band's envelope.</li><li><strong>Envelope correlations</strong> <span class="tex">C_{jk}</span> between bands <span class="tex">j</span> and <span class="tex">k</span>, which make onsets coincide across frequency.</li><li><strong>Modulation power</strong> <span class="tex">\langle b_{k,n}^2 \rangle / \sigma_k^2</span>: the rhythm of each band.</li><li><strong>Modulation correlations</strong> <span class="tex">C_1</span>, between bands in the same octave modulation band, and <span class="tex">C_2</span>, between octave modulation bands within a band, which shape individual events.</li></ul>
+<ul><li><strong>Envelope marginals</strong>: the mean <span class="tex">\mu_k = \langle s_k \rangle</span>, the sparsity <span class="tex">\sigma_k^2 / \mu_k^2</span>, skewness, and kurtosis of each band's envelope.</li><li><strong>Envelope correlations</strong> <span class="tex">C_{jk}</span> between bands <span class="tex">j</span> and <span class="tex">k</span>, which make onsets coincide across frequency.</li><li><strong>Modulation power</strong> <span class="tex">\langle b_{k,n}^2 \rangle / \sigma_k^2</span>: the rhythm of each band.</li><li><strong>Modulation correlations</strong> <span class="tex">C_1</span>, between bands in the same octave modulation band, and <span class="tex">C_2</span>, between octave modulation bands within a band, which shape individual events.</li></ul>
 <p>That makes 1515 numbers per texture. Synthesis starts from Gaussian noise and adjusts each
 band's subband signal by conjugate gradient until its statistics match, band by band, over
 several passes. The cell below is the call <code>tools/make_texture_synths.py</code> makes. It takes about
@@ -381,7 +381,7 @@ spectrum), the envelope sparsity <span class="tex">\sigma_k^2/\mu_k^2</span>, an
 bands. For syntheses, the original's values are overlaid in dashed black. The model's modulation
 spectrum is band by band, over rate only. The two-dimensional one of <a href="ripples.html#h-how-a-ripple-is-made">Spectrotemporal
 ripples</a>, with density across bands as well, is measured
-for the crickets, applause and rain on <a href="modspectrogram.html#d-x1">Modulation spectrogram</a>.</p>
+for the crickets, applause, and rain on <a href="modspectrogram.html#d-x1">Modulation spectrogram</a>.</p>
 
 <article class="sound" id="d-t00a" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.6498985940343103, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.4247063617950335, &quot;t0&quot;: 0.0, &quot;t1&quot;: 7.0}]">
   <div class="about">
@@ -645,7 +645,7 @@ modulation spectrum is kept with random phases and the crackles are gone.</p>
 <article class="sound" id="d-u00" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.6448451227811967, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.4247063617950335, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.0}]">
   <div class="about">
     <h3>Applause, marginals only</h3>
-    <div class="desc"><p>Here only the envelope marginals are imposed, which are the mean, variance, skew and kurtosis of
+    <div class="desc"><p>Here only the envelope marginals are imposed, which are the mean, variance, skew, and kurtosis of
 each band's envelope.</p></div>
     <audio controls preload="metadata" src="audio/u00_applause_marginals_only.flac"></audio>
     <p class="file">u00_applause_marginals_only.flac, 5.0 s, mono</p>
@@ -677,7 +677,7 @@ fig, playhead = texture_fig(sound, original(&quot;applause&quot;), synthetic=Tru
 <article class="sound" id="d-u10" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.6448451227811967, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.4247063617950335, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.0}]">
   <div class="about">
     <h3>Stream, marginals only</h3>
-    <div class="desc"><p>Here only the envelope marginals are imposed, which are the mean, variance, skew and kurtosis of
+    <div class="desc"><p>Here only the envelope marginals are imposed, which are the mean, variance, skew, and kurtosis of
 each band's envelope.</p></div>
     <audio controls preload="metadata" src="audio/u10_stream_marginals_only.flac"></audio>
     <p class="file">u10_stream_marginals_only.flac, 5.0 s, mono</p>
@@ -709,7 +709,7 @@ fig, playhead = texture_fig(sound, original(&quot;stream&quot;), synthetic=True)
 <article class="sound" id="d-u20" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.6448451227811967, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.4247063617950335, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.0}]">
   <div class="about">
     <h3>Fire, marginals only</h3>
-    <div class="desc"><p>Here only the envelope marginals are imposed, which are the mean, variance, skew and kurtosis of
+    <div class="desc"><p>Here only the envelope marginals are imposed, which are the mean, variance, skew, and kurtosis of
 each band's envelope.</p></div>
     <audio controls preload="metadata" src="audio/u20_fire_marginals_only.flac"></audio>
     <p class="file">u20_fire_marginals_only.flac, 5.0 s, mono</p>

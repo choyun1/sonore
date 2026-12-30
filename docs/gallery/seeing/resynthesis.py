@@ -16,7 +16,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # time-frequency cells, the contents can be changed, and a sound can be synthesized from the
 # result. This page starts with resynthesis that changes nothing and ends with removing the noise
 # from a mixture. Three other pages go further. The [Phase vocoder](pv.html) page changes a
-# sound's duration, pitch or partials, [Hearing through a vocoder](vocoder.html) keeps only band
+# sound's duration, pitch, or partials, [Hearing through a vocoder](vocoder.html) keeps only band
 # envelopes, and [The source-filter model](sourcefilter.html) separates a voice's spectral
 # envelope from its source.
 #
@@ -338,7 +338,7 @@ fig, playhead = show_mask(sound, target, mask)
 # $$x(t) = \frac{1}{K\,w(0)} \sum_k c_k\, V(t, k),$$
 #
 # with $V$ the coefficients, $c_k$ the bin weights (2, and 1 at 0 Hz and Nyquist), $K$ the FFT
-# length and $w(0)$ the window's middle sample. Summing every bin gives the sound back exactly.
+# length, and $w(0)$ the window's middle sample. Summing every bin gives the sound back exactly.
 # Summing only the bins of a band gives the part of the sound in that band, and because the
 # picture is sharp, a narrow band can hold one component almost alone. The synchrosqueezed STFT is
 # not a frame, because where each coefficient goes depends on the sound. An edited picture
@@ -467,7 +467,7 @@ def show_partials(tracks, title, fmax=5000):
 # This is the sentence as {{ f"{partials.n_partials:,}" }} partials, drawn darker where they are
 # louder. Played back with McAulay & Quatieri's cubic phase, which meets every measured phase, it
 # differs from the sentence by an error {{ f"{partial_snr:.0f}" }} dB below it. The residual is
-# what the partials miss, which is breath, frication and the clicks of stops. Multiplying every
+# what the partials miss, which is breath, frication, and the clicks of stops. Multiplying every
 # frequency by 1.26 raises the voice four semitones, formants included. WORLD's route, on
 # [Rebuilding and changing a voice](voice.html), moves the pitch alone.
 

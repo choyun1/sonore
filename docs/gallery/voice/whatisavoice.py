@@ -23,7 +23,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # of turbulent air, shaped by the resonances of the vocal tract, the formants. A synthetic vowel
 # played at three levels of jitter, and again at three levels of shimmer, lets you hear
 # cycle-to-cycle irregularity and checks that sonore measures what it was given. A table near the
-# end gives eight measures for both talkers. On a read sentence, jitter, shimmer and the
+# end gives eight measures for both talkers. On a read sentence, jitter, shimmer, and the
 # harmonics-to-noise ratio mostly reflect where voicing starts and stops rather than the voice
 # itself, and clinics measure them on a sustained vowel.
 
@@ -34,7 +34,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # sit across the airway. Held together under the right tension, they open and close in a
 # regular cycle, letting air through in puffs: a buzz at the **fundamental frequency** $F_0$, the
 # rate of the puffs, with harmonics at every multiple of it. Held apart, the air rushes through
-# as turbulence, a hiss. Either way the larynx is the **source**. Above it, the throat, mouth
+# as turbulence, a hiss. Either way the larynx is the **source**. Above it, the throat, mouth,
 # and (when the velum is open) the nose form a tube from the larynx to the lips, the **vocal
 # tract**, which resonates at a few frequencies set by its shape, the **formants**, and so passes
 # some frequencies of the source more than others. The tract is the **filter**. At the lips the
@@ -57,7 +57,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #
 # $$H(f) = \prod_{i=1}^{5} \left|\frac{A_i}{1 - B_i z^{-1} - C_i z^{-2}}\right|_{z = e^{j 2\pi f / f_s}},$$
 #
-# with $C_i = -e^{-2\pi b_i / f_s}$, $B_i = 2 e^{-\pi b_i / f_s} \cos(2\pi F_i / f_s)$ and
+# with $C_i = -e^{-2\pi b_i / f_s}$, $B_i = 2 e^{-\pi b_i / f_s} \cos(2\pi F_i / f_s)$, and
 # $A_i = 1 - B_i - C_i$, which makes the gain 1 at 0 Hz. Each formant is a pair of poles of $H$ at
 # $z = e^{-\pi b_i / f_s}\, e^{\pm j 2\pi F_i / f_s}$: the angle sets the frequency, and the
 # closer the poles lie to the unit circle, the narrower the bandwidth and the sharper the peak.
@@ -222,7 +222,7 @@ fig, playhead = show_pair(sounds, "the sentence")
 # ### Pitch
 #
 # Pitch is a property of the source. It is the rate at which the vocal folds open and close,
-# $F_0$, which is set by their length, mass and tension. Longer and heavier folds vibrate more
+# $F_0$, which is set by their length, mass, and tension. Longer and heavier folds vibrate more
 # slowly, which is most of why adult male voices are lower (Titze, 1989). A voice has a level
 # (where $F_0$ sits), a range (how far it moves) and a variability (how much it moves from moment
 # to moment). All three are **measured** from an F0 track, $F_0[n]$ at its $N$ voiced time
@@ -301,7 +301,7 @@ right.set_xticks([])
 # $|20 \log_{10}(A_i / A_{i-1})|$. Both are read from marks on each individual cycle of the
 # waveform. Clinical reports give them for a sustained vowel, where the voice is meant to be
 # steady. The other variants in Praat's report average over more neighbors: RAP over three periods
-# and PPQ5 over five for jitter, APQ3, APQ5 and APQ11 for shimmer.
+# and PPQ5 over five for jitter, APQ3, APQ5, and APQ11 for shimmer.
 #
 # In sonore, `so.period_marks` puts one mark on each glottal cycle along the voiced stretches of a
 # `so.f0_track` track. From each mark it steps one tracked period ahead and moves the next mark to
@@ -316,7 +316,7 @@ right.set_xticks([])
 # harmonics, keep the rest](richer.html#h-fit-the-harmonics-keep-the-rest)).
 #
 # The vowel of "hod" below is held for a second at a steady pitch, three times, with the cycle
-# lengths drawn at random so that the local jitter is about 0.3%, 1% and 3%. The pulse is an LF
+# lengths drawn at random so that the local jitter is about 0.3%, 1%, and 3%. The pulse is an LF
 # pulse at $R_d = 1$ (`so.glottal_source`), each cycle stretched to its own length, through the
 # five formant resonators of "hod". A stretched pulse closes at the same fraction $t_e$ of its
 # length, so the interval between two closures, which is what a mark on the waveform sees, is
@@ -389,7 +389,7 @@ print(
 
 # %% [about]
 # Here the vowel of "hod" is held for a second, three times, with the cycle lengths jittered by
-# about 0.3%, 1% and 3%. Nothing else changes: the pulse shape is the same, every cycle has the
+# about 0.3%, 1%, and 3%. Nothing else changes: the pulse shape is the same, every cycle has the
 # same strength, and no noise is added. The table above gives the jitter set and the jitter
 # `so.period_marks` measures on each.
 #
@@ -425,7 +425,7 @@ fig, playhead = show_pair(sounds, "jitter 0.3%, 1%, 3%")
 # vowel is good to within a few tens of percent, from either program.
 #
 # Shimmer can be heard the same way. The vowel below keeps every cycle the same length and instead
-# scales each cycle's pulse by a random gain, so that the local shimmer of the gains is about 2%, 6%
+# scales each cycle's pulse by a random gain, so that the local shimmer of the gains is about 2%, 6%,
 # and 15%.
 
 # %%
@@ -477,7 +477,7 @@ male_high_set, female_high_set = (vowel_shimmer[label][2][0] for label in talker
 
 # %% [about]
 # Here the vowel of "hod" is held for a second, three times, with each glottal cycle's strength
-# scaled at random by about 2%, 6% and 15% from one cycle to the next. Nothing else changes: every
+# scaled at random by about 2%, 6%, and 15% from one cycle to the next. Nothing else changes: every
 # cycle has the same length and the same pulse shape, and no noise is added. The table above gives
 # the shimmer set and the shimmer `so.period_marks` measures on each.
 #
@@ -618,7 +618,7 @@ fig, playhead = show_pair(sounds, "Rd 0.5, 1, 2.5")
 # distance is not only louder. The glottal pulses close more sharply, so the spectrum flattens and
 # the high harmonics gain more than the low ones. $F_0$ rises, and the mouth opens wider and the
 # first formant rises with it (Traunmüller & Eriksson, 2000). So effort is read from the spectral
-# tilt, the pitch and F1 together, relative to the same talker speaking normally. The **tilt** is
+# tilt, the pitch, and F1 together, relative to the same talker speaking normally. The **tilt** is
 # the slope $b$, in dB per octave, of the straight line that best fits a spectrum's level $L(f)$
 # against log frequency over a band $\Phi$:
 #
@@ -635,7 +635,7 @@ fig, playhead = show_pair(sounds, "Rd 0.5, 1, 2.5")
 #
 # $$F_k = \frac{(2k - 1)\, c}{4 \ell}, \qquad k = 1, 2, 3, \dots,$$
 #
-# with $c \approx 350$ m/s the speed of sound in warm, humid air, which gives 500, 1500 and 2500
+# with $c \approx 350$ m/s the speed of sound in warm, humid air, which gives 500, 1500, and 2500
 # Hz for a tract 17.5 cm long. Every formant is inversely proportional to the length, so two
 # tracts of the same shape, lengths $\ell_1$ and $\ell_2$, have every formant in the same ratio,
 # $F_k^{(2)} / F_k^{(1)} = \ell_1 / \ell_2$, and the whole spectral envelope slides along a
@@ -750,7 +750,7 @@ ax.legend(loc="upper right", fontsize=8)
 #   P$, which is the band's noise power over its total power; the median over time windows, in dB
 #   (0 dB is all noise). Jitter and shimmer count as noise here; D4C's measure, which [What D4C
 #   reports](richer.html#h-what-d4c-reports) explains, would give different numbers below 3 kHz.
-# - **Formant scaling**: `so.formant_track`'s median F1, F2 and F3 (ceiling 5000 Hz for the male
+# - **Formant scaling**: `so.formant_track`'s median F1, F2, and F3 (ceiling 5000 Hz for the male
 #   talker, 5500 Hz for the female one, as Praat advises), their ratios, and the geometric mean of
 #   the three,
 #   $s = \bigl(\prod_{k=1}^{3} \tilde F_k^{\mathrm{F}} / \tilde F_k^{\mathrm{M}}\bigr)^{1/3}$,
@@ -863,13 +863,13 @@ male, female = indicators["Male talker"], indicators["Female talker"]
 # lower. On a read sentence these numbers come mostly from the cycles where voicing starts and
 # stops and from stretches of irregular voicing, not from the steady voice. On sentences recorded
 # with a laryngograph, the design note found that the jitter of a male talker's normal voice reads
-# 2 to 3% from the speech, from Praat and from the laryngograph alike. So the difference says more
+# 2 to 3% from the speech, from Praat, and from the laryngograph alike. So the difference says more
 # about how the two read this sentence than about their voices.
 
 # %% [markdown]
 # ## What this page leaves out
 #
-# - **Jitter, shimmer and HNR on a sustained vowel**, which is where clinics measure them: the
+# - **Jitter, shimmer, and HNR on a sustained vowel**, which is where clinics measure them: the
 #   recordings contain none.
 # - **A corrected H1–H2.** The correction for the first formant's boost (Hanson, 1997; Iseli,
 #   Shue & Alwan, 2007) needs F1 and its bandwidth in each time window.

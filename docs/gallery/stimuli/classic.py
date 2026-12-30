@@ -15,7 +15,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # This page collects a few stimuli that are made from parameters alone and that turn up again and
 # again in hearing research. Each one is built in a line or two from sonore's generators, and each
 # figure shows what its numbers make. The sections cover speech-shaped noise, two tones that beat,
-# sound rough or sound separate depending on their spacing, sequences of tones at random
+# sound rough, or sound separate depending on their spacing, sequences of tones at random
 # frequencies, and a sawtooth glide made with and without aliasing. What a listener hears in each
 # is reported from the cited studies and is not measured here.
 #

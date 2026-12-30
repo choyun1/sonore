@@ -236,7 +236,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 time-frequency cells, the contents can be changed, and a sound can be synthesized from the
 result. This page starts with resynthesis that changes nothing and ends with removing the noise
 from a mixture. Three other pages go further. The <a href="pv.html">Phase vocoder</a> page changes a
-sound's duration, pitch or partials, <a href="vocoder.html">Hearing through a vocoder</a> keeps only band
+sound's duration, pitch, or partials, <a href="vocoder.html">Hearing through a vocoder</a> keeps only band
 envelopes, and <a href="sourcefilter.html">The source-filter model</a> separates a voice's spectral
 envelope from its source.</p>
 <p>Every analysis in the first sections is a frame, so synthesis gives the analyzed sound back, and
@@ -588,7 +588,7 @@ reassigned frequency <span class="tex">\hat f</span>. Only the frequency changes
 still add up to its center sample:</p>
 <div class="tex display">x(t) = \frac{1}{K\,w(0)} \sum_k c_k\, V(t, k),</div>
 <p>with <span class="tex">V</span> the coefficients, <span class="tex">c_k</span> the bin weights (2, and 1 at 0 Hz and Nyquist), <span class="tex">K</span> the FFT
-length and <span class="tex">w(0)</span> the window's middle sample. Summing every bin gives the sound back exactly.
+length, and <span class="tex">w(0)</span> the window's middle sample. Summing every bin gives the sound back exactly.
 Summing only the bins of a band gives the part of the sound in that band, and because the
 picture is sharp, a narrow band can hold one component almost alone. The synchrosqueezed STFT is
 not a frame, because where each coefficient goes depends on the sound. An edited picture
@@ -719,7 +719,7 @@ print(
     <div class="desc"><p>This is the sentence as 3,719 partials, drawn darker where they are
 louder. Played back with McAulay &amp; Quatieri's cubic phase, which meets every measured phase, it
 differs from the sentence by an error 12 dB below it. The residual is
-what the partials miss, which is breath, frication and the clicks of stops. Multiplying every
+what the partials miss, which is breath, frication, and the clicks of stops. Multiplying every
 frequency by 1.26 raises the voice four semitones, formants included. WORLD's route, on
 <a href="voice.html">Rebuilding and changing a voice</a>, moves the pitch alone.</p></div>
     <div class="players">

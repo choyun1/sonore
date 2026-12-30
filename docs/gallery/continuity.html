@@ -236,7 +236,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 from Albert Bregman and Pierre Ahad's <em>Demonstrations of Auditory Scene Analysis</em> (1996), the
 compact disc that accompanies Bregman's book <em>Auditory Scene Analysis</em> (1990). The pulsation
 threshold example comes from the Acoustical Society of America's <em>Auditory Demonstrations</em>
-(Houtsma, Rossing &amp; Wagenaars, 1987). The demonstrations, their design and what they show are
+(Houtsma, Rossing &amp; Wagenaars, 1987). The demonstrations, their design, and what they show are
 their authors' work. Bregman's laboratory publishes the original recordings and booklet
 (<a href="https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm" target="_blank" rel="noopener">McGill</a>), and those
 recordings are the ones to listen to.</p>
@@ -251,12 +251,12 @@ the old sound is taken out, called the <em>residual</em>, is heard as a new soun
 <a href="fusion.html">Fusion</a> page is about sounds grouped at the same time. This page is about the two
 kinds of grouping competing with each other.</p>
 <p>The page tests whether sonore's generators can rebuild each stimulus from the description in its
-booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+booklet. Each example names the demonstration it reproduces, gives the frequencies, levels, and
 timing it was built from, and says where it departs from the booklet, for example where the
 booklet leaves a value open, where a recording is replaced by a stand-in, or where a long track
 is shortened. Each example begins with what to listen for, which is what the booklet reports
 that listeners hear. Nothing on this page measures what a listener hears. The script
-<code>tools/check_classic_demos.py</code> measures 10 of the page's numbers (frequencies, timing and
+<code>tools/check_classic_demos.py</code> measures 10 of the page's numbers (frequencies, timing, and
 relative levels) in the sound files and compares them with the booklet values the page states.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
@@ -370,7 +370,7 @@ alternating A B A B of the opening (the standard) once the low tone C joins B. H
 Hz, far above B, and the booklet expects B to fuse with C into one richer tone that alternates
 with a pure A. The next two sounds bring A closer to B.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 25, a pattern discussed in Bregman (1990). All
 tones are pure and of equal amplitude. B is always at 650 Hz and C at 300 Hz, and A is at 1800,
-1200 or 650 Hz in the three examples. Each tone and each silence between tones is 200 ms long,
+1200, or 650 Hz in the three examples. Each tone and each silence between tones is 200 ms long,
 and the tones have 10 ms rises and decays. One cycle is A, a silence, B and C together, and
 another silence. Four cycles of the standard (A and B alone) come first, as in the booklet, and
 then six cycles of the full pattern, where the booklet plays twelve. The booklet reports that
@@ -441,9 +441,9 @@ fig, playhead = show(sound, fmin=200, fmax=2500)</code></pre></details>
 start and stop together. In the next two sounds C starts and stops later than B, and the
 booklet reports that the later it comes, the less B fuses with it and the more easily B is
 heard with A.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 26. It is built like Demonstration 25, with A at
-1000 Hz, B at 650 Hz and C at 300 Hz. A and B are then 350 Hz apart, a distance the booklet
+1000 Hz, B at 650 Hz, and C at 300 Hz. A and B are then 350 Hz apart, a distance the booklet
 chose so that the two pulls on B are balanced. Both the onset and the offset of C are delayed
-relative to B, by 0, 30 or 60 ms in the three examples. As in the previous example, four cycles
+relative to B, by 0, 30, or 60 ms in the three examples. As in the previous example, four cycles
 of the standard come first, followed by six cycles of the full pattern (the booklet plays
 twelve).</p></div>
     <audio controls preload="metadata" src="audio/cc2_b_and_c_together.flac"></audio>
@@ -496,7 +496,7 @@ just below C. The booklet reports that A and B are easier to hear together in th
 pattern. Its explanation is that D pulls C into a stream of its own, which weakens C's hold on
 B, so that B is freer to go with A, although neither A nor B has changed.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 27, which follows Bregman &amp; Tougas (1989). The
 tones are pure and of equal amplitude, 200 ms long with 10 ms rises and decays, at A = 1900, B =
-1200, C = 650 and D = 613 Hz. There are no silences between A, the chord of B and C, and D (or
+1200, C = 650, and D = 613 Hz. There are no silences between A, the chord of B and C, and D (or
 the silence in its place). All of these values are the booklet's. The number of cycles (four of
 the standard, then ten of each pattern) and the 1 s pause between the two patterns are ours.</p></div>
     <audio controls preload="metadata" src="audio/cc3_a_fourth_tone_that_frees_the_chord.flac"></audio>
@@ -782,7 +782,7 @@ new sound.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 32, which fo
 (1972). The sound is white noise whose amplitude rests at 0.25 of its peak. In the gradual
 cycle, 744 ms in all, the amplitude holds for 120 ms, rises in a straight line to 1 in 252 ms,
 falls back in 252 ms and holds for 120 ms. In the sudden cycle, 724 ms in all, it holds for 342
-ms, rises in 1 ms, stays at 1 for 32 ms, falls in 1 ms and holds for 348 ms. All of these values
+ms, rises in 1 ms, stays at 1 for 32 ms, falls in 1 ms, and holds for 348 ms. All of these values
 are the booklet's. The five cycles of each version and the 1 s pause between them are ours.</p></div>
     <audio controls preload="metadata" src="audio/cc9_a_noise_swelling_slowly_then_suddenly.flac"></audio>
     <p class="file">cc9_a_noise_swelling_slowly_then_suddenly.flac, 8.3 s, mono</p>
@@ -817,13 +817,13 @@ shape.</p>
 two of its harmonics, first with silences between them and then with none. The booklet reports
 that with the silences, a second, higher tone is heard in the rich one only weakly, if at all.
 Without the silences it is heard clearly. This higher tone is made of the three harmonics that
-the thinner tone does not have.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 33. B, the rich tone, has harmonics 1, 3, 5, 6
-and 9 of 300 Hz at 0, -20, -28, -33 and -38 dB. A, the captor, has harmonics 1 and 3 at the same
-levels. A cycle lasts 1 s. With silences, it is A for 200 ms, a 200 ms silence, B for 400 ms and
+the thinner tone does not have.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 33. B, the rich tone, has harmonics 1, 3, 5, 6,
+and 9 of 300 Hz at 0, -20, -28, -33, and -38 dB. A, the captor, has harmonics 1 and 3 at the same
+levels. A cycle lasts 1 s. With silences, it is A for 200 ms, a 200 ms silence, B for 400 ms, and
 another 200 ms silence. Without silences, it is A for 600 ms and then B for 400 ms. As in the
 booklet, B plays alone first, followed by the two alternations. Several choices are ours: six
 cycles of each where the booklet plays eight, 10 ms ramps, and a 1 s pause between the three
-parts. Here A and B are one sound whose harmonics 5, 6 and 9 switch on and off, so where A and B
+parts. Here A and B are one sound whose harmonics 5, 6, and 9 switch on and off, so where A and B
 meet, harmonics 1 and 3 carry on unbroken.</p></div>
     <audio controls preload="metadata" src="audio/cc10_two_harmonics_capturing_their_match.flac"></audio>
     <p class="file">cc10_two_harmonics_capturing_their_match.flac, 20.0 s, mono</p>
@@ -900,8 +900,8 @@ fig, playhead = show(sound, fmin=50, fmax=4000, log=False)</code></pre></details
   <div class="about">
     <h3>Three bands in a cycle</h3>
     <div class="desc"><p><strong>Listen for</strong> a busy pattern of hisses. Each 0.8 s cycle is a high wide burst, a middle band, a
-low wide burst and the middle band again. The booklet describes the pattern as very complex at
-first. The three sounds that follow help to pick out three streams in it, a high one, a low one
+low wide burst, and the middle band again. The booklet describes the pattern as very complex at
+first. The three sounds that follow help to pick out three streams in it, a high one, a low one,
 and a middle band that goes on throughout, and the booklet reports that listeners can then hear
 these streams without help.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 35. It uses three octave bands, L from 500 to
 1000 Hz, M from 1000 to 2000 Hz and H from 2000 to 4000 Hz. A is made of H and M, B is made of L
@@ -1079,7 +1079,7 @@ fig, playhead = show(sound, fmin=250, fmax=1500)</code></pre></details>
     <div class="desc"><p><strong>Listen for</strong> A and B as a repeated pair of identical high glides, while the silence after each
 glide grows in four steps. The booklet reports that the longer the silence, the harder it is to
 hear B as a repeat of A rather than as part of the sound made of B and C.</p><p>This is the third part of Bregman &amp; Ahad's Demonstration 36, in which A is the same as B. The
-booklet does not give the silences, so the silences of 30, 60, 120 and 240 ms after every glide,
+booklet does not give the silences, so the silences of 30, 60, 120, and 240 ms after every glide,
 with five cycles of each, are ours.</p></div>
     <audio controls preload="metadata" src="audio/cc13c_identical_glides_further_and_further_apart.flac"></audio>
     <p class="file">cc13c_identical_glides_further_and_further_apart.flac, 11.3 s, mono</p>
@@ -1097,15 +1097,15 @@ fig, playhead = show(sound, fmin=250, fmax=1500)</code></pre></details>
     <h3>A vowel losing part of a harmonic</h3>
     <div class="desc"><p><strong>Listen for</strong> the vowel. It plays four times as "i" (as in hid), and then four times without
 its third harmonic, which the booklet hears as nasal, between "e" (bed) and "en" (bend). Then
-"i" plays eight more times, but with its third harmonic sounding all the time, before, between
+"i" plays eight more times, but with its third harmonic sounding all the time, before, between,
 and after the vowels. The booklet reports that the vowel then shifts toward "en". Its
 explanation is that the steady tone is heard as a sound of its own, so part of the third
 harmonic is no longer counted as part of the vowel. It adds that the effect depends on the room
 and is best heard over headphones.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 37, which follows Darwin (1984). The vowel is
 made of harmonics of 125 Hz in sine phase, 450 ms long including a 50 ms rise and decay, and
-plays once a second. Its spectral peaks are at 375, 2000, 2500 and 3500 Hz. All of these values
+plays once a second. Its spectral peaks are at 375, 2000, 2500, and 3500 Hz. All of these values
 are the booklet's. The booklet set the harmonics' levels by ear and does not list them. Here
-they come from four resonances at those peaks, with bandwidths of 60, 100, 120 and 175 Hz, on a
+they come from four resonances at those peaks, with bandwidths of 60, 100, 120, and 175 Hz, on a
 source falling 6 dB per octave up to 4000 Hz, and these levels are ours. The booklet's last
 part, which compares versions with the third harmonic turned down by 3 to 18 dB, is left out.
 The 1 s pause before the third part, and the third harmonic starting 0.5 s before it, are ours.</p></div>

@@ -184,7 +184,7 @@ meant to be readable without them.
 
 - **Every claim says what it means** (Cho, 2026-12-12, from the rule
   sonore-infer adopted on 2026-12-04). This applies to design documents,
-  gallery page text, the README and the other files under `docs/`. Each
+  gallery page text, the README, and the other files under `docs/`. Each
   claim:
   1. **Defines its quantities.** Say what a number is and its units: an
      error in Hz or in % of the true formant, a level in dB relative to
@@ -194,7 +194,7 @@ meant to be readable without them.
      what, on which sounds and settings, by which measure, and where the
      number comes from: a test, a script in `tools/`, a paper's section or
      figure, or listening (by whom, on which sounds).
-  3. **Says what it means for sonore.** What the result changes, supports
+  3. **Says what it means for sonore.** What the result changes, supports,
      or rules out here (a default, a decision, what a gallery page shows),
      and its limits.
   4. **Is plain.** No sentences written to sound like maxims, such as "a
@@ -223,7 +223,7 @@ meant to be readable without them.
   removes it, or builds what was left out) adds a new dated line under
   that decision, with the PR number, and leaves the old line as it was.
   To find the lines a PR affects, search `docs/design` for the names it
-  changes. `tests/test_docs.py` checks that every sonore name, file and
+  changes. `tests/test_docs.py` checks that every sonore name, file, and
   tool cited in a dated line still exists, so a rename or removal that
   misses a line fails CI and names the document.
 - **Existing text is brought to the rule when it is edited for another

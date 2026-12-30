@@ -235,7 +235,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 <p>The sounds on this page are sonore's reproductions of demonstrations from the Acoustical Society
 of America's <em>Auditory Demonstrations</em> (Houtsma, Rossing &amp; Wagenaars, 1987), the compact disc
 made at the Institute for Perception Research (IPO) in Eindhoven. The demonstrations, their
-design and what they show are their authors' work. Their booklet is published by the Eindhoven
+design, and what they show are their authors' work. Their booklet is published by the Eindhoven
 University of Technology
 (<a href="https://research.tue.nl/en/publications/auditory-demonstrations" target="_blank" rel="noopener">TU/e</a>).</p>
 <p>One sound can hide, or <em>mask</em>, another. A tone can be lost in noise or behind a louder tone, and
@@ -251,13 +251,13 @@ that the sound did not have. The <a href="classic.html">Tones and noises</a> pag
 their own, and the <a href="continuity.html">Continuity and capture</a> page has the pulsation threshold
 (Demonstration 11).</p>
 <p>The page tests whether sonore's generators can rebuild each stimulus from the description in the
-booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+booklet. Each example names the demonstration it reproduces, gives the frequencies, levels, and
 timing it was built from, and says where it departs from the booklet, for example where the
 booklet leaves a value open, such as the level of a staircase against its masker, or where a
 staircase that the disc plays twice is played once. Each example begins with what to listen for,
 which is what the booklet reports that listeners hear. Nothing on this page measures what a
 listener hears. The script <code>tools/check_classic_demos.py</code> measures 35 of the page's numbers
-(frequencies, timing, relative levels and step sizes) in the sound files and compares them with
+(frequencies, timing, relative levels, and step sizes) in the sound files and compares them with
 the booklet values the page states.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
@@ -412,12 +412,12 @@ fig, playhead = show(sound)</code></pre></details>
 <article class="sound" id="d-lm1c" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: 0.0, &quot;t1&quot;: 9.615102040816327}]">
   <div class="about">
     <h3>A voice at three distances</h3>
-    <div class="desc"><p><strong>Listen for</strong> one sentence at three distances from a microphone, 25, 50 and 100 cm. Each
+    <div class="desc"><p><strong>Listen for</strong> one sentence at three distances from a microphone, 25, 50, and 100 cm. Each
 doubling of the distance lowers the level by 6 dB. The booklet says this holds in a room without
 echoes, and that in an ordinary room the reflections keep the level from falling that fast.</p><p>This is the second part of Houtsma, Rossing &amp; Wagenaars's Demonstration 4. The disc has a voice
-recorded at 25, 50, 100 and 200 cm in an anechoic room. This reproduction uses a stand-in, a
+recorded at 25, 50, 100, and 200 cm in an anechoic room. This reproduction uses a stand-in, a
 recorded sentence by a male talker from the CMU ARCTIC recordings, scaled by the inverse-square
-law with <code>so.distance_gain_db</code> by 0, -6 and -12 dB, which changes the level and nothing else.
+law with <code>so.distance_gain_db</code> by 0, -6, and -12 dB, which changes the level and nothing else.
 Using three of the four distances and 0.6 s between the sentences are our choices.</p></div>
     <audio controls preload="metadata" src="audio/lm1c_a_voice_at_three_distances.flac"></audio>
     <p class="file">lm1c_a_voice_at_three_distances.flac, 9.6 s, mono</p>
@@ -475,7 +475,7 @@ fig, playhead = show(sound)</code></pre></details>
   <div class="about">
     <h3>Noise through high-pass filters</h3>
     <div class="desc"><p><strong>Listen for</strong> the opposite change. White noise plays first, and then high-pass filters with
-cutoffs at 0.5, 1, 2, 4 and 10 kHz leave less and less of the top of the spectrum.</p><p>This is also from Houtsma, Rossing &amp; Wagenaars's Demonstration 5, with the booklet's cutoffs and
+cutoffs at 0.5, 1, 2, 4, and 10 kHz leave less and less of the top of the spectrum.</p><p>This is also from Houtsma, Rossing &amp; Wagenaars's Demonstration 5, with the booklet's cutoffs and
 our choices as before. At this page's sample rate the noise stops at 11 kHz, so the last band
 runs from 10 to 11 kHz.</p></div>
     <audio controls preload="metadata" src="audio/lm2b_noise_through_high-pass_filters.flac"></audio>
@@ -493,7 +493,7 @@ fig, playhead = show(sound)</code></pre></details>
   <div class="about">
     <h3>Third-octave bands of noise</h3>
     <div class="desc"><p><strong>Listen for</strong> white noise, and then noise bands one third of an octave wide, centered at 0.5,
-1, 2, 4 and 8 kHz, each higher in pitch than the one before.</p><p>This is also from Houtsma, Rossing &amp; Wagenaars's Demonstration 5, with the booklet's center
+1, 2, 4, and 8 kHz, each higher in pitch than the one before.</p><p>This is also from Houtsma, Rossing &amp; Wagenaars's Demonstration 5, with the booklet's center
 frequencies and our choices as before. Each band spans 2^(-1/6) to 2^(1/6) times its center.</p></div>
     <audio controls preload="metadata" src="audio/lm2c_third-octave_bands_of_noise.flac"></audio>
     <p class="file">lm2c_third-octave_bands_of_noise.flac, 7.5 s, mono</p>
@@ -813,7 +813,7 @@ which you hear the tone before the noise. The booklet reports that a noise can m
 that ends up to 10 ms before it begins.</p><p>This is the backward masking part of Houtsma, Rossing &amp; Wagenaars's Demonstration 10. As in the
 booklet, the signal is followed, after a gap of 20 ms, by a 250 ms noise burst from 1900 to 2100
 Hz. The booklet does not give the level of the noise relative to the signal. Here the first step
-of the tone is at the noise's RMS. The disc has gaps of 100, 20 and 0 ms in each direction and
+of the tone is at the noise's RMS. The disc has gaps of 100, 20, and 0 ms in each direction and
 plays the noise alone between steps. This reproduction keeps three of the six gaps and leaves
 out the noise alone, to keep the page shorter. Our other choices are a step every 0.6 s and one
 pass where the disc plays two.</p></div>
@@ -945,11 +945,11 @@ fig, playhead = show(sound, fmin=100, fmax=4000)</code></pre></details>
 <article class="sound" id="d-lm9" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: 0.0, &quot;t1&quot;: 10.8}]">
   <div class="about">
     <h3>Pitch at two levels</h3>
-    <div class="desc"><p><strong>Listen for</strong> pairs of tones at 200, 500, 1000, 3000 and 4000 Hz, in which the second tone is
+    <div class="desc"><p><strong>Listen for</strong> pairs of tones at 200, 500, 1000, 3000, and 4000 Hz, in which the second tone is
 30 dB louder than the first. Compare the pitch within each pair. The booklet reports that for
 most pairs a slight change of pitch is audible, and that the effect is small and varies from
 listener to listener.</p><p>This reproduces Houtsma, Rossing &amp; Wagenaars's Demonstration 12. As in the booklet, tone bursts
-of 500 ms play at 200, 500, 1000, 3000 and 4000 Hz, with the second tone of each pair 30 dB
+of 500 ms play at 200, 500, 1000, 3000, and 4000 Hz, with the second tone of each pair 30 dB
 above the first. The disc begins with a 200 Hz tone that the listener sets to be just audible,
 and plays the first tone of each pair 5 dB above it. A web page cannot set your playback level,
 so here the calibration tone is only a reference, 5 dB below the quieter tones. The booklet

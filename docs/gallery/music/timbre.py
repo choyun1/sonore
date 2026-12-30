@@ -171,7 +171,7 @@ def show(snd, tones, starts, labels, fmin=150, fmax=8000, lower="envelope"):
 # %% [markdown]
 # ## Attack time
 #
-# This section plays the same tone ($s = 1$) with its partials rising together over 5, 20, 80 and
+# This section plays the same tone ($s = 1$) with its partials rising together over 5, 20, 80, and
 # 300 ms. In McAdams et al. (1995) the first dimension of the timbre space correlated with the
 # logarithm of the attack time, which is why it is measured on a log scale: 5 to 20 ms is as large
 # a step as 80 to 320 ms. The cell prints each tone's true and measured attack.
@@ -196,8 +196,8 @@ for attack, snd in zip(ATTACKS, attack_tones, strict=True):
 # paper uses to find onsets.
 
 # %% [about]
-# This plays four tones with attacks of 5, 20, 80 and 300 ms. The first starts with a click, the
-# second is still crisp, the third is soft and the last swells in like a bowed or blown note. The
+# This plays four tones with attacks of 5, 20, 80, and 300 ms. The first starts with a click, the
+# second is still crisp, the third is soft, and the last swells in like a bowed or blown note. The
 # spectrum is the same throughout, and so is the centroid once each tone has started.
 
 # %% [demo tb1] Attacks of 5, 20, 80 and 300 ms
@@ -237,7 +237,7 @@ for slope, snd in zip(SLOPES, bright_tones, strict=True):
 # sample rate (`tools/check_timbre_claims.py`).
 
 # %% [about]
-# This plays five tones from dull to bright, with slopes 3, 2, 1.5, 1 and 0.5. The pitch stays E♭4
+# This plays five tones from dull to bright, with slopes 3, 2, 1.5, 1, and 0.5. The pitch stays E♭4
 # while the centroid, the cyan line, climbs from the fundamental to about 1.7 kHz. The brightest
 # tone is buzzy, brighter than a sawtooth wave, whose partials fall as $1/n$.
 
@@ -288,7 +288,7 @@ fig, playhead = show(sound, flux_tones, starts, ["steady", "gliding slope"], low
 # time across, centroid up, and flux as the color. The axes are descriptors computed from the
 # sound, not a timbre space built from listeners' ratings. A timbre space would also say how much
 # each axis counts, and might bend or merge them. Three of the points are one tone (the 20 ms
-# attack, $s = 1$ and the steady tone), and the centroid axis is logarithmic.
+# attack, $s = 1$, and the steady tone), and the centroid axis is logarithmic.
 
 # %% [figure tb4] Every tone of the page by its descriptors
 # the 20 ms attack, s = 1 and the steady tone are one tone, labeled once
@@ -381,7 +381,7 @@ fig, playhead = show(sound, onset_tones, starts, onset_labels)
 # because their formants, the resonances of the vocal tract, sit at different frequencies. In that
 # sense different vowels are different timbres of one voice, and much of what the speech pages
 # show applies here. This section plays three vowels from `so.klatt_synthesize`, with Peterson and
-# Barney's (1952) female formants for "heed", "hod" and "who'd", sung on E♭4 like the tones above,
+# Barney's (1952) female formants for "heed", "hod", and "who'd", sung on E♭4 like the tones above,
 # with the same envelope and RMS. [The source-filter model](sourcefilter.html) builds
 # [vowels](sourcefilter.html#d-fw1) from a source and a few resonances, and
 # [separates](sourcefilter.html#h-measuring-the-filter-the-envelope) a voice's pitch from its
@@ -398,7 +398,7 @@ for word, snd in zip(VOWELS, vowel_tones, strict=True):
     print(f"{word:6s} centroid {so.spectral_centroid(snd).median[0]:5.0f} Hz")
 
 # %% [about]
-# This plays "heed", "hod" and "who'd" on one note. The harmonics are the same in all three, 311
+# This plays "heed", "hod", and "who'd" on one note. The harmonics are the same in all three, 311
 # Hz apart, and only their strengths change. The centroid of "hod", whose first formant is high,
 # is about three times that of the other two.
 

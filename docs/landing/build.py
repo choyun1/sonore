@@ -76,7 +76,7 @@ so.concat([full, gap, no_fundamental]) - 25 * dB""",
         key="vowel",
         title="A synthesized vowel",
         what="This vowel, /ɑ/ as in \"father\", comes from sonore's formant synthesizer. Its "
-        "pitch falls from 125 to 105 Hz, and its first three formants are at 730, 1090 and 2440 Hz.",
+        "pitch falls from 125 to 105 Hz, and its first three formants are at 730, 1090, and 2440 Hz.",
         listen_for="the vowel and its falling pitch.",
         code="""\
 duration = 1.0
@@ -94,7 +94,7 @@ vowel.normalize(rms=0.05)""",
         key="itd",
         title="An interaural time difference",
         what="The same noise burst is played three times, with interaural time differences of "
-        "−500, 0 and +500 µs. A negative value means that the left ear receives the sound first. "
+        "−500, 0, and +500 µs. A negative value means that the left ear receives the sound first. "
         "The level is the same in both ears.",
         listen_for="where the burst seems to be each time. This example needs headphones.",
         code="""\
