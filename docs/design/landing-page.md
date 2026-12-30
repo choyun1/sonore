@@ -270,8 +270,7 @@ in one's own work. The gallery index stays as it is.
    a 35 MB download.
 6. **Use it in your own work.** `pip install sonore` and Jupyter; the Colab
    tutorial; sonore-sketch; the live microphone page; the API reference;
-   handing sounds to PsychoPy (a link to the PsychoPy guide once its own
-   work is merged, otherwise left out); how it is verified and that it is
+   handing sounds to PsychoPy (a link to `docs/psychopy.md`); how it is verified and that it is
    AI-assisted and before 1.0, in the README's words; how to cite.
 
 ### Decisions
@@ -331,6 +330,6 @@ sonore was developed".
 
 ### Not decided here
 
-- The PsychoPy hand-off: its own work; the page links to it once it exists.
+- The PsychoPy hand-off: its own guide, `docs/psychopy.md`; the page links to it.
 - The hand-written introduction for each API section (audit sitting 24).
 - The README opening and the announcement text.
