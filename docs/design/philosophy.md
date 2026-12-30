@@ -228,9 +228,17 @@ meant to be readable without them.
   misses a line fails CI and names the document.
 - **Existing text is brought to the rule when it is edited for another
   reason**, or when Cho asks. Cho asked for every design document, and
-  they were rewritten on 2026-12-12 (PR #306). Gallery pages written before
-  then are not rewritten wholesale; "A richer source-filter model" is the
-  first brought to the rule.
+  they were rewritten on 2026-12-12 (PR #306), and the gallery pages were
+  brought to the rule the same day (PR #312).
+- **Gallery pages are written in plain, complete sentences, without an
+  "In short" section.** "In short" is for design documents. A gallery page
+  opens with a few paragraphs that say what its sounds are, whose work they
+  reproduce or build on, and what the page does not measure, and these are
+  not repeated in a list of sections. Headings say what a section covers.
+  Descriptions are full sentences, not fragments, and notes on when a
+  checker last ran belong in the design documents. Streams was the first
+  page rewritten this way (2026-12-30); the other pages follow in later
+  pull requests.
 
 ## Verification and records
 
