@@ -202,8 +202,7 @@ frame) or gives part of it up to show the rest (a view).
 **What is proposed.** The root page becomes a short introduction in six
 parts: what sonore is and, at the top, how it thinks about sound (a sound
 is an object; frames look at all of it, views at part of it), four sounds to play beside the few lines that made
-them, the sound model in plain words, the gallery's groups as a map of what
-there is to learn, the live cell (as it works today), and ways to use sonore
+them, the sound model in plain words, the gallery's groups and what each covers, the live cell (as it works today), and ways to use sonore
 in one's own work. The gallery index stays as it is.
 
 ### Terms
@@ -258,12 +257,12 @@ in one's own work. The gallery index stays as it is.
    and its `.to_sound(...)`), then the everyday rules, each with one line of
    code: a `Sound` is samples and `fs`; `+ 6*dB` changes
    a level and adding a bare number is an error; `snd[0.1:0.5]` slices by
-   seconds; `a + b` mixes and every operation returns a new sound; a view such
-   as `so.STFT(snd)` turns back into a sound with `.to_sound()`. One sentence
+   seconds; `a + b` mixes and every operation returns a new sound; an STFT,
+   `so.STFT(snd)`, turns back into the same sound with `.to_sound()`. One sentence
    on what sonore does not do (no experiment runner, no dB SPL calibration, no
    models of the ear), taken from the README.
-4. **What there is to learn.** The gallery's seven groups, each with one
-   sentence and its pages listed, so the page works as a syllabus without
+4. **What is in the gallery.** The gallery's seven groups, each with one
+   sentence and its pages listed, so a reader sees what the gallery covers without
    repeating the gallery. The classic demonstrations are named as
    reproductions credited to their authors.
 5. **Try it here.** The live cell, unchanged from the first version (D2 to
@@ -314,8 +313,8 @@ Nothing in D2 to D9 changes. Its explanatory paragraphs are shortened to
 two.
 
 **R6. The page stays one hand-written HTML file with the gallery's colors
-and fonts.** No site generator. The sound model section and the syllabus are
-plain text in the page; the syllabus is checked by a test against the
+and fonts.** No site generator. The sound model section and the list of gallery groups are
+plain text in the page; the list is checked by a test against the
 gallery's `TOPICS` list in `docs/gallery/build.py`, so a new gallery page that
 is missing from the root page fails the test.
 
