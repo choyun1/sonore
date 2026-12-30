@@ -52,6 +52,12 @@ Modulation spectrogram. Cho later preferred fixed windows on the gallery
 page (`window=1.0` and `0.25`). Streaming came with the streaming work in
 0.10.0 as `ModulationSpectrogramStream` (`streaming.md`).
 
+**Proposed 2026-12-30, waiting on Cho: D10.** An adversarial review (a
+fresh Claude reviewer, so still Claude checking Claude) found that the
+gray "not measurable" cells of D4 were justified by C6 on an ideal
+rectangular band only. D10 proposes what the cutoff should be; no code
+has changed.
+
 ## Terms
 
 - **Envelope**: the magnitude of a band's analytic signal, here sampled
@@ -415,6 +421,67 @@ as the sound plays. The gallery pages are static HTML, so this needs a small
 piece of JavaScript that swaps precomputed band × rate frames as the player
 moves, the first interactive figure in the gallery. *What came of it (2026-12-12):*
 the gallery page Modulation spectrogram.
+
+**D10. Where a band's measurable rates stop. (proposed 2026-12-30, waiting
+on Cho)** D4 grays a cell when its rate is above the band's −3 dB width W,
+and says that is "right for every bank". C6 supports it only for an ideal
+rectangular band, where 1.1% of a noise envelope's AC power lies above W.
+`tools/measure_modulation_valid_cutoff.py` measures sonore's real banks (24
+bands from 100 to 7000 Hz at 16 kHz; bands at 248, 1052 and 3667 Hz for
+the cosine bank, the same indices for the gammatone bank):
+
+| | cosine bank | gammatone bank |
+|---|---|---|
+| noise envelope power above W | 6.2 to 6.3% | 16.8 to 17.5% |
+| rate with 1.1% above it | 1.39 W | 2.22 to 2.26 W |
+| depth a 10% AM at rate W keeps in the band | −27 dB | −10 to −12 dB |
+| rate where that AM keeps −20 dB of its depth | 0.90 to 0.95 W | 1.50 to 1.65 W |
+| the same from the sideband gains (\|H(fc+f)\| + \|H(fc−f)\|) / 2\|H(fc)\| | 0.95 W | 1.70 W |
+
+Two different things sit above W. A noise envelope fluctuates above W on
+its own (the first two rows): that is the band's own randomness, not a
+modulation of the sound. And a modulation of the sound at rate f reaches
+the band only as far as its filter passes the sidebands at fc ± f (the
+last three rows). The gray cell is meant to say "a modulation at this
+rate could not show up here", which is the second. Read that way, the
+cosine bank, the default in the docs and the gallery, is already grayed
+about right (a modulation at W is passed at −27 dB), and the gammatone
+bank is grayed too early (a modulation at W still shows at −10 dB, and
+the cells hold it).
+
+Options:
+
+- **(a) Keep the cutoff at W and reword.** D4 and C6 say the mask is a
+  convention at the −3 dB width, with the table above for the two banks.
+  Nothing anyone sees changes. Its best case: the cosine bank, the
+  default, is already near the −20 dB point, and a fixed rule is easy to
+  explain. Its cost: gammatone users get cells grayed that hold
+  modulation at −10 dB.
+- **(b) Cut where the band passes a modulation at −20 dB of its depth,
+  from the filter's sideband gains** (recommended). For each band, the
+  first rate at which (|H(fc+f)| + |H(fc−f)|) / 2|H(fc)| falls to 0.1,
+  read from the filterbank's own responses as W is today, so it follows
+  any bank. Changes: the cosine bank's boundary moves from W to about
+  0.95 W (slightly more gray); the gammatone bank's from W to about 1.7
+  W (less gray). `average()` and `pooled_depth`, which skip gray cells,
+  change wherever a cell flips, and the gallery page's figures move a
+  little at the boundary. The −20 dB is a judgment call: −10 dB would
+  put both banks further out, −30 dB further in. The formula matches a
+  simulated AM within 0.05 W on the cosine bank and 0.2 W on the
+  gammatone bank (which is not zero-phase), per the table.
+- **(c) Cut where 1.1% of a noise envelope's power lies above**, so the
+  mask means for each filter what C6 measured for the ideal band. This
+  grays less (1.39 W and 2.2 W), but it is set by the band's own
+  randomness, not by whether the sound's modulation can show, so it
+  would leave cells ungrayed in the cosine bank, between W and 1.39 W,
+  that a modulation reaches only below −27 dB (its level at W).
+- **(d) No rate mask, only the time mask at the ends.** Simplest, but
+  then a 64 Hz cell in a 38 Hz-wide band reads as "unmodulated" instead
+  of "cannot tell", which is what D4 set out to avoid.
+
+Recommended (b), because it marks the cells by the question the gray is
+meant to answer, from each filter's own response as D4 intended. If Cho
+prefers no visible change, (a) is honest with the wording fixed.
 
 ## API sketch
 

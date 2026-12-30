@@ -312,14 +312,22 @@ def test_emission_times_solve_the_delay_equation():
     assert np.allclose(emission[~inside], arrival[~inside] - delay(np.clip(emission[~inside], 0, duration)))
 
 
-def test_move_sound_refuses_a_source_nearer_than_its_delay_allows():
-    hs, _ = (
-        toy_hrirs()
-    )  # onsets about 0.4 ms: a source 50 cm nearer than measured would arrive before it left
-    with pytest.raises(ValueError, match="closer than sound can travel"):
-        so.move_sound(
-            so.gaussian_noise(0.05, hs.fs, rng=0), np.repeat([so.hcc_to_rect(50, 0, 0)], 4, axis=0), hs
-        )
+def test_a_set_without_travel_time_renders_near_sources_whole_and_alike():
+    # The toy set's onsets are about 0.4 ms, far less than the 1.5 ms a source
+    # 50 cm nearer than measured saves: as with sets whose leading silence was
+    # trimmed, both renderers raise every delay by the shortfall instead of
+    # refusing (move_sound) or cutting the start of the response (spatialize).
+    hs, _ = toy_hrirs()
+    x = so.gaussian_noise(0.05, hs.fs, rng=0)
+    point = np.array(so.hcc_to_rect(50, 0, 0))
+    still = so.spatialize(x, point, hs)
+    moving = so.move_sound(x, np.repeat([point], 4, axis=0), hs)
+    n = min(len(still), len(moving))
+    assert error_db(still.data[:n], moving.data[:n]) < -60
+    # nothing was cut: the output holds the whole response, 1/r louder than at 1 m
+    measured = so.spatialize(x, so.hcc_to_rect(100, 0, 0), hs)
+    assert np.sum(still.data**2) == pytest.approx(4 * np.sum(measured.data**2), rel=0.02)
+    assert np.abs(still.data[0]).max() < 1e-3 * np.abs(still.data).max()
 
 
 def test_shapes_cross_fade_with_raised_cosines():

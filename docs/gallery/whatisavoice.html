@@ -645,6 +645,7 @@ zero although every cycle is equally strong: each cycle's peak sits on the forma
 cycles before it, which a cycle of a different length catches at a different phase. The design note
 measures this: no way of reading a cycle's amplitude, Praat's included, returns the shimmer that was put
 in. The harmonics-to-noise ratio, defined next, counts all of the jitter as noise.</p>
+<p>The reading also moves with the pitch. On the design note's vowel with 1% jitter, swept from 90 to 250 Hz, <code>so.period_marks</code> reads between 0.49 and 1.23 times the jitter set and Praat between 0.53 and 1.09 times, the two rising and falling together (claim C8 there). So a jitter reading on one vowel is good to within a few tens of percent, from either program.</p>
 <p>Shimmer can be heard the same way. The vowel below keeps every cycle the same length and instead
 scales each cycle's pulse by a random gain, so that the local shimmer of the gains is about 2%, 6%
 and 15%.</p>

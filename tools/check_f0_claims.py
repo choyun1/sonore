@@ -20,7 +20,7 @@ import soundfile as sf
 from scipy.signal import butter, fftconvolve, sosfiltfilt
 
 FS = 16000.0
-HOP = 0.005  # hop [s], Harvest's default frame period
+HOP = 0.005  # hop [s], pyworld's default frame period for Harvest
 F_LO, F_HI = 60.0, 500.0  # search range [Hz]
 ROOT = Path(__file__).resolve().parent.parent
 SPEECH = ROOT / "docs" / "speech"

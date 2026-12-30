@@ -13,6 +13,26 @@ version (0.x.y) only fixes bugs.
   quotes come from `tools/measure_psychopy_handoff.py`, which plays sounds
   through PsychoPy into a virtual sound card and reads back what arrived.
 
+### Fixed
+
+- `move_sound` and `spatialize` with an HRIR set whose onsets hold less
+  travel time than a near position needs (a set whose leading silence was
+  trimmed, such as MIT KEMAR, nearer than about 1.1 m): `move_sound` raised
+  "the path comes closer than sound can travel from it" and `spatialize`
+  cut off the start of the response. Both now raise every delay by the
+  shortfall, rounded up to whole samples, and agree to about −78 dB
+  (`tools/check_trimmed_hrir_sets.py`). Output changes only where a delay
+  fell short; elsewhere, PKU-IOA included, it is the same sample for
+  sample.
+
+### Changed
+
+- Documentation only, no output changes: what `period_marks`' jitter can be
+  trusted to. On synthetic vowels its reading is 0.49 to 1.23 times the true
+  jitter as F0 goes from 90 to 250 Hz, and Praat's 0.53 to 1.09 times; the
+  earlier "within 3% at 110 Hz" held at that pitch only. The sweep is claim
+  C8 of `tools/check_voice_measures_claims.py`.
+
 ## [0.11.0] - 2026-12-21
 
 A release for voice measures and sharper resynthesis. `period_marks` finds

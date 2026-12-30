@@ -74,6 +74,10 @@ def methods(x16, x20):
     else:
         trk = so.f0_track(so.Sound(x16, FS))
         out["so.f0_track"] = (trk.t, trk.f0[0])
+        # The same with the rule that never picks a candidate whose octave
+        # above scores as well turned off, to measure what the rule removes.
+        trk = so.f0_track(so.Sound(x16, FS), subharmonic_margin=None)
+        out["so.f0_track, rule off"] = (trk.t, trk.f0[0])
     try:
         import pyworld
     except ImportError:
@@ -111,6 +115,7 @@ def main(root):
                     ("both", rv & ev),
                     ("both_gross", rv & ev & (rel > 0.2)),
                     ("both_5", rv & ev & (rel <= 0.05)),
+                    ("both_low", rv & ev & (est < 0.8 * ref)),  # tracked more than 20% low
                 ]:
                     c[key] = c.get(key, 0) + int(np.sum(mask))
         print(f"speaker {spk}: {n[next(iter(n))]['ref']} reference-voiced time windows")
@@ -121,7 +126,8 @@ def main(root):
                 f"voicing error {(c['missed'] + c['false']) / (c['voiced'] + c['unvoiced']):5.1%} | "
                 f"gross error {c['gross'] / c['ref']:5.1%}, "
                 f"where both voice {c['both_gross'] / c['both']:5.2%} | "
-                f"within 5% where both voice {c['both_5'] / c['both']:5.1%}"
+                f"within 5% where both voice {c['both_5'] / c['both']:5.1%}, "
+                f"more than 20% low {c['both_low'] / c['both']:5.2%}"
             )
 
 

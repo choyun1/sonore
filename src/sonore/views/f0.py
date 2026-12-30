@@ -216,10 +216,11 @@ def f0_track(
        another one at a whole multiple of its frequency (an octave, a
        twelfth, ...) scores at least as well, less ``subharmonic_margin``:
        anything periodic with period T is also periodic with period 2T, 3T,
-       ..., and without this rule a female voice is tracked low on about
-       1.4% of the time windows where it and the reference both say voiced
-       (measured on the FDA database), and a steady synthetic vowel at
-       300 Hz at a half or a third of its F0. No smoothing follows.
+       ..., and without this rule a female voice is tracked more than 20%
+       low on 3.6% of the time windows where it and the reference both say
+       voiced, against 0.25% with it (FDA database,
+       ``tools/check_f0_fda.py``), and a steady synthetic vowel at 300 Hz at
+       a half or a third of its F0. No smoothing follows.
 
     Where each stage comes from: the candidates are YIN's (de Cheveigné &
     Kawahara, 2002); the refinement is WORLD's StoneMask (Morise et al.,
