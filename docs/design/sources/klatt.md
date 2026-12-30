@@ -320,6 +320,17 @@ What changed from the proposal above while writing the code:
   frication through F2–F6 rise 6 dB per octave relative to Klatt's. The
   change was found by an adversarial review (a fresh Claude reviewer, so
   still Claude checking Claude) and decided by Cho on 2026-12-30.
+- Klatt's Table III amplitudes do not carry over as levels (2026-12-30).
+  Rendered before /a/ at 16 kHz with the /a/ at AV 60, Table III's /f/
+  (AB 57) comes out 11 dB below the vowel and /θ/ (A6 28, AB 48) 19 dB
+  below, and Cho heard them as /h/ followed by /s/, and as /s/. With AB
+  (and A6) lowered so that each is 26 dB below the vowel, 15 dB lower for
+  /f/ and 7 dB lower for /θ/, Cho heard /f/ and /θ/. The 26 dB was a guess,
+  tried on one listener; synthesizing at Klatt's 10 kHz or before /i/ did
+  not help. sonore's 60 dB means a source with RMS 1 at the lips, which is
+  not Klatt's level scale, so his amplitudes are a starting point. The
+  files are made by `render_variants.py` in the project notes
+  (`notes/design-doc-review/2026-12-30-batch2/klatt/`).
 - A default formant at or above Nyquist is dropped (F5 below 9 kHz); one
   given explicitly raises an error.
 - Klatt's quasi-sinusoidal voicing (AVS, RGS) and RGZ are left out (D4).
