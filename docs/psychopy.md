@@ -134,6 +134,26 @@ Files suit the Builder and let others rerun the experiment with exactly the
 same stimuli. Passing samples suits stimuli that are made fresh on each
 trial, such as a new noise sample every time.
 
+## A complete experiment
+
+[`docs/examples/psychopy_ripple_detection.py`](examples/psychopy_ripple_detection.py)
+is a whole experiment to run once both packages are installed. Each trial
+plays two sounds, and one of them carries a spectrotemporal ripple made
+with `so.Ripple` and `so.ripple_sound`. The listener presses 1 or 2 for the
+interval with the ripple. PsychoPy runs the window, the keys, a 2-down 1-up
+staircase on the ripple's depth, and the data file. sonore makes the sounds,
+and every sound gets the same 20 dB reduction, so the ripple depth is the
+only thing that changes from trial to trial.
+
+[`tools/measure_psychopy_ripple_example.py`](../tools/measure_psychopy_ripple_example.py)
+runs the script with no person, screen or sound card. The keys come from a
+simulated listener whose 70.7% point is at -12.7 dB. In two runs on
+2026-12-30, the staircase finished after 16 trials, with a threshold of
+-13.0 dB in the first. Every sound PsychoPy was given ran at 48 kHz, peaked
+below 0.5, matched the script's sound to within 2e-8, and had its two intervals
+within 0.05 dB of each other in RMS. Whether the task feels right to a
+listener can only be judged by running it.
+
 ## Levels in dB SPL
 
 The reduction fixes the level in the computer, not the level at the ear,
