@@ -52,11 +52,12 @@ Modulation spectrogram. Cho later preferred fixed windows on the gallery
 page (`window=1.0` and `0.25`). Streaming came with the streaming work in
 0.10.0 as `ModulationSpectrogramStream` (`streaming.md`).
 
-**Proposed 2026-12-30, waiting on Cho: D10.** An adversarial review (a
-fresh Claude reviewer, so still Claude checking Claude) found that the
-gray "not measurable" cells of D4 were justified by C6 on an ideal
-rectangular band only. D10 proposes what the cutoff should be; no code
-has changed.
+**What came of it (2026-12-30).** An adversarial review (a fresh Claude
+reviewer, so still Claude checking Claude) found that the gray "not
+measurable" cells of D4 were justified by C6 on an ideal rectangular band
+only. Cho chose D10 (b): a band's rates now stop where its filter passes
+a modulation at a tenth of its depth, about 0.93 times the −3 dB width
+for a cosine bank and 1.69 times for a gammatone bank.
 
 ## Terms
 
@@ -361,6 +362,8 @@ modulation rate exceeds the band's width (C6) and within half a kernel of
 either end of the envelopes (C3), and plots gray those cells. The band
 width comes from the filterbank's own responses (its −3 dB width), not from
 a formula, so it is right for every bank. *What came of it (2026-12-12):* built.
+*What came of it (2026-12-30):* "right for every bank" was not measured;
+the rate cutoff is now D10's, from each filter's sideband gains.
 
 **D5. Centered time windows offline; ends not padded away. (accepted 2026-10-01)** Offline analysis is
 centered (`align="center"`), so a modulation shows up where it happens (C3)
@@ -422,8 +425,7 @@ piece of JavaScript that swaps precomputed band × rate frames as the player
 moves, the first interactive figure in the gallery. *What came of it (2026-12-12):*
 the gallery page Modulation spectrogram.
 
-**D10. Where a band's measurable rates stop. (proposed 2026-12-30, waiting
-on Cho)** D4 grays a cell when its rate is above the band's −3 dB width W,
+**D10. Where a band's measurable rates stop. (accepted 2026-12-30: (b))** D4 grays a cell when its rate is above the band's −3 dB width W,
 and says that is "right for every bank". C6 supports it only for an ideal
 rectangular band, where 1.1% of a noise envelope's AC power lies above W.
 `tools/measure_modulation_valid_cutoff.py` measures sonore's real banks (24
@@ -482,6 +484,16 @@ Options:
 Recommended (b), because it marks the cells by the question the gray is
 meant to answer, from each filter's own response as D4 intended. If Cho
 prefers no visible change, (a) is honest with the wording fixed.
+*What came of it (2026-12-30):* (b), built in `views/modspectrogram.py`
+(`_modulation_limits`, the sideband gains on the same fine frequency grid
+as the −3 dB width, the crossing found to a thousandth of a width). On the
+24-band cosine and gammatone banks from 100 to 7000 Hz every kept band's
+limit is 0.93 and 1.69 times its −3 dB width. A test filters a 10% AM
+tone at the limit and reads a tenth of its depth back within 0.03, on
+both banks. The gallery page's two spectrograms (16 cosine bands, rates
+up to 64 Hz) and sonore-sketch's event scatter (16 cosine bands, up to 64
+Hz) gray no cell differently, since their narrowest kept band's limit is
+still above 64 Hz (67.7 Hz for the 16-band bank).
 
 ## API sketch
 

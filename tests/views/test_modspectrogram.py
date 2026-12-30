@@ -98,6 +98,30 @@ def test_average_counts_only_valid_windows(tone_msg):
     assert np.all(np.isnan(short.average()[0, :, 0])) and not np.any(np.isnan(short.average()[0, :, -1]))
 
 
+@pytest.mark.parametrize("make_bank", [so.cosine_filterbank, so.gammatone_filterbank])
+def test_rates_stop_where_a_modulation_keeps_a_tenth_of_its_depth(make_bank):
+    # A cell is grayed from the rate at which a band passes a modulation of a
+    # tone at its center with a tenth of its depth (modulation-spectrogram.md,
+    # D10). Checked here by filtering such a tone and reading its envelope.
+    from scipy.signal import hilbert
+
+    from sonore.views.modspectrogram import _modulation_limits
+
+    fb = make_bank(n_bands=24, f_lo=100, f_hi=7000)
+    band = 12
+    center, limit = fb.cfs[band], _modulation_limits(fb)[band]
+    t = np.arange(int(4 * FS)) / FS
+    kept = []
+    for rate in (0.8 * limit, limit, 1.25 * limit):
+        tone = (1 + 0.1 * np.cos(2 * np.pi * rate * t)) * np.cos(2 * np.pi * center * t)
+        response = np.asarray(fb.response(np.fft.rfftfreq(len(t), 1 / FS)))[:, band]
+        envelope = np.abs(hilbert(np.fft.irfft(np.fft.rfft(tone) * response, len(t))))[int(FS) : int(3 * FS)]
+        spectrum = np.abs(np.fft.rfft(envelope))
+        kept.append(2 * spectrum[int(round(rate * len(envelope) / FS))] / spectrum[0] / 0.1)
+    assert kept[0] > 0.1 > kept[2]
+    assert kept[1] == pytest.approx(0.1, abs=0.03)
+
+
 def test_valid_marks_ends_and_fast_rates(tone_env, tone_msg):
     msg = tone_msg
     n = msg.valid.shape[-1]
