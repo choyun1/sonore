@@ -232,8 +232,8 @@ in one's own work. The gallery index stays as it is.
    magnitudes, an envelope, a pitch track or a modulation spectrum, and each
    says what it gave up. Drafted wording:
 
-   > A sound is an object: its samples and its sampling rate, nothing more.
-   > An analysis maps those samples to other numbers. Some analyses keep all
+   > A `Sound` in sonore is an object holding its samples and its sampling
+   > rate. An analysis maps those samples to other numbers. Some analyses keep all
    > the information, so the samples can be recovered exactly; sonore calls
    > them frames, like the STFT with its phases. Others discard some of it to
    > make the rest explicit, like a spectrogram's magnitudes or a pitch
