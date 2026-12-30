@@ -12,39 +12,26 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Pitch class and height
 #
-# A note has two kinds of "where". Its pitch class says which of the twelve notes it is, C or
-# F♯ or A, whatever the octave. Its height says how high it is, and every C is an octave above
-# the last. Music software often measures only the first: chroma adds every octave of a pitch
-# class together and keeps twelve numbers per moment. This page builds chroma from a filter
-# bank with one band per semitone, hears what it keeps and what it drops, and plays the sounds
-# made to have a pitch class and no height: Shepard tones and the Risset glide.
+# A musical note can be described by two properties. Its pitch class says which of the twelve
+# notes it is, C or F♯ or A, whatever the octave. Its height says how high it is, and every C is
+# an octave above the last. Music software often measures only the first. Chroma adds every octave
+# of a pitch class together and keeps twelve numbers per moment.
 #
-# - [A constant-Q filter bank](#h-a-constant-q-filter-bank): one band per semitone, every band
-#   the same musical width, and the sound comes back exactly.
-# - [Folding the octaves](#h-folding-the-octaves): one chord in two voicings, with one chroma.
-# - [Shepard tones](#h-shepard-tones): partials an octave apart under a fixed bell, a scale that
-#   keeps rising, and two tones a tritone apart.
-# - [The Risset glide](#h-the-risset-glide): the same tone gliding without end.
-# - [Back from chroma](#h-back-from-chroma): a tune's chroma played as Shepard tones, with no
-#   height and then at two chosen octaves.
-#
-# **In short.** `so.chroma` folds a constant-Q filter bank with one band per semitone into twelve
-# pitch classes per 50 ms time window, so one chord in two voicings gives one chroma: it keeps the
-# pitch class and drops the height, and the page says so with each figure. Shepard tones and the
-# Risset glide are built the other way, with partials an octave apart under a fixed bell from below
-# 8 Hz to Nyquist, so they have a pitch class and no definite height; a tune's chroma is played back
-# as Shepard tones and then at two chosen octaves.
+# This page builds chroma from a filter bank with one band per semitone and shows what it keeps
+# and what it drops. It then plays sounds made to have a pitch class and no definite height,
+# Shepard tones and the Risset glide, and last it plays a tune's chroma back as Shepard tones and
+# at two chosen octaves.
 
 # %% [markdown]
 # ## Code the examples share
 #
 # Every note of an ordinary tone here is a harmonic complex of ten partials with amplitudes
-# falling as $1/n$; every Shepard tone has partials an octave apart, from below 8 Hz up to
+# falling as $1/n$. Every Shepard tone has partials an octave apart, from below 8 Hz up to
 # Nyquist, under a bell over log frequency centered at 500 Hz with a standard deviation of one
-# octave. Notes fade in and out over 30 ms. The sounds are at 22.05 kHz, and every one starts
-# with half a second of silence. Each sound is drawn as a spectrogram on a logarithmic frequency
-# axis and, under it, as its chroma (`so.chroma`): the power of each pitch class in each 50 ms
-# time window, in dB.
+# octave. Notes fade in and out over 30 ms. The sounds are at 22.05 kHz, and every one starts with
+# half a second of silence. Each sound is drawn as a spectrogram on a logarithmic frequency axis
+# and, under it, as its chroma (`so.chroma`): the power of each pitch class in each 50 ms time
+# window, in dB.
 
 # %% [setup]
 import os
@@ -140,18 +127,18 @@ def show(snd):
 # ## A constant-Q filter bank
 #
 # A constant-Q filter bank splits a sound into bands whose width is a fixed fraction of their
-# center frequency (Brown, 1991), so each band spans the same musical interval wherever it
-# sits. sonore's cosine filter bank on the cents scale is one: with a spacing of 100 cents it
-# has one band per semitone. Each band is half a cycle of a cosine over log frequency, zero at
-# its neighbors' centers, so a tone at a band's center reaches that band alone, and the squares
-# of all the responses add up to one at every frequency. Its half-power points lie a quarter
-# tone either side of the center, so its Q, the center frequency over the half-power
-# bandwidth, is $1/(2^{1/24} - 2^{-1/24})$, about 17.3 for every band. Because the squares add up
-# to one, filtering each band a second time and adding the bands gives the sound back exactly.
-# The cell measures both on noise. The price is size: every band keeps every sample, so the
-# bank holds one number per band for each sample of the sound.
-# [Keeping fewer numbers](resynthesis.html#h-keeping-fewer-numbers) on Analysis and resynthesis
-# keeps each band at its own rate instead, with about two numbers per sample, and is still exact.
+# center frequency (Brown, 1991), so each band spans the same musical interval wherever it sits.
+# sonore's cosine filter bank on the cents scale is one, and with a spacing of 100 cents it has
+# one band per semitone. Each band is half a cycle of a cosine over log frequency, zero at its
+# neighbors' centers, so a tone at a band's center reaches that band alone, and the squares of all
+# the responses add up to one at every frequency. Its half-power points lie a quarter tone either
+# side of the center, so its Q, the center frequency over the half-power bandwidth, is
+# $1/(2^{1/24} - 2^{-1/24})$, about 17.3 for every band. Because the squares add up to one,
+# filtering each band a second time and adding the bands gives the sound back exactly. The cell
+# measures both on noise. The cost is size. Every band keeps every sample, so the bank holds one
+# number per band for each sample of the sound. [Keeping fewer
+# numbers](resynthesis.html#h-keeping-fewer-numbers) on Analysis and resynthesis keeps each band
+# at its own rate instead, with about two numbers per sample, and is still exact.
 
 # %%
 bank = so.cosine_filterbank(f_lo=55, f_hi=7040, scale="cents", spacing=100)
@@ -163,9 +150,9 @@ print(f"Q from the formula: {1 / (2 ** (1 / 24) - 2 ** (-1 / 24)):.2f}")
 print(f"analyze then synthesize, 2 s of noise: relative error {error:.1e}")
 
 # %% [about]
-# The responses of the bands from A3 to A5, each a half cycle of a cosine over log frequency.
-# On a logarithmic frequency axis every band has the same width and shape; the dashed line is
-# the sum of their squares, which is one.
+# The figure shows the responses of the bands from A3 to A5, each a half cycle of a cosine over
+# log frequency. On a logarithmic frequency axis every band has the same width and shape. The
+# dashed line is the sum of their squares, which is one.
 
 # %% [figure pc0] The semitone bands from A3 to A5
 freqs = np.geomspace(200, 950, 2000)
@@ -180,14 +167,14 @@ ax.set_xticks([220, 440, 880], ["A3, 220", "A4, 440", "A5, 880"])
 ax.legend(loc="lower right")
 
 # %% [markdown]
-# ## Folding the octaves
+# ## Adding the octaves of each pitch class
 #
-# Chroma (Fujishima, 1999, who called it a pitch class profile) adds the bands of each pitch
-# class together: C2, C3, C4 and every other C make one row. What is left is the power in
-# each of the twelve pitch classes in each time window. It drops octave height, and with it
-# everything that tells two voicings of a chord apart. It also counts overtones as notes: the
-# third harmonic of C is a G, and its fifth an E, 14 cents flat. The cell prints how the power
-# of the close C major chord below is shared out.
+# Chroma (Fujishima, 1999, who called it a pitch class profile) adds the bands of each pitch class
+# together, so that C2, C3, C4 and every other C make one row. What is left is the power in each
+# of the twelve pitch classes in each time window. It drops octave height, and with it everything
+# that tells two voicings of a chord apart. It also counts overtones as notes. The third harmonic
+# of C is a G, and its fifth is an E, 14 cents flat. The cell prints how the power of the close C
+# major chord below is shared out.
 
 # %%
 close = [so.note_to_freq(note) for note in ("C4", "E4", "G4")]
@@ -199,9 +186,10 @@ names = so.views.chroma.PITCH_CLASSES
 print("share of the power:", ", ".join(f"{names[i]} {power[i] / power.sum():.1%}" for i in order[:5]))
 
 # %% [about]
-# C major, first as C4, E4 and G4 and then spread over three octaves as C3, G3 and E5, two
-# seconds each. The two chords sound different and look different in the spectrogram, but
-# their chroma is much the same: C, E and G, with a little B and D from the overtones.
+# This plays C major, first as C4, E4 and G4 and then spread over three octaves as C3, G3 and E5,
+# for two seconds each. The two chords sound different and look different in the spectrogram, but
+# their chroma is much the same, with power in C, E and G and a little in B and D from the
+# overtones.
 
 # %% [demo pc1] One chord, two voicings
 notes = [sum(harmonic_tone(f0, 2.0) for f0 in voicing) for voicing in (close, spread)]
@@ -211,13 +199,13 @@ fig, playhead = show(sound)
 # %% [markdown]
 # ## Shepard tones
 #
-# A Shepard tone (Shepard, 1964) is built to have a pitch class and no height. Its partials are
-# an octave apart, so all of them belong to one pitch class, and their levels follow a bell
-# over log frequency that stays put whichever pitch class the tone is. In sonore it is a
-# harmonic complex whose harmonic numbers are powers of two: `harmonics=2 ** np.arange(n)`, with
-# `amplitudes` the bell. Raise it a semitone and every partial moves up a semitone under the
-# same bell; twelve semitones later every partial sits where its neighbor started, and the tone
-# is the one it began as. The figure shows a C and an F♯.
+# A Shepard tone (Shepard, 1964) is built to have a pitch class and no height. Its partials are an
+# octave apart, so all of them belong to one pitch class, and their levels follow a bell over log
+# frequency that stays put whichever pitch class the tone is. In sonore it is a harmonic complex
+# whose harmonic numbers are powers of two (`harmonics=2 ** np.arange(n)`), with the bell as its
+# `amplitudes`. Raise it a semitone and every partial moves up a semitone under the same bell.
+# Twelve semitones later every partial sits where its neighbor started, and the tone is the one it
+# began as. The figure shows a C and an F♯.
 
 # %% [figure pc2] The partials of two Shepard tones and the bell over them
 fig, ax = plt.subplots(figsize=(10, 2.8), layout="constrained")
@@ -234,9 +222,9 @@ ax.set(xlabel="Frequency [Hz]", ylabel="Amplitude", xlim=(20, FS / 2), ylim=(0, 
 ax.legend(loc="upper right")
 
 # %% [about]
-# Twenty-four Shepard tones, each a semitone above the last, a third of a second apart: two
-# trips round the twelve pitch classes. Each step is a semitone up; the chroma climbs and
-# starts again, and the bell in the spectrogram does not move.
+# This plays twenty-four Shepard tones, each a semitone above the last and a third of a second
+# apart, which takes the scale twice round the twelve pitch classes. Each step is a semitone up.
+# The chroma climbs and starts again, and the bell in the spectrogram does not move.
 
 # %% [demo pc3] A scale that keeps rising
 c4 = so.note_to_freq("C4")
@@ -245,12 +233,12 @@ sound = finish(sequence(notes, 1 / 3))
 fig, playhead = show(sound)
 
 # %% [markdown]
-# Halfway round, a tritone, is the case with no nearer way to go: up six semitones and down six
-# land on the same pitch class. Listeners asked whether such a pair rises or falls disagree, and
-# the answer depends on which pitch classes the pair uses (Deutsch, 1986): the tritone paradox.
-# Nothing in the spectrum separates the twelve Shepard tones by height; the cell measures the
-# power-weighted mean of log frequency for each. The page makes no claim about how the pairs
-# below sound to any listener.
+# Two Shepard tones a tritone apart, halfway round the twelve pitch classes, have no nearer way to
+# go, because six semitones up and six down land on the same pitch class. Listeners asked whether
+# such a pair rises or falls disagree, and the answer depends on which pitch classes the pair uses
+# (Deutsch, 1986). This is the tritone paradox. Nothing in the spectrum separates the twelve
+# Shepard tones by height, and the cell measures the power-weighted mean of log frequency for
+# each. The page makes no claim about how the pairs below sound to any listener.
 
 
 # %%
@@ -267,8 +255,8 @@ print(f"mean log2 frequency over the 12 pitch classes: {min(means):.3f} to {max(
 print(f"the bell's center, {BELL_CENTER:g} Hz: {np.log2(BELL_CENTER):.3f} octaves")
 
 # %% [about]
-# Three pairs of Shepard tones a tritone apart, half a second each: C then F♯, D then G♯, and
-# F♯ then C.
+# This plays three pairs of Shepard tones a tritone apart, half a second each: C then F♯, D then
+# G♯, and F♯ then C.
 
 # %% [demo pc4] Two tones a tritone apart
 pairs = [("C4", "F#4"), ("D4", "G#4"), ("F#4", "C4")]
@@ -282,16 +270,16 @@ fig, playhead = show(sound)
 # %% [markdown]
 # ## The Risset glide
 #
-# The Shepard scale moves in steps; Risset (1969) made it glide. The recipe is the same
-# harmonic complex with a rising F0 contour instead of a fixed F0. The lowest partial starts
-# five octaves below 20 Hz, so as every partial rises and fades out at the top of the bell,
-# another rises into view from below, and the sound keeps the same spread of partials under
-# the bell throughout. Each partial follows its octave multiple of the contour exactly.
+# The Shepard scale moves in steps, and Risset (1969) made it glide. The recipe is the same
+# harmonic complex with a rising F0 contour instead of a fixed F0. The lowest partial starts five
+# octaves below 20 Hz, so as every partial rises and fades out at the top of the bell, another
+# rises into view from below, and the sound keeps the same spread of partials under the bell
+# throughout. Each partial follows its octave multiple of the contour exactly.
 
 # %% [about]
-# Sixteen seconds of glide, one octave every four seconds: four times round the pitch classes.
-# In the spectrogram the partials climb and the bell stays put; in the chroma one band of power
-# climbs and wraps round.
+# This is sixteen seconds of glide at one octave every four seconds, which goes four times round
+# the pitch classes. In the spectrogram the partials climb and the bell stays put. In the chroma,
+# one band of power climbs and wraps round.
 
 # %% [demo pc5] An endless glide upward
 duration = 16.0
@@ -303,30 +291,29 @@ sound = finish(sequence([glide.ramp(0.5)], 0))
 fig, playhead = show(sound)
 
 # %% [markdown]
-# ## Back from chroma
+# ## Making sound back from chroma
 #
-# Chroma cannot be inverted: many sounds share it. What it dropped is how each pitch class's
-# power spreads across the octaves, and `Chroma.to_sound` takes exactly that as its argument,
-# `octaves`. By default it plays each pitch class as a Shepard tone, with a bell centered
-# between the lowest and highest band (A1 and A8) and one octave wide. A Shepard tone's partials
-# are all octaves of one pitch class, so its chroma comes back unchanged; a harmonic tone could
-# not do that, since its overtones land on other pitch classes. Given a note such as `"E4"`,
+# Chroma cannot be inverted, because many sounds share the same chroma. What it dropped is how
+# each pitch class's power spreads across the octaves, and `Chroma.to_sound` takes exactly that as
+# its argument, `octaves`. By default it plays each pitch class as a Shepard tone, with a bell
+# centered between the lowest and highest band (A1 and A8) and one octave wide. A Shepard tone's
+# partials are all octaves of one pitch class, so its chroma comes back unchanged. A harmonic tone
+# could not do that, since its overtones land on other pitch classes. Given a note such as `"E4"`,
 # the bell is narrow and centered there, and each pitch class sounds in the octave nearest that
 # note. The tune below runs from C4 to A4, all within half an octave of E4, so near E4 its notes
 # come back in their own octave, and near E6 two octaves up.
 #
-# A note that starts or stops is no longer a steady tone at one band's center, so for a moment
-# it splashes a little power into the neighboring semitones, its overtones included. Chroma
-# keeps that splash, and played back it sounds like a grace note a semitone away. The gentler
-# the change, the smaller the splash: here each note fades in and out over 60 ms. The same
-# semitone-wide bands also blur timing: a band one semitone wide keeps ringing for tens of
-# milliseconds after its tone stops (longer for lower notes), so a silence between notes comes
-# back shallower and shorter than it went in. The tune is played detached, with 150 ms of
-# silence after each note, so that repeated notes stay apart in the playback. Its notes have
-# six harmonics, not ten: the seventh harmonic lies 31 cents below an equal-tempered pitch
-# class, and played back as that pitch class it sounds out of tune with the rest. The first
-# six land on the note, its fifth and its major third. The cell compares the chroma of each
-# sound below with the tune's.
+# A note that starts or stops is no longer a steady tone at one band's center, so for a moment it
+# splashes a little power into the neighboring semitones, its overtones included. Chroma keeps
+# that splash, and played back it sounds like a grace note a semitone away. A gentler change gives
+# a smaller splash, and here each note fades in and out over 60 ms. The same semitone-wide bands
+# also blur timing. A band one semitone wide keeps ringing for tens of milliseconds after its tone
+# stops (longer for lower notes), so a silence between notes comes back shallower and shorter than
+# it went in. The tune is played detached, with 150 ms of silence after each note, so that
+# repeated notes stay apart in the playback. Its notes have six harmonics, not ten, because the
+# seventh harmonic lies 31 cents below an equal-tempered pitch class, and played back as that
+# pitch class it sounds out of tune with the rest. The first six land on the note, its fifth and
+# its major third. The cell compares the chroma of each sound below with the tune's.
 
 # %%
 # The first two lines of Twinkle, Twinkle, Little Star, as (note, beats); each line ends on a
@@ -370,12 +357,12 @@ for label, snd in played.items():
     print(f"{label:24s} largest difference in a pitch class's share of the power: {difference:.4f}")
 
 # %% [about]
-# The tune, then its chroma played three ways: as Shepard tones with no height, and with the
-# bell narrowed to the octaves near E4 and near E6. The three have the tune's chroma; they
-# differ in what the chroma dropped. The chroma of the original includes its overtones, so the
-# Shepard tones play those pitch classes too, quietly. The chroma keeps one value per 50 ms
-# time window, so each note of the playback starts and stops over about that long, and the
-# splash at each change of note is still there, softly.
+# This plays the tune, then its chroma played back three ways: as Shepard tones with no height,
+# and with the bell narrowed to the octaves near E4 and near E6. The three have the tune's chroma
+# and differ in what the chroma dropped. The chroma of the original includes its overtones, so the
+# Shepard tones play those pitch classes too, quietly. The chroma keeps one value per 50 ms time
+# window, so each note of the playback starts and stops over about that long, and the splash at
+# each change of note is still there, softly.
 
 # %% [demo pc6] A tune and its chroma played back
 sounds = {label: finish(snd) for label, snd in played.items()}

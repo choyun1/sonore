@@ -12,26 +12,12 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # The pipe organ
 #
-# Each stop of a pipe organ is a rank of pipes, one for every key, and drawing stops adds
-# ranks. A registration is therefore a kind of additive synthesis: ranks at the octave and at
-# other harmonics of the written note add partials to one tone, and change its timbre rather
-# than adding notes. This page is a template. Its sounds wait for measured spectra of real stops,
-# so for now it lays out what each section will show, and prints the arithmetic of footages and
-# tuning, which needs no pipe sounds.
-#
-# - [Footage is a harmonic number](#h-footage-is-a-harmonic-number): what 8′, 4′ and 2⅔′ mean.
-# - [One stop](#h-one-stop): principal, flute, stopped flute and reed on the same note.
-# - [Building a registration](#h-building-a-registration): stops added one by one, and gap
-#   registrations.
-# - [Mutations are tuned pure](#h-mutations-are-tuned-pure): where the organ meets the
-#   [temperament](temperament.html) page.
-# - [Celeste and tremulant](#h-celeste-and-tremulant): beats on purpose.
-# - [Attack](#h-attack): how a pipe starts to speak.
-#
-# **In short.** This page has no organ sounds yet: they wait for measured spectra of real stops. It
-# prints what needs none, the arithmetic of footages (a stop's footage gives the harmonic it speaks
-# at, 8′ the written note, 4′ the octave above, 2⅔′ the twelfth) and how far the pure mutations lie
-# from equal temperament, and lists what each section will show.
+# Each stop of a pipe organ is a rank of pipes, one for every key, and drawing stops adds ranks. A
+# registration is therefore a kind of additive synthesis: ranks at the octave and at other
+# harmonics of the written note add partials to one tone, and change its timbre rather than adding
+# notes. This page is a template. Its sounds wait for measured spectra of real stops, so for now
+# it says what each section will show, and prints the arithmetic of footages and tuning, which
+# needs no pipe sounds.
 
 # %% [setup]
 import os
@@ -64,13 +50,13 @@ def finish(snd):
 C4 = so.note_to_freq("C4")
 
 # %% [markdown]
-# ## Footage is a harmonic number
+# ## What a stop's footage means
 #
 # A stop's footage names its pitch by the length of its lowest open pipe. The 8′ stop sounds the
 # written note, 4′ an octave higher and 16′ an octave lower, and a rank at $8/n$ feet sounds
-# harmonic $n$ of the 8′ stop: 2⅔′ the twelfth (harmonic 3), 1⅗′ the tierce (harmonic 5). The
-# lengths are nominal: an ideal open pipe of 8 feet sounds about 70 Hz, while low C, which the
-# name stands for, is 65.4 Hz. The cell prints the footages and the harmonic each reinforces.
+# harmonic $n$ of the 8′ stop, so 2⅔′ sounds the twelfth (harmonic 3) and 1⅗′ the tierce (harmonic
+# 5). The lengths are nominal. An ideal open pipe of 8 feet sounds about 70 Hz, while low C, which
+# the name stands for, is 65.4 Hz. The cell prints the footages and the harmonic each reinforces.
 
 # %%
 for footage, name in [
@@ -87,29 +73,30 @@ for footage, name in [
     print(f"{name:>4s}: harmonic {harmonic:g} of the 8′ stop, {harmonic * C4:7.1f} Hz on middle C")
 
 # %% [markdown]
-# ## One stop
+# ## The sound of one stop
 #
-# To come: a principal 8′, a flute 8′, a stopped flute 8′ and a reed 8′ on the same note, each
-# with the spectrum of a measured stop. The principal will follow the harmonic levels Harrison &
-# Thompson-Allen (1998) measured on the Great Diapason of the Newberry organ at Yale; the other
-# families still need sources or recordings.
+# This section will play a principal 8′, a flute 8′, a stopped flute 8′ and a reed 8′ on the same
+# note, each with the spectrum of a measured stop. The principal will follow the harmonic levels
+# Harrison & Thompson-Allen (1998) measured on the Great Diapason of the Newberry organ at Yale.
+# The other families still need sources or recordings.
 
 # %% [markdown]
 # ## Building a registration
 #
-# To come: an 8′ principal, then 4′, 2⅔′, 2′ and 1⅗′ added one at a time, with the pitch track
-# beside the spectrum, so that the spectrum fills in while the pitch stays on the same note. Then
-# two gap registrations, 8′ + 2′ and 8′ + 1⅓′, where, in the experience of organists, the separate
-# ranks can stand out as pitches of their own; the page will play them and say so, rather than
-# claim a perceptual result.
+# This section will play an 8′ principal, then 4′, 2⅔′, 2′ and 1⅗′ added one at a time, with the
+# pitch track beside the spectrum, so that the spectrum fills in while the pitch stays on the same
+# note. Then it will play two gap registrations, 8′ + 2′ and 8′ + 1⅓′, where, in the experience of
+# organists, the separate ranks can stand out as pitches of their own. The page will play them and
+# say so, rather than claim a perceptual result.
 
 # %% [markdown]
-# ## Mutations are tuned pure
+# ## Mutation stops are tuned pure
 #
 # Mutation stops, and the fifths and thirds of mixtures, are tuned pure to the harmonic they
-# reinforce, not to the tempered notes of the keyboard. Tuned in equal temperament instead, as
-# on a tonewheel organ, a mutation would beat with the 8′ stop's own harmonic. The cell prints
-# how far, and how fast, on middle C; the sounds will play a pure and a tempered tierce.
+# reinforce, not to the tempered notes of the keyboard. Tuned in equal temperament instead, as on
+# a tonewheel organ, a mutation would beat with the 8′ stop's own harmonic. The cell prints how
+# far the two lie apart on middle C and how fast they beat. The sounds will play a pure and a
+# tempered tierce.
 
 # %%
 for name, harmonic, semitones in [
@@ -127,18 +114,19 @@ for name, harmonic, semitones in [
 # %% [markdown]
 # ## Celeste and tremulant
 #
-# To come: a celeste, a second rank tuned a few cents sharp of the first, so that the two beat
-# slowly (on middle C, 3 cents sharp beats at about {{ f"{C4 * (so.cents_to_ratio(3) - 1):.2f}" }} Hz
-# and 10 cents at {{ f"{C4 * (so.cents_to_ratio(10) - 1):.2f}" }} Hz; the beats of two close
-# tones are on the [Tones and noises](classic.html#h-beats-and-roughness) page), and a tremulant,
+# This section will play a celeste, a second rank tuned a few cents sharp of the first so that the
+# two beat slowly. On middle C, 3 cents sharp beats at about
+# {{ f"{C4 * (so.cents_to_ratio(3) - 1):.2f}" }} Hz and 10 cents at
+# {{ f"{C4 * (so.cents_to_ratio(10) - 1):.2f}" }} Hz. The beats of two close tones are on the
+# [Tones and noises](classic.html#h-beats-and-roughness) page. It will also play a tremulant,
 # which shakes the wind and with it the level and pitch of every pipe.
 
 # %% [markdown]
-# ## Attack
+# ## How a pipe starts to speak
 #
-# To come: how a flue pipe starts to speak, with a brief noisy transient (the chiff) and its
-# harmonics building up at different rates. For instrument identification the build-up of the
-# partials seems to matter more than the transient itself (Siedenburg, 2019; see
+# This section will show how a flue pipe starts to speak, with a brief noisy transient (the chiff)
+# and its harmonics building up at different rates. For instrument identification the build-up of
+# the partials seems to matter more than the transient itself (Siedenburg, 2019; see
 # [Onsets](timbre.html#h-onsets) on the Timbre page), so the synthesis will model both.
 
 # %% [markdown]
