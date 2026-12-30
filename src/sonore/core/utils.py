@@ -41,7 +41,7 @@ __all__ = [
 
 def rms(x: ArrayLike, axis: int | None = None) -> np.ndarray | float:
     """Root-mean-square value."""
-    return np.sqrt(np.mean(np.square(x), axis=axis))
+    return np.sqrt(np.mean(np.square(np.asarray(x)), axis=axis))
 
 
 def amp_to_db(x: ArrayLike, *, ref: float = 1.0, floor_db: float = -300.0) -> np.ndarray:
@@ -182,6 +182,16 @@ def _identity(value):
     return value
 
 
+# Named wrappers rather than np.log2 and np.exp2 themselves, whose stub types
+# don't match FrequencyScale's conversions; the values are the same.
+def _octaves(freqs: ArrayLike) -> np.ndarray:
+    return np.log2(np.asarray(freqs, dtype=float))
+
+
+def _octaves_to_freq(octaves: ArrayLike) -> np.ndarray:
+    return np.exp2(np.asarray(octaves, dtype=float))
+
+
 @dataclass(frozen=True)
 class FrequencyScale:
     """A frequency axis, such as the one filterbank centers are equally
@@ -241,7 +251,7 @@ Align = Literal["start", "center", "end"]
 #: the HTK mel scale, and Hz.
 FREQUENCY_SCALES = {
     "erb": FrequencyScale("erb", "ERB", freq_to_erb, erb_to_freq),
-    "octave": FrequencyScale("octave", "oct", np.log2, np.exp2),
+    "octave": FrequencyScale("octave", "oct", _octaves, _octaves_to_freq),
     "cents": cents_scale(),
     "mel": FrequencyScale("mel", "mel", freq_to_mel, mel_to_freq),
     "linear": FrequencyScale("linear", "Hz", _identity, _identity),
