@@ -1,7 +1,9 @@
 # A landing page with a live code cell
 
 Status: built with this note, 2026-10-05. The decisions below are what the page does;
-any of them can change in review.
+any of them can change in review. A second version, which turns the page into an
+introduction, is proposed in "Second version: an introduction" at the end (2026-12-30),
+waiting for Cho's answer.
 
 This is the note rewritten on 2026-12-12 to the writing rule (see
 "Writing" in `philosophy.md`); no decision, measurement or number changed. The text as accepted is
@@ -181,3 +183,129 @@ minute" for a first run. Browsers cache the files, so a second visit skips the d
 - The tutorial's moving-talker player draws with a script inside its HTML; the page
   shows that HTML but does not run scripts in it, so the drawing stays blank.
 - `Sound.play()` (sounddevice) and anything multi-threaded don't exist in the browser.
+
+## Second version: an introduction (proposed 2026-12-30)
+
+Status: proposed, waiting for Cho's answer. Nothing below is built yet.
+
+### In short
+
+**The problem.** Before announcing sonore, Cho wants the site's front page
+to sit between the GitHub README and the gallery's detailed pages: a page a
+newcomer reads in a few minutes to learn what sonore is, how its sounds are
+modeled, and how to start, especially someone new to programming. Today the
+root page is one paragraph, a row of links and the live cell, and
+`/gallery/` is a list of topics. Neither explains the library.
+
+**What is proposed.** The root page becomes a short introduction in six
+parts: what sonore is, four sounds to play beside the few lines that made
+them, the sound model in plain words, the gallery's groups as a map of what
+there is to learn, the live cell (as it works today), and ways to use sonore
+in one's own work. The gallery index stays as it is.
+
+### Terms
+
+- **Introduction page:** the new `docs/index.html`, the root of
+  `https://choyun1.github.io/sonore/`.
+- **Featured example:** one of the four sounds on the introduction page,
+  shown as its code, a player and one small figure.
+- **Sound model:** the few rules every sonore sound follows: a `Sound` is
+  samples plus a sampling rate, levels are written in dB, times in seconds,
+  operations return new sounds, and every view that keeps all the
+  information turns back into a sound.
+
+### What the page would say, in order
+
+1. **Opening.** The logo, the tagline, and two or three sentences: what
+   sonore makes (stimuli for hearing research), who it is for (students,
+   teachers and researchers, including people new to Python), and that every
+   sound on the site can be heard beside the code that made it. Three
+   buttons: *Listen to the gallery*, *Try it in your browser* (jumps to the
+   cell), *Install*.
+2. **Hear it first.** Four featured examples, each three to six lines of
+   code, a player and one small figure:
+   a tone in noise at a set signal-to-noise ratio (levels as levels);
+   a harmonic complex with its fundamental removed (pitch without the
+   fundamental); a vowel from the formant synthesizer (a voice from a source
+   and a filter); a noise that moves from ear to ear by its interaural time
+   difference (🎧). Each has a button that puts its code in the live cell.
+3. **How sonore thinks about sound.** The sound model as five short rules,
+   each with one line of code: a `Sound` is samples and `fs`; `+ 6*dB` changes
+   a level and adding a bare number is an error; `snd[0.1:0.5]` slices by
+   seconds; `a + b` mixes and every operation returns a new sound; a view such
+   as `so.STFT(snd)` turns back into a sound with `.to_sound()`. One sentence
+   on what sonore does not do (no experiment runner, no dB SPL calibration, no
+   models of the ear), taken from the README.
+4. **What there is to learn.** The gallery's seven groups, each with one
+   sentence and its pages listed, so the page works as a syllabus without
+   repeating the gallery. The classic demonstrations are named as
+   reproductions credited to their authors.
+5. **Try it here.** The live cell, unchanged from the first version (D2 to
+   D9), moved below the examples so the page plays sound before asking for
+   a 35 MB download.
+6. **Use it in your own work.** `pip install sonore` and Jupyter; the Colab
+   tutorial; sonore-sketch; the live microphone page; the API reference;
+   handing sounds to PsychoPy (a link to the PsychoPy guide once its own
+   work is merged, otherwise left out); how it is verified and that it is
+   AI-assisted and before 1.0, in the README's words; how to cite.
+
+### Decisions
+
+**R1. The root page becomes the introduction; the gallery index stays the
+list of topics.** Options: (a) rewrite the root page, (b) give the gallery
+index a longer opening, (c) a third page. (a) is recommended: the root is
+what the README, the announcement and search results point to, the gallery
+index already does its job, and a third page adds a click. This replaces the
+first version's one-paragraph opening (D1); no URL changes and no link
+breaks.
+
+**R2. The featured examples are rendered by a script, and the code shown is
+the code that ran.** Options: (a) reuse audio and figures from gallery pages,
+(b) a small script, `docs/landing/build.py`, that runs each snippet after the
+tutorial's setup cell and saves its WAV and PNG next to the page. (b) is
+recommended: gallery cells are longer than a newcomer should meet first, and
+the gallery's own rule is that what you hear came from the code beside it.
+A test runs the snippets, as `tests/test_landing_page.py` runs the live
+cell's example, and fails if a saved file no longer matches what its snippet
+makes, so the page cannot drift from the code. The files are committed, as
+the gallery's are.
+
+**R3. Four examples, each under about 2 s of sound.** Options: three, four
+or six. Four covers levels, pitch, voice and space, the four things a
+newcomer to hearing research meets first, and keeps the media small (an
+estimate, to be measured by the script in R2 and stated here once built).
+Textures and moving talkers are left to the gallery, where slower and larger
+renders are expected.
+
+**R4. Each example can be sent to the live cell.** A button under each
+example copies its code into the cell and scrolls there, so "change this
+number and listen" is one click away. The code already runs in the cell,
+because R2 runs it after the same setup cell. Recommended; it costs a few
+lines of script.
+
+**R5. The live cell moves below the examples and keeps its mechanics.**
+Nothing in D2 to D9 changes. Its explanatory paragraphs are shortened to
+two.
+
+**R6. The page stays one hand-written HTML file with the gallery's colors
+and fonts.** No site generator. The sound model section and the syllabus are
+plain text in the page; the syllabus is checked by a test against the
+gallery's `TOPICS` list in `docs/gallery/build.py`, so a new gallery page that
+is missing from the root page fails the test.
+
+**R7. The page does not repeat the README's lists.** The README keeps the
+full feature list, conventions and module tour; the page links to them. The
+README's own opening is a separate step after this page, as agreed in the
+project chat.
+
+**R8. Honesty about the project, on the page.** The opening states nothing
+the README does not; the "Use it in your own work" part repeats the README's
+notes that sonore is before 1.0, not yet validated for research use, and
+developed with AI assistance, with links to "How it is verified" and "How
+sonore was developed".
+
+### Not decided here
+
+- The PsychoPy hand-off: its own work; the page links to it once it exists.
+- The hand-written introduction for each API section (audit sitting 24).
+- The README opening and the announcement text.
