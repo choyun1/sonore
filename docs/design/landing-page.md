@@ -196,11 +196,12 @@ newcomer reads in a few minutes to learn what sonore is, how its sounds are
 modeled, and how to start, especially someone new to programming. Today the
 root page is one paragraph, a row of links and the live cell, and
 `/gallery/` is a list of topics. Neither explains the library, nor its central
-idea that each analysis has a way back to sound.
+idea: a sound is an object, and each analysis either keeps all of it (a
+frame) or gives part of it up to show the rest (a view).
 
 **What is proposed.** The root page becomes a short introduction in six
-parts: what sonore is and, at the top, how it pairs analysis with synthesis
-(sources, frames and views), four sounds to play beside the few lines that made
+parts: what sonore is and, at the top, how it thinks about sound (a sound
+is an object; frames look at all of it, views at part of it), four sounds to play beside the few lines that made
 them, the sound model in plain words, the gallery's groups as a map of what
 there is to learn, the live cell (as it works today), and ways to use sonore
 in one's own work. The gallery index stays as it is.
@@ -222,20 +223,26 @@ in one's own work. The gallery index stays as it is.
    sonore makes (stimuli for hearing research), who it is for (students,
    teachers and researchers, including people new to Python), and that every
    sound on the site can be heard beside the code that made it. Then, before
-   anything else, two lines on how sonore thinks about sound (Cho,
-   2026-12-30): every analysis is paired with a way back to sound. A
-   *source* makes a sound from parameters; a *frame* takes a sound apart into
-   coefficients and puts it back exactly; a *view* keeps only part of a sound
-   (an envelope, a pitch track, a modulation spectrum), says what it dropped,
-   and turns back into a sound when given what it dropped. Drafted wording:
+   anything else, two or three lines on how sonore thinks about sound (Cho,
+   2026-12-30): a sound is an object in its own right, the README's *objet
+   sonore*, and every analysis is a way of looking at it. Some analyses keep
+   everything, so the sound comes back exactly: these are *frames*, such as
+   the STFT with its phases. Others give up some information to show
+   something else more clearly: these are *views*, such as the spectrogram's
+   magnitudes, an envelope, a pitch track or a modulation spectrum, and each
+   says what it gave up. Drafted wording:
 
-   > In sonore, analysis and synthesis are two directions of one path.
-   > Sources make sounds from parameters; frames take a sound apart and put
-   > it back exactly; views keep part of a sound, say what they left out, and
-   > turn back into sound when you supply it.
+   > A sound is an object, and every analysis is a way of looking at it.
+   > Some keep everything, so the sound can be rebuilt exactly; sonore calls
+   > them frames, like the STFT with its phases. Others give up some of the
+   > sound to show the rest more clearly, like a spectrogram's magnitudes or a
+   > pitch track; sonore calls them views, and each one says what it left
+   > out.
 
-   Under it, a small diagram of the same path: parameters → source → Sound
-   ⇄ frame (exact) and Sound → view → `.to_sound(...)` → Sound. Three
+   Under it, a small diagram: the Sound in the middle, frames around it
+   with arrows both ways, views with an arrow out and a dashed arrow back
+   (`.to_sound(...)`, given what was left out), and sources making sounds
+   from parameters. Three
    buttons follow: *Listen to the gallery*, *Try it in your browser* (jumps
    to the cell), *Install*.
 2. **Hear it first.** Four featured examples, each three to six lines of
