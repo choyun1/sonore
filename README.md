@@ -4,7 +4,7 @@
 
 sonore is a Python library for making, changing and analyzing the sounds used
 in hearing research, such as tones, harmonic complexes, shaped noises, voices,
-sound textures, binaural cues and rooms. It is written for students, teachers
+sound textures, binaural cues, and rooms. It is written for students, teachers,
 and researchers, including people who are new to Python, and it is meant to be
 used in Jupyter notebooks, where a sound on the last line of a cell plays.
 
@@ -59,13 +59,13 @@ There are several ways to try sonore without installing it:
 - The [website](https://choyun1.github.io/sonore/) has a code cell that runs
   sonore in the browser through Pyodide.
 - The [listening gallery](https://choyun1.github.io/sonore/gallery/) has about
-  thirty pages on topics such as streaming, pitch, voices, textures and
+  thirty pages on topics such as streaming, pitch, voices, textures, and
   spatial hearing. Each page plays its sounds next to plots of the same audio
   and the code that made them.
 - The [Colab tutorial](https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/notebooks/start.ipynb)
   introduces sonore in a notebook.
 - [sonore-sketch](https://choyun1.github.io/sonore-sketch/) is a separate web
-  page where you can draw speech, a spectrogram or a modulation spectrum and
+  page where you can draw speech, a spectrogram, or a modulation spectrum and
   hear the sound sonore makes from the drawing.
 
 ## Install
@@ -75,7 +75,7 @@ pip install "sonore[notebook]"
 ```
 
 sonore needs Python 3.11 or later. The optional extras are `sofa` (reading
-HRIR files), `play` (playback through sounddevice), `live` (microphone input)
+HRIR files), `play` (playback through sounddevice), `live` (microphone input),
 and `dev` (the tests and linters). To pass sonore sounds to a PsychoPy
 experiment, see [Playing sonore sounds in PsychoPy](https://github.com/choyun1/sonore/blob/main/docs/psychopy.md).
 
@@ -117,9 +117,9 @@ studies it was written for.
 | Folder | What it holds |
 |---|---|
 | [`core`](https://choyun1.github.io/sonore/api/core.html) | `Sound`, levels in decibels, mixing, filtering and other processing, and streaming of analyses one block at a time |
-| [`sources`](https://choyun1.github.io/sonore/api/sources.html) | tones, harmonic complexes, noises, glottal pulses, a Klatt-style formant synthesizer, spectrotemporal ripples and event trains |
-| [`frames`](https://choyun1.github.io/sonore/api/frames.html) | filterbanks on the ERB, octave, mel or linear scale, and Gabor frames (the STFT), each with an exact inverse |
-| [`views`](https://choyun1.github.io/sonore/api/views.html) | spectra, envelopes, modulation spectra, cepstra, MFCCs, linear prediction, F0 and formant tracks, voice measures, the phase vocoder and sound quilts |
+| [`sources`](https://choyun1.github.io/sonore/api/sources.html) | tones, harmonic complexes, noises, glottal pulses, a Klatt-style formant synthesizer, spectrotemporal ripples, and event trains |
+| [`frames`](https://choyun1.github.io/sonore/api/frames.html) | filterbanks on the ERB, octave, mel, or linear scale, and Gabor frames (the STFT), each with an exact inverse |
+| [`views`](https://choyun1.github.io/sonore/api/views.html) | spectra, envelopes, modulation spectra, cepstra, MFCCs, linear prediction, F0 and formant tracks, voice measures, the phase vocoder, and sound quilts |
 | [`spatial`](https://choyun1.github.io/sonore/api/spatial.html) | interaural time and level differences, HRIR rendering of static and moving sources, and synthetic room impulse responses |
 | [`texture`](https://choyun1.github.io/sonore/api/texture.html) | the texture statistics and synthesis of McDermott & Simoncelli (2011) |
 
@@ -130,7 +130,7 @@ or perception.
 
 These tools do what sonore leaves out, or overlap with it:
 
-- [slab](https://github.com/DrMarc/slab) handles calibrated levels, playback
+- [slab](https://github.com/DrMarc/slab) handles calibrated levels, playback,
   and adaptive staircases, and stores sounds the same way as sonore
   ([converting between them](https://github.com/choyun1/sonore/blob/main/docs/library.md#working-with-slab-and-sonore-sketch)).
 - [PsychoPy](https://www.psychopy.org/) runs experiments.
@@ -138,7 +138,7 @@ These tools do what sonore leaves out, or overlap with it:
   [torch_amt](https://github.com/StefanoGiacomelli/torch_amt) (PyTorch) and
   [brian2hears](https://brian2hears.readthedocs.io/) model the auditory system.
 - [MoSQITo](https://github.com/Eomys/MoSQITo) computes loudness, sharpness,
-  roughness and other sound quality metrics.
+  roughness, and other sound quality metrics.
 - [Parselmouth](https://github.com/YannickJadoul/Parselmouth) (Praat in
   Python) and [pyworld](https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder)
   (WORLD) analyze and synthesize speech.
@@ -175,7 +175,7 @@ make psychoacoustic stimuli
 The 0.2 redesign and everything since were developed together with Claude,
 Anthropic's AI assistant, in chat sessions during 2026.
 
-Claude wrote most of the code, tests, documentation and gallery since 0.2,
+Claude wrote most of the code, tests, documentation, and gallery since 0.2,
 drafted the design documents, ran the numerical checks and profiling, and
 looked up and checked citations. I decided what sonore is for and what goes in
 it, including its API conventions and architecture, chose the texture
