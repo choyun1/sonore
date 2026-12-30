@@ -44,7 +44,11 @@ from psychopy import prefs
 AUDIO_LIBRARY = "sounddevice" if sys.platform.startswith("linux") else "ptb"
 prefs.hardware["audioLib"] = [AUDIO_LIBRARY]
 
-from psychopy import core, data, event, sound, visual  # noqa: E402
+from psychopy import core, data, event, logging, sound, visual  # noqa: E402
+
+# PsychoPy logs a warning for every sound when no speaker is named in its
+# preferences, and prints its log after the results; show only errors.
+logging.console.setLevel(logging.ERROR)
 
 import sonore as so  # noqa: E402
 from sonore import dB  # noqa: E402
