@@ -2,8 +2,8 @@ core
 ====
 
 The core folder holds the ``Sound`` class and the operations on sounds that
-need no analysis: changing the level, cutting, padding, joining, mixing and
-filtering. It also holds the decibel unit ``so.dB``, conversions between frequency
+need no analysis: changing the level, cutting, padding, joining, mixing,
+and filtering. It also holds the decibel unit ``so.dB``, conversions between frequency
 scales, and the functions that pass a sound to an analysis one block at a
 time. Every other folder in sonore builds on these pieces.
 
@@ -14,7 +14,7 @@ The examples on this page assume that these two lines have been run first:
    import sonore as so
    fs = 44100  # sampling rate [Hz]
 
-They also use ``so.pure_tone``, ``so.gaussian_noise`` and ``so.silence`` from
+They also use ``so.pure_tone``, ``so.gaussian_noise``, and ``so.silence`` from
 :doc:`sources` to have sounds to work with. The examples are run by
 ``tests/test_api_pages.py``, so they work with the sonore version this page
 describes.
@@ -98,9 +98,9 @@ Working with several sounds
 
 The functions in ``sonore.core.processing`` take a list of sounds.
 ``so.concat`` joins sounds end to end, and ``so.mix`` adds sounds that may have
-different lengths, lining them up at the start, center or end.
-``so.match_lengths``, ``so.match_fs`` and ``so.match_channels`` bring a list
-of sounds to a common length, sampling rate or number of channels.
+different lengths, lining them up at the start, center, or end.
+``so.match_lengths``, ``so.match_fs``, and ``so.match_channels`` bring a list
+of sounds to a common length, sampling rate, or number of channels.
 ``so.splice`` cuts one sound into segments and joins them in a new order with
 cross-fades; ``so.quilt``, in :doc:`views`, uses it to make sound quilts.
 
