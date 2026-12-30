@@ -20,7 +20,7 @@ PAGES = sorted(p.name for p in GALLERY.glob("*.html"))
 def test_readme_links_point_to_gallery_entries():
     readme = (ROOT / "README.md").read_text()
     links = re.findall(r"gallery/([\w]+\.html)?#d-([\w]+)\)", readme)
-    assert len(links) >= 10
+    assert links
     for page, key in links:
         html = (GALLERY / (page or "index.html")).read_text()
         assert f'id="d-{key}"' in html, f"README links to d-{key}, which is not on {page or 'index.html'}"
@@ -94,7 +94,8 @@ def test_readme_source_links_point_at_definitions():
     spec = importlib.util.spec_from_file_location("links", ROOT / "tools" / "update_readme_source_links.py")
     links = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(links)
-    text = (ROOT / "README.md").read_text() + (ROOT / "docs" / "references.md").read_text()
+    names = ("README.md", "docs/library.md", "docs/references.md")
+    text = "".join((ROOT / name).read_text() for name in names)
     found = links.LINK.findall(text)
     assert len(found) >= 30
     assert text.count(links.BLOB + "src/") == len(found), (

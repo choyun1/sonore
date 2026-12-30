@@ -37,7 +37,7 @@ release are in [CHANGELOG.md](../CHANGELOG.md).
   band's envelope is modulated at each rate, in every time window, with linked
   slices and an animation; see `docs/design/views/modulation-spectrogram.md` and
   the [Modulation spectrogram](https://choyun1.github.io/sonore/gallery/modspectrogram.html) gallery page.
-- **Gallery pages.** Seventeen pages, listed under [Gallery](../README.md#gallery), each
+- **Gallery pages.** Seventeen pages, listed in the [gallery](https://choyun1.github.io/sonore/gallery/), each
   a runnable script shown with its code. The Cepstral analysis page is
   cross-checked against SciPy, MATLAB's `rceps` and Praat by
   `tools/crosscheck_cepstrum.py`; the Moving talkers page follows Cho & Kidd
