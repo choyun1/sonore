@@ -12,29 +12,20 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Spectrotemporal ripples
 #
-# A ripple is a sinusoidal pattern drawn on the time-frequency plane: its level rises and falls
-# along frequency, and the whole pattern drifts over time. Like the sinusoidal gratings of
-# vision research, a ripple has one spatial frequency (here, cycles per octave) and one temporal
-# frequency (Hz), so a response to many ripples can be read as a response to each pair of the
-# two. Ripples were used that way to map the spectrotemporal receptive fields of auditory
-# neurons (Kowalski et al., 1996) and to measure how sensitive listeners are to modulation (Chi
-# et al., 1999).
+# A ripple is a sinusoidal pattern drawn on the time-frequency plane. Its level rises and falls
+# along frequency, and the whole pattern drifts over time. Like the sinusoidal gratings of vision
+# research, a ripple has one spatial frequency (here in cycles per octave) and one temporal
+# frequency (in Hz), so a response to many ripples can be read as a response to each combination
+# of the two. Ripples were used in this way to map the spectrotemporal receptive fields of
+# auditory neurons (Kowalski et al., 1996) and to measure how sensitive listeners are to
+# modulation (Chi et al., 1999).
 #
-# **In short.** Each sound here is a carrier (log-spaced tones, harmonics or noise from 250 Hz
-# to 8 kHz) whose envelope follows a drawn ripple. Each figure measures the sound back: its
-# cochleagram shows the drawn pattern, and its modulation spectrum puts one peak at the ripple's
-# rate and density, or two for two ripples. The carrier changes the fine detail of the sound,
-# not where the peak sits.
-#
-# - [How a ripple is made](#h-how-a-ripple-is-made): the envelope, and the modulation spectrum
-#   that measures it.
-# - [Moving ripples](#h-moving-ripples): a ripple drifting down, drifting up, and two at once,
-#   each with its measured modulation spectrum.
-# - [Carriers](#h-carriers): the same pattern on log-spaced tones, harmonics and noise.
-# - [Dynamic moving ripple](#h-dynamic-moving-ripple): a ripple whose rate and density wander at
-#   random.
-# - [Ripples and rippled noise](#h-ripples-and-rippled-noise): how these relate to the static
-#   ripple of [iterated rippled noise](irn.html).
+# Each sound on this page is a carrier (log-spaced tones, harmonics or noise from 250 Hz to 8 kHz)
+# whose envelope follows a drawn ripple. Each figure also measures the sound back. Its cochleagram
+# shows the drawn pattern, and its modulation spectrum has one peak at the ripple's rate and
+# density, or two peaks for two ripples. The carrier changes the fine detail of the sound but not
+# where the peak sits. The last section compares these ripples with the static ripple of [iterated
+# rippled noise](irn.html).
 
 # %% [markdown]
 # ## How a ripple is made
@@ -111,9 +102,9 @@ def show(snd, pattern, dmr=False):
 # ## Moving ripples
 
 # %% [about]
-# Rate 4 Hz, density 1 cycle/octave, on log-spaced tones. Listen for a continuous downward
-# sweep, four times a second. The diagonal bands in the cochleagram are what you are hearing;
-# the waveform alone shows almost none of it.
+# This ripple has a rate of 4 Hz and a density of 1 cycle/octave, on log-spaced tones. Listen for
+# a continuous downward sweep, four times a second. The diagonal bands in the cochleagram show
+# what you are hearing, while the waveform alone shows almost none of it.
 
 # %% [demo 01] Downward ripple
 down = so.Ripple(4, 1)
@@ -121,8 +112,8 @@ sound = finish(so.ripple_sound(down, 3, FS, rng=0))
 fig, playhead = show(sound, down)
 
 # %% [about]
-# The same ripple at −4 Hz, so the sweep rises. Its modulation-spectrum peak moves to negative
-# rate.
+# This is the same ripple at −4 Hz, so the sweep rises. Its peak in the modulation spectrum moves
+# to a negative rate.
 
 # %% [demo 02] Upward ripple
 up = so.Ripple(-4, 1)
@@ -130,8 +121,9 @@ sound = finish(so.ripple_sound(up, 3, FS, rng=0))
 fig, playhead = show(sound, up)
 
 # %% [about]
-# 4 Hz at 1 cycle/octave plus −12 Hz at 2.5 cycles/octave: two motions in opposite directions,
-# superimposed. The modulation spectrum separates them into two clean peaks.
+# This sound adds a ripple at 4 Hz and 1 cycle/octave to one at −12 Hz and 2.5 cycles/octave, so
+# two motions in opposite directions are superimposed. The modulation spectrum separates them into
+# two clean peaks.
 
 # %% [demo 03] Two ripples at once
 both = so.Ripple(4, 1, depth=0.45) + so.Ripple(-12, 2.5, depth=0.45)
@@ -141,20 +133,20 @@ fig, playhead = show(sound, both)
 # %% [markdown]
 # ## Carriers
 #
-# The pattern is an envelope; what carries it changes how it sounds, not where it sits in the
-# modulation spectrum.
+# The ripple is an envelope, so the carrier that holds it changes how the sound is heard but not
+# where the pattern sits in the modulation spectrum.
 
 # %% [about]
-# The first ripple on harmonics of 60 Hz. The motion is the same, now over a low pitch; resolved
-# low harmonics show as horizontal lines in the cochleagram.
+# This is the first ripple on harmonics of 60 Hz. The motion is the same, now over a low pitch,
+# and the resolved low harmonics show as horizontal lines in the cochleagram.
 
 # %% [demo 04] Same ripple, harmonic carrier
 sound = finish(so.ripple_sound(down, 3, FS, carrier="harmonic", f0=60, rng=0))
 fig, playhead = show(sound, down)
 
 # %% [about]
-# The same pattern on narrowband noise. Noise brings its own random fluctuations in every band,
-# which show as speckle in the cochleagram on top of the drawn sweep.
+# This is the same pattern on narrowband noise. Noise brings its own random fluctuations in every
+# band, which show as speckle in the cochleagram on top of the drawn sweep.
 
 # %% [demo 05] Same ripple, noise carrier
 sound = finish(so.ripple_sound(down, 3, FS, carrier="noise", rng=0))
@@ -164,13 +156,13 @@ fig, playhead = show(sound, down)
 # ## Dynamic moving ripple
 #
 # Escabí & Schreiner (2002) let a ripple's rate and density wander slowly and at random, so that
-# one long sound covers many combinations of the two: a stimulus for mapping receptive fields
-# without choosing the ripples in advance.
+# one long sound covers many combinations of the two. It is a stimulus for mapping receptive
+# fields without choosing the ripples in advance.
 
 # %% [about]
-# Rate and density wander randomly (rates within ±40 Hz at the lowest frequency). Where the
-# density passes through zero, every band pulses together, and only there does the waveform show
-# the modulation.
+# In this sound the rate and density wander at random, with rates within ±40 Hz at the lowest
+# frequency. Where the density passes through zero, every band pulses together, and only there
+# does the waveform show the modulation.
 
 # %% [demo 06] Dynamic moving ripple
 dmr = so.DynamicRipple(rate_range=(-40, 40), seed=3)
