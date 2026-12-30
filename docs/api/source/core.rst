@@ -3,15 +3,16 @@ core
 
 The core folder holds the ``Sound`` class and the operations on sounds that
 need no analysis: changing the level, cutting, padding, joining, mixing,
-and filtering. It also holds the decibel unit ``so.dB``, conversions between frequency
+and filtering. It also holds the decibel unit ``dB``, conversions between frequency
 scales, and the functions that pass a sound to an analysis one block at a
 time. Every other folder in sonore builds on these pieces.
 
-The examples on this page assume that these two lines have been run first:
+The examples on this page assume that these three lines have been run first:
 
 .. code-block:: python
 
    import sonore as so
+   from sonore import dB
    fs = 44100  # sampling rate [Hz]
 
 They also use ``so.pure_tone``, ``so.gaussian_noise``, and ``so.silence`` from
@@ -44,7 +45,13 @@ A sound can be made from a NumPy array, read from an audio file with
    print(tone.duration, tone.n_channels, tone.rms)  # 0.5 1 1.0
 
 Slicing a sound selects by time in seconds, not by sample number, so
-``tone[0.1:0.3]`` is a new ``Sound`` holding the samples from 0.1 s to 0.3 s. The samples themselves are
+``tone[0.1:0.3]`` is a new ``Sound`` holding the samples from 0.1 s to 0.3 s.
+Each time is converted to a sample number by multiplying it by the sampling
+rate and rounding to the nearest whole number, and the slice runs from the
+first sample number up to, but not including, the second. At 44100 Hz,
+``tone[0.1:0.3]`` holds samples 4410 to 13229, which is 8820 samples. A
+negative time counts back from the end, so ``tone[-0.1:]`` is the last 0.1 s,
+and a time past either end of the sound stops at that end. The samples themselves are
 in ``tone.data``, which is a read-only NumPy array. The methods below are a
 few of the ones the reference lists under ``Sound``:
 
@@ -67,10 +74,11 @@ sound into range.
 Levels in decibels
 ------------------
 
-``so.dB`` is a unit for changes of level. ``snd + 6 * so.dB`` does not add
-anything to the samples. It returns a copy of ``snd`` with every sample
-multiplied by :math:`10^{6/20}`, about 2.0, which is a level 6 dB higher.
-``snd - 6 * so.dB`` divides every sample by the same factor, which gives a
+``dB`` is a unit for changes of level, imported with
+``from sonore import dB``. ``snd + 6*dB`` does not add anything to the
+samples. It returns a copy of ``snd`` with every sample multiplied by
+:math:`10^{6/20}`, about 2.0, which is a level 6 dB higher. ``snd - 6*dB``
+divides every sample by the same factor, which gives a
 level 6 dB lower. Writing a plain number instead, as in ``snd + 0.5``, raises
 an error, because it could be read either as a level change or as 0.5 added to
 every sample.
@@ -84,8 +92,8 @@ so set each sound's level before mixing. In the example below the tone is
 
 .. code-block:: python
 
-   quiet_tone = tone - 20 * so.dB
-   noise = so.gaussian_noise(0.5, fs, rng=0) - 30 * so.dB
+   quiet_tone = tone - 20*dB
+   noise = so.gaussian_noise(0.5, fs, rng=0) - 30*dB
    mixture = quiet_tone + noise
    print(so.relative_db([quiet_tone, noise]))  # [0.0, -10.0], up to rounding
 
