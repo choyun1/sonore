@@ -16,36 +16,27 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # processor splits sound into a few frequency bands, keeps only each band's slowly varying
 # envelope, and uses it to set the current on one electrode (Wilson et al., 1991). The fine
 # structure inside each band, which carries most of what a normal ear hears as pitch, is thrown
-# away. A noise vocoder does the same to a sound and plays the result to a normal ear: each
-# band's envelope modulates a band of noise in its place (Shannon et al., 1995). Since that
-# study it has been the usual way to simulate, for a listener with normal hearing, what an implant
+# away. A noise vocoder does the same to a sound and plays the result to a normal ear, with each
+# band's envelope modulating a band of noise in its place (Shannon et al., 1995). Since that study
+# it has been the usual way to simulate, for a listener with normal hearing, what an implant
 # passes on.
 #
 # Everything on this page is one function, `so.channel_vocode`, applied to the sentence read by
-# the [two talkers](whatisavoice.html#h-the-two-talkers) and to a short melody:
-#
-# - [How many bands](#h-how-many-bands): from a coarse picture of the spectrum to a fine one.
-# - [Noise or tones](#h-noise-or-tones): what carries the envelopes.
-# - [Pitch from the envelope](#h-pitch-from-the-envelope): the weak temporal pitch cue an implant
-#   leaves, for a low voice and a higher one.
-# - [A melody](#h-a-melody): music, which cannot do without pitch.
-# - [What this simulation leaves out](#h-what-this-simulation-leaves-out): current spread,
-#   insertion depth, and the rest.
-#
-# **In short.** `so.channel_vocode` keeps only each band's envelope, lowpassed at 50 Hz unless
-# stated, and puts it on noise or tones in the same band. The sentence goes through 1, 4, 8 and 16
-# bands, and the figures show what is kept: with more bands the formant movements reappear as energy
-# moving between bands, but with a 50 Hz lowpass no envelope carries either talker's pitch. Higher
-# envelope cutoffs and harmonic carriers show how much pitch the envelope alone can carry. What
-# implant users and listeners hearing a vocoder recognize is reported from the cited studies; this
-# page tests no listeners.
+# the [two talkers](whatisavoice.html#h-the-two-talkers) and to a short melody. The function keeps
+# only each band's envelope, lowpassed at 50 Hz unless stated otherwise, and puts it on noise or
+# tones in the same band. The sentence goes through 1, 4, 8 and 16 bands, and the figures show
+# what is kept. With more bands the formant movements reappear as energy moving between bands, but
+# with a 50 Hz lowpass no envelope carries either talker's pitch. Higher envelope cutoffs and
+# harmonic carriers show how much pitch the envelope alone can carry. What implant users and
+# listeners hearing a vocoder recognize is reported from the cited studies, and this page tests no
+# listeners.
 
 # %% [markdown]
-# ## Motivation
+# ## What vocoder studies have found
 #
-# The vocoder lets you vary one thing at a time that an implant user cannot: how many bands,
-# how fast the envelopes may change, and what carries them. That is how its classic results were
-# found:
+# The vocoder lets a researcher vary, one at a time, things that an implant user cannot vary: how
+# many bands there are, how fast the envelopes may change, and what carries them. Its classic
+# results were found in this way.
 #
 # - **Few bands are enough for speech in quiet.** Shannon et al. (1995) found high recognition of
 #   the words in simple sentences through only three or four bands of noise, with no fine
@@ -65,13 +56,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # ## The sentence, and code the examples share
 #
-# Both talkers read the same sentence, recorded at 16 kHz. The vocoder splits each recording
-# with half-cosine filters equally spaced on the ERB scale, neighbors overlapping by half, that
-# together cover 80 Hz to 7.6 kHz; what lies below 80 Hz and between 7.6 kHz and the 8 kHz
-# Nyquist frequency is dropped. It takes each band's Hilbert envelope, lowpasses it at 50 Hz
-# unless stated (a fourth-order Butterworth filter run forward and backward), and multiplies it
-# into the same band of fresh Gaussian noise. The output has the input's RMS. Every sentence
-# figure has one column per talker, the male talker on the left.
+# Both talkers read the same sentence, recorded at 16 kHz. The vocoder splits each recording with
+# half-cosine filters equally spaced on the ERB scale, with neighbors overlapping by half, that
+# together cover 80 Hz to 7.6 kHz. What lies below 80 Hz, and between 7.6 kHz and the 8 kHz
+# Nyquist frequency, is dropped. The vocoder takes each band's Hilbert envelope, lowpasses it at
+# 50 Hz unless stated otherwise (a fourth-order Butterworth filter run forward and backward), and
+# multiplies it into the same band of fresh Gaussian noise. The output has the input's RMS. Every
+# sentence figure has one column per talker, with the male talker on the left.
 
 # %% [setup]
 import os
@@ -176,47 +167,48 @@ def vocode_both(n_bands, **options):
 # %% [markdown]
 # ## How many bands
 #
-# Each band gives the listener one envelope: when there is energy in that region of the spectrum,
-# but not what it is made of. Fewer bands mean a coarser picture of the spectrum, so formants
-# that fall in the same band can no longer be told apart.
+# Each band gives the listener one envelope, which says when there is energy in that region of the
+# spectrum but not what the energy is made of. Fewer bands mean a coarser picture of the spectrum,
+# so formants that fall in the same band can no longer be told apart.
 
 # %% [about]
-# The two readings, for comparison.
+# These are the two readings as recorded, for comparison.
 
 # %% [demo ci0] The original sentence
 sounds = talkers
 fig, playhead = show_pair(sounds, title="original")
 
 # %% [about]
-# One band: the envelope of the whole sentence on a single noise. It keeps when the sentence is
-# loud and when it is quiet, its syllable rhythm, and nothing about which frequencies are present.
+# With one band, the envelope of the whole sentence is put on a single noise. It keeps when the
+# sentence is loud and when it is quiet, and its syllable rhythm, but nothing about which
+# frequencies are present.
 
 # %% [demo ci1] One band
 sounds = vocode_both(1, rng=1)
 fig, playhead = show_pair(sounds, 1, title="one band")
 
 # %% [about]
-# Four bands, the most that Shannon et al. (1995) used; with three or four, their listeners
-# recognized most of the words in simple sentences. The band envelopes are four broad blocks,
-# switching on and off with the syllables.
+# Four bands is the largest number that Shannon et al. (1995) used, and with three or four bands
+# their listeners recognized most of the words in simple sentences. The band envelopes here are
+# four broad blocks, switching on and off with the syllables.
 
 # %% [demo ci4] Four bands
 sounds = vocode_both(4, rng=4)
 fig, playhead = show_pair(sounds, 4, title="four bands")
 
 # %% [about]
-# Eight bands, about as many as the implant users of Friesen et al. (2001) could make use of. The
-# formant movements are now visible as energy moving from band to band.
+# Eight bands is about as many as the implant users of Friesen et al. (2001) could make use of.
+# The formant movements are now visible as energy moving from band to band.
 
 # %% [demo ci8] Eight bands
 sounds = vocode_both(8, rng=8)
 fig, playhead = show_pair(sounds, 8, title="eight bands")
 
 # %% [about]
-# Sixteen bands. No band of noise has a pitch, and the envelopes are lowpassed at 50 Hz, below
-# both talkers' F0, so the intonation is gone from every band. What is left to tell the two talkers apart is
-# mostly where their energy sits across the bands, which follows their
-# [spectral envelopes](whatisavoice.html#h-size-the-spectral-envelopes), and how fast each reads.
+# With sixteen bands, no band of noise has a pitch, and the envelopes are lowpassed at 50 Hz,
+# below both talkers' F0, so the intonation is gone from every band. What is left to tell the two
+# talkers apart is mostly where their energy sits across the bands, which follows their [spectral
+# envelopes](whatisavoice.html#h-size-the-spectral-envelopes), and how fast each one reads.
 
 # %% [demo ci16] Sixteen bands
 sounds = vocode_both(16, rng=16)
@@ -228,16 +220,17 @@ fig, playhead = show_pair(sounds, 16, title="sixteen bands")
 # The carrier is the vocoder's stand-in for the electrode, and noise is only one choice. A tone
 # vocoder puts a sinusoid at each band's center instead. The envelopes are the same, but a tone
 # has no envelope fluctuations of its own to blur them, so fast modulations survive better (the
-# same blur shows in [a drawn modulation put on noise](modtargets.html#d-mt4)), and
-# the result sounds more like a buzzy voice than a whisper. With few bands, the tones are heard
-# as separate pitches. Speech through either is about equally intelligible (Dorman et al., 1997).
+# same blur shows in [a drawn modulation put on noise](modtargets.html#d-mt4)), and the result
+# sounds more like a buzzy voice than a whisper. With few bands, the tones are heard as separate
+# pitches. Speech through either carrier is about equally intelligible (Dorman et al., 1997).
 #
 # A carrier can also be another sound, whose fine structure then carries the envelopes.
 # [Hearing a modulation spectrum](modtargets.html#d-mt5) does the reverse of this page: it keeps
 # the sentence's fine structure and gives it new envelopes.
 
 # %% [about]
-# The sentence through eight tones, at the same eight band centers as the noise vocoder above.
+# This is the sentence through eight tones, at the same eight band centers as the noise vocoder
+# above.
 
 # %% [demo ct8] Eight tones
 sounds = vocode_both(8, carrier="tone")
@@ -246,17 +239,17 @@ fig, playhead = show_pair(sounds, 8, title="eight tones")
 # %% [markdown]
 # ### A harmonic carrier that follows the pitch
 #
-# A third carrier: harmonics on each talker's own `so.f0_track` pitch track, with white noise of
-# the harmonics' power where the track says unvoiced (`so.harmonic_complex` with
-# `unvoiced="noise"`), so the consonants have something to modulate. Where noise gives a whisper
-# and fixed tones a buzz at the bands' centers, this gives a voice at the talker's own pitch. The
-# band envelopes put the formants back only as coarsely as the bands allow, since the harmonics
-# within one band share one envelope; [Rebuilding and changing a voice](voice.html) does the same
-# job with a smooth spectral envelope in place of band envelopes.
+# A third carrier is made of harmonics on each talker's own `so.f0_track` pitch track, with white
+# noise of the harmonics' power where the track says the speech is unvoiced (`so.harmonic_complex`
+# with `unvoiced="noise"`), so that the consonants have something to modulate. Noise gives a
+# whisper and fixed tones give a buzz at the bands' centers, while this carrier gives a voice at
+# the talker's own pitch. The band envelopes put the formants back only as coarsely as the bands
+# allow, since the harmonics within one band share one envelope. [Rebuilding and changing a
+# voice](voice.html) does the same job with a smooth spectral envelope in place of band envelopes.
 
 # %% [about]
-# The sentence through sixteen bands on a harmonic carrier that follows each talker's pitch
-# track, with noise where it says unvoiced.
+# This is the sentence through sixteen bands on a harmonic carrier that follows each talker's
+# pitch track, with noise where the track says the speech is unvoiced.
 
 # %% [demo he3] Sixteen bands on harmonics
 sounds = {
@@ -277,15 +270,15 @@ fig, playhead = show_pair(sounds, 16, title="16 bands, harmonic carrier")
 # ## Pitch from the envelope
 #
 # The vocoder's envelope lowpass decides how fast an envelope may change. At 50 Hz it keeps the
-# syllables and the formant movements but not the voice's periodicity. Raise it above the
-# fundamental and each band's envelope pulses once per glottal period: a *temporal* pitch cue,
-# the kind implant users rely on. These pulses are the vertical striations of a wideband
-# spectrogram ([Seeing speech](speech.html#d-27)).
+# syllables and the formant movements but not the voice's periodicity. If the cutoff is raised
+# above the fundamental, each band's envelope pulses once per glottal period. This is a *temporal*
+# pitch cue, the kind that implant users rely on. These pulses are the vertical striations of a
+# wideband spectrogram ([Seeing speech](speech.html#d-27)).
 #
-# Whether a talker's pulses get through depends on where the pitch sits against the cutoff. The
-# gain of the envelope lowpass (a fourth-order Butterworth run forward and backward, so
-# $1 / (1 + (f/f_c)^8)$ in amplitude) at the median and at the 95th percentile of each talker's
-# pitch track (see [What is a voice](whatisavoice.html#h-pitch)):
+# Whether a talker's pulses get through depends on where the pitch sits relative to the cutoff.
+# The cell below prints the gain of the envelope lowpass (a fourth-order Butterworth run forward
+# and backward, so $1 / (1 + (f/f_c)^8)$ in amplitude) at the median and at the 95th percentile of
+# each talker's pitch track (see [What is a voice](whatisavoice.html#h-pitch)):
 
 
 # %%
@@ -304,16 +297,17 @@ for label, track in tracks.items():
 
 # %% [markdown]
 # With 50 Hz envelopes, the pulses of both voices are cut by at least
-# {{ f"{np.floor(-max(lowpass_gain_db(p['median'], 50) for p in pitch.values())):.0f}" }} dB at the
-# median pitch, so the noise-vocoded sentences above carry no voice pitch. With 300 Hz envelopes,
-# the pulses of both pass almost untouched: the female talker's, faster and closer to the cutoff,
-# lose only {{ f"{-lowpass_gain_db(pitch['Female talker']['95th percentile'], 300):.1f}" }} dB near
-# the top of its range. A voice pitched above the cutoff would lose them.
+# {{ f"{np.floor(-max(lowpass_gain_db(p['median'], 50) for p in pitch.values())):.0f}" }} dB at
+# the median pitch, so the noise-vocoded sentences above carry no voice pitch. With 300 Hz
+# envelopes, the pulses of both pass almost untouched. The female talker's pulses, which are
+# faster and closer to the cutoff, lose only
+# {{ f"{-lowpass_gain_db(pitch['Female talker']['95th percentile'], 300):.1f}" }} dB near the top
+# of the talker's range. A voice pitched above the cutoff would lose them.
 
 # %% [about]
-# One band's envelope over the first voiced stretch of each reading, lowpassed at 50 Hz and at
-# 300 Hz. Only the 300 Hz envelope follows the glottal pulses, which come faster in the female
-# talker's reading.
+# The figure shows one band's envelope over the first voiced stretch of each reading, lowpassed at
+# 50 Hz and at 300 Hz. Only the 300 Hz envelope follows the glottal pulses, which come faster in
+# the female talker's reading.
 
 # %% [figure cp0] One envelope, two cutoffs
 fb = so.cosine_filterbank(8, F_LO, F_HI)
@@ -342,20 +336,21 @@ for ax, (label, snd) in zip(axes, talkers.items(), strict=True):
     ax.grid(ls=":")
 
 # %% [about]
-# Eight bands with envelopes lowpassed at 300 Hz instead of 50 Hz. Listen for the intonation of
-# each talker, faint but back. The wideband spectrograms show the pulses as vertical striations
-# again, closer together for the female talker; zoom in to see single ones.
+# This version uses eight bands with envelopes lowpassed at 300 Hz instead of 50 Hz. Listen for
+# the intonation of each talker, which is faint but back. The wideband spectrograms show the
+# pulses as vertical striations again, closer together for the female talker, and you can zoom in
+# to see single ones.
 
 # %% [demo cp8] Eight bands, 300 Hz envelopes
 sounds = vocode_both(8, env_lowpass=300, rng=8)
 fig, playhead = show_pair(sounds, 8, env_lowpass=300, title="eight bands, 300 Hz envelopes")
 
 # %% [markdown]
-# ## A melody
+# ## A melody through the vocoder
 #
-# Speech can be understood without pitch; a melody cannot. The opening of "Twinkle, Twinkle,
-# Little Star" in harmonic complex tones, low in the bass clef so that the fundamentals are in
-# reach of a temporal cue.
+# Speech can be understood without pitch, but a melody cannot. This example is the opening of
+# "Twinkle, Twinkle, Little Star" in harmonic complex tones, low in the bass clef so that the
+# fundamentals are within reach of a temporal cue.
 
 # %%
 notes = [131, 131, 196, 196, 220, 220, 196]  # C3 C3 G3 G3 A3 A3 G3 [Hz]
@@ -367,15 +362,15 @@ tones = [
 melody = finish(so.concat(tones))
 
 # %% [about]
-# The melody as played.
+# This is the melody as played.
 
 # %% [demo cm0] The melody
 fig, playhead = show(melody, title="C3 C3 G3 G3 A3 A3 G3")
 sound = melody
 
 # %% [about]
-# Through eight noise bands with 50 Hz envelopes. Each note changes which bands are loud only a
-# little, and the tune is close to gone.
+# This is the melody through eight noise bands with 50 Hz envelopes. Each note changes which bands
+# are loud only a little, and the tune is close to gone.
 
 # %% [demo cm8] Eight bands, 50 Hz envelopes
 vocoded = finish(so.channel_vocode(melody, 8, F_LO, F_HI, rng=8))
@@ -383,8 +378,8 @@ fig, playhead = show(vocoded, bands(melody, 8), "eight bands, 50 Hz envelopes")
 sound = vocoded
 
 # %% [about]
-# The same with 300 Hz envelopes: every band now pulses at the note's fundamental, and the tune
-# comes back as a rough, buzzy pitch.
+# This is the same with 300 Hz envelopes. Every band now pulses at the note's fundamental, and the
+# tune comes back as a rough, buzzy pitch.
 
 # %% [demo cm8p] Eight bands, 300 Hz envelopes
 vocoded = finish(so.channel_vocode(melody, 8, F_LO, F_HI, env_lowpass=300, rng=8))
@@ -395,7 +390,7 @@ sound = vocoded
 # ## What this simulation leaves out
 #
 # A vocoder shows what is lost when only band envelopes are kept. It is not a model of any one
-# implant user, and several things that matter for real implants are not on this page:
+# implant user, and several things that matter for real implants are not on this page.
 #
 # - **Current spread.** Neighboring electrodes excite overlapping nerve fibers, so the useful
 #   number of channels is smaller than the number of electrodes. Vocoders model it with wider,

@@ -12,35 +12,23 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Analysis and resynthesis
 #
-# Many of sonore's analyses can be run backwards: split a sound into bands or time-frequency
-# cells, change what you find there, and synthesize a sound from the result. This page goes from
-# doing nothing to removing the noise from a mixture.
+# Many of sonore's analyses can be run backwards. A sound can be split into bands or
+# time-frequency cells, the contents can be changed, and a sound can be synthesized from the
+# result. This page starts with resynthesis that changes nothing and ends with removing the noise
+# from a mixture. Three other pages go further. The [Phase vocoder](pv.html) page changes a
+# sound's duration, pitch or partials, [Hearing through a vocoder](vocoder.html) keeps only band
+# envelopes, and [The source-filter model](sourcefilter.html) separates a voice's spectral
+# envelope from its source.
 #
-# - [Perfect reconstruction](#h-perfect-reconstruction): a filterbank whose bands sum back to the
-#   original exactly.
-# - [Nothing is lost](#h-nothing-is-lost): every short-time Fourier transform and filterbank drawn
-#   on [Seeing speech](speech.html) gives the sentence back, and why overlap-add works.
-# - [Keeping fewer numbers](#h-keeping-fewer-numbers): a filterbank that keeps each band at its own
-#   rate, an exact constant-Q transform with about two numbers per sample.
-# - [Masking the spectrogram](#h-masking-the-spectrogram): switching off the cells where noise
-#   dominates, the ideal binary mask.
-# - [Sharper pictures and the way back](#h-sharper-pictures-and-the-way-back): the synchrosqueezed
-#   STFT, which sums back to the sound and holds one component in a narrow band, and partials,
-#   which can be stretched and moved.
-#
-# Three other pages go further: the [Phase vocoder](pv.html) changes a sound's duration, pitch or
-# partials, [Hearing through a vocoder](vocoder.html) keeps only band envelopes, and [The source-filter
-# model](sourcefilter.html) separates a voice's spectral envelope from its source.
-#
-# **In short.** Every analysis here is a frame, so synthesis gives the analyzed sound back: the
-# figures print the largest difference, which is at the level of floating-point rounding. A
+# Every analysis in the first sections is a frame, so synthesis gives the analyzed sound back, and
+# each figure prints the largest difference, which is at the level of floating-point rounding. A
 # decimated constant-Q transform keeps about two numbers per sample and still gives the sentence
-# back, and keeping only its largest coefficients measures how few of them carry most of the
+# back, and keeping only its largest coefficients shows how few of them carry most of the
 # sentence. Changed coefficients give the sound whose analysis is closest to them in the
-# least-squares sense; the ideal binary mask is the example. The synchrosqueezed STFT is not a
-# frame but still sums back to the sound exactly; kept in a narrow band, it holds a tone with its
-# error far further below it than the plain STFT does. Partials give a sentence back only
-# approximately, but stretched and shifted.
+# least-squares sense, and the ideal binary mask is the example of this. The synchrosqueezed STFT
+# is not a frame, but it still sums back to the sound exactly. Kept in a narrow band, it holds a
+# tone with an error much further below the tone than the plain STFT does. Partials give a
+# sentence back only approximately, but they can be stretched and shifted.
 
 # %% [setup]
 import os
@@ -77,10 +65,10 @@ FS = 44100
 # %% [markdown]
 # ## Perfect reconstruction
 #
-# `so.cosine_filterbank` splits a sound with half-cosine filters equally spaced on the ERB scale, plus a
-# lowpass and a highpass filter at the edges. Their squared responses sum to 1 at every
-# frequency, so analysis followed by synthesis (each band filtered again, then summed) gives back
-# the original, up to floating-point rounding.
+# `so.cosine_filterbank` splits a sound with half-cosine filters equally spaced on the ERB scale,
+# plus a lowpass and a highpass filter at the edges. Their squared responses sum to 1 at every
+# frequency, so analysis followed by synthesis, in which each band is filtered again and the bands
+# are summed, gives back the original up to floating-point rounding.
 
 
 # %%
@@ -109,9 +97,9 @@ def show_bands(original):
 
 
 # %% [about]
-# An exponential sweep split into 6 ERB-spaced bands plus the lowpass and highpass edge filters,
-# then summed back. What you hear is the reconstruction; it differs from the original only at
-# the level of floating-point rounding.
+# An exponential sweep is split into 6 ERB-spaced bands plus the lowpass and highpass edge
+# filters, and the bands are summed back. What you hear is the reconstruction, and it differs from
+# the original only at the level of floating-point rounding.
 
 # %% [demo 26] Perfect reconstruction
 sweep = so.exponential_chirp(2.0, FS, 100, 6000).ramp(20e-3)
@@ -119,9 +107,9 @@ sound = finish(so.cosine_filterbank(6, 100, 6000).analyze(sweep).to_sound())
 fig, playhead = show_bands(sweep)
 
 # %% [markdown]
-# ## Nothing is lost
+# ## Resynthesis from every frame
 #
-# The cosine filterbank is one *frame*: a set of analysis functions whose coefficients determine
+# The cosine filterbank is one *frame*, a set of analysis functions whose coefficients determine
 # the signal, so that synthesis recovers it. The short-time Fourier transform (STFT) is another.
 # For the STFT with window $w$ and hop $H$, overlap-adding the windowed inverse transforms of the
 # coefficients gives back the signal multiplied by
@@ -129,12 +117,12 @@ fig, playhead = show_bands(sweep)
 # $$s(t) = K \sum_q \bigl|w(t - qH)\bigr|^2,$$
 #
 # with $K$ the FFT length, so synthesis divides by $s(t)$, which works wherever the windows leave
-# no gap. A filterbank's analogue is $s(f) = \sum_k |H_k(f)|^2$, divided out in frequency; for the
-# cosine filterbank above it is 1. The time-varying windows of a pitch-adaptive frame work the
+# no gap. A filterbank's analogue is $s(f) = \sum_k |H_k(f)|^2$, divided out in frequency, and for
+# the cosine filterbank above it is 1. The time-varying windows of a pitch-adaptive frame work the
 # same way, each with its own $w_q$.
 #
-# [Seeing speech](speech.html) draws one sentence through many analyses, with pictures that differ a
-# great deal. The cells below load that sentence, read by each of the [two
+# The [Seeing speech](speech.html) page draws one sentence through many analyses, with pictures
+# that differ a great deal. The cells below load that sentence, read by each of the [two
 # talkers](whatisavoice.html#h-the-two-talkers), and take each recording through each of those
 # analyses and back.
 
@@ -168,29 +156,29 @@ for label, snd in talkers.items():
         print(f"{label}, {name}: largest error {error:.1e} of the peak")
 
 # %% [markdown]
-# Every frame gives each recording back to within floating-point rounding. However differently
-# the pictures on Seeing speech look, no analysis there loses anything: the tradeoff between
+# Every frame gives each recording back to within floating-point rounding. However different the
+# pictures on Seeing speech look, no analysis there loses anything. The tradeoff between
 # resolution in time and in frequency appears only once the phase is discarded and the magnitudes
 # are drawn. Two pictures on that page are not frames, the TANDEM-style power spectrum and the
-# reassigned spectrogram: they keep only magnitudes, and have no synthesis.
+# reassigned spectrogram, because they keep only magnitudes and have no synthesis.
 
 # %% [markdown]
 # ## Keeping fewer numbers
 #
-# Exact is not the same as economical. A filterbank keeps one number per band for every sample of
-# the sound, so a bank of 85 filters turns each second of sound into 85 seconds' worth of numbers.
-# A band only a few hertz wide cannot change faster than its width allows, so most of those
-# numbers are redundant. A *decimated* filterbank keeps each band at its own rate: band $k$, whose
-# filter is zero outside a stretch of $L_k$ frequency bins, is held by $M_k \ge L_k$ complex
-# coefficients, taken $N / M_k$ samples apart on a sound of $N$ samples. Because no two of its bins
-# fold onto the same coefficient, nothing is aliased and synthesis is still exact. These are the
-# nonstationary Gabor frames of Balazs et al. (2011), here in frequency; the pitch-adaptive frame
-# above is the same idea in time.
+# A frame can be exact without being economical. A filterbank keeps one number per band for every
+# sample of the sound, so a bank of 85 filters turns each second of sound into 85 seconds' worth
+# of numbers. A band only a few hertz wide cannot change faster than its width allows, so most of
+# those numbers are redundant. A *decimated* filterbank keeps each band at its own rate. Band $k$,
+# whose filter is zero outside a stretch of $L_k$ frequency bins, is held by $M_k \ge L_k$ complex
+# coefficients, taken $N / M_k$ samples apart on a sound of $N$ samples. Because no two of its
+# bins fold onto the same coefficient, nothing is aliased and synthesis is still exact. These are
+# the nonstationary Gabor frames of Balazs et al. (2011), here in frequency, and the
+# pitch-adaptive frame above is the same idea in time.
 #
-# On the semitone bank of [Pitch class and height](chroma.html#h-a-constant-q-filter-bank), 83
-# cosines one semitone apart from 55 Hz to 7040 Hz plus the two edge filters, this is an exact
-# constant-Q transform. The low bands are a few hertz wide and need a coefficient only every
-# hundred milliseconds or so; the high bands are hundreds of hertz wide and need one every
+# On the semitone bank of [Pitch class and height](chroma.html#h-a-constant-q-filter-bank), which
+# has 83 cosines one semitone apart from 55 Hz to 7040 Hz plus the two edge filters, this is an
+# exact constant-Q transform. The low bands are a few hertz wide and need a coefficient only every
+# hundred milliseconds or so, while the high bands are hundreds of hertz wide and need one every
 # millisecond or two.
 
 # %%
@@ -227,10 +215,10 @@ def show_decimated(coefs_by_talker, title):
 
 
 # %% [about]
-# Each band drawn with its own cells: long ones at the bottom, where a band has few coefficients,
-# short ones at the top. The harmonics are resolved where the bands are narrower than their spacing,
-# and the glottal pulses where the cells are shorter than the period. What you hear is the sentence
-# synthesized back from these coefficients, the same to within rounding.
+# Each band is drawn with its own cells, long ones at the bottom, where a band has few
+# coefficients, and short ones at the top. The harmonics are resolved where the bands are narrower
+# than their spacing, and the glottal pulses where the cells are shorter than the period. What you
+# hear is the sentence synthesized back from these coefficients, the same to within rounding.
 
 # %% [demo dq1] A decimated constant-Q transform
 sounds = {label: finish(coefs.to_sound()) for label, coefs in decimated.items()}
@@ -263,9 +251,10 @@ for label, coefs in decimated.items():
     )
 
 # %% [about]
-# Only the largest {{ f"{KEEP:.0%}" }} of each talker's coefficients, the rest set to zero, synthesized
-# back. The difference from the sentence is {{ f"{snrs['Male talker']:.0f}" }} dB below it for the
-# male talker and {{ f"{snrs['Female talker']:.0f}" }} dB for the female talker.
+# Here only the largest {{ f"{KEEP:.0%}" }} of each talker's coefficients are kept, the rest are
+# set to zero, and the result is synthesized back. The difference from the sentence is
+# {{ f"{snrs['Male talker']:.0f}" }} dB below it for the male talker and
+# {{ f"{snrs['Female talker']:.0f}" }} dB below it for the female talker.
 
 # %% [demo dq2] The largest coefficients only
 sounds = {label: finish(coefs.to_sound()) for label, coefs in sparse.items()}
@@ -275,11 +264,12 @@ fig, playhead = show_decimated(sparse, f"largest {KEEP:.0%}")
 # ## Masking the spectrogram
 #
 # Since the STFT is invertible, a spectrogram with some of its cells switched off is still a
-# sound: synthesis gives the sound whose STFT is closest, in the least-squares sense, to the
-# masked coefficients. Wang (2005) proposed the *ideal binary mask* as the goal of separating speech from
-# noise: keep every cell where the target is louder than the noise, discard the rest. It is
-# ideal because computing it needs the target and the noise separately, which a listener never
-# has; what a listener hears through it shows how much a perfect separation would leave.
+# sound. Synthesis gives the sound whose STFT is closest, in the least-squares sense, to the
+# masked coefficients. Wang (2005) proposed the *ideal binary mask* as the goal of separating
+# speech from noise. It keeps every cell where the target is louder than the noise and discards
+# the rest. It is called ideal because computing it needs the target and the noise separately,
+# which a listener never has, so what a listener hears through it shows how much a perfect
+# separation would leave.
 
 
 # %%
@@ -315,8 +305,8 @@ snr = 20 * np.log10(target.rms / (masker + 5 * dB).rms)
 print(f"signal-to-noise ratio: {snr:.1f} dB")
 
 # %% [about]
-# A gliding harmonic target (a stand-in for a voice) in pink noise, at a signal-to-noise ratio of
-# {{ f"{snr:.1f}" }} dB.
+# This is a gliding harmonic target, standing in for a voice, in pink noise at a signal-to-noise
+# ratio of {{ f"{snr:.1f}" }} dB.
 
 # %% [demo 24] Target in noise
 sound = finish(mixture)
@@ -332,12 +322,13 @@ sound = finish((S_x * mask).to_sound())
 fig, playhead = show_mask(sound, target, mask)
 
 # %% [markdown]
-# ## Sharper pictures and the way back
+# ## Sharper pictures that can still be resynthesized
 #
 # The pictures above blur each component over a band of frequencies as wide as the window's main
 # lobe. Reassignment (on [Seeing speech](speech.html)) moves each cell's power to the frequency
-# and time its phase points to, which sharpens the picture, but it keeps only power, so there is
-# no way back. Two analyses sharpen the picture and still lead back to a sound.
+# and time that its phase points to, which sharpens the picture, but it keeps only power, so there
+# is no way back to a sound. The two analyses below sharpen the picture and can still be turned
+# back into a sound.
 #
 # **The synchrosqueezed STFT** (Oberlin, Meignen & Perrier, 2015) takes an STFT with a hop of one
 # sample and moves each coefficient, within its own time window, to the bin nearest its
@@ -349,17 +340,19 @@ fig, playhead = show_mask(sound, target, mask)
 # with $V$ the coefficients, $c_k$ the bin weights (2, and 1 at 0 Hz and Nyquist), $K$ the FFT
 # length and $w(0)$ the window's middle sample. Summing every bin gives the sound back exactly.
 # Summing only the bins of a band gives the part of the sound in that band, and because the
-# picture is sharp, a narrow band can hold one component almost alone. It is not a frame: where
-# each coefficient goes depends on the sound, so an edited picture goes back as the sum of what is
-# left, not as the least-squares sound of the section above. A hop of one sample also costs
-# memory: about 66 MB per second of sound at 16 kHz with a 512-sample window.
+# picture is sharp, a narrow band can hold one component almost alone. The synchrosqueezed STFT is
+# not a frame, because where each coefficient goes depends on the sound. An edited picture
+# therefore goes back as the sum of what is left, not as the least-squares sound of the section
+# above. A hop of one sample also costs memory, about 66 MB per second of sound at 16 kHz with a
+# 512-sample window.
 #
-# **Partials** (McAulay & Quatieri, 1986) are the peaks of each time window's spectrum, linked
-# to the nearest peak in frequency in the next one, and played back by one sinusoid each. Fitz &
-# Haken (2002) read each peak's frequency and time by reassignment, with a Kaiser window whose
-# sidelobes are about 90 dB down, and drop peaks whose energy belongs to another time window
-# ("cropping"). Partials keep only peaks, so noise is dropped and the sound comes back
-# approximately; in exchange they can be stretched in time or moved in frequency one by one.
+# **Partials** (McAulay & Quatieri, 1986) are the peaks of each time window's spectrum, linked to
+# the nearest peak in frequency in the next time window, and played back by one sinusoid each.
+# Fitz & Haken (2002) read each peak's frequency and time by reassignment, with a Kaiser window
+# whose sidelobes are about 90 dB down, and drop peaks whose energy belongs to another time
+# window, which they call cropping. Partials keep only peaks, so noise is dropped and the sound
+# comes back only approximately. In exchange, partials can be stretched in time or moved in
+# frequency one by one.
 
 
 # %%
@@ -397,12 +390,14 @@ def show_squeezed(pictures, track=None):
 
 
 # %% [about]
-# A 500 Hz tone with vibrato and a chirp rising from 1200 to 2000 Hz at half its amplitude.
-# Left, the synchrosqueezed STFT: each component is a thin line. Right, the plain STFT with
-# the same window: each is a band. The dashed lines mark {{ f"{HALF_WIDTH:.0f}" }} Hz either
-# side of the tone's frequency. Kept from the squeezed picture, that band holds the tone with
-# its error {{ f"{band_snrs['squeezed']:.0f}" }} dB below it; kept from the plain STFT, only
-# {{ f"{band_snrs['plain']:.0f}" }} dB, because the tone's energy spills past the band.
+# The sound is a 500 Hz tone with vibrato and a chirp rising from 1200 to 2000 Hz at half the
+# tone's amplitude. The left panel shows the synchrosqueezed STFT, in which each component is a
+# thin line. The right panel shows the plain STFT with the same window, in which each component is
+# a band. The dashed lines mark {{ f"{HALF_WIDTH:.0f}" }} Hz on either side of the tone's
+# frequency. When that band is kept from the squeezed picture, it holds the tone with its error
+# {{ f"{band_snrs['squeezed']:.0f}" }} dB below it. When it is kept from the plain STFT, the error
+# is only {{ f"{band_snrs['plain']:.0f}" }} dB below, because the tone's energy spills past the
+# band.
 
 # %% [demo sy1] One component from a sharp picture
 sounds = {
@@ -414,11 +409,12 @@ fig, axes = show_squeezed({"Synchrosqueezed STFT": squeezed, "Plain STFT": plain
 playhead = {label: axes for label in sounds}
 
 # %% [markdown]
-# On two voices at once the gain is small. The cell below mixes the two talkers at equal level
-# and keeps, in each picture, bands of ±15% of F0 around each harmonic of the male talker, with
-# his own F0 track given (the best case; unvoiced stretches are dropped). Measured over his voiced
-# stretches, the error is only about a decibel lower from the squeezed picture than from the plain
-# STFT: the two voices' harmonics meet too often for a sharper picture to separate them.
+# On two voices at once the gain is small. The cell below mixes the two talkers at equal level and
+# keeps, in each picture, bands of ±15% of F0 around each harmonic of the male talker, using the
+# male talker's own F0 track. This is the best case, and unvoiced stretches are dropped. Measured
+# over the male talker's voiced stretches, the error from the squeezed picture is only about a
+# decibel lower than from the plain STFT, because the two voices' harmonics meet too often for a
+# sharper picture to separate them.
 
 # %%
 male, female = talkers["Male talker"], talkers["Female talker"]
@@ -468,12 +464,12 @@ def show_partials(tracks, title, fmax=5000):
 
 
 # %% [about]
-# The sentence as {{ f"{partials.n_partials:,}" }} partials, darker where louder. Played back
-# with McAulay & Quatieri's cubic phase, which meets every measured phase, it differs from the
-# sentence by an error {{ f"{partial_snr:.0f}" }} dB below it. The residual is what the partials
-# miss: breath, frication and the clicks of stops. Multiplying every frequency by 1.26 raises
-# the voice four semitones, formants included (WORLD's route, on
-# [Rebuilding and changing a voice](voice.html), moves the pitch alone).
+# This is the sentence as {{ f"{partials.n_partials:,}" }} partials, drawn darker where they are
+# louder. Played back with McAulay & Quatieri's cubic phase, which meets every measured phase, it
+# differs from the sentence by an error {{ f"{partial_snr:.0f}" }} dB below it. The residual is
+# what the partials miss, which is breath, frication and the clicks of stops. Multiplying every
+# frequency by 1.26 raises the voice four semitones, formants included. WORLD's route, on
+# [Rebuilding and changing a voice](voice.html), moves the pitch alone.
 
 # %% [demo sy2] A sentence as partials
 sounds = {
@@ -490,11 +486,11 @@ other_sentence = finish(so.load(fetch("docs/speech/rms_arctic_a0133.flac")))
 other_partials = so.partial_tracks(other_sentence)
 
 # %% [about]
-# Another sentence by the same talker, played 1.5 times slower from its partials (each
-# breakpoint's time is scaled and each sinusoid's phase is the running sum of its frequency) and
-# by the [phase vocoder](pv.html)'s `time_stretch`. Listen for how each treats the noisy parts:
-# the partials stretch short noise partials along with the voice, which is why Fitz & Haken add
-# a noise model.
+# Another sentence by the same talker is played 1.5 times slower, once from its partials and once
+# by the [phase vocoder](pv.html)'s `time_stretch`. For the partials, each breakpoint's time is
+# scaled and each sinusoid's phase is the running sum of its frequency. Listen for how each method
+# treats the noisy parts. The partials stretch short noise partials along with the voice, which is
+# why Fitz & Haken add a noise model.
 
 # %% [demo sy3] Slower, from partials and from the phase vocoder
 sounds = {
@@ -506,9 +502,10 @@ playhead = {label: axes for label in sounds}
 
 # %% [markdown]
 # Reading the peaks by reassignment matters most at an onset. A window that straddles the onset
-# sees the sound only in its later half; a peak placed at the window's center then starts the
-# partial up to half a window early, while reassignment places it where the energy is. A Hann
-# window's sidelobes, 31 dB down, also become partials of their own beside each loud harmonic.
+# sees the sound only in its later half, so a peak placed at the window's center starts the
+# partial up to half a window early, while reassignment places it where the energy is. The
+# sidelobes of a Hann window, 31 dB down, also become partials of their own beside each loud
+# harmonic.
 
 # %%
 t = np.arange(int(1.3 * SQ_FS)) / SQ_FS
@@ -541,12 +538,14 @@ def show_readings(readings):
 
 
 # %% [about]
-# Ten harmonics of 200 Hz with vibrato, switched on at 0.3 s and off at 1.0 s. Reassigned peaks
-# with a Kaiser window give {{ f"{readings['Reassigned peaks, Kaiser window'].n_partials}" }}
-# partials and start sharply; parabolic peaks with a Hann window give
-# {{ f"{readings['Parabolic peaks, Hann window'].n_partials}" }}, most of them from sidelobes, and
-# put {{ f"{early['Parabolic peaks, Hann window']:.0e}" }} of the first 20 ms's energy into the 20 ms
-# before the onset, against {{ f"{early['Reassigned peaks, Kaiser window']:.0e}" }}.
+# The sound is ten harmonics of 200 Hz with vibrato, switched on at 0.3 s and off at 1.0 s.
+# Reassigned peaks with a Kaiser window give
+# {{ f"{readings['Reassigned peaks, Kaiser window'].n_partials}" }} partials, which start sharply.
+# Parabolic peaks with a Hann window give
+# {{ f"{readings['Parabolic peaks, Hann window'].n_partials}" }} partials, most of them from
+# sidelobes, and put {{ f"{early['Parabolic peaks, Hann window']:.0e}" }} of the energy of the
+# first 20 ms into the 20 ms before the onset, against
+# {{ f"{early['Reassigned peaks, Kaiser window']:.0e}" }} for the reassigned peaks.
 
 # %% [demo sy4] Reading the peaks at an onset
 sounds = {label: finish(tracks.to_sound()) for label, tracks in readings.items()}

@@ -12,42 +12,25 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Hearing a modulation spectrum
 #
-# A modulation spectrum says how much of a sound's envelope pattern moves at each rate (Hz) and
-# each density (cycles per octave). [Spectrotemporal ripples](ripples.html#h-how-a-ripple-is-made)
-# defines it and goes from a pattern to its spectrum. This page goes the other way: from a
-# spectrum, measured and edited or drawn from scratch, to a sound that has it.
+# A modulation spectrum says how much of a sound's envelope pattern moves at each rate (in Hz) and
+# each density (in cycles per octave). The [Spectrotemporal
+# ripples](ripples.html#h-how-a-ripple-is-made) page defines it and goes from a pattern to its
+# spectrum. This page goes the other way, from a spectrum, measured and edited or drawn from
+# scratch, to a sound that has it.
 #
 # A magnitude is not enough to make a sound. The spectrum has dropped the phase of the
 # modulations, which says when each event happens, and the fine structure under each band's
-# envelope. `ModulationSpectrum.to_sound(carrier=...)` puts envelopes with the spectrum's
-# magnitudes on a *carrier*, always named: a sound lends its own modulation phase and fine
-# structure, while `carrier="tone"` draws a random modulation phase and puts the envelopes on
-# steady tones.
+# envelope. `ModulationSpectrum.to_sound(carrier=...)` therefore puts envelopes with the
+# spectrum's magnitudes on a *carrier*, which must always be named. A sound used as the carrier
+# lends its own modulation phase and fine structure, while `carrier="tone"` draws a random
+# modulation phase and puts the envelopes on steady tones.
 #
-# The sentence is read by the [two talkers](whatisavoice.html#h-the-two-talkers) every speech page
-# uses, and every demo on it plays both.
-#
-# - [Same spectrum, different sound](#h-same-spectrum-different-sound): the sentence, and a sound
-#   with its modulation spectrum and a random modulation phase.
-# - [A drawn spectrum](#h-a-drawn-spectrum): one patch of modulation, heard on three carriers.
-# - [Random spectrograms](#h-random-spectrograms): noise shaped by a spectrogram drawn at
-#   random with the coarse correlations of natural sounds.
-# - [An edited sentence](#h-an-edited-sentence): the sentence with every modulation faster than
-#   4 Hz removed, and how close the sound comes to that.
-# - [Timing from one sound, magnitudes from another](#h-timing-from-one-sound-magnitudes-from-another):
-#   the sentence and rain trade halves.
-# - [Twins band by band](#h-twins-band-by-band): crickets and a fire with their timing
-#   randomized, keeping each band's own modulation.
-# - [What this page leaves out](#h-what-this-page-leaves-out): drawing with a mouse, dB targets,
-#   and the other modulation spectra.
-#
-# **In short.** A modulation spectrum keeps the magnitude of each rate and density but drops when
-# events happen and the fine structure under the envelopes, so `ModulationSpectrum.to_sound` has to
-# be given a carrier that supplies them. The page makes sounds from a measured spectrum with a
-# random modulation phase, from a drawn patch on three carriers, from random spectrograms, from a
-# sentence with its modulations above 4 Hz removed (and measures how close the result comes to that
-# target), and from two sounds trading timing and magnitudes. Sounds with the same modulation
-# spectrum can differ a great deal, and each example shows how.
+# The page makes sounds from a measured spectrum with a random modulation phase, from a drawn
+# patch on three carriers, from random spectrograms, from a sentence with its modulations above 4
+# Hz removed (measuring how close the result comes to that target), and from two sounds that trade
+# timing and magnitudes. The examples show how much sounds with the same modulation spectrum can
+# differ. The sentence is read by the [two talkers](whatisavoice.html#h-the-two-talkers) that
+# every speech page uses, and every example on it plays both.
 
 # %% [setup]
 import os
@@ -142,22 +125,22 @@ def show_pair(sounds, targets=None, f_lo=125):
 # %% [markdown]
 # ## Same spectrum, different sound
 #
-# Each talker's modulation spectrum, measured in 12 bands per octave from 125 Hz to 8 kHz, then
-# heard with the sentence's own modulation phase thrown away. `to_sound` with `carrier="tone"`
-# draws a random phase, builds the envelopes from it and the stored magnitudes, and puts each one
-# on a steady tone at its band's center. The random phase leaves the zero-rate column alone,
-# since that column (its phase as well as its magnitudes) is the sentence's long-term spectrum:
-# which bands are loud.
+# This section measures each talker's modulation spectrum in 12 bands per octave from 125 Hz to 8
+# kHz, and then plays it with the sentence's own modulation phase thrown away. `to_sound` with
+# `carrier="tone"` draws a random phase, builds the envelopes from it and the stored magnitudes,
+# and puts each envelope on a steady tone at its band's center. The random phase leaves the
+# zero-rate column alone, since that column, its phase as well as its magnitudes, is the
+# sentence's long-term spectrum, which says which bands are loud.
 
 # %% [about]
-# The sentence, read by each talker. Its modulation spectrum is brightest at low rates and
-# densities, as for most natural sounds (Singh & Theunissen, 2003); how that modulation changes over
-# the sentence is on [Modulation spectrogram](modspectrogram.html#d-s1). The [speech-shaped
-# noise](classic.html#d-k1) on Tones and noises has the long-term spectrum of speech but none of
-# this: its modulation spectrum is a single line at zero rate. In the cochleagrams the lowest
-# harmonics show as separate lines, farther apart for the female talker ([Harmonics sample the
-# envelope](sourcefilter.html#h-harmonics-sample-the-envelope)); at the slow rates shown here the
-# two modulation spectra are much alike.
+# This is the sentence, read by each talker. Its modulation spectrum is brightest at low rates and
+# densities, as for most natural sounds (Singh & Theunissen, 2003), and how that modulation
+# changes over the sentence is on [Modulation spectrogram](modspectrogram.html#d-s1). The
+# [speech-shaped noise](classic.html#d-k1) on Tones and noises has the long-term spectrum of
+# speech but none of this modulation, and its modulation spectrum is a single line at zero rate.
+# In the cochleagrams the lowest harmonics show as separate lines, farther apart for the female
+# talker ([Harmonics sample the envelope](sourcefilter.html#h-harmonics-sample-the-envelope)). At
+# the slow rates shown here the two modulation spectra are much alike.
 
 # %% [demo mt1] A sentence
 spectra_of = {label: measure(snd, f_lo=125) for label, snd in talkers.items()}
@@ -165,14 +148,13 @@ sounds = talkers
 fig, playhead = show_pair(sounds)
 
 # %% [about]
-# The same magnitudes with a random modulation phase. The syllables, the pauses and the onsets
-# are gone from the envelopes, which change at the sentence's rates and densities but never at
-# its moments. A random phase also asks for envelopes below zero, which no envelope can be;
-# `to_sound` clips them at zero, with a warning, and that is why the measured spectrum is
+# This sound has the same magnitudes with a random modulation phase. The syllables, the pauses and
+# the onsets are gone from the envelopes, which change at the sentence's rates and densities but
+# never at its moments. A random phase also asks for envelopes below zero, which no envelope can
+# be, so `to_sound` clips them at zero with a warning, and that is why the measured spectrum is
 # smoother than the target. The long-term spectrum is kept only roughly. A two-dimensional
-# modulation spectrum does not say which bands carry which modulation, so the random phase
-# spreads the sentence's modulation into bands that were quiet, and clipping turns it into level
-# there.
+# modulation spectrum does not say which bands carry which modulation, so the random phase spreads
+# the sentence's modulation into bands that were quiet, and clipping turns it into level there.
 
 # %% [demo mt2] Its modulation spectrum, random modulation phase
 sounds = {
@@ -182,9 +164,9 @@ sounds = {
 fig, playhead = show_pair(sounds, targets=spectra_of)
 
 # %% [markdown]
-# The same draw as envelopes, against the sentence's own envelopes: how many values were
-# clipped, how closely the two arrays correlate, and how often the summed envelope is more than
-# 30 dB below its peak, as it is in the pauses.
+# The cell below compares the same draw, as envelopes, with the sentence's own envelopes. It
+# prints how many values were clipped, how closely the two arrays correlate, and how often the
+# summed envelope is more than 30 dB below its peak, as it is in the pauses.
 
 
 # %%
@@ -204,10 +186,10 @@ for label, snd in talkers.items():
     )
 
 # %% [markdown]
-# So a modulation spectrum fixes how a sound changes, not when. The two envelope arrays barely
-# correlate, and the twin has no pauses. Sounds made this way, with a natural sound's modulation
-# spectrum and a random modulation phase, have been used to ask what auditory neurons respond
-# to (Hsu et al., 2004).
+# A modulation spectrum therefore fixes how a sound changes but not when the changes happen. The
+# two envelope arrays barely correlate, and the twin has no pauses. Sounds made this way, with a
+# natural sound's modulation spectrum and a random modulation phase, have been used to ask what
+# auditory neurons respond to (Hsu et al., 2004).
 
 # %% [markdown]
 # ## A drawn spectrum
@@ -227,11 +209,11 @@ for label, snd in talkers.items():
 # need clipping is refused, with the largest depth that fits.
 
 # %% [about]
-# Downward sweeps around 4 Hz and half a cycle per octave, on steady tones at the band centers.
-# Unlike a ripple, the sweeps come at irregular moments and with varying slopes, since the blob
-# spreads over a range of rates and densities and the phase is random. The faint patch at
-# negative rates along the bottom is the tail of the blob's mirror image at (−4 Hz, −0.5
-# cycle/octave), which every real pattern has.
+# This target is a set of downward sweeps around 4 Hz and half a cycle per octave, on steady tones
+# at the band centers. Unlike a ripple, the sweeps come at irregular moments and with varying
+# slopes, since the blob spreads over a range of rates and densities and the phase is random. The
+# faint patch at negative rates along the bottom is the tail of the blob's mirror image at (−4 Hz,
+# −0.5 cycle/octave), which every real pattern has.
 
 # %% [demo mt3] A drawn blob, on tones
 target = so.ModulationSpectrum.from_blobs(so.ModulationBlob(4, 0.5), duration=3.0)
@@ -240,10 +222,10 @@ sound = finish(on_tones)
 fig, playhead = show(sound, target=target)
 
 # %% [about]
-# The same target on a noise: each envelope multiplies the fine structure of a band of noise
-# instead of a tone, with the same drawn modulation phase. The sweeps are still there, under a
-# hiss whose own fluctuations fill the whole modulation spectrum. A noise passed as the carrier
-# gives only its fine structure; bands of noise as they come would bring random envelopes of
+# This is the same target on a noise. Each envelope multiplies the fine structure of a band of
+# noise instead of a tone, with the same drawn modulation phase. The sweeps are still there, under
+# a hiss whose own fluctuations fill the whole modulation spectrum. A noise passed as the carrier
+# gives only its fine structure. Bands of noise used as they come would bring random envelopes of
 # their own on top.
 
 # %% [demo mt4] The same blob, on noise
@@ -252,13 +234,13 @@ sound = finish(on_noise)
 fig, playhead = show(sound, target=target)
 
 # %% [about]
-# The same target on each talker's sentence, drawn for as long as that sentence and a little
-# shallower (`rms_depth=0.15`): the default depth would push some of the female talker's
-# envelope values below zero with this phase, and is refused. A sound as carrier lends its own
-# modulation phase as well as its fine structure, so the sweeps now come when the sentence's
-# syllables did, in each talker's voice: the sentence keeps its fine structure and gets new
-# envelopes. A [noise vocoder](vocoder.html#d-ci8) makes the opposite
-# trade, keeping the envelopes and replacing the fine structure with noise.
+# This is the same target on each talker's sentence, drawn for as long as that sentence and a
+# little shallower (`rms_depth=0.15`), because the default depth would push some of the female
+# talker's envelope values below zero with this phase and is refused. A sound used as the carrier
+# lends its own modulation phase as well as its fine structure, so the sweeps now come when the
+# sentence's syllables did, in each talker's voice. The sentence keeps its fine structure and gets
+# new envelopes. A [noise vocoder](vocoder.html#d-ci8) makes the opposite trade, keeping the
+# envelopes and replacing the fine structure with noise.
 
 # %% [demo mt5] The same blob, on the sentence
 short_targets = {
@@ -270,8 +252,9 @@ sounds = {label: finish(snd) for label, snd in on_sentence.items()}
 fig, playhead = show_pair(sounds, targets=short_targets, f_lo=250)
 
 # %% [markdown]
-# How much of each sound's measured modulation power lies where the target has its power (within
-# 20 dB of its peak), leaving out the zero-rate column, which holds the long-term spectrum:
+# The cell below prints how much of each sound's measured modulation power lies where the target
+# has its power (within 20 dB of its peak), leaving out the zero-rate column, which holds the
+# long-term spectrum:
 
 
 # %%
@@ -337,21 +320,23 @@ def show_spectrograms(env, sound):
 
 
 # %% [about]
-# The paper's settings. Each draw is a new sound; this one is seed 1.
+# This draw uses the paper's settings. Each draw is a new sound, and this one is seed 1.
 
 # %% [demo rs1] A random spectrogram
 env, sound = random_spectrogram_sound(1)
 fig, playhead = show_spectrograms(env, sound)
 
 # %% [about]
-# Longer correlations, 500 ms in time and 20 ERB in frequency: slower, broader shapes.
+# This draw uses longer correlations, 500 ms in time and 20 ERB in frequency, which give slower
+# and broader shapes.
 
 # %% [demo rs2] Longer correlations
 env, sound = random_spectrogram_sound(2, time_correlation=0.5, band_correlation_erb=20)
 fig, playhead = show_spectrograms(env, sound)
 
 # %% [about]
-# Shorter correlations, 40 ms and 3 ERB: closer to noise with a lumpy spectrum.
+# This draw uses shorter correlations, 40 ms and 3 ERB, which make it closer to noise with a lumpy
+# spectrum.
 
 # %% [demo rs3] Shorter correlations
 env, sound = random_spectrogram_sound(3, time_correlation=0.04, band_correlation_erb=3)
@@ -368,9 +353,9 @@ fig, playhead = show_spectrograms(env, sound)
 # edited magnitudes, so wherever the gain is 1 the timing is kept.
 
 # %% [about]
-# The edit, put straight back on each sentence. The measured spectrum keeps some power above
-# 4 Hz, less than the sentence had but more than the edit asks for: the sentence's fine
-# structure brings fast modulation of its own back into every band.
+# Here the edit is put straight back on each sentence. The measured spectrum keeps some power
+# above 4 Hz, less than the sentence had but more than the edit asks for, because the sentence's
+# fine structure brings fast modulation of its own back into every band.
 
 # %% [demo mt6] Modulations above 4 Hz removed
 slow = {
@@ -382,10 +367,10 @@ sounds = {label: finish(snd) for label, snd in edited.items()}
 fig, playhead = show_pair(sounds, targets=slow)
 
 # %% [about]
-# The same edit with 20 rounds of a search in the manner of Griffin & Lim (1984): analyze the
-# sound, keep its fine structure and modulation phase, impose the edited magnitudes again, and
-# resynthesize. Each round brings the sound's own spectrum closer to the edit. This is the
-# slowest cell on the page: each round is one analysis and one synthesis.
+# This is the same edit with 20 rounds of a search in the manner of Griffin & Lim (1984). Each
+# round analyzes the sound, keeps its fine structure and modulation phase, imposes the edited
+# magnitudes again, and resynthesizes, which brings the sound's own spectrum closer to the edit.
+# This is the slowest cell on the page, because each round is one analysis and one synthesis.
 
 # %% [demo mt7] The same edit, after 20 iterations
 searched = {label: slow[label].to_sound(carrier=snd, iterations=20) for label, snd in talkers.items()}
@@ -393,8 +378,8 @@ sounds = {label: finish(snd) for label, snd in searched.items()}
 fig, playhead = show_pair(sounds, targets=slow)
 
 # %% [about]
-# The same edit on steady tones, with a random modulation phase: the slow modulations survive,
-# but the sentence's timing does not.
+# This is the same edit on steady tones, with a random modulation phase. The slow modulations
+# survive, but the sentence's timing does not.
 
 # %% [demo mt8] The same edit, on tones
 on_tones_edit = {
@@ -404,7 +389,8 @@ sounds = {label: finish(snd) for label, snd in on_tones_edit.items()}
 fig, playhead = show_pair(sounds, targets=slow)
 
 # %% [markdown]
-# The modulation power left between 6 and 40 Hz, relative to each talker's sentence:
+# The cell below prints the modulation power left between 6 and 40 Hz, relative to each talker's
+# sentence:
 
 
 # %%
@@ -422,9 +408,10 @@ for label, snd in talkers.items():
         print(f"  {name:>13}: {10 * np.log10(fast_share(version[label]) / fast_share(snd)):.1f} dB")
 
 # %% [markdown]
-# None of them reaches the edit exactly, which removed everything there. A sound's envelopes are
-# not free: they come from filtering one waveform, so most arrays of magnitudes belong to no
-# sound at all, and the search finds a sound whose spectrum is close, never equal.
+# None of the sounds reaches the edit exactly, since the edit removed everything in that range. A
+# sound's envelopes are not free, because they come from filtering one waveform. Most arrays of
+# magnitudes therefore belong to no sound at all, and the search finds a sound whose spectrum is
+# close to the edit but never equal to it.
 
 # %% [markdown]
 # ## Timing from one sound, magnitudes from another
@@ -442,8 +429,8 @@ rains = {
 rain_spectra = {label: measure(rain, f_lo=125) for label, rain in rains.items()}
 
 # %% [about]
-# Rain's modulation magnitudes and fine structure, with each sentence's modulation phase. The
-# rain now swells and fades with the syllables.
+# This sound has rain's modulation magnitudes and fine structure, with each sentence's modulation
+# phase. The rain now swells and fades with the syllables.
 
 # %% [demo mt9] Rain magnitudes, sentence timing
 sounds = {}
@@ -453,8 +440,8 @@ for label, snd in talkers.items():
 fig, playhead = show_pair(sounds, targets=rain_spectra)
 
 # %% [about]
-# The other way round: each sentence's magnitudes and fine structure, with rain's modulation
-# phase. The voice is still there, but its events come at rain's moments.
+# This sound is the other way round, with each sentence's magnitudes and fine structure and rain's
+# modulation phase. The voice is still there, but its events come at rain's moments.
 
 # %% [demo mt10] Sentence magnitudes, rain timing
 sounds = {}
@@ -464,19 +451,19 @@ for label, snd in talkers.items():
 fig, playhead = show_pair(sounds, targets=spectra_of)
 
 # %% [markdown]
-# Listen for which words can still be made out in each: the first keeps the sentence's timing
-# and the second its modulation magnitudes.
+# Listen for which words can still be made out in each. The first sound keeps the sentence's
+# timing and the second its modulation magnitudes.
 
 # %% [markdown]
 # ## Twins band by band
 #
 # A two-dimensional modulation spectrum says how much modulation there is at each rate and
 # density, but not which bands carry it. A random phase therefore spreads modulation into bands
-# that were steady or quiet, as in the sentence's twin above. A narrower description keeps it:
-# each band's own modulation spectrum, close to the per-band modulation power that McDermott &
-# Simoncelli (2011) use among their texture statistics. A twin of that keeps each band's
-# envelope magnitudes over rate and randomizes only its phase in time, band by band. Both kinds
-# of twin below keep each band's own fine structure, so only the envelopes differ.
+# that were steady or quiet, as in the sentence's twin above. A narrower description keeps that
+# information. It is each band's own modulation spectrum, close to the per-band modulation power
+# that McDermott & Simoncelli (2011) use among their texture statistics. A twin made from it keeps
+# each band's envelope magnitudes over rate and randomizes only its phase in time, band by band.
+# Both kinds of twin below keep each band's own fine structure, so only the envelopes differ.
 
 
 # %%
@@ -505,8 +492,8 @@ def texture(name, seconds=3.5):
 
 
 # %% [about]
-# 3.5 s of crickets, from the [sound textures](textures.html) page, whose modulation over time
-# is on [Modulation spectrogram](modspectrogram.html#d-x1).
+# This is 3.5 s of crickets from the [sound textures](textures.html) page. Their modulation over
+# time is on [Modulation spectrogram](modspectrogram.html#d-x1).
 
 # %% [demo mt11] Crickets
 crickets = texture("crickets")
@@ -514,23 +501,24 @@ sound = finish(crickets)
 fig, playhead = show(sound, f_lo=125)
 
 # %% [about]
-# The crickets' twin on the plane. The long-term spectrum is kept, so the chirps stay at the
-# top, but some of their modulation spreads into the bands below, which were nearly silent.
+# This is the crickets' twin made on the whole rate and density plane. The long-term spectrum is
+# kept, so the chirps stay at the top, but some of their modulation spreads into the bands below,
+# which were nearly silent.
 
 # %% [demo mt12] Crickets, twin on the plane
 sound = finish(plane_twin(crickets))
 fig, playhead = show(sound, f_lo=125)
 
 # %% [about]
-# The crickets' twin band by band. Each band keeps its own modulation, and the chirps stay at
-# the top.
+# This is the crickets' twin made band by band. Each band keeps its own modulation, and the chirps
+# stay at the top.
 
 # %% [demo mt13] Crickets, twin band by band
 sound = finish(band_twin(crickets))
 fig, playhead = show(sound, f_lo=125)
 
 # %% [about]
-# 3.5 s of a fire: a low roar with sharp crackles.
+# This is 3.5 s of a fire, a low roar with sharp crackles.
 
 # %% [demo mt14] Fire
 fire = texture("fire")
@@ -538,19 +526,19 @@ sound = finish(fire)
 fig, playhead = show(sound, f_lo=125)
 
 # %% [about]
-# The fire's twin band by band. Every band keeps its level and its modulation spectrum, but the
-# crackles are gone: a crackle is a brief event in many bands at once, and that alignment lives
-# in the phase.
+# This is the fire's twin made band by band. Every band keeps its level and its modulation
+# spectrum, but the crackles are gone. A crackle is a brief event in many bands at once, and that
+# alignment across bands is held in the phase.
 
 # %% [demo mt15] Fire, twin band by band
 sound = finish(band_twin(fire))
 fig, playhead = show(sound, f_lo=125)
 
 # %% [markdown]
-# So a band-by-band twin keeps a steady texture such as crickets, but not the sparse events of
-# a fire. McDermott & Simoncelli's statistics also include each band's envelope skew and
+# A band-by-band twin therefore keeps a steady texture such as crickets, but not the sparse events
+# of a fire. McDermott & Simoncelli's statistics also include each band's envelope skew and
 # kurtosis, which measure sparseness, and correlations between bands, which measure how events
-# line up across them; [What the statistics do](textures.html#h-what-the-statistics-do) hears a
+# line up across them. [What the statistics do](textures.html#h-what-the-statistics-do) plays a
 # fire synthesized with some of them left out.
 
 # %% [markdown]
