@@ -1,14 +1,14 @@
 frames
 ======
 
-The frames folder holds the analyses that keep all of a sound. A frame turns a
-sound into a set of numbers, its coefficients, and turns the coefficients back
-into the same sound, up to rounding errors in the last few digits. The two
-kinds of frame in sonore are the short-time Fourier transform (STFT), which
-cuts the sound into overlapping time windows and takes the spectrum of each,
-and filterbanks, which split the sound into frequency bands, as the cochlea
-does. A frame is the right choice when the sound has to come back, for
-example after the coefficients have been changed. Analyses that keep only
+The frames folder holds the analyses that keep all of a sound. A ``Frame``
+turns a sound into a set of numbers, its coefficients, and turns the
+coefficients back into the same sound, up to rounding errors in the last few
+digits. The two kinds of ``Frame`` in sonore are the short-time Fourier
+transform (STFT), which cuts the sound into overlapping time windows and takes
+the spectrum of each, and filterbanks, which split the sound into frequency
+bands, as the cochlea does. A ``Frame`` is the right choice when the sound has
+to come back, for example after the coefficients have been changed. Analyses that keep only
 part of a sound, such as a spectrogram without its phases, are in
 :doc:`views`.
 
@@ -22,26 +22,59 @@ sound in them is a harmonic complex whose F0 falls from 200 to 150 Hz.
    fs = 44100  # sampling rate [Hz]
    voice = so.harmonic_complex(1.0, fs, ([0, 1], [200, 150]))
 
-What every frame does
+What every Frame does
 ---------------------
 
-Every frame has the methods of ``so.Frame``. ``analyze`` takes a sound and
+Every ``Frame`` has the methods of ``so.Frame``. ``analyze`` takes a sound and
 returns its coefficients, and ``synthesize`` takes coefficients and returns a
 sound. When the coefficients come unchanged from ``analyze``, ``synthesize``
 returns the original sound. When they have been changed, there is usually no
 sound whose coefficients are exactly the changed ones, and ``synthesize``
 returns the sound whose coefficients are nearest to them, in the
 least-squares sense. The coefficients also have a ``to_sound`` method, which
-calls the frame's ``synthesize``.
+calls the ``synthesize`` of the ``Frame`` that made them.
 
 ``frame_bounds`` gives two numbers, A and B. For any sound of a given length,
 the energy of the coefficients (the sum of their squared magnitudes) lies
 between A and B times the energy of the sound. When A is above 0, no sound is
-lost in the analysis, and the frame can be inverted. When A equals B, the
-frame is called tight, and the coefficients' energy is the same multiple of
+lost in the analysis, and the ``Frame`` can be inverted. When A equals B, the
+``Frame`` is called tight, and the coefficients' energy is the same multiple of
 the sound's energy for every sound. A filterbank with a gap between its
 filters has A equal to 0: it can still analyze a sound, but ``synthesize``
 raises an error, because the part of the sound in the gap is lost.
+
+Where the name comes from
+-------------------------
+
+The name comes from frame theory in mathematics. A frame is a set of vectors
+that can represent every signal, like a basis, but it may have more vectors
+than a basis needs, so the representation is redundant. What makes a set of
+vectors a frame is the condition that ``frame_bounds`` measures: the energy
+of the coefficients stays between A and B times the energy of the signal,
+with A above 0. That condition is enough for an inverse to exist, and the
+least-squares inverse is the one that ``synthesize`` computes. Frames were
+introduced by Duffin and Schaeffer (1952), and Christensen (2003) is a
+textbook on them. Daubechies, Grossmann, and Meyer (1986) described the
+"painless" case, in which the inverse is a division by the sum of the squared
+windows, one number per sample, instead of the inversion of a large matrix.
+The STFTs in sonore are painless in that sense, because each window fits in
+one FFT. Balazs et al. (2011) extended the idea to nonstationary Gabor
+frames, whose windows change over time, as in ``TVGaborFrame``, or whose
+filters change over frequency, as in a filterbank. For a filterbank the
+division is by the sum of the squared filter responses at each frequency. In sonore,
+"frame" means only this; one time window of an analysis is called a time
+window, not a frame, as :doc:`conventions` explains.
+
+- Balazs, P., Dörfler, M., Jaillet, F., Holighaus, N., & Velasco, G. (2011).
+  Theory, implementation and applications of nonstationary Gabor frames.
+  *Journal of Computational and Applied Mathematics*, 236(6), 1481–1496.
+- Christensen, O. (2003). *An Introduction to Frames and Riesz Bases*.
+  Birkhäuser.
+- Daubechies, I., Grossmann, A., & Meyer, Y. (1986). Painless nonorthogonal
+  expansions. *Journal of Mathematical Physics*, 27(5), 1271–1283.
+- Duffin, R. J., & Schaeffer, A. C. (1952). A class of nonharmonic Fourier
+  series. *Transactions of the American Mathematical Society*, 72(2),
+  341–366.
 
 The STFT
 --------
@@ -49,7 +82,7 @@ The STFT
 ``so.STFT(voice)`` is the STFT of a sound, with 20 ms time windows by default.
 Its ``data`` array has shape ``(n_channels, n_frequencies, n_windows)``, and
 its ``f`` and ``t`` hold the frequencies [Hz] and the window center times [s].
-The frame behind it is a ``so.GaborFrame``, which holds the window length,
+The ``Frame`` behind it is a ``so.GaborFrame``, which holds the window length,
 the hop between windows, and the window shape. A ``GaborFrame`` analyzes
 any number of sounds with the same settings, and it can also stream, as
 described in :doc:`core`.
@@ -61,10 +94,10 @@ described in :doc:`core`.
    back = stft.to_sound()
    print(np.max(np.abs(back.data - voice.data)))  # about 5e-15
 
-   frame = so.GaborFrame(0.02)  # the same 20 ms windows
-   print(np.array_equal(frame.analyze(voice).data, stft.data))  # True
+   gabor_frame = so.GaborFrame(0.02)  # the same 20 ms windows
+   print(np.array_equal(gabor_frame.analyze(voice).data, stft.data))  # True
 
-``so.TVGaborFrame`` is a Gabor frame whose window length changes over time,
+``so.TVGaborFrame`` is a ``GaborFrame`` whose window length changes over time,
 for example short windows at an onset and long ones where the sound is
 steady. ``stft.griffin_lim`` makes a sound from the magnitudes alone, by
 the fast Griffin-Lim method (Perraudin et al., 2013), which
