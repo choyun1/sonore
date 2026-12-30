@@ -1,7 +1,9 @@
 # A landing page with a live code cell
 
 Status: built with this note, 2026-10-05. The decisions below are what the page does;
-any of them can change in review.
+any of them can change in review. A second version, which turns the page into an
+introduction, is proposed in "Second version: an introduction" at the end (2026-12-30),
+waiting for Cho's answer.
 
 This is the note rewritten on 2026-12-12 to the writing rule (see
 "Writing" in `philosophy.md`); no decision, measurement or number changed. The text as accepted is
@@ -181,3 +183,167 @@ minute" for a first run. Browsers cache the files, so a second visit skips the d
 - The tutorial's moving-talker player draws with a script inside its HTML; the page
   shows that HTML but does not run scripts in it, so the drawing stays blank.
 - `Sound.play()` (sounddevice) and anything multi-threaded don't exist in the browser.
+
+## Second version: an introduction (proposed 2026-12-30)
+
+Status: proposed, waiting for Cho's answer. Nothing below is built yet.
+
+### In short
+
+**The problem.** Before announcing sonore, Cho wants the site's front page
+to sit between the GitHub README and the gallery's detailed pages: a page a
+newcomer reads in a few minutes to learn what sonore is, how its sounds are
+modeled, and how to start, especially someone new to programming. Today the
+root page is one paragraph, a row of links and the live cell, and
+`/gallery/` is a list of topics. Neither explains the library, nor its central
+idea: a sound is an object, and each analysis either keeps all of it (a
+frame) or gives part of it up to show the rest (a view).
+
+**What is proposed.** The root page becomes a short introduction in six
+parts: what sonore is and, at the top, how it thinks about sound (a sound
+is an object; frames look at all of it, views at part of it), four sounds to play beside the few lines that made
+them, the sound model in plain words, the gallery's groups and what each covers, the live cell (as it works today), and ways to use sonore
+in one's own work. The gallery index stays as it is.
+
+### Terms
+
+- **Introduction page:** the new `docs/index.html`, the root of
+  `https://choyun1.github.io/sonore/`.
+- **Featured example:** one of the four sounds on the introduction page,
+  shown as its code, a player and one small figure.
+- **Sound model:** the few rules every sonore sound follows: a `Sound` is
+  samples plus a sampling rate, levels are written in dB, times in seconds,
+  operations return new sounds, frames turn back into the same sound, and
+  each view states what it discards.
+
+### What the page would say, in order
+
+1. **Opening.** The logo, the tagline, and two or three sentences: what
+   sonore makes (stimuli for hearing research), who it is for (students,
+   teachers and researchers, including people new to Python), and that every
+   sound on the site can be heard beside the code that made it. Then, before
+   anything else, two or three lines on how sonore thinks about sound (Cho,
+   2026-12-30): a sound is an object in its own right, the README's *objet
+   sonore*, and is simply its samples and its sampling rate; an analysis maps its samples to other numbers. Some analyses keep
+   everything, so the sound comes back exactly: these are *frames*, such as
+   the STFT with its phases. Others give up some information to show
+   something else more clearly: these are *views*, such as the spectrogram's
+   magnitudes, an envelope, a pitch track or a modulation spectrum, and each
+   says what it gave up. Drafted wording:
+
+   > A `Sound` in sonore is an object holding its samples and its sampling
+   > rate. An analysis maps those samples to other numbers. Some analyses keep all
+   > the information, so the samples can be recovered exactly; sonore calls
+   > them frames, like the STFT with its phases. Others discard some of it to
+   > make the rest explicit, like a spectrogram's magnitudes or a pitch
+   > track; sonore calls them views, and each one states what it discards.
+
+   (In the code, a spectrogram's power is the view `so.TFPower`; the
+   wording keeps "magnitudes", which hold the same information.)
+
+   Under it, a small diagram: the Sound in the middle, frames around it
+   with arrows both ways, views with an arrow out, and a dashed arrow back
+   only for the views that have one (`.to_sound(...)`, given what was left
+   out: 8 of the 22 view classes, such as `Spectrum` and
+   `ModulationSpectrum`; `F0Track`, `MFCC` and `TFPower` have none), and sources making sounds
+   from parameters. Three
+   buttons follow: *Listen to the gallery*, *Try it in your browser* (jumps
+   to the cell), *Install*.
+2. **Hear it first.** Four featured examples, each three to six lines of
+   code, a player and one small figure:
+   a tone in noise at a set signal-to-noise ratio (levels as levels);
+   a harmonic complex with its fundamental removed (pitch without the
+   fundamental); a vowel from the formant synthesizer (a voice from a source
+   and a filter); a noise that moves from ear to ear by its interaural time
+   difference (🎧). Each has a button that puts its code in the live cell.
+3. **The sound model in code.** The opening's sources, frames and views
+   shown once each in code (`so.harmonic_complex(...)`,
+   `so.STFT(snd)` and its `.to_sound()`, and a view with a way back:
+   `so.Spectrum.from_sound(snd)`, its `.discards` sentence, and
+   `.to_sound(duration, fs)`, which makes a noise with the same spectrum;
+   all three checked to run with sonore 0.11.0), then the everyday rules, each with one line of
+   code: a `Sound` is samples and `fs`; `+ 6*dB` changes
+   a level and adding a bare number is an error; `snd[0.1:0.5]` slices by
+   seconds; `a + b` mixes and every operation returns a new sound; an STFT,
+   `so.STFT(snd)`, turns back into the same sound with `.to_sound()`. One sentence
+   on what sonore does not do (no experiment runner, no dB SPL calibration, no
+   models of the ear), taken from the README.
+4. **What is in the gallery.** The gallery's seven groups, each with one
+   sentence and its pages listed, so a reader sees what the gallery covers without
+   repeating the gallery. The classic demonstrations are named as
+   reproductions credited to their authors.
+5. **Try it here.** The live cell, unchanged from the first version (D2 to
+   D9), moved below the examples so the page plays sound before asking for
+   a 35 MB download.
+6. **Use it in your own work.** `pip install sonore` and Jupyter; the Colab
+   tutorial; sonore-sketch; the live microphone page; the API reference;
+   handing sounds to PsychoPy (a link to `docs/psychopy.md`); how it is verified and that it is
+   AI-assisted and before 1.0, in the README's words; how to cite.
+
+### Decisions
+
+**R1. The root page becomes the introduction; the gallery index stays the
+list of topics.** Options: (a) rewrite the root page, (b) give the gallery
+index a longer opening, (c) a third page. (a) is recommended: the root is
+what the README, the announcement and search results point to, the gallery
+index already does its job, and a third page adds a click. This replaces the
+first version's one-paragraph opening (D1); no URL changes and no link
+breaks.
+
+**R2. The featured examples are rendered by a script, and the code shown is
+the code that ran.** Options: (a) reuse audio and figures from gallery pages,
+(b) a small script, `docs/landing/build.py`, that runs each snippet after the
+tutorial's setup cell and saves its FLAC and PNG next to the page (FLAC,
+as in the gallery: lossless, so interaural phase is kept, and smaller than
+WAV). (b) is
+recommended: gallery cells are longer than a newcomer should meet first, and
+the gallery's own rule is that what you hear came from the code beside it.
+A test runs the snippets, as `tests/test_landing_page.py` runs the live
+cell's example, and fails if a snippet's sound no longer matches its saved
+audio, so the page cannot drift from the code. Figures are not compared,
+because matplotlib renders them slightly differently between machines;
+they are redrawn only when a snippet changes, as for the gallery. The files are committed, as
+the gallery's are.
+
+**R3. Four examples, each under about 2 s of sound.** Options: three, four
+or six. Four covers levels, pitch, voice and space, the four things a
+newcomer to hearing research meets first, and keeps the media small (an
+estimate, to be measured by the script in R2 and stated here once built).
+Textures and moving talkers are left to the gallery, where slower and larger
+renders are expected.
+
+**R4. Each example can be sent to the live cell.** A button under each
+example copies its code into the cell and scrolls there, so "change this
+number and listen" is one click away. The code already runs in the cell,
+because R2 runs it after the same setup cell. Recommended; it costs a few
+lines of script.
+
+**R5. The live cell moves below the examples and keeps its mechanics.**
+Nothing in D2 to D9 changes. Its explanatory paragraphs are shortened to
+two.
+
+**R6. The page stays one hand-written HTML file with the gallery's colors
+and fonts.** No site generator. The sound model section and the list of gallery groups are
+plain text in the page; the list is checked by a test against the
+gallery's `TOPICS` list in `docs/gallery/build.py`, so a new gallery page that
+is missing from the root page fails the test. The same test checks that
+every in-page link (`#try` and the like) on the root page has its target,
+since `tests/test_docs.py` checks anchors on gallery pages only.
+
+**R7. The page does not repeat the README's lists.** The README keeps the
+full feature list, conventions and module tour; the page links to them. The
+README's own opening is a separate step after this page, as agreed in the
+project chat.
+
+**R8. Honesty about the project, on the page.** The opening states nothing
+the README does not; the "Use it in your own work" part repeats the README's
+notes that sonore is before 1.0, has "not yet been fully validated for
+research use", and is developed with AI assistance, with a link to the
+README's "How sonore was developed" section, which holds the paragraph on how
+it is verified (that paragraph has no anchor of its own).
+
+### Not decided here
+
+- The PsychoPy hand-off: its own guide, `docs/psychopy.md`; the page links to it.
+- The hand-written introduction for each API section (audit sitting 24).
+- The README opening and the announcement text.

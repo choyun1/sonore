@@ -1293,8 +1293,8 @@ and LF voice synthesis, voice changes and a moving-sound renderer.
   output is unchanged bit for bit.
 - `Filterbank.analyze` with the default `pad="auto"` rounds the padding up
   so that the FFT length has no prime factor above 11 (typically 0.2% longer,
-  at most a few percent). Subbands and envelopes are 3 to 4 times faster for
-  most lengths, and differ from before by about 1e-4 of their peak: the
+  at most a few percent). Subbands and envelopes are faster for most lengths
+  (by how much was not measured by a script), and differ from before by about 1e-4 of their peak: the
   wrap-around of ringing below the -60 dB padding threshold, which a longer
   padding reduces. Texture statistics and synthesis are unchanged (they use
   `pad=0`).
