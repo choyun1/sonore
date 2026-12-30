@@ -33,6 +33,7 @@ packages that cover them.
 ```bash
 pip install -e ".[dev]"
 python -m pytest                   # one test file per module
+python -m pytest -n auto           # the same, on every core (as CI runs it)
 ruff check .
 ruff format src tests tools     # what CI checks: the gallery and design docs keep hand-aligned code
 ```
