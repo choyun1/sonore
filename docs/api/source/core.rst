@@ -3,7 +3,7 @@ core
 
 The core folder holds the ``Sound`` class and the operations on sounds that
 need no analysis: changing the level, cutting, padding, joining, mixing and
-filtering. It also holds the decibel unit, conversions between frequency
+filtering. It also holds the decibel unit ``so.dB``, conversions between frequency
 scales, and the functions that pass a sound to an analysis one block at a
 time. Every other folder in sonore builds on these pieces.
 
@@ -24,8 +24,12 @@ The Sound class
 
 A ``Sound`` holds an array of samples and its sampling rate in hertz. The
 array has shape ``(n_samples, n_channels)``, so time runs down the first axis,
-and a mono sound has one channel. A sound cannot be changed after it is made.
-Every method returns a new ``Sound`` and leaves the original as it was.
+and a mono sound has one channel.
+
+Methods such as ``ramp`` and ``pad`` do not change the ``Sound`` they are
+called on. Each one returns a new ``Sound``, which has to be given a name of
+its own to be used. After ``ramped = tone.ramp(0.01)``, ``ramped`` holds the
+tone with ramps, and ``tone`` still holds the tone without them.
 
 A sound can be made from a NumPy array, read from an audio file with
 ``so.load``, or made by a function in :doc:`sources`:
@@ -40,7 +44,7 @@ A sound can be made from a NumPy array, read from an audio file with
    print(tone.duration, tone.n_channels, tone.rms)  # 0.5 1 1.0
 
 Slicing a sound selects by time in seconds, not by sample number, so
-``tone[0.1:0.3]`` is the part from 0.1 s to 0.3 s. The samples themselves are
+``tone[0.1:0.3]`` is a new ``Sound`` holding the samples from 0.1 s to 0.3 s. The samples themselves are
 in ``tone.data``, which is a read-only NumPy array. The methods below are a
 few of the ones the reference lists under ``Sound``:
 
@@ -63,10 +67,16 @@ sound into range.
 Levels in decibels
 ------------------
 
-``so.dB`` is a unit. Adding ``6 * so.dB`` to a sound raises its level by 6 dB,
-and subtracting it lowers the level by 6 dB. Adding a plain number to a sound
-raises an error, because ``snd + 0.5`` could mean either a level change or a
-constant added to every sample. Adding one sound to another mixes them.
+``so.dB`` is a unit for changes of level. ``snd + 6 * so.dB`` does not add
+anything to the samples. It returns a copy of ``snd`` with every sample
+multiplied by :math:`10^{6/20}`, about 2.0, which is a level 6 dB higher.
+``snd - 6 * so.dB`` divides every sample by the same factor, which gives a
+level 6 dB lower. Writing a plain number instead, as in ``snd + 0.5``, raises
+an error, because it could be read either as a level change or as 0.5 added to
+every sample.
+
+Between two sounds, ``+`` does add the samples: ``tone + noise`` is the two
+sounds played together.
 
 The functions in :doc:`sources` scale the sounds they make to an RMS of 1,
 so set each sound's level before mixing. In the example below the tone is
