@@ -324,11 +324,12 @@ Where to go for what sonore leaves out:
 - [pyroomacoustics](https://github.com/LCAV/pyroomacoustics): geometric room simulation.
 - [pyfar](https://pyfar.org/) / [sofar](https://github.com/pyfar/sofar): acoustics and SOFA files.
 - [sonore-sketch](https://choyun1.github.io/sonore-sketch/) ([source](https://github.com/choyun1/sonore-sketch)):
-  five tabs, each one of sonore's routes back to sound with a surface to
-  draw on. Draw speech (formant tracks for the Klatt synthesizer), Paint
-  spectrogram, Erase spectrogram (of a recording), Draw modulation (blobs on
-  a modulation spectrum) and Erase modulation (of a recording). It runs
-  sonore in the browser, with nothing to install.
+  twelve tabs, each one of sonore's routes to sound with a surface to draw
+  on: Draw speech (formant tracks for the Klatt synthesizer), Draw a voice,
+  Draw harmonics, Draw spectrogram, Erase spectrogram, Draw modulation, Erase
+  modulation, Draw path (a sound moving around the listener), Draw a room,
+  Scatter events, Quilt a sound and Match a texture. It runs sonore in the
+  browser, with nothing to install.
 
 ## Roadmap
 
@@ -366,7 +367,7 @@ checked against or consulted.
 
 ```bash
 pip install -e ".[dev]"
-pytest                             # ~40 s; one test file per module
+python -m pytest -q                # a few minutes; one test file per module
 ruff check . && ruff format .
 python docs/gallery/build.py       # regenerate the listening gallery (a few minutes)
 ```

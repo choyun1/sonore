@@ -295,6 +295,20 @@ def claim_switching_fails_for_distance():
             f"{f:g} Hz tone, current switching: error re signal, dB",
             error_db(out[inside], reference[inside]),
         )
+    # The same switching with the source held still, every point's filter the
+    # same delay: if this is exact, the error above comes from the switching
+    # between different delays, not from the filters or the windows.
+    still_distance = np.linalg.norm(position(0.0))
+    still_filter = delay_filter(still_distance / C_SOUND * FS, 1 / still_distance, taps)
+    for f in (500.0, 2000.0, 8000.0):
+        source = np.sin(2 * np.pi * f * t)
+        out = switched(source, n_points, lambda k: still_filter[None, :], n + taps)[0, :n]
+        reference = np.sin(2 * np.pi * f * (t - still_distance / C_SOUND)) / still_distance
+        report(
+            "C4",
+            f"{f:g} Hz tone, source still, current switching: error re signal, dB",
+            error_db(out[inside], reference[inside]),
+        )
 
 
 def claim_swing_switching():

@@ -66,7 +66,7 @@ def windows_to_samples(track, n, hop=HOP, fs=FS, hold=True):
 
 def harmonic_source(f0, amps_of_freq, n, fs=FS, f_max=None):
     """Phase-locked harmonics of a per-sample F0 (trapezoid phase), harmonic k
-    weighted by amps_of_freq(k f0(t)); the prototype of so.harmonic_source."""
+    weighted by amps_of_freq(k f0(t)); the prototype of so.harmonic_complex."""
     f_max = 0.45 * fs if f_max is None else f_max
     f = np.broadcast_to(f0, (n,)).astype(float)
     phi = 2 * np.pi * np.concatenate([[0.0], np.cumsum((f[1:] + f[:-1]) / 2)]) / fs

@@ -512,8 +512,9 @@ lissajous = {
 #
 # All of the above is about the ratios between notes. Which frequency the A above middle C gets
 # is a separate choice, the reference pitch. ISO 16 (1975) fixes A4 = 440 Hz; before that,
-# reference pitches varied widely between places, periods and kinds of instrument, as Haynes
-# (2002) documents at length. A4 = 432 Hz is one more reference: it moves every note down by
+# reference pitches varied widely between places, periods and kinds of instrument; Haynes
+# (2002) is a book-length history of them, not yet read for this page. A4 = 432 Hz is one
+# more reference: it moves every note down by
 # {{ f"{so.ratio_to_cents(440 / 432):.1f}" }} cents, about a third of an equal-tempered semitone,
 # and changes nothing else. The health benefits claimed for 432 Hz rest mainly on one small
 # pilot study (Calamassi & Pomponi, 2019: 33 listeners, two 20-minute sessions), which reported
