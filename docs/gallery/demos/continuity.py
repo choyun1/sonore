@@ -12,48 +12,34 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Continuity and capture: reproducing Bregman & Ahad
 #
-# Every sound on this page is sonore's reproduction of a published demonstration. All but one are
+# The sounds on this page are sonore's reproductions of published demonstrations. All but one come
 # from Albert Bregman and Pierre Ahad's *Demonstrations of Auditory Scene Analysis* (1996), the
-# compact disc that accompanies Bregman's book *Auditory Scene Analysis* (1990); one, the
-# pulsation threshold, is from the Acoustical Society of America's *Auditory Demonstrations*
+# compact disc that accompanies Bregman's book *Auditory Scene Analysis* (1990). The pulsation
+# threshold example comes from the Acoustical Society of America's *Auditory Demonstrations*
 # (Houtsma, Rossing & Wagenaars, 1987). The demonstrations, their design and what they show are
 # their authors' work. Bregman's laboratory publishes the original recordings and booklet
-# ([McGill](https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm)), and they are
-# the ones to listen to.
+# ([McGill](https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm)), and those
+# recordings are the ones to listen to.
 #
-# **In short.** Twenty-six sounds rebuild the demonstrations of Bregman's old-plus-new heuristic: a
-# tone captured out of a chord by the tones before it, tones, glides and speech reported as
-# continuing behind loud noise, and the residual left once the captured part is taken out.
-# `tools/check_classic_demos.py` reads this page's committed sound files and measures 10 of their
-# numbers (frequencies, timing, relative levels) against the booklet values the page states, with
-# NumPy alone; on 2026-12-12 all 10 agreed. Nothing on the page measures what a listener hears.
+# When a sound suddenly gets louder or richer, hearing tends to interpret the change as the old
+# sound carrying on with a new sound added on top. Bregman calls this the *old-plus-new*
+# heuristic, and the examples below show three of its consequences. First, a tone heard just
+# before a mixture can *capture* the matching component out of the mixture, so that the mixture
+# loses that component. Second, a soft sound that is cut off by a louder sound, which could have
+# hidden it, is heard *continuing* behind the loud one. Third, what is left of the mixture once
+# the old sound is taken out, called the *residual*, is heard as a new sound of its own. The
+# [Streams](streams.html) page is about sounds grouped one after another, and the
+# [Fusion](fusion.html) page is about sounds grouped at the same time. This page is about the two
+# kinds of grouping competing with each other.
 #
-# **What they show.** When a sound suddenly gets louder or richer, hearing tends to take the
-# change as the old sound carrying on with a new sound added on top. Bregman calls this the
-# *old-plus-new* heuristic. It has three consequences that the examples below make audible. A
-# tone heard just before a mixture can *capture* its match out of the mixture, so the mixture
-# loses that part. A soft sound cut off by a louder sound that could have hidden it is heard
-# *continuing* behind the loud one. And what is left of the mixture once the old sound is taken
-# out, the *residual*, is heard as a new sound of its own. [Streams](streams.html) is about
-# sounds grouped one after another and [Fusion](fusion.html) about sounds grouped at the same
-# time; this page is about the two kinds of grouping competing. Each example opens with what to
-# listen for, taken from what the booklet reports listeners hear.
-#
-# This page is a test of sonore: can its generators rebuild each stimulus from the description
-# in the booklet? Each example names the demonstration it reproduces, rebuilds it from the
-# booklet's frequencies, levels and timing, and says where it departs from them: where the
+# The page tests whether sonore's generators can rebuild each stimulus from the description in its
+# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+# timing it was built from, and says where it departs from the booklet, for example where the
 # booklet leaves a value open, where a recording is replaced by a stand-in, or where a long track
-# is shortened. What listeners hear is reported as the booklet reports it; this page has not
-# tested any of it.
-#
-# - [Capturing a tone out of a mixture](#h-capturing-a-tone-out-of-a-mixture): a tone pulled out
-#   of a two-tone chord by the tones before it (Bregman & Ahad, Demonstrations 25 to 27).
-# - [Continuing through noise](#h-continuing-through-noise): tones, glides and speech heard
-#   carrying on behind loud noise (Demonstrations 28 to 32; Houtsma et al., Demonstration 11).
-# - [What is left over](#h-what-is-left-over): the residual heard as a sound of its own
-#   (Demonstrations 33 to 35).
-# - [Glides and a vowel](#h-glides-and-a-vowel): capturing a glide out of a mixture of glides, and
-#   changing a vowel by capturing one of its harmonics (Demonstrations 36 and 37).
+# is shortened. Each example begins with what to listen for, which is what the booklet reports
+# that listeners hear. Nothing on this page measures what a listener hears. The script
+# `tools/check_classic_demos.py` measures 10 of the page's numbers (frequencies, timing and
+# relative levels) in the sound files and compares them with the booklet values the page states.
 
 # %% [setup]
 import os
@@ -85,13 +71,13 @@ def finish(snd):
 # %% [markdown]
 # ## Code the examples share
 #
-# The tones are placed at their onset times, as on the [Streams](streams.html) page; tones and
-# noises that switch on and off over a longer sound are multiplied by `on`, a level that is 1
-# inside given stretches of time and 0 outside them. Like every sonore generator,
-# `so.pure_tone`, `so.harmonic_complex` and `so.gaussian_noise` scale the sound they make to RMS
-# 1, so each pure tone and each glide here has RMS 1 and the booklets' level relations are set by
-# scaling from there. `finish` keeps those relations, scaling only the whole sound. The sample
-# rate is 22.05 kHz, except for the speech, which keeps its recording's 16 kHz.
+# The tones are placed at their onset times, as on the [Streams](streams.html) page. Tones and
+# noises that switch on and off during a longer sound are multiplied by `on`, a level that is 1
+# inside given stretches of time and 0 outside them. Like every sonore generator, `so.pure_tone`,
+# `so.harmonic_complex` and `so.gaussian_noise` scale their output to RMS 1, so each pure tone and
+# each glide here starts at RMS 1, and the booklets' level relations are set by scaling from
+# there. `finish` keeps those relations because it scales only the whole sound. The sample rate is
+# 22.05 kHz, except for the speech, which keeps its recording's 16 kHz.
 
 # %%
 FS = 22050
@@ -159,23 +145,23 @@ def show(snd, fmin=100, fmax=5000, title="Spectrogram (Hann 30 ms)", log=True):
 # %% [markdown]
 # ## Capturing a tone out of a mixture
 #
-# Two tones that start and stop together tend to fuse into one sound. A tone heard just before
-# them, close in frequency to one of the two, can pull that one away into a stream of its own.
-# Which grouping wins depends on how strong each pull is.
+# The booklet reports that two tones that start and stop together tend to fuse into one sound. A
+# tone heard just before them, close in frequency to one of the two, can pull that one away into a
+# stream of its own. Which grouping is heard depends on how strong each pull is.
 
 # %% [about]
-# **Listen for** the high tone A and the upper tone B of the chord: can you keep hearing the
-# alternating A B A B of the opening (the standard) once the low tone C joins B? Here A is at
-# 1800 Hz, far above B, and the booklet expects B to fuse with C into one richer tone that
-# alternates with a pure A. The next two sounds bring A closer to B.
+# **Listen for** the high tone A and the upper tone B of the chord, and try to keep hearing the
+# alternating A B A B of the opening (the standard) once the low tone C joins B. Here A is at 1800
+# Hz, far above B, and the booklet expects B to fuse with C into one richer tone that alternates
+# with a pure A. The next two sounds bring A closer to B.
 #
-# Bregman & Ahad, Demonstration 25, a pattern discussed in Bregman (1990). Pure tones
-# of equal amplitude: B at 650 Hz and C at 300 Hz always, and A at 1800, 1200 or 650 Hz in the
-# three examples. Tones and the silences between them are 200 ms long, the tones with 10 ms rise
-# and decay, so the cycle is A, silence, B and C together, silence. Four cycles of the standard
-# (A and B alone) come first, as in the booklet, then six of the full pattern, where the booklet
-# plays twelve. The booklet reports that the closer A is to B, the more easily B is heard going
-# with A rather than with C.
+# This reproduces Bregman & Ahad's Demonstration 25, a pattern discussed in Bregman (1990). All
+# tones are pure and of equal amplitude. B is always at 650 Hz and C at 300 Hz, and A is at 1800,
+# 1200 or 650 Hz in the three examples. Each tone and each silence between tones is 200 ms long,
+# and the tones have 10 ms rises and decays. One cycle is A, a silence, B and C together, and
+# another silence. Four cycles of the standard (A and B alone) come first, as in the booklet, and
+# then six cycles of the full pattern, where the booklet plays twelve. The booklet reports that
+# the closer A is to B, the more easily B is heard going with A rather than with C.
 
 # %% [demo cc1] A far above the chord
 CYCLE = 0.8
@@ -198,18 +184,20 @@ fig, playhead = show(sound, fmin=200, fmax=2500)
 # %% [about]
 # **Listen for** the same question with A at 1200 Hz, nearer to B.
 #
-# Bregman & Ahad, Demonstration 25, its second example, built as the first.
+# This is the second example of Bregman & Ahad's Demonstration 25, built in the same way as the
+# first.
 
 # %% [demo cc1b] A nearer the chord
 sound = finish(capture(1200))
 fig, playhead = show(sound, fmin=200, fmax=2500)
 
 # %% [about]
-# **Listen for** the same question with A at 650 Hz, the same as B: the standard is one repeated
-# tone, and the booklet reports that B goes with A into a stream of identical pure tones, leaving C
-# on its own as a low tone.
+# **Listen for** the same question with A at 650 Hz, the same frequency as B, so that the standard
+# is one repeated tone. The booklet reports that B goes with A into a stream of identical pure
+# tones, leaving C on its own as a low tone.
 #
-# Bregman & Ahad, Demonstration 25, its third example, built as the first.
+# This is the third example of Bregman & Ahad's Demonstration 25, built in the same way as the
+# first.
 
 # %% [demo cc1c] A the same as B
 sound = finish(capture(650))
@@ -221,11 +209,12 @@ fig, playhead = show(sound, fmin=200, fmax=2500)
 # booklet reports that the later it comes, the less B fuses with it and the more easily B is
 # heard with A.
 #
-# Bregman & Ahad, Demonstration 26. As Demonstration 25 with A at 1000 Hz, B at 650 Hz and C at
-# 300 Hz, so that A and B are 350 Hz apart, a distance the booklet chose to leave the two pulls
-# balanced. Both the onset and the offset of C are delayed by 0, 30 or 60 ms relative to B in the
-# three examples. Four cycles of the standard, then six of the full pattern (the booklet plays
-# twelve), as on the previous example.
+# This reproduces Bregman & Ahad's Demonstration 26. It is built like Demonstration 25, with A at
+# 1000 Hz, B at 650 Hz and C at 300 Hz. A and B are then 350 Hz apart, a distance the booklet
+# chose so that the two pulls on B are balanced. Both the onset and the offset of C are delayed
+# relative to B, by 0, 30 or 60 ms in the three examples. As in the previous example, four cycles
+# of the standard come first, followed by six cycles of the full pattern (the booklet plays
+# twelve).
 
 # %% [demo cc2] B and C together
 sound = finish(capture(1000))
@@ -234,7 +223,7 @@ fig, playhead = show(sound, fmin=200, fmax=2500)
 # %% [about]
 # **Listen for** the same question with C starting and stopping 30 ms after B.
 #
-# Bregman & Ahad, Demonstration 26, its second example.
+# This is the second example of Bregman & Ahad's Demonstration 26.
 
 # %% [demo cc2b] C 30 ms after B
 sound = finish(capture(1000, c_delay=0.03))
@@ -243,7 +232,7 @@ fig, playhead = show(sound, fmin=200, fmax=2500)
 # %% [about]
 # **Listen for** the same question with C starting and stopping 60 ms after B.
 #
-# Bregman & Ahad, Demonstration 26, its third example.
+# This is the third example of Bregman & Ahad's Demonstration 26.
 
 # %% [demo cc2c] C 60 ms after B
 sound = finish(capture(1000, c_delay=0.06))
@@ -251,16 +240,16 @@ fig, playhead = show(sound, fmin=200, fmax=2500)
 
 # %% [about]
 # **Listen for** the standard, A B, inside each of the two patterns that follow it. In the first
-# the chord is followed by a silence; in the second it is followed by a fourth tone D, just
-# below C. The booklet reports that A and B are easier to hear together in the second pattern:
-# D pulls C into a stream of its own, which loosens C's hold on B, so B is freer to go with A,
-# although neither A nor B has changed.
+# pattern the chord is followed by a silence, and in the second it is followed by a fourth tone D,
+# just below C. The booklet reports that A and B are easier to hear together in the second
+# pattern. Its explanation is that D pulls C into a stream of its own, which weakens C's hold on
+# B, so that B is freer to go with A, although neither A nor B has changed.
 #
-# Bregman & Ahad, Demonstration 27, after Bregman & Tougas (1989). Pure tones of equal amplitude,
-# 200 ms long with 10 ms rise and decay: A 1900, B 1200, C 650 and D 613 Hz, with no silences
-# between A, the chord of B and C, and D (or the silence in its place), all as in the booklet.
-# Ours: the number of cycles (four of the standard, then ten of each pattern) and the 1 s pause
-# between the two.
+# This reproduces Bregman & Ahad's Demonstration 27, which follows Bregman & Tougas (1989). The
+# tones are pure and of equal amplitude, 200 ms long with 10 ms rises and decays, at A = 1900, B =
+# 1200, C = 650 and D = 613 Hz. There are no silences between A, the chord of B and C, and D (or
+# the silence in its place). All of these values are the booklet's. The number of cycles (four of
+# the standard, then ten of each pattern) and the 1 s pause between the two patterns are ours.
 
 # %% [demo cc3] A fourth tone that frees the chord
 def with_or_without_d(d, start):
@@ -279,11 +268,11 @@ sound = finish(place(with_or_without_d(False, 0.0) + with_or_without_d(True, 9.4
 fig, playhead = show(sound, fmin=400, fmax=2500)
 
 # %% [markdown]
-# ## Continuing through noise
+# ## Sounds heard continuing behind noise
 #
-# A soft sound cut off by a burst of louder noise is heard carrying on behind the noise, as long
-# as the noise could have hidden it. With a silence in the cut instead, the sound is heard
-# stopping and starting.
+# The booklet reports that a soft sound cut off by a burst of louder noise is heard carrying on
+# behind the noise, as long as the noise could have hidden it. When the cut holds silence instead,
+# the sound is heard stopping and starting.
 
 # %% [about]
 # **Listen for** a steady tone that breaks off for a tenth of a second every second. The gap
@@ -291,11 +280,12 @@ fig, playhead = show(sound, fmin=400, fmax=2500)
 # that at the loudest step the tone seems to stay on behind the noise without a break, and invites
 # you to judge whether it does at any of the earlier steps.
 #
-# Bregman & Ahad, Demonstration 28, after Warren (1982). A 1000 Hz tone for 900 ms alternating
-# with 100 ms of white noise, with the noise's amplitude stepping through 0, 0.025, 0.05, 0.1,
-# 0.2, 0.5 and 1 of its final level. At the final level the booklet gives the noise's overall
-# amplitude as about 20 times the tone's, which is the RMS ratio here. Ours: two cycles at each
-# level (the booklet does not give the number) and cross-fades of 5 ms between tone and noise.
+# This reproduces Bregman & Ahad's Demonstration 28, which follows Warren (1982). A 1000 Hz tone
+# lasting 900 ms alternates with 100 ms of white noise. The noise's amplitude steps through 0,
+# 0.025, 0.05, 0.1, 0.2, 0.5 and 1 times its final level. The booklet gives the noise's overall
+# amplitude at the final level as about 20 times the tone's, and here that is the RMS ratio. The
+# booklet does not give the number of cycles, so the two cycles at each level are ours, and so are
+# the 5 ms cross-fades between tone and noise.
 
 # %% [demo cc4] A tone and a noise in its gap
 t = np.arange(round(14 * FS)) / FS
@@ -308,16 +298,16 @@ sound = finish(so.Sound((1 - gaps) * tone_1000 + gaps * noise_level * noise, FS)
 fig, playhead = show(sound, fmin=100, fmax=10000)
 
 # %% [about]
-# **Listen for** a tone that alternates with a narrow band of noise around its own frequency, and
-# softens one step every four tones. At first the tone is heard pulsing on and off; the booklet
-# reports that below some level, the pulsation threshold, it seems to sound on continuously
-# through the noise.
+# **Listen for** a tone that alternates with a narrow band of noise around its own frequency and
+# gets softer by one step every four tones. At first the tone is heard pulsing on and off. The
+# booklet reports that below some level, called the pulsation threshold, the tone seems to sound
+# continuously through the noise.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 11, after Houtgast (1972). A 2000 Hz tone for 125 ms
-# alternating with 125 ms of noise from 1875 to 2125 Hz. The tone starts at the noise's level and
-# drops 1 dB after every four tones, in 15 steps, while the noise stays the same, all as in the
-# booklet. The cross-fades of 5 ms are ours; the booklet plays the series once and so does this
-# reproduction.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 11, which follows Houtgast (1972).
+# A 2000 Hz tone lasting 125 ms alternates with 125 ms of noise from 1875 to 2125 Hz. The tone
+# starts at the noise's level and drops by 1 dB after every four tones, in 15 steps, while the
+# noise stays the same. All of these values are the booklet's. The 5 ms cross-fades are ours. The
+# booklet plays the series once, and so does this reproduction.
 
 # %% [demo cc5] A tone stepping down between noise bursts
 t = np.arange(round(16 * FS)) / FS
@@ -330,13 +320,15 @@ fig, playhead = show(sound, fmin=1000, fmax=3000, log=False)
 
 # %% [about]
 # **Listen for** a tone gliding up and down, with a short piece cut out of the middle of every
-# rise and every fall. For the first three cycles the cuts are silent; then they hold loud
-# noise, and the booklet reports the glide heard as complete, carrying on behind the noise.
+# rise and every fall. For the first three cycles the cuts are silent. After that they hold loud
+# noise, and the booklet reports that the glide is heard as complete, carrying on behind the
+# noise.
 #
-# Bregman & Ahad, Demonstration 29, after Dannenbring (1976). A pure tone gliding between 1464 and
-# 2297 Hz, straight on a log-frequency axis, a full cycle up and down taking 2 s. The cuts are
-# 0.15 s long; the noise is white with a peak amplitude 21 times the tone's, all as in the
-# booklet. Ours: three cycles of each, and cross-fades of 5 ms.
+# This reproduces Bregman & Ahad's Demonstration 29, which follows Dannenbring (1976). A pure tone
+# glides between 1464 and 2297 Hz along a straight line on a log-frequency axis, and one full
+# cycle up and down takes 2 s. The cuts are 0.15 s long, and the noise is white with a peak
+# amplitude 21 times the tone's. All of these values are the booklet's. The three cycles of each
+# version and the 5 ms cross-fades are ours.
 
 # %% [demo cc6] A glide cut in the middle of its rises and falls
 LOW, HIGH = 1464, 2297
@@ -368,12 +360,13 @@ sound = finish(silent_then_noise(mid_legs, 0.15))
 fig, playhead = show(sound, fmin=500, fmax=10000)
 
 # %% [about]
-# **Listen for** the same glide, now cut at its tops and bottoms, where it turns: silent cuts
-# first, then noise. The booklet reports the glide heard turning behind the noise. It takes this
-# as a sign that hearing does not simply copy what came before the noise but makes a guess about
-# what went on during it.
+# **Listen for** the same glide, now cut at its tops and bottoms, where it turns. The cuts are
+# silent first and then hold noise. The booklet reports that the glide is heard turning behind the
+# noise. It takes this as a sign that hearing does not simply continue what came before the noise
+# but makes a guess about what happened during it.
 #
-# Bregman & Ahad, Demonstration 29, its second part, built as the first.
+# This is the second part of Bregman & Ahad's Demonstration 29, built in the same way as the
+# first.
 
 # %% [demo cc6b] A glide cut where it turns
 turns = 0.75 + np.arange(6)  # the tops and bottoms, in this sound's time
@@ -381,13 +374,14 @@ sound = finish(silent_then_noise(turns, 0.15))
 fig, playhead = show(sound, fmin=500, fmax=10000)
 
 # %% [about]
-# **Listen for** the highest pitch the glide reaches. The top of each cycle is cut out, first by
-# a wide silent cut, then by a narrow one. The booklet points out that the glide reaches higher
+# **Listen for** the highest pitch the glide reaches. The top of each cycle is cut out, first by a
+# wide silent cut and then by a narrow one. The booklet points out that the glide reaches higher
 # before the narrow cut, as the spectrogram shows. The next sound fills the same cuts with noise.
 #
-# Bregman & Ahad, Demonstration 30, after Dannenbring (1976). The glide of Demonstration 29, cut
-# only at its top, by 400 ms in the first three cycles and by 100 ms in the next three, as in the
-# booklet. Ours: three cycles of each, and a pause of 1 s between them.
+# This reproduces Bregman & Ahad's Demonstration 30, which follows Dannenbring (1976). The glide
+# of Demonstration 29 is cut only at its top, by 400 ms in the first three cycles and by 100 ms in
+# the next three, as in the booklet. The three cycles of each version and the 1 s pause between
+# them are ours.
 
 # %% [demo cc7] The top cut out, silent
 tops = 0.75 + np.arange(0, 6, 2)
@@ -403,18 +397,18 @@ sound = finish(so.concat([top_cut(0.4, 0), so.silence(1.0, FS), top_cut(0.1, 0)]
 fig, playhead = show(sound, fmin=1000, fmax=4000)
 
 # %% [about]
-# **Listen for** the highest pitch the glide seems to reach behind the noise, wide cut first and
-# narrow cut second. If hearing carried each rise and fall on to where they would have met, both
-# would seem to reach the same top. The booklet reports instead that the top seems higher with
-# the narrow cut, and concludes that hearing joins the highest ends it actually heard rather than
-# extrapolating them.
+# **Listen for** the highest pitch the glide seems to reach behind the noise, with the wide cut
+# first and the narrow cut second. If hearing extended each rise and fall to the point where they
+# would have met, both versions would seem to reach the same top. The booklet reports instead that
+# the top seems higher with the narrow cut, and concludes that hearing joins the highest ends it
+# actually heard rather than extrapolating them.
 #
-# Bregman & Ahad, Demonstration 30, its second part: the same cuts filled with noise from 1500 to
-# 3000 Hz, whose spectrum level the booklet gives as about 3 dB above the tone's. The booklet's
-# Demonstration 28 says that white noise 20 times the tone's amplitude has the tone's spectrum
-# level on its disc, which was sampled at 22255 Hz; taking that as the meaning of spectrum level,
-# a 1500 Hz band 3 dB higher has an RMS about 10.4 times the tone's, the level used here. That
-# reading is ours.
+# This is the second part of Bregman & Ahad's Demonstration 30. The same cuts are filled with
+# noise from 1500 to 3000 Hz, whose spectrum level the booklet gives as about 3 dB above the
+# tone's. In its Demonstration 28 the booklet says that white noise with 20 times the tone's
+# amplitude has the tone's spectrum level on its disc, which was sampled at 22255 Hz. If spectrum
+# level is taken to mean that, a 1500 Hz band 3 dB higher has an RMS about 10.4 times the tone's,
+# which is the level used here. That reading of the booklet is ours.
 
 # %% [demo cc7b] The top cut out, with noise
 noise_rms = np.sqrt(2 * 20**2 * 1500 / (22255 / 2))
@@ -423,19 +417,19 @@ sound = finish(so.concat([top_cut(0.4, filler), so.silence(1.0, FS), top_cut(0.1
 fig, playhead = show(sound, fmin=1000, fmax=4000)
 
 # %% [about]
-# **Listen for** the sentence. Every other sixth of a second is cut out, first leaving silent
-# gaps, then filled with loud noise; last comes the sentence intact. The booklet reports that
-# with the noise the speech is heard as continuing behind it, though not always clearly, which
-# it calls the picket-fence effect, after seeing an object as whole behind the pickets of a
-# fence.
+# **Listen for** the sentence. Every other sixth of a second is cut out. The cuts are silent at
+# first, then filled with loud noise, and at the end the sentence plays intact. The booklet
+# reports that with the noise the speech is heard as continuing behind it, though not always
+# clearly. It calls this the picket-fence effect, by analogy with seeing an object as whole behind
+# the pickets of a fence.
 #
-# Bregman & Ahad, Demonstration 31, after Miller & Licklider (1950) and Warren (1982). A stand-in
-# for its recording: the male talker's sentence used on the [Fusion](fusion.html) page (CMU
-# ARCTIC, speaker bdl), where the disc has two sentences of its own. The speech is switched on
-# and off abruptly by a 3 Hz square wave, so speech and gaps are each a sixth of a second; the
-# noise is switched on and off abruptly to fill the gaps, falls 6 dB an octave, and has an RMS
-# twice that of the loudest stretch of speech, all as in the booklet. The noise's band, 100 to
-# 8000 Hz, is ours.
+# This reproduces Bregman & Ahad's Demonstration 31, which follows Miller & Licklider (1950) and
+# Warren (1982). The disc has two sentences of its own, and this reproduction uses a stand-in for
+# them, the male talker's sentence from the [Fusion](fusion.html) page (CMU ARCTIC, speaker bdl).
+# The speech is switched on and off abruptly by a 3 Hz square wave, so the speech and the gaps
+# each last a sixth of a second. The noise is switched on and off abruptly to fill the gaps. It
+# falls 6 dB per octave and has an RMS twice that of the loudest stretch of speech. All of these
+# values are the booklet's. The noise's band, 100 to 8000 Hz, is ours.
 
 # %% [demo cc8] A sentence through a picket fence
 speech = so.load(fetch("docs/speech/bdl_arctic_a0131.flac"))
@@ -463,12 +457,12 @@ sound = finish(so.concat([gapped, pause, filled, pause, speech]))
 fig, playhead = show(sound, fmin=100, fmax=8000, log=False)
 
 # %% [about]
-# **Listen for** the same sentence with longer cuts, a quarter of a second each: silent gaps,
-# then noise. The booklet reports that even with the longer cuts, listeners typically hear the
-# speech as continuous behind the noise, though unclear.
+# **Listen for** the same sentence with longer cuts, a quarter of a second each, first as silent
+# gaps and then filled with noise. The booklet reports that even with the longer cuts, listeners
+# typically hear the speech as continuous behind the noise, though unclear.
 #
-# Bregman & Ahad, Demonstration 31, its second example: a 2 Hz square wave, as in the booklet;
-# otherwise built as the first.
+# This is the second example of Bregman & Ahad's Demonstration 31. It uses a 2 Hz square wave, as
+# in the booklet, and is otherwise built in the same way as the first.
 
 # %% [demo cc8b] Longer cuts in the sentence
 gapped, filled = picket_fence(2)
@@ -476,17 +470,18 @@ sound = finish(so.concat([gapped, pause, filled]))
 fig, playhead = show(sound, fmin=100, fmax=8000, log=False)
 
 # %% [about]
-# **Listen for** a hiss that swells and fades in each cycle at first. Then the swells become
-# short and sudden, and the booklet reports a different sound: one long, steady hiss, briefly
-# joined by a second, louder one. It calls this homophonic continuity: the soft noise is heard
-# going on unchanged, and the extra energy of the sudden rise is heard as a new sound.
+# **Listen for** a hiss that swells and fades in each cycle at first. Then the swells become short
+# and sudden, and the booklet reports that a different sound is heard, one long steady hiss that
+# is briefly joined by a second, louder one. The booklet calls this homophonic continuity. The
+# soft noise is heard going on unchanged, and the extra energy of the sudden rise is heard as a
+# new sound.
 #
-# Bregman & Ahad, Demonstration 32, after Warren, Obusek & Ackroff (1972). White noise whose
-# amplitude rests at 0.25 of its peak. In the gradual cycle, 744 ms in all, it holds for 120 ms,
-# rises in a straight line to 1 in 252 ms, falls back in 252 ms and holds for 120 ms. In the
-# sudden cycle, 724 ms in all, it holds for 342 ms, rises in 1 ms, stays at 1 for 32 ms, falls
-# in 1 ms and holds for 348 ms; all as in the booklet. Ours: five cycles of each, and a pause of
-# 1 s between them.
+# This reproduces Bregman & Ahad's Demonstration 32, which follows Warren, Obusek & Ackroff
+# (1972). The sound is white noise whose amplitude rests at 0.25 of its peak. In the gradual
+# cycle, 744 ms in all, the amplitude holds for 120 ms, rises in a straight line to 1 in 252 ms,
+# falls back in 252 ms and holds for 120 ms. In the sudden cycle, 724 ms in all, it holds for 342
+# ms, rises in 1 ms, stays at 1 for 32 ms, falls in 1 ms and holds for 348 ms. All of these values
+# are the booklet's. The five cycles of each version and the 1 s pause between them are ours.
 
 # %% [demo cc9] A noise swelling slowly, then suddenly
 def swells(knots, levels, n_cycles=5):
@@ -502,24 +497,27 @@ sound = finish(so.concat([gradual, so.silence(1.0, FS), sudden]))
 fig, playhead = show(sound, fmin=100, fmax=10000)
 
 # %% [markdown]
-# ## What is left over
+# ## The residual heard as a new sound
 #
-# When the old sound is taken out of a mixture, what is left, the residual, is heard as a new
-# sound of its own, even though nothing in the signal is shaped like it.
+# The booklet reports that when the old sound is taken out of a mixture, what is left, the
+# residual, is heard as a new sound of its own, even though no single part of the signal has that
+# shape.
 
 # %% [about]
-# **Listen for** a rich low tone at first. Then it alternates with a thinner tone that holds
-# only two of its harmonics, first with silences between them and then with none. The booklet
-# reports that with the silences a second, higher tone is heard in the rich one only weakly, if at
-# all, but without them it is heard clearly: the three harmonics the thinner tone does not have.
+# **Listen for** a rich low tone at first. Then it alternates with a thinner tone that has only
+# two of its harmonics, first with silences between them and then with none. The booklet reports
+# that with the silences, a second, higher tone is heard in the rich one only weakly, if at all.
+# Without the silences it is heard clearly. This higher tone is made of the three harmonics that
+# the thinner tone does not have.
 #
-# Bregman & Ahad, Demonstration 33. B, the rich tone, holds harmonics 1, 3, 5, 6 and 9 of 300 Hz
-# at 0, -20, -28, -33 and -38 dB; A, the captor, holds harmonics 1 and 3 at the same levels. A
-# cycle lasts 1 s: with silences, A for 200 ms, a 200 ms silence, B for 400 ms and another
-# 200 ms silence; without, A for 600 ms and then B for 400 ms. First B alone, then the two
-# alternations, as in the booklet. Ours: six cycles of each where the booklet plays eight, 10 ms
-# ramps, and a pause of 1 s between the three. Here A and B are one sound whose harmonics 5, 6
-# and 9 switch on and off, so where A and B meet, harmonics 1 and 3 carry on unbroken.
+# This reproduces Bregman & Ahad's Demonstration 33. B, the rich tone, has harmonics 1, 3, 5, 6
+# and 9 of 300 Hz at 0, -20, -28, -33 and -38 dB. A, the captor, has harmonics 1 and 3 at the same
+# levels. A cycle lasts 1 s. With silences, it is A for 200 ms, a 200 ms silence, B for 400 ms and
+# another 200 ms silence. Without silences, it is A for 600 ms and then B for 400 ms. As in the
+# booklet, B plays alone first, followed by the two alternations. Several choices are ours: six
+# cycles of each where the booklet plays eight, 10 ms ramps, and a 1 s pause between the three
+# parts. Here A and B are one sound whose harmonics 5, 6 and 9 switch on and off, so where A and B
+# meet, harmonics 1 and 3 carry on unbroken.
 
 # %% [demo cc10] Two harmonics capturing their match
 LEVELS_DB = {1: 0, 3: -20, 5: -28, 6: -33, 9: -38}
@@ -551,18 +549,20 @@ sound = finish(sound)
 fig, playhead = show(sound, fmin=200, fmax=3500)
 
 # %% [about]
-# **Listen for** the short bursts of hiss between the long ones. A band of noise plays steadily
-# while every 0.6 s a wider band, holding it and the band above it, sounds for a moment; then the
-# same with the upper band steady. The booklet reports the steady band heard going on unbroken
-# through each wide burst, which is heard as a short burst of the other band only: high in the
-# first part, low in the second, although the wide bursts are the same in both.
+# **Listen for** the short bursts of hiss between the long ones. A band of noise plays steadily,
+# and every 0.6 s a wider band, made of that band and the band above it, sounds for a moment. In
+# the second part the upper band is the steady one. The booklet reports that the steady band is
+# heard going on unbroken through each wide burst, and that the wide burst is heard as a short
+# burst of the other band only. The burst therefore sounds high in the first part and low in the
+# second, although the wide bursts are the same in both.
 #
-# Bregman & Ahad, Demonstration 34. B, the wide burst, holds 0 to 2 kHz and lasts 200 ms; L holds
-# 0 to 1 kHz and H 1 to 2 kHz, and the one in play fills the 400 ms before and after each B, with
-# no gaps, as in the booklet. Here the captor band runs on unbroken and the other half is switched
-# on with it for each B, which makes B the full band at the same spectrum level. The booklet
-# plays the two parts twice in alternation; this reproduction plays each once. Ours: six cycles
-# of each, 5 ms cross-fades, and a pause of 1 s between them.
+# This reproduces Bregman & Ahad's Demonstration 34. B, the wide burst, covers 0 to 2 kHz and
+# lasts 200 ms. L covers 0 to 1 kHz and H covers 1 to 2 kHz. Whichever of L and H is in play fills
+# the 400 ms before and after each B, with no gaps, as in the booklet. Here the captor band runs
+# on unbroken, and the other half is switched on with it for each B, which makes B the full band
+# at the same spectrum level. The booklet plays the two parts twice in alternation, and this
+# reproduction plays each once. The six cycles of each part, the 5 ms cross-fades and the 1 s
+# pause between the parts are ours.
 
 # %% [demo cc11] A wide band losing half to a narrow one
 def captured_band(captor, other, n_cycles=6):
@@ -578,19 +578,19 @@ sound = finish(so.concat(parts))
 fig, playhead = show(sound, fmin=50, fmax=4000, log=False)
 
 # %% [about]
-# **Listen for** a busy pattern of hisses. Each cycle of 0.8 s is a high wide burst, a middle
-# band, a low wide burst and the middle band again. The booklet describes the pattern as very
-# complex at first; the three sounds that follow help to pick out three streams in it, which the
-# booklet reports listeners can then hear without help: a high one, a low one and a middle band
-# going on throughout.
+# **Listen for** a busy pattern of hisses. Each 0.8 s cycle is a high wide burst, a middle band, a
+# low wide burst and the middle band again. The booklet describes the pattern as very complex at
+# first. The three sounds that follow help to pick out three streams in it, a high one, a low one
+# and a middle band that goes on throughout, and the booklet reports that listeners can then hear
+# these streams without help.
 #
-# Bregman & Ahad, Demonstration 35. Three octave bands, L from 500 to 1000 Hz, M from 1000 to
-# 2000 Hz and H from 2000 to 4000 Hz; A holds H and M, B holds L and M, and the cycle is A, M, B,
-# M. As in the booklet, each band is a sum of equal tones in random phase on the harmonics of
-# 2 Hz that fall in it, which gives sharp edges, and all three have the same spectrum level. The
-# booklet does not give the bursts' length; 200 ms is ours. As on the previous example, the
-# middle band runs on unbroken and the high and low bands are switched on with it, here with
-# 5 ms cross-fades.
+# This reproduces Bregman & Ahad's Demonstration 35. It uses three octave bands, L from 500 to
+# 1000 Hz, M from 1000 to 2000 Hz and H from 2000 to 4000 Hz. A is made of H and M, B is made of L
+# and M, and the cycle is A, M, B, M. As in the booklet, each band is a sum of equal tones in
+# random phase on the harmonics of 2 Hz that fall in it, which gives the bands sharp edges, and
+# all three have the same spectrum level. The booklet does not give the length of the bursts, so
+# the 200 ms used here is ours. As in the previous example, the middle band runs on unbroken and
+# the high and low bands are switched on with it, here with 5 ms cross-fades.
 
 # %% [demo cc12] Three bands in a cycle
 def sharp_band(lo, hi, dur, seed):
@@ -630,8 +630,8 @@ fig, playhead = show(sound, fmin=300, fmax=5000)
 # full pattern starts. The booklet notes that for the first few cycles of the full pattern this
 # can be hard, and that it gets easier as the cycles go on.
 #
-# Bregman & Ahad, Demonstration 35, its first standard: four cycles of the low band alone, then
-# eight of the full pattern. The number of cycles is ours.
+# This is the first standard of Bregman & Ahad's Demonstration 35. Four cycles of the low band
+# play alone, followed by eight cycles of the full pattern. The number of cycles is ours.
 
 # %% [demo cc12b] Following the low band
 sound = finish(bands("L", 4, 8))
@@ -641,42 +641,44 @@ fig, playhead = show(sound, fmin=300, fmax=5000)
 # **Listen for** the high bursts, alone at first, then inside the full pattern. The booklet adds
 # that the high band seems higher in the full pattern than alone.
 #
-# Bregman & Ahad, Demonstration 35, its second standard, built as the first.
+# This is the second standard of Bregman & Ahad's Demonstration 35, built in the same way as the
+# first.
 
 # %% [demo cc12c] Following the high band
 sound = finish(bands("H", 4, 8))
 fig, playhead = show(sound, fmin=300, fmax=5000)
 
 # %% [about]
-# **Listen for** the steady middle band, alone at first, carrying on through the full pattern.
+# **Listen for** the steady middle band, which plays alone at first and then carries on through
+# the full pattern.
 #
-# Bregman & Ahad, Demonstration 35, its third standard: the middle band steady for four cycles'
-# time, then the full pattern.
+# This is the third standard of Bregman & Ahad's Demonstration 35. The middle band plays steadily
+# for the length of four cycles, followed by the full pattern.
 
 # %% [demo cc12d] Following the middle band
 sound = finish(bands("M", 4, 8))
 fig, playhead = show(sound, fmin=300, fmax=5000)
 
 # %% [markdown]
-# ## Glides and a vowel
+# ## Capturing part of a glide or a vowel
 #
-# The same capture with sounds that change: glides, where capture tells whether hearing takes the
-# captured part as a continuation of what came before or as a repeat of it, and a vowel, which
-# changes when one of its harmonics is captured.
+# The examples in this section use capture with sounds that change. With glides, capture shows
+# whether hearing takes the captured part as a continuation of what came before or as a repeat of
+# it. With a vowel, capturing one of its harmonics changes the vowel that is heard.
 
 # %% [about]
 # **Listen for** two high glides in a row, A and then B, with the lower glide C under B. When A
-# captures B you hear high glides at twice the rate of the low one; when it does not, a pure A
-# alternates with a richer B-and-C. A starts on B's path, half an octave below, and moves up in
-# steps until it is the same glide as B. The booklet reports capture getting stronger as A
-# approaches B, and best when B is a copy of A.
+# captures B, you hear high glides at twice the rate of the low one. When it does not, a pure A
+# alternates with a richer sound made of B and C. A starts on B's path, half an octave below, and
+# moves up in steps until it is the same glide as B. The booklet reports that capture gets
+# stronger as A approaches B, and is strongest when B is a copy of A.
 #
-# Bregman & Ahad, Demonstration 36. Pure glides rising at 2.5 octaves a second, 170 ms long, each
-# followed by 30 ms of silence: B rises from 744 to 998 Hz and C, an octave below, from 372 to
-# 499 Hz, always; A starts half an octave below B, where it lies on the same straight path, and
-# ends the same as B, all as in the booklet. Ours: five positions of A (a step of an eighth of an
-# octave), four cycles at each, played once where the booklet plays the series twice, equal
-# levels, and 10 ms ramps.
+# This reproduces Bregman & Ahad's Demonstration 36. The glides are pure tones rising at 2.5
+# octaves a second, each 170 ms long and followed by 30 ms of silence. B always rises from 744 to
+# 998 Hz, and C, an octave below, from 372 to 499 Hz. A starts half an octave below B, on the same
+# straight path, and ends the same as B. All of these values are the booklet's. Several choices
+# are ours: five positions of A, a step of an eighth of an octave apart, with four cycles at each;
+# one playing of the series where the booklet plays it twice; equal levels; and 10 ms ramps.
 
 # %% [demo cc13] A glide moving up to match another
 RATE, B_START, C_START = 2.5, 744, 372
@@ -707,9 +709,10 @@ fig, playhead = show(sound, fmin=250, fmax=1500)
 # silence, and concludes that for B to be heard as a continuation of A there should be no silent
 # gap between them.
 #
-# Bregman & Ahad, Demonstration 36, its second part: A on B's path, first with the 30 ms silence
-# between them and then as one glide from A's start to B's end, as in the booklet. Ours: six
-# cycles of each, played once where the booklet plays the part twice, and a pause of 1 s.
+# This is the second part of Bregman & Ahad's Demonstration 36. A lies on B's path, first with the
+# 30 ms silence between them and then as one glide from A's start to B's end, as in the booklet.
+# The six cycles of each version, the single playing where the booklet plays the part twice, and
+# the 1 s pause are ours.
 
 # %% [demo cc13b] A glide broken and unbroken
 aligned = B_START / np.sqrt(2)
@@ -718,31 +721,34 @@ fig, playhead = show(sound, fmin=250, fmax=1500)
 
 # %% [about]
 # **Listen for** A and B as a repeated pair of identical high glides, while the silence after each
-# glide grows in four steps. The booklet reports that the longer the silence, the harder it is
-# to hear B as a repeat of A rather than as part of B-and-C.
+# glide grows in four steps. The booklet reports that the longer the silence, the harder it is to
+# hear B as a repeat of A rather than as part of the sound made of B and C.
 #
-# Bregman & Ahad, Demonstration 36, its third part: A the same as B. The booklet does not give
-# the silences; 30, 60, 120 and 240 ms after every glide, five cycles of each, are ours.
+# This is the third part of Bregman & Ahad's Demonstration 36, in which A is the same as B. The
+# booklet does not give the silences, so the silences of 30, 60, 120 and 240 ms after every glide,
+# with five cycles of each, are ours.
 
 # %% [demo cc13c] Identical glides further and further apart
 sound = finish(so.concat([glides(B_START, 5, gap=gap) for gap in (0.03, 0.06, 0.12, 0.24)]))
 fig, playhead = show(sound, fmin=250, fmax=1500)
 
 # %% [about]
-# **Listen for** the vowel. First four times as "i" (as in hid), then four times without its third
-# harmonic, which the booklet hears as nasal, between "e" (bed) and "en" (bend). Then "i" eight
-# more times, but with its third harmonic sounding on all the time, before, between and after the
-# vowels. The booklet reports that the vowel then shifts toward "en": the steady tone is heard as
-# a sound of its own, so part of the third harmonic is no longer counted in the vowel. It adds
-# that the effect depends on the room, and is best heard over headphones.
+# **Listen for** the vowel. It plays four times as "i" (as in hid), and then four times without
+# its third harmonic, which the booklet hears as nasal, between "e" (bed) and "en" (bend). Then
+# "i" plays eight more times, but with its third harmonic sounding all the time, before, between
+# and after the vowels. The booklet reports that the vowel then shifts toward "en". Its
+# explanation is that the steady tone is heard as a sound of its own, so part of the third
+# harmonic is no longer counted as part of the vowel. It adds that the effect depends on the room
+# and is best heard over headphones.
 #
-# Bregman & Ahad, Demonstration 37, after Darwin (1984). A vowel of harmonics of 125 Hz in sine
-# phase, 450 ms long including 50 ms rise and decay, once a second; spectral peaks at 375, 2000,
-# 2500 and 3500 Hz, all as in the booklet. The booklet set the harmonics' levels by ear and
-# does not list them; here they come from four resonances at those peaks, with bandwidths 60, 100,
-# 120 and 175 Hz, on a source falling 6 dB an octave, up to 4000 Hz, and are ours. The booklet's
-# last part, comparisons with the third harmonic turned down by 3 to 18 dB, is left out; the
-# pause of 1 s before the third part, and the third harmonic starting 0.5 s before it, are ours.
+# This reproduces Bregman & Ahad's Demonstration 37, which follows Darwin (1984). The vowel is
+# made of harmonics of 125 Hz in sine phase, 450 ms long including a 50 ms rise and decay, and
+# plays once a second. Its spectral peaks are at 375, 2000, 2500 and 3500 Hz. All of these values
+# are the booklet's. The booklet set the harmonics' levels by ear and does not list them. Here
+# they come from four resonances at those peaks, with bandwidths of 60, 100, 120 and 175 Hz, on a
+# source falling 6 dB per octave up to 4000 Hz, and these levels are ours. The booklet's last
+# part, which compares versions with the third harmonic turned down by 3 to 18 dB, is left out.
+# The 1 s pause before the third part, and the third harmonic starting 0.5 s before it, are ours.
 
 # %% [demo cc14] A vowel losing part of a harmonic
 PEAKS, BANDWIDTHS = (375, 2000, 2500, 3500), (60, 100, 120, 175)

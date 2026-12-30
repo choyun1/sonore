@@ -12,52 +12,34 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Fusion: reproducing Bregman & Ahad
 #
-# Every sound on this page is sonore's reproduction of a published demonstration, or of a classic
-# stimulus. Most are from Albert Bregman and Pierre Ahad's *Demonstrations of Auditory Scene
-# Analysis* (1996), the compact disc that accompanies Bregman's book *Auditory Scene Analysis*
-# (1990); one is from the Acoustical Society of America's *Auditory Demonstrations* (Houtsma,
-# Rossing & Wagenaars, 1987), and one, comodulation masking release, is after Hall, Haggard &
-# Fernandes (1984), whose stimulus is on neither disc. The demonstrations, their design and what
-# they show are their authors' work. Bregman's laboratory publishes the original recordings and
-# booklet ([McGill](https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm)), and
-# they are the ones to listen to.
+# The sounds on this page are sonore's reproductions of published demonstrations and of one
+# classic stimulus. Most come from Albert Bregman and Pierre Ahad's *Demonstrations of Auditory
+# Scene Analysis* (1996), the compact disc that accompanies Bregman's book *Auditory Scene
+# Analysis* (1990). One comes from the Acoustical Society of America's *Auditory Demonstrations*
+# (Houtsma, Rossing & Wagenaars, 1987). The comodulation masking release example follows Hall,
+# Haggard & Fernandes (1984), whose stimulus is on neither disc. The demonstrations, their design
+# and what they show are their authors' work. Bregman's laboratory publishes the original
+# recordings and booklet
+# ([McGill](https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm)), and those
+# recordings are the ones to listen to.
 #
-# **In short.** Thirteen sounds rebuild mixtures whose components the sources report heard as one
-# sound when they are harmonics of one fundamental, start together or move together, and heard apart
-# when one of them breaks the pattern; they include comodulation masking release and sine-wave
-# speech made from the male talker's sentence. `tools/check_classic_demos.py` reads this page's
-# committed sound files and measures 8 of their numbers (frequencies, timing, relative levels)
-# against the booklet values the page states, with NumPy alone; on 2026-12-12 all 8 agreed. Nothing
-# on the page measures what a listener hears.
+# At any moment the ear receives one mixture, the sum of every sound around the listener. Hearing
+# splits that mixture into separate sounds. To decide which frequency components belong together,
+# it uses properties that the components of one source tend to share: they are harmonics of one
+# fundamental, they start at the same time, and they change together in pitch and level.
+# Components that share these properties *fuse* into one sound, heard with one pitch and one
+# timbre, and a component that does not share them is heard on its own. The
+# [Streams](streams.html) page is about sounds grouped one after another, and this page is about
+# sounds grouped at the same time. Each section below changes one of these properties.
 #
-# **What they show.** At any moment the ear receives one mixture: the sum of every sound
-# around. Hearing splits that mixture into separate sounds, and it decides which frequency
-# components belong together by clues that one sound source tends to leave: its components are
-# harmonics of one fundamental, they start together, and they move together in pitch and level.
-# Components that share these clues *fuse* into one sound, heard with one pitch and one timbre;
-# a component that breaks them is heard on its own. [Streams](streams.html) is about sounds
-# grouped one after another; this page is about sounds grouped at the same time. Each section
-# below changes one clue, and each example opens with what to listen for, taken from what its
-# source reports listeners hear.
-#
-# This page is a test of sonore: can its generators rebuild each stimulus from the description
-# in the booklet? Each example names the demonstration it reproduces, rebuilds it from the
-# booklet's frequencies, levels and timing, and says where it departs from them: where the
-# booklet leaves a value open, where a recording is replaced by a stand-in, or where a long track
-# is shortened. What listeners hear is reported as the booklet or paper reports it; this page has
-# not tested any of it.
-#
-# - [Harmonics of one fundamental](#h-harmonics-of-one-fundamental): a harmonic switched off and
-#   on, and one mistuned (Houtsma et al., Demonstration 1; Bregman & Ahad, Demonstration 18).
-# - [Moving together](#h-moving-together): harmonics that glide together fuse, and sets that
-#   glide apart split (Demonstrations 19, 20 and 24).
-# - [Starting together](#h-starting-together): tones in a cluster stand apart when they start
-#   abruptly (Demonstration 21).
-# - [Grouping undoes masking](#h-grouping-undoes-masking): sounds added far from a target make
-#   it easier to hear when they fuse with its masker (Demonstration 22, and comodulation masking
-#   release).
-# - [Speech from three tones](#h-speech-from-three-tones): a sentence made of three whistles that
-#   is still heard as speech (a stand-in for Demonstration 23).
+# The page tests whether sonore's generators can rebuild each stimulus from the description in its
+# booklet or paper. Each example names the demonstration it reproduces, gives the frequencies,
+# levels and timing it was built from, and says where it departs from the source, for example
+# where the source leaves a value open, where a recording is replaced by a stand-in, or where a
+# long track is shortened. Each example begins with what to listen for, which is what the source
+# reports that listeners hear. Nothing on this page measures what a listener hears. The script
+# `tools/check_classic_demos.py` measures 8 of the page's numbers (frequencies, timing and
+# relative levels) in the sound files and compares them with the values the page states.
 
 # %% [setup]
 import os
@@ -89,13 +71,14 @@ def finish(snd):
 # %% [markdown]
 # ## Code the examples share
 #
-# Most sounds here are one call to `so.harmonic_complex`, whose `amplitudes` can be a function of
-# time, frequency and harmonic number, and whose F0 can be a contour; the rest are tones placed at
-# their onset times, as on the [Streams](streams.html) page. The booklets give levels relative to
-# the other sounds in a demonstration, and `finish` keeps those relations, scaling only the whole
-# sound. Like every sonore generator, `so.harmonic_complex` scales the sound it makes to RMS 1, so
-# where two of its sounds are added, `partials` first scales each back to the level its partials
-# should have. The sample rate is 22.05 kHz, except for the speech, which keeps its recording's 16 kHz.
+# Most sounds on this page are made by one call to `so.harmonic_complex`. Its `amplitudes`
+# argument can be a function of time, frequency and harmonic number, and its F0 can be a contour.
+# The other sounds are tones placed at their onset times, as on the [Streams](streams.html) page.
+# The booklets give each level relative to the other sounds in the same demonstration, and
+# `finish` keeps those relations because it scales only the whole sound. Like every sonore
+# generator, `so.harmonic_complex` scales its output to RMS 1, so where two of its sounds are
+# added, `partials` first scales each one back to the level its partials should have. The sample
+# rate is 22.05 kHz, except for the speech, which keeps its recording's 16 kHz.
 
 # %%
 FS = 22050
@@ -157,21 +140,23 @@ def show(snd, fmin=100, fmax=5000, title="Spectrogram (Hann 30 ms)", log=True):
 # %% [markdown]
 # ## Harmonics of one fundamental
 #
-# Components that are harmonics of one fundamental fuse into one tone, with one pitch. One that
-# changes on its own, or does not fit the series, is heard out.
+# The sources report that components that are harmonics of one fundamental fuse into one tone with
+# one pitch, and that a harmonic that changes on its own, or does not fit the series, is heard as
+# a separate tone.
 
 # %% [about]
-# **Listen for** one rich tone at first, then the harmonic that goes off and on: each time it
-# comes back it stands out as a pure tone of its own for a moment, before it fuses again. The
+# **Listen for** one rich tone at first, and then for the harmonic that goes off and on. Each time
+# it comes back, it stands out for a moment as a pure tone of its own before it fuses again. The
 # demonstration does this for each of the first ten harmonics in turn, so the tone that stands out
 # rises in steps of 200 Hz.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 1, after Plomp (1964). A complex tone of 20
-# harmonics of 200 Hz, then for each of harmonics 1 to 10 in turn, the harmonic switched off and
-# on again. Their booklet reports that while the harmonics stay steady the tone is heard as a
-# whole, and that a harmonic turned off and on stands out clearly. It gives neither the
-# harmonics' levels nor the timing; here the harmonics are equal in amplitude, and each harmonic
-# gets 1 s with every harmonic on, then twice 0.5 s off and 0.5 s on, with 10 ms ramps.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 1, which follows Plomp (1964). A
+# complex tone of 20 harmonics of 200 Hz plays first. Then each of harmonics 1 to 10 in turn is
+# switched off and on again. Their booklet reports that while the harmonics stay steady the tone
+# is heard as a whole, and that a harmonic turned off and on stands out clearly. The booklet gives
+# neither the harmonics' levels nor the timing. Here the harmonics are equal in amplitude, and
+# each harmonic gets 1 s with every harmonic on, followed by two cycles of 0.5 s off and 0.5 s on,
+# with 10 ms ramps.
 
 # %% [demo fu1] A harmonic switched off and on
 PER_HARMONIC = 3.0
@@ -192,16 +177,18 @@ fig, playhead = show(sound, fmin=150, fmax=4500, log=False)
 # of the first series, and fuses back into it during the last few steps of the second. Counting
 # the steps it takes gives the mistuning, in percent, at which you start to hear it.
 #
-# Bregman & Ahad, Demonstration 18, after Moore, Glasberg & Peters (1986). A tone of the first
-# eight harmonics at equal amplitude in sine phase, 250 ms long with a 10 ms rise and a 9 ms
-# decay, and 1 s of silence between presentations, as in the booklet. The third harmonic is the
-# target: it stays at its frequency while the other seven, the harmonic frame, move. In the first
-# series the target plays alone twice, then the full tone in tune, then the frame drops by 1 % of
-# its starting frequency at each presentation for 15 steps. In the second, after the target alone
-# twice, the frame starts 15 % low and rises 1 % at a time back into tune. The booklet reports the
-# target heard as a separate pure tone after a few steps of mistuning, and that holding it still
-# while the frame moves keeps a changing frequency from drawing attention to it. The fundamental
-# is not in the booklet's text; 200 Hz, a 600 Hz target, is ours.
+# This reproduces Bregman & Ahad's Demonstration 18, which follows Moore, Glasberg & Peters
+# (1986). The tone is made of the first eight harmonics at equal amplitude in sine phase. It is
+# 250 ms long with a 10 ms rise and a 9 ms decay, and 1 s of silence separates presentations, as
+# in the booklet. The third harmonic is the target. It stays at its frequency while the other
+# seven, called the harmonic frame, move. In the first series the target plays alone twice, then
+# the full tone plays in tune, and then the frame drops by 1 % of its starting frequency at each
+# presentation for 15 steps. In the second series the target plays alone twice, and then the frame
+# starts 15 % low and rises 1 % at a time back into tune. The booklet reports that the target is
+# heard as a separate pure tone after a few steps of mistuning. It also explains that the target
+# is held still while the frame moves so that a changing frequency does not draw attention to it.
+# The booklet's text does not give the fundamental, so the 200 Hz used here, which puts the target
+# at 600 Hz, is ours.
 
 # %% [demo fu2] One harmonic mistuned
 F0 = 200
@@ -225,22 +212,25 @@ sound = finish(place([(1.25 * k, snd) for k, snd in enumerate(series)]))
 fig, playhead = show(sound, fmin=100, fmax=2000)
 
 # %% [markdown]
-# ## Moving together
+# ## Harmonics that change frequency together
 #
-# Harmonics whose frequencies change together, by the same proportion, fuse; two sets that move
-# differently split into two sounds, even when each set on its own is harmonic.
+# The booklet reports that harmonics whose frequencies change together, by the same proportion,
+# fuse into one sound. Two sets of harmonics that change in different ways split into two sounds,
+# even when each set on its own is harmonic.
 
 # %% [about]
-# **Listen for** one steady tone, then two sounds while some of its harmonics rise and fall: a
-# steady tone and a warbling one, the steady one a little thinner than before. When the
-# harmonics come back together they are heard as one tone again.
+# **Listen for** one steady tone that becomes two sounds while some of its harmonics rise and
+# fall. One of the two is a steady tone, a little thinner than before, and the other warbles. When
+# the harmonics come back together they are heard as one tone again.
 #
-# Bregman & Ahad, Demonstration 19. Harmonics 1 to 8 of 400 Hz at equal amplitude in sine phase,
-# 6.2 s with 40 ms rise and decay. After 2 s steady, harmonics 2, 4 and 8 follow a fundamental
-# that moves in straight lines up to 600 Hz and down to 300 Hz, four times, each rise and fall
-# 0.25 s, then back to 400 Hz, while harmonics 1, 3, 5, 6 and 7 stay put, all as in the booklet.
-# The booklet reports the two sets heard as separate sounds while they move apart and as one tone
-# again when they come back together. It plays the pattern twice; here it plays once.
+# This reproduces Bregman & Ahad's Demonstration 19. The sound is harmonics 1 to 8 of 400 Hz at
+# equal amplitude in sine phase, 6.2 s long with a 40 ms rise and decay. After 2 s at a steady
+# pitch, harmonics 2, 4 and 8 follow a fundamental that moves in straight lines up to 600 Hz and
+# down to 300 Hz four times, with 0.25 s for each rise and each fall, and then returns to 400 Hz.
+# Meanwhile harmonics 1, 3, 5, 6 and 7 stay where they are. All of these values are the booklet's.
+# The booklet reports that the two sets are heard as separate sounds while they move apart, and as
+# one tone again when they come back together. The booklet plays the pattern twice, and here it
+# plays once.
 
 # %% [demo fu3] Some harmonics rising and falling
 corners = [400] + [600, 300] * 4 + [400]
@@ -257,17 +247,18 @@ fig, playhead = show(sound, fmin=200, fmax=6000)
 # moving slowly and one quickly. In the fourth the rates are swapped between the sets, so the tone
 # that sounded pure now moves slowly and the rich one quickly.
 #
-# Bregman & Ahad, Demonstration 20. Two sets of partials, equal in level and starting in sine
-# phase: set 1 holds three partials in the ratio 3:4:5, set 2 a single partial, the fundamental
-# itself. The slow pattern rises from 400 to 800 Hz in 1.25 s and falls back in 1.25 s; the fast
-# one moves between 400 and 660 Hz five times, each rise and fall 0.25 s. Each sound lasts 2.5 s
-# with 40 ms rise and decay. First both sets on the fast pattern, then both on the slow one, so
-# that together they are harmonics 1, 3, 4 and 5 of one moving fundamental; then set 1 on the
-# slow pattern and set 2 on the fast one, as in the booklet's technical details. The booklet
-# plays that third sound twice; this reproduction plays it once and then swaps the rates, set 1
-# fast and set 2 slow. The booklet's text describes the slow tone as pure and the fast one as
-# rich, which is the fourth sound here, while its technical details describe the third. The
-# pauses between sounds (0.5 s) are ours.
+# This reproduces Bregman & Ahad's Demonstration 20. It uses two sets of partials, equal in level
+# and starting in sine phase. Set 1 has three partials in the ratio 3:4:5, and set 2 has a single
+# partial at the fundamental itself. The slow pattern rises from 400 to 800 Hz in 1.25 s and falls
+# back in 1.25 s. The fast pattern moves between 400 and 660 Hz five times, with 0.25 s for each
+# rise and each fall. Each sound lasts 2.5 s with a 40 ms rise and decay. In the first sound both
+# sets follow the fast pattern, and in the second both follow the slow one, so that together they
+# are harmonics 1, 3, 4 and 5 of one moving fundamental. In the third sound set 1 follows the slow
+# pattern and set 2 the fast one, as in the booklet's technical details. The booklet plays that
+# third sound twice. This reproduction plays it once and then adds a fourth sound with the rates
+# swapped, so that set 1 moves fast and set 2 slowly. The booklet's text describes the slow tone
+# as pure and the fast one as rich, which matches the fourth sound here, while its technical
+# details describe the third. The 0.5 s pauses between sounds are ours.
 
 # %% [demo fu4] Two sets moving at two rates
 slow = (np.array([0, 1.25, 2.5]), np.array([400, 800, 400]))
@@ -290,25 +281,26 @@ fig, playhead = show(sound, fmin=300, fmax=5000)
 # small wobble. The next demonstration adds that wobble to a steady spectrum.
 
 # %% [about]
-# **Listen for** a pure tone, which seems to carry on when a steady rich tone joins it; then,
-# when every harmonic starts to wobble together, the pure tone disappears into the sound and a
-# singing voice on a vowel emerges. There are three examples, for three vowels on three pitches;
-# this first one is "oh" on 400 Hz.
+# **Listen for** a pure tone that seems to carry on when a steady rich tone joins it. When every
+# harmonic starts to wobble together, the pure tone disappears into the sound and a singing voice
+# on a vowel emerges. There are three examples, for three vowels on three pitches, and this first
+# one is "oh" on 400 Hz.
 #
-# After Bregman & Ahad, Demonstration 24, which plays examples made by John Chowning with FM
-# synthesis. For each vowel, a pure tone, then the same tone joined by its harmonics at the levels
-# they would have in a vowel, then all of them modulated by one pattern of vibrato and random
-# micromodulation. The pure tones are 400, 500 and 600 Hz, and the vowels "oh" (more), "ah"
-# (bomb) and "e" (bed), as in the booklet. The booklet reports that the pure tone is heard
-# continuing into the steady rich tone (the old-plus-new principle, the subject of the
-# demonstrations on capture), and that once the
-# harmonics move together the tone can no longer be heard on its own and a voice emerges. These
-# are not Chowning's tones. Ours: the harmonic levels come from three resonances at Peterson &
-# Barney's (1952) average formants for women, for "aw" (closest to "oh" as in more), "ah" and
-# "eh", with bandwidths 80, 90 and 150 Hz, on a source falling 6 dB an octave, with the fundamental
-# kept at the pure tone's level; the vibrato is 5 to 6 Hz and ±2 %, plus random micromodulation
-# of 0.5 % RMS below 8 Hz. The booklet's timing is 5 s of pure tone, 5 s of steady spectrum and
-# 10 s of modulation; here it is 3, 3 and 6 s.
+# This follows Bregman & Ahad's Demonstration 24, which plays examples that John Chowning made
+# with FM synthesis. Each example has three stages. A pure tone plays first. Then the same tone is
+# joined by its harmonics at the levels they would have in a vowel. Finally all of the harmonics
+# are modulated by one pattern of vibrato and random micromodulation. As in the booklet, the pure
+# tones are 400, 500 and 600 Hz and the vowels are "oh" (as in more), "ah" (bomb) and "e" (bed).
+# The booklet reports that the pure tone is heard continuing into the steady rich tone, which is
+# the old-plus-new principle that the demonstrations on capture are about. Once the harmonics
+# start to move together, the booklet reports, the tone can no longer be heard on its own and a
+# voice emerges. These are not Chowning's tones, and the following choices are ours. The harmonic
+# levels come from three resonances at Peterson & Barney's (1952) average formants for women, for
+# "aw" (the closest vowel to "oh" as in more), "ah" and "eh", with bandwidths of 80, 90 and 150
+# Hz. The source falls 6 dB per octave, and the fundamental is kept at the pure tone's level. The
+# vibrato has a rate of 5 to 6 Hz and a depth of ±2 %, and the random micromodulation is 0.5 % RMS
+# below 8 Hz. The booklet's timing is 5 s of pure tone, 5 s of steady spectrum and 10 s of
+# modulation, and here it is 3, 3 and 6 s.
 
 # %% [demo fu5] A voice emerging from a 400 Hz tone
 VOWELS = {  # pure tone and fundamental, formant frequencies (Peterson & Barney, women)
@@ -360,10 +352,11 @@ sound = finish(example("oh"))
 fig, playhead = show(sound, fmin=300, fmax=5000)
 
 # %% [about]
-# **Listen for** the same three stages: a pure tone, the tone joined by a steady rich tone, then
-# a voice. This one is "ah" on 500 Hz.
+# **Listen for** the same three stages, a pure tone, then the tone joined by a steady rich tone,
+# then a voice. This one is "ah" on 500 Hz.
 #
-# After Bregman & Ahad, Demonstration 24, its second example, built as the first.
+# This is the second example of Bregman & Ahad's Demonstration 24, built in the same way as the
+# first.
 
 # %% [demo fu5b] A voice emerging from a 500 Hz tone
 sound = finish(example("ah"))
@@ -372,7 +365,8 @@ fig, playhead = show(sound, fmin=300, fmax=5000)
 # %% [about]
 # **Listen for** the same three stages again, now "e" (as in bed) on 600 Hz.
 #
-# After Bregman & Ahad, Demonstration 24, its third example, built as the first.
+# This is the third example of Bregman & Ahad's Demonstration 24, built in the same way as the
+# first.
 
 # %% [demo fu5c] A voice emerging from a 600 Hz tone
 sound = finish(example("e"))
@@ -383,9 +377,9 @@ fig, playhead = show(sound, fmin=300, fmax=5000)
 # voices singing three vowels on three pitches. The booklet expects most listeners to tell at
 # least two of the vowels apart.
 #
-# After Bregman & Ahad, Demonstration 24, its fourth part: the three examples above played at
-# once, each with its own pattern of vibrato and micromodulation, as in the booklet. Here the
-# voices sing for 4 s rather than 6 s.
+# This is the fourth part of Bregman & Ahad's Demonstration 24, in which the three examples above
+# play at the same time, each with its own pattern of vibrato and micromodulation, as in the
+# booklet. Here the voices sing for 4 s rather than 6 s.
 
 # %% [demo fu6] Three voices at once
 voices = [example(vowel, modulated=4.0) for vowel in VOWELS]
@@ -393,27 +387,28 @@ sound = finish(so.Sound(sum(snd.data for snd in voices), FS))
 fig, playhead = show(sound, fmin=300, fmax=5000)
 
 # %% [markdown]
-# ## Starting together
+# ## Tones that start at the same time
 #
-# Components that start at the same moment tend to fuse, and an abrupt start makes a component
-# stand out from what is already sounding.
+# The booklet reports that components that start at the same moment tend to fuse, and that a
+# component that starts abruptly tends to stand out from the sounds already playing.
 
 # %% [about]
-# **Listen for** the order of the two middle notes in each pair of clusters: is it the same in
-# both clusters, or different? The booklet reports that as the notes start more abruptly they
-# sound clearer and more bell-like, and their order gets easier to hear. The answers for this
-# reproduction, pair by pair: different, same, different, different.
+# **Listen for** the order of the two middle notes in each pair of clusters, and decide whether it
+# is the same in both clusters or different. The booklet reports that as the notes start more
+# abruptly they sound clearer and more bell-like, and their order gets easier to hear. In this
+# reproduction the answers for the four pairs are different, same, different and different.
 #
-# Bregman & Ahad, Demonstration 21, after Bregman, Ahad & Kim (1994). Clusters of four pure tones,
-# each starting 120 ms after the one before and all ending together; the notes are L = 700,
-# M = 800 and H = 900 Hz, in the order MHLM or MLHM, so that both clusters start and end on M,
-# the positions that are easiest to hear. Each tone's envelope rises in a straight line and
-# falls in a straight line with no pause, and the whole of the first tone takes 1 s; the later
-# tones rise at the same rate but stop where they meet the first tone's falling line and follow
-# it down, so no later tone is ever louder than an earlier one (with a 125 ms rise their peaks
-# are 0.88, 0.76 and 0.64 of the first, as in the booklet). The first tone's rise is 250, 125,
-# 50 and 10 ms in successive pairs. Which pairs are the same is ours, as are the silences:
-# 0.5 s within a pair and 1.5 s between pairs.
+# This reproduces Bregman & Ahad's Demonstration 21, which follows Bregman, Ahad & Kim (1994).
+# Each cluster has four pure tones. Each tone starts 120 ms after the one before, and all of them
+# end together. The notes are L = 700, M = 800 and H = 900 Hz, in the order MHLM or MLHM, so that
+# both clusters start and end on M, the positions that are easiest to hear. Each tone's envelope
+# rises in a straight line and then falls in a straight line with no pause, and the whole of the
+# first tone takes 1 s. The later tones rise at the same rate, but each stops rising where it
+# meets the first tone's falling line and then follows that line down, so no later tone is ever
+# louder than an earlier one. With a 125 ms rise, their peaks are 0.88, 0.76 and 0.64 of the first
+# tone's, as in the booklet. The first tone's rise is 250, 125, 50 and 10 ms in successive pairs.
+# The choice of which pairs are the same is ours, and so are the silences, 0.5 s within a pair and
+# 1.5 s between pairs.
 
 # %% [demo fu7] Clusters with faster and faster onsets
 L, M, H = 700, 800, 900
@@ -439,11 +434,12 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=500, fmax=1200, log=False)
 
 # %% [markdown]
-# ## Grouping undoes masking
+# ## Grouping that makes a masked tone easier to hear
 #
-# A sound can hide another at the same frequency. Adding more sound far away in frequency can
-# make the hidden one easier to hear, when the added sound fuses with the masker and takes it
-# away into a sound of its own.
+# A sound can mask another sound at the same frequency, which means that it makes the other sound
+# hard to hear. In the two examples below, adding sounds far away in frequency makes the masked
+# sound easier to hear. The sources explain this as the added sounds fusing with the masker into a
+# separate sound.
 
 # %% [about]
 # **Listen for** an even beat of soft tones, twice a second. When irregular tones of the same
@@ -452,14 +448,15 @@ fig, playhead = show(sound, fmin=500, fmax=1200, log=False)
 # pure tones can be heard again; when the partners start and stop slightly late, the fusion
 # fails and the beat is lost again.
 #
-# Bregman & Ahad, Demonstration 22, rhythmic masking release. Targets and maskers are 1000 Hz
-# tones with 5 ms rise and decay and equal amplitude; the targets are 50 ms long with a regular
-# 0.5 s from onset to onset, and the flankers, partners of the maskers, are 250, 500, 2000 and
-# 4000 Hz tones each 12 dB below the masker, all as in the booklet. Four parts: ten targets
-# alone, then with the maskers, then with maskers and flankers, then with the flankers delayed.
-# Ours: one masker in each gap between targets, at a random time (seed 22), and 30 to 60 ms long,
-# the range the booklet gives for the flankers; the delay of the flankers, 30 ms at onset and
-# offset; and each part played once, where the booklet plays the middle two twice.
+# This reproduces Bregman & Ahad's Demonstration 22, called rhythmic masking release. The targets
+# and the maskers are 1000 Hz tones with a 5 ms rise and decay and equal amplitude. The targets
+# are 50 ms long, with a regular 0.5 s from one onset to the next. The flankers are the maskers'
+# partners, tones at 250, 500, 2000 and 4000 Hz, each 12 dB below the masker. All of these values
+# are the booklet's. The sound has four parts. Ten targets play alone, then with the maskers, then
+# with the maskers and flankers, and finally with the flankers delayed. Several choices are ours.
+# There is one masker in each gap between targets, at a random time (seed 22), and each masker is
+# 30 to 60 ms long, the range the booklet gives for the flankers. The flankers are delayed by 30
+# ms at onset and offset. Each part plays once, where the booklet plays the middle two twice.
 
 # %% [demo fu8] A rhythm hidden and released
 rng = np.random.default_rng(22)
@@ -488,14 +485,15 @@ fig, playhead = show(sound, fmin=150, fmax=5000)
 # bands far from the tone, and Bregman's booklet explains the effect as the shared fluctuation
 # telling hearing that the bands are one sound, which leaves the steady tone apart.
 #
-# Comodulation masking release, after Hall, Haggard & Fernandes (1984), in the form with separate
-# flanking bands that later work made common (see Moore, 1990); it is on neither disc, and every
-# number here is ours. A 1000 Hz tone, 300 ms long with 20 ms ramps, every 0.8 s, stepping down
-# 3 dB at each beep from the level of the noise band it sits in. The noise is a 1000 Hz carrier
-# times a slowly fluctuating envelope (low-pass Gaussian noise below 25 Hz), a band about 50 Hz
-# wide. Three parts: that band alone; with four more bands at 500, 700, 1400 and 2000 Hz, all
-# with the same envelope (comodulated); and with the same four bands, each with an envelope of
-# its own.
+# This is comodulation masking release, which follows Hall, Haggard & Fernandes (1984). It uses
+# the form with separate flanking bands that later work made common (see Moore, 1990). It is on
+# neither disc, and every number here is ours. A 1000 Hz tone, 300 ms long with 20 ms ramps, plays
+# every 0.8 s. It starts at the level of the noise band it sits in and steps down 3 dB at each
+# beep. The noise is a 1000 Hz carrier multiplied by a slowly fluctuating envelope (low-pass
+# Gaussian noise below 25 Hz), which makes a band about 50 Hz wide. In the first part this band
+# plays alone. In the second part, four more bands at 500, 700, 1400 and 2000 Hz are added, all
+# with the same envelope, which is what comodulated means. In the third part the same four bands
+# each have an envelope of their own.
 
 # %% [demo fu9] A tone in fluctuating noise
 PART = 8.0
@@ -527,25 +525,27 @@ sound = finish(place([(0.5 + (PART + 1.0) * k, snd) for k, snd in enumerate(part
 fig, playhead = show(sound, fmin=300, fmax=3000)
 
 # %% [markdown]
-# ## Speech from three tones
+# ## Sine-wave speech
 #
-# Speech holds together even with almost every grouping clue taken away.
+# In sine-wave speech, each of the first three formants of a sentence is replaced by one pure tone
+# that glides along it. This removes most of the properties that group the components of a voice.
 
 # %% [about]
-# **Listen for** words. Three gliding whistles: can you tell what the speaker is saying? The
-# booklet reports that after a little practice listeners can understand sine-wave speech,
-# sentences more easily than single words, although the three tones share no fundamental and do
-# not start or move together the way the harmonics of a voice do. The answer is folded away
-# below, under "Show the answer".
+# **Listen for** words in the three gliding whistles, and try to tell what the speaker is saying.
+# The booklet reports that after a little practice listeners can understand sine-wave speech, and
+# understand sentences more easily than single words, although the three tones share no
+# fundamental and do not start or move together the way the harmonics of a voice do. The answer is
+# folded away below, under "Show the answer".
 #
-# A stand-in for Bregman & Ahad, Demonstration 23, after Remez, Rubin, Pisoni & Carrell (1981).
-# The disc plays sine-wave speech made from parameters supplied by Robert Remez and Philip Rubin,
-# which are not ours to use. This reproduction makes it from the male talker's recorded sentence
-# (CMU ARCTIC, speaker bdl): `so.formant_track` follows the first three formants, and each becomes a
-# pure tone that glides along it, at levels that follow the sentence's short-time RMS at 0, -6
-# and -12 dB. The tones are switched off where `so.f0_track` finds no voicing (or a formant track
-# has a gap); the booklet's examples instead put steady tones in noisy stretches such as "s", so
-# this one leaves gaps there. The levels are ours.
+# This is a stand-in for Bregman & Ahad's Demonstration 23, which follows Remez, Rubin, Pisoni &
+# Carrell (1981). The disc plays sine-wave speech made from parameters supplied by Robert Remez
+# and Philip Rubin, and we do not have the rights to use them. This reproduction makes the
+# sine-wave speech from the male talker's recorded sentence (CMU ARCTIC, speaker bdl).
+# `so.formant_track` follows the first three formants, and each formant becomes a pure tone that
+# glides along it. The tones' levels follow the sentence's short-time RMS, at 0, -6 and -12 dB,
+# and these levels are ours. The tones are switched off where `so.f0_track` finds no voicing or a
+# formant track has a gap. The booklet's examples put steady tones in noisy stretches such as "s"
+# instead, so this version has gaps there.
 
 # %% [demo fu10] A sentence as three whistles
 speech = finish(so.load(fetch("docs/speech/bdl_arctic_a0131.flac")))
@@ -569,8 +569,8 @@ sound = finish(so.Sound(whistles, speech.fs))
 fig, playhead = show(sound, fmin=100, fmax=5000, log=False)
 
 # %% [about]
-# **Listen for** the answer: the recorded sentence the whistles were made from, "Providence had
-# delivered him through the maelstrom," read by the male talker. Then try the whistles again.
+# **Listen for** the recorded sentence that the whistles were made from, "Providence had delivered
+# him through the maelstrom," read by the male talker. Then try the whistles again.
 
 # %% [demo fu11] The sentence as recorded
 sound = speech
