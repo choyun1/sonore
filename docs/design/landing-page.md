@@ -213,8 +213,8 @@ in one's own work. The gallery index stays as it is.
   shown as its code, a player and one small figure.
 - **Sound model:** the few rules every sonore sound follows: a `Sound` is
   samples plus a sampling rate, levels are written in dB, times in seconds,
-  operations return new sounds, and every view that keeps all the
-  information turns back into a sound.
+  operations return new sounds, frames turn back into the same sound, and
+  each view states what it discards.
 
 ### What the page would say, in order
 
@@ -238,9 +238,14 @@ in one's own work. The gallery index stays as it is.
    > make the rest explicit, like a spectrogram's magnitudes or a pitch
    > track; sonore calls them views, and each one states what it discards.
 
+   (In the code, a spectrogram's power is the view `so.TFPower`; the
+   wording keeps "magnitudes", which hold the same information.)
+
    Under it, a small diagram: the Sound in the middle, frames around it
-   with arrows both ways, views with an arrow out and a dashed arrow back
-   (`.to_sound(...)`, given what was left out), and sources making sounds
+   with arrows both ways, views with an arrow out, and a dashed arrow back
+   only for the views that have one (`.to_sound(...)`, given what was left
+   out: 8 of the 22 view classes, such as `Spectrum` and
+   `ModulationSpectrum`; `F0Track`, `MFCC` and `TFPower` have none), and sources making sounds
    from parameters. Three
    buttons follow: *Listen to the gallery*, *Try it in your browser* (jumps
    to the cell), *Install*.
@@ -253,8 +258,10 @@ in one's own work. The gallery index stays as it is.
    difference (🎧). Each has a button that puts its code in the live cell.
 3. **The sound model in code.** The opening's sources, frames and views
    shown once each in code (`so.harmonic_complex(...)`,
-   `so.GaborFrame(...)` analysis and synthesis, `so.ModulationSpectrum(snd)`
-   and its `.to_sound(...)`), then the everyday rules, each with one line of
+   `so.STFT(snd)` and its `.to_sound()`, and a view with a way back:
+   `so.Spectrum.from_sound(snd)`, its `.discards` sentence, and
+   `.to_sound(duration, fs)`, which makes a noise with the same spectrum;
+   all three checked to run with sonore 0.11.0), then the everyday rules, each with one line of
    code: a `Sound` is samples and `fs`; `+ 6*dB` changes
    a level and adding a bare number is an error; `snd[0.1:0.5]` slices by
    seconds; `a + b` mixes and every operation returns a new sound; an STFT,
@@ -286,12 +293,16 @@ breaks.
 **R2. The featured examples are rendered by a script, and the code shown is
 the code that ran.** Options: (a) reuse audio and figures from gallery pages,
 (b) a small script, `docs/landing/build.py`, that runs each snippet after the
-tutorial's setup cell and saves its WAV and PNG next to the page. (b) is
+tutorial's setup cell and saves its FLAC and PNG next to the page (FLAC,
+as in the gallery: lossless, so interaural phase is kept, and smaller than
+WAV). (b) is
 recommended: gallery cells are longer than a newcomer should meet first, and
 the gallery's own rule is that what you hear came from the code beside it.
 A test runs the snippets, as `tests/test_landing_page.py` runs the live
-cell's example, and fails if a saved file no longer matches what its snippet
-makes, so the page cannot drift from the code. The files are committed, as
+cell's example, and fails if a snippet's sound no longer matches its saved
+audio, so the page cannot drift from the code. Figures are not compared,
+because matplotlib renders them slightly differently between machines;
+they are redrawn only when a snippet changes, as for the gallery. The files are committed, as
 the gallery's are.
 
 **R3. Four examples, each under about 2 s of sound.** Options: three, four
@@ -315,7 +326,9 @@ two.
 and fonts.** No site generator. The sound model section and the list of gallery groups are
 plain text in the page; the list is checked by a test against the
 gallery's `TOPICS` list in `docs/gallery/build.py`, so a new gallery page that
-is missing from the root page fails the test.
+is missing from the root page fails the test. The same test checks that
+every in-page link (`#try` and the like) on the root page has its target,
+since `tests/test_docs.py` checks anchors on gallery pages only.
 
 **R7. The page does not repeat the README's lists.** The README keeps the
 full feature list, conventions and module tour; the page links to them. The
@@ -324,9 +337,10 @@ project chat.
 
 **R8. Honesty about the project, on the page.** The opening states nothing
 the README does not; the "Use it in your own work" part repeats the README's
-notes that sonore is before 1.0, not yet validated for research use, and
-developed with AI assistance, with links to "How it is verified" and "How
-sonore was developed".
+notes that sonore is before 1.0, has "not yet been fully validated for
+research use", and is developed with AI assistance, with a link to the
+README's "How sonore was developed" section, which holds the paragraph on how
+it is verified (that paragraph has no anchor of its own).
 
 ### Not decided here
 
