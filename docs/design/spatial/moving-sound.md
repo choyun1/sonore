@@ -236,7 +236,8 @@ the interpolation used to read s between samples:
 (error energy re signal energy). The sinc's error is flat in frequency;
 Lagrange is better at low frequencies and poor near the top. The
 received tone glides from +77 to −74 cents. In plain NumPy the 32-tap read
-takes about 1.8 s for 3 s of sound and two ears.
+takes about 0.6 s for 3 s of sound and two ears (re-measured 2026-12-30 in a
+cloud container; it was 1.8 s when first measured).
 
 **C4. Switching between fixed filters cannot follow a changing
 distance.** [check] Rendering the same pass-by the way `move_sound` does
@@ -245,9 +246,9 @@ r/c with gain 1/r, neighboring delays differ by up to 218 µs. Two copies
 of a sound 218 µs apart cross-fading is a comb filter with its first notch
 near 2.3 kHz. Against the closed form the error is −26 dB at 500 Hz,
 −9 dB at 2 kHz and +1 dB at 8 kHz (as much error as signal). With the
-source still, the same code is exact to −136 dB, so the error is the
-switching, not the filters. More points per second shrink the steps but
-never remove them.
+source still, the same code is exact to −129 dB or better at all three
+tones, so the error is the switching, not the filters. More points per
+second shrink the steps but never remove them.
 
 **C5. For the azimuth swing, the current switching is already good.**
 [check] For the 30° swing at 2 Hz, with Woodworth delays as the only
@@ -404,12 +405,14 @@ Each decision ends with what came of it.
   the textbook definition. With onset-aligned interpolation it handles
   distance too, since each sample's HRIR carries its own delay. Measured
   with `tools/moving_sound_benchmark.py` (sonore, MIT KEMAR set, 3 s at
-  48 kHz, the 30° swing): 37 s, against 0.4 s for today's switching. Of
-  the 37 s, 36.6 s go to interpolating and resampling 144,000 HRIRs, and
-  only 0.3 s to the filtering itself. (a) is (c) factored: delay
-  continuous, shape at the hop rate. Its cost is not measured yet; its
-  parts are about 0.4 s of switching plus 1.8 s for the unoptimized read
-  in C3, so roughly 15 times faster than (c) as prototyped, not the two
+  48 kHz, the 30° swing; re-measured 2026-12-30 in a cloud container,
+  where every timing in this paragraph was taken): 15.7 s, against 0.33 s
+  for today's switching. Of the 15.7 s, 15.4 s go to interpolating and
+  resampling 144,000 HRIRs, and only 0.3 s to the filtering itself. (a)
+  is (c) factored: delay continuous, shape at the hop rate. Its cost is
+  not measured yet; its parts are about 0.33 s of switching plus 0.6 s
+  for the unoptimized read in C3, so roughly 15 times faster than (c) as
+  prototyped, not the two
   orders of magnitude this document first claimed. (c) could get close
   to (a) by interpolating shapes per sample between hop points, but the
   delay inside each HRIR then has to be applied by a per-sample

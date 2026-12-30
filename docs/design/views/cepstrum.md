@@ -131,9 +131,11 @@ peaks with dips. It is why CheapTrick smooths the power spectrum over one
 F0 before taking the cepstrum and corrects the lifter (Morise, 2015). That
 is a later step; this one provides the lifter.
 
-**C6. On the gallery sentence, cepstral F0 agrees with Harvest about as well
-as plain autocorrelation does, and its peak height is a usable voicing
-cue.** [check] `bdl_arctic_a0131`, 40 ms Hann windows at Harvest's 5 ms
+**C6. On the gallery sentence, where its own voicing rule calls a time window
+voiced, cepstral F0 agrees with Harvest about as often as plain
+autocorrelation does where it is confident (95% and 96%); over every time
+window Harvest calls voiced it agrees less often (78.7%). Its peak height is
+a usable voicing cue.** [check] `bdl_arctic_a0131`, 40 ms Hann windows at Harvest's 5 ms
 times, search 75–400 Hz. On the 432 time windows Harvest calls voiced, 78.7%
 agree within 5%; 7 are about double Harvest's F0 and none half. The median
 cepstral peak is 0.17 on Harvest-voiced time windows and 0.076 on unvoiced ones.
