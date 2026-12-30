@@ -12,39 +12,25 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Modulation spectrogram
 #
-# A spectrogram shows how a sound's power spectrum changes over time. A *modulation
-# spectrogram* does the same for its modulation spectrum: how fast, and how deeply, the
-# envelope of each frequency band rises and falls, moment by moment (Greenberg & Kingsbury,
-# 1997; Kingsbury et al., 1998). It has three axes, time, acoustic frequency and modulation
-# rate, so it is a cube, and a page can only show cuts through it. The main one here is
-# modulation rate against time, pooled over the acoustic bands. The other is acoustic frequency
-# against modulation rate at one moment (Atlas & Shamma, 2003): beside the player it follows the
-# sound as it plays, and under the speech it is drawn at three moments.
+# A spectrogram shows how a sound's power spectrum changes over time. A *modulation spectrogram*
+# does the same for its modulation spectrum, which says how fast, and how deeply, the envelope of
+# each frequency band rises and falls, moment by moment (Greenberg & Kingsbury, 1997; Kingsbury et
+# al., 1998). It has three axes, time, acoustic frequency and modulation rate, so it is a cube,
+# and a page can only show cuts through it. The main cut here is modulation rate against time,
+# pooled over the acoustic bands. The other is acoustic frequency against modulation rate at one
+# moment (Atlas & Shamma, 2003). Beside the player this cut follows the sound as it plays, and
+# under the speech it is drawn at three moments.
+#
+# The modulation spectrogram measures how deeply each band's envelope is modulated at each rate,
+# as a depth in dB where 0 dB is full modulation. Steady noise reads about the same depth at every
+# rate, which sets the floor, and a rhythm shows as depth above that floor. The page first
+# measures the floor. It then shows a gliding modulation rate, modulation that moves in frequency,
+# each talker's syllable rhythm, the same rhythm blurred in babble and absent from noise with the
+# same spectrum, and three textures with rates of their own.
 #
 # This is a different modulation spectrum from the two-dimensional one of rates and spectral
-# densities, measured over a whole sound, that [Spectrotemporal ripples](ripples.html) defines
-# and [Hearing a modulation spectrum](modtargets.html) turns back into sound.
-#
-# - [How it is computed](#h-how-it-is-computed): band envelopes, then a bank of windowed
-#   complex exponentials on each envelope.
-# - [A modulation rate that glides](#h-a-modulation-rate-that-glides): a pattern a spectrogram
-#   cannot show.
-# - [Modulation that glides in frequency](#h-modulation-that-glides-in-frequency): the same
-#   picture turned on its side, and rate and frequency gliding together.
-# - [Speech, babble and noise](#h-speech-babble-and-noise): the syllable rhythm of each talker,
-#   blurred by more voices and gone in noise with the same spectrum.
-# - [Three textures](#h-three-textures): crickets, applause and rain, each with its own rates.
-# - [Three cuts through the cube](#h-three-cuts-through-the-cube): one moment, one rate and the
-#   pooled view, side by side.
-# - [What this page leaves out](#h-what-this-page-leaves-out): power, live analysis, inversion
-#   and the front end.
-#
-# **In short.** The modulation spectrogram measures, moment by moment, how deeply each band's
-# envelope is modulated at each rate, as a depth in dB where 0 dB is full modulation. Steady noise
-# reads about the same depth at every rate, which sets the floor; a rhythm shows as depth above it.
-# The page measures that floor, then shows a gliding modulation rate, modulation that moves in
-# frequency, each talker's syllable rhythm, the same rhythm blurred in babble and absent from noise
-# with the same spectrum, and three textures with rates of their own.
+# densities, measured over a whole sound, that [Spectrotemporal ripples](ripples.html) defines and
+# [Hearing a modulation spectrum](modtargets.html) turns back into sound.
 
 # %% [markdown]
 # ## How it is computed
@@ -219,11 +205,11 @@ def show_pair(sounds, marks, moments):
 
 
 # %% [markdown]
-# How much depth does a sound without any rhythm have? 20 s of white noise, through the same
-# analysis. The envelope of a narrow band of noise fluctuates at random, so even steady noise has
-# some depth at every rate. On the left, the depth of one band (the line is the median over
-# bands and moments, the shading the middle 68% of moments) and of all bands pooled, for both
-# windows. On the right, the 16 Hz filter of each window.
+# This example measures how much depth a sound without any rhythm has, using 20 s of white noise
+# through the same analysis. The envelope of a narrow band of noise fluctuates at random, so even
+# steady noise has some depth at every rate. The left panels show the depth of one band (the line
+# is the median over bands and moments, and the shading covers the middle 68% of moments) and of
+# all bands pooled, for both windows. The right panels show the 16 Hz filter of each window.
 
 # %% [figure n1] The depth of steady noise
 noise = so.Sound(rng.standard_normal(20 * fs), fs).normalize(rms=0.1)
@@ -276,9 +262,9 @@ half_power = rates[response >= response.max() / np.sqrt(2)]
 # %% [markdown]
 # ## A modulation rate that glides
 #
-# Noise whose amplitude is modulated at a rate that rises smoothly from 2 to 32 Hz over 8 s,
-# at 50% depth throughout. The modulation is applied to the whole noise, so every band carries
-# it.
+# The sound in this section is noise whose amplitude is modulated at a rate that rises smoothly
+# from 2 to 32 Hz over 8 s, at 50% depth throughout. The modulation is applied to the whole noise,
+# so every band carries it.
 
 # %% [about]
 # You hear a slow throb speed up into a flutter and then a rough buzz. The cochleagram is a
@@ -347,10 +333,10 @@ sound = finish(in_band(bursts, lambda times: log_glide(200, 5000, dur, times)))
 fig, playhead, live = show(sound)
 
 # %% [markdown]
-# Now both at once: noise fully modulated at one rate, confined to a band, with the rate and the
-# band's center each gliding up or down. The four combinations follow one another, 4 s each: rate
-# up and frequency up, rate up and frequency down, rate down and frequency up, and both down. The
-# rate glides between 2 and 32 Hz, the center between 500 Hz and 4 kHz.
+# This sound does both at once. Noise fully modulated at one rate is confined to a band, and the
+# rate and the band's center each glide up or down. The four combinations follow one another, 4 s
+# each: rate up and frequency up, rate up and frequency down, rate down and frequency up, and both
+# down. The rate glides between 2 and 32 Hz, and the center between 500 Hz and 4 kHz.
 
 # %% [about]
 # Next to the player a single spot moves diagonally: up and to the right, down and to the right,
@@ -375,16 +361,15 @@ fig, playhead, live = show(sound, marks=[4.0, 8.0, 12.0], start=2.0)
 # %% [markdown]
 # ## Speech, babble and noise
 #
-# For each talker ([What is a voice](whatisavoice.html)): the sentence from the CMU ARCTIC corpus
-# (Kominek & Black, 2004), then 4 s of babble, then 4 s of noise with the sentence's long-term
-# spectrum. The collection has one sentence by the female talker, so each talker's babble is that
-# talker's own sentence six times over, each copy repeated end to end and started at a random
-# point. Speech is modulated most strongly at a few hertz, the rate of its syllables (Greenberg &
-# Kingsbury, 1997). That rhythm is what babble
-# partly hides and speech-shaped noise ([Tones and noises](classic.html#d-k1)) lacks entirely.
-# [Hearing a modulation spectrum](modtargets.html#d-mt1) measures the male talker's sentence as a
-# whole, and hears what is left when its modulation keeps its rates but loses its timing
-# ([mt2](modtargets.html#d-mt2)).
+# For each talker ([What is a voice](whatisavoice.html)), the sound is the sentence from the CMU
+# ARCTIC corpus (Kominek & Black, 2004), followed by 4 s of babble and then 4 s of noise with the
+# sentence's long-term spectrum. The collection has one sentence by the female talker, so each
+# talker's babble is that talker's own sentence six times over, each copy repeated end to end and
+# started at a random point. Speech is modulated most strongly at a few hertz, the rate of its
+# syllables (Greenberg & Kingsbury, 1997). Babble partly hides that rhythm, and speech-shaped
+# noise ([Tones and noises](classic.html#d-k1)) lacks it entirely. [Hearing a modulation
+# spectrum](modtargets.html#d-mt1) measures the male talker's sentence as a whole, and plays what
+# is left when its modulation keeps its rates but loses its timing ([mt2](modtargets.html#d-mt2)).
 
 # %%
 n = int(4 * fs)
@@ -444,11 +429,11 @@ fig, playhead = show_pair(sounds, marks, moments)
 # %% [markdown]
 # ## Three textures
 #
-# Crickets, applause and rain, 3.5 s of each, from the recordings on the
-# [Sound textures](textures.html) page ([crickets](textures.html#d-t02a),
+# This section uses 3.5 s each of crickets, applause and rain, from the recordings on the [Sound
+# textures](textures.html) page ([crickets](textures.html#d-t02a),
 # [applause](textures.html#d-t03a), [rain](textures.html#d-t00a)). A texture is a sound whose
-# statistics stay put, so its modulation spectrogram should hold still while each texture lasts
-# and change at the joins.
+# statistics stay the same over time, so its modulation spectrogram should hold still while each
+# texture lasts and change at the joins.
 
 # %%
 textures = [so.load(fetch(f"docs/textures/{n}.flac")).resample(fs) for n in ("crickets", "applause", "rain")]
@@ -489,13 +474,12 @@ fig, playhead, live = show(sound, marks=[3.5, 7.0], start=1.75)
 # 4 Hz and at a moment in the sentence.
 
 # %% [about]
-# The male talker's sentence, babble and noise from above, cut at 4 Hz and at 1.3 s. The middle
-# panel shows which bands carry the 4 Hz rhythm and when: during the sentence, nearly all of
-# them, in step with the syllables, since a syllable's onset raises the level across the
-# spectrum; in the babble, still many, but no longer in step with each other; in the noise,
-# almost none. On the right, the
-# moment at 1.3 s: depth is high from 2 Hz to about 10 Hz in most bands and falls off above
-# that.
+# These are the male talker's sentence, babble and noise from above, cut at 4 Hz and at 1.3 s. The
+# middle panel shows which bands carry the 4 Hz rhythm and when. During the sentence nearly all of
+# them do, in step with the syllables, since a syllable's onset raises the level across the
+# spectrum. In the babble many bands still do, but no longer in step with each other, and in the
+# noise almost none do. The right panel shows the moment at 1.3 s, where depth is high from 2 Hz
+# to about 10 Hz in most bands and falls off above that.
 
 # %% [figure s2] Three cuts, male talker
 _, msg, _ = analyze(mixes["Male talker"])
@@ -504,9 +488,9 @@ rate_ticks(fig.axes[0].yaxis)
 rate_ticks(fig.axes[2].xaxis)
 
 # %% [about]
-# The same cuts for the female talker. The sentence looks much as it does for the male talker.
-# In the babble, a group of bands around 1 kHz keeps a strong 4 Hz rhythm for most of its 4 s:
-# six voices hide the rhythm unevenly, more in some bands and moments than in others.
+# These are the same cuts for the female talker. The sentence looks much as it does for the male
+# talker. In the babble, a group of bands around 1 kHz keeps a strong 4 Hz rhythm for most of its
+# 4 s, because six voices hide the rhythm unevenly, more in some bands and moments than in others.
 
 # %% [figure s3] Three cuts, female talker
 _, msg, _ = analyze(mixes["Female talker"])

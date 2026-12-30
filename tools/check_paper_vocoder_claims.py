@@ -18,8 +18,8 @@ every run.
 
 Part 4, only if pyworld is installed (a development tool, never a dependency): the
 distance to WORLD's own CheapTrick and D4C on the bdl and slt sentences, with
-F0 from so.f0_track. These are written from the papers, not from WORLD's code,
-so this is a distance, not a match.
+F0 from so.f0_track, and the D4C distance on Part 2's signals. These are written
+from the papers, not from WORLD's code, so this is a distance, not a match.
 
     python tools/check_paper_vocoder_claims.py
 """
@@ -215,11 +215,52 @@ def part4():
         print(f"    {speaker} envelope vs WORLD at q1 = -0.09, |dB|:")
         for name, gap in (("voiced", voiced_gap), ("unvoiced", unvoiced_gap)):
             print(f"      {name}: median {np.median(gap):.2f}, 95th percentile {np.percentile(gap, 95):.2f}")
-        aperiodicity = so.band_aperiodicity(sound, (times, f0))
+        # The paper's values (before sonore's 8 dB correction) against WORLD's. sonore stores the
+        # noise share as power, WORLD as amplitude (10^(dB/20)), so the two dB scales are
+        # 10 log10 and 20 log10.
+        aperiodicity = so.band_aperiodicity(sound, (times, f0), correction_db=0.0)
         at_3k = np.searchsorted(aperiodicity.f, 3000)
         world = pyworld.d4c(samples, f0, times, fs, threshold=0.0).T
-        gap = 20 * np.log10(aperiodicity.data[0][at_3k, voiced] / world[at_3k, voiced])
-        print(f"    {speaker} D4C at 3 kHz vs WORLD, voiced: median {np.median(gap):+.1f} dB")
+        gap = aperiodicity.db[0][at_3k, voiced] - 20 * np.log10(world[at_3k, voiced])
+        print(
+            f"    {speaker} D4C at 3 kHz, paper's values minus WORLD, voiced: median {np.median(gap):+.2f} dB"
+        )
+        # WORLD adds (F0 - 100) / 50 dB to every band, a term in its code, not in the paper
+        without_term = gap + (f0[voiced] - 100) / 50
+        print(
+            f"    {speaker} same, with WORLD's (F0 - 100)/50 dB term removed:"
+            f" {np.median(without_term):+.2f} dB"
+        )
+    print("    Part 2's signals (48 kHz, harmonics plus white noise), paper's values against WORLD:")
+    fs = 48000
+    rng = np.random.default_rng(2016)
+    times = np.arange(0.05, 0.95, 0.01)
+    snrs = np.arange(0, 41, 5)
+    centers = np.arange(3000, 15001, 3000)
+    for f0 in (125.0, 250.0):
+        periodic = harmonics(f0, fs, 1.0, rng, from_zero=True)
+        white = rng.standard_normal(len(periodic))
+        ours, theirs = [], []
+        for snr in snrs:
+            mix = periodic + white * np.sqrt(np.mean(periodic**2) / 10 ** (snr / 10))
+            f0s = np.full(len(times), f0)
+            paper = so.band_aperiodicity(so.Sound(mix, fs), (times, f0s), correction_db=0.0)
+            world = pyworld.d4c(np.ascontiguousarray(mix), f0s, times, fs, threshold=0.0)
+            at_centers = np.searchsorted(paper.f, centers)
+            ours.append(paper.db[0][at_centers].mean())
+            theirs.append(20 * np.log10(world[:, at_centers]).mean())
+        ours, theirs = np.array(ours), np.array(theirs)
+        our_slope = np.polyfit(snrs[1:], ours[1:], 1)[0]
+        their_slope = np.polyfit(snrs[1:], theirs[1:], 1)[0]
+        print(
+            f"      F0 {f0:.0f} Hz, slope against SNR (5-40 dB):"
+            f" sonore {our_slope:+.2f}, WORLD {their_slope:+.2f}"
+        )
+        gap = np.median(ours[1:] - theirs[1:])
+        print(
+            f"      F0 {f0:.0f} Hz, sonore minus WORLD, median over SNRs: {gap:+.2f} dB;"
+            f" with WORLD's term removed: {gap + (f0 - 100) / 50:+.2f} dB"
+        )
 
 
 part1()

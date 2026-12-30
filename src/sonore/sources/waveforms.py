@@ -256,7 +256,12 @@ def harmonic_complex(
     Nyquist (fixed F0) or below ``f_max`` (contour). ``amplitudes`` is one
     value per harmonic, or a function ``amplitudes(t, f)`` giving the gain
     at times ``t`` and frequencies ``f`` (a spectral envelope, evaluated at
-    every harmonic's frequency). The function may also take the harmonic
+    every harmonic's frequency). It is called with ``t`` and ``f`` of equal
+    shape, one time and one frequency per sample, and its value is taken as
+    amplitude; a function that expects a grid of times and frequencies, or
+    returns power, should be made into a
+    :class:`~sonore.views.spectral_envelope.SpectralEnvelope` first. The
+    function may also take the harmonic
     number as a third argument, ``amplitudes(t, f, n)``, and may return
     complex values: harmonic ``n`` is then ``Re(a_n exp(i(n Phi + phi_n)))``,
     so the angle of ``a_n`` adds to its phase and can change over time (an

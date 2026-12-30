@@ -37,8 +37,10 @@ Status: accepted. Cho accepted every recommendation (D1–D12) on
 (`scale_f0`, `warp_frequency`, `GridEnvelope`), `Cepstrum.envelope_view`,
 `MFCC.envelope_view`, and `source_filter_synthesize` and `harmonic_complex` taking
 any envelope. For D4's open point, `source_filter_synthesize` reads another
-envelope on its own grid and its docstring asks for a smooth one (C10),
-rather than raising the FFT length. Every number is printed by
+envelope on its own grid. (The advice to smooth such an envelope first
+came from C10, which measured the WORLD port; with today's synthesizer the
+exact envelope gives the smallest error, and the docstring says nothing
+about smoothing. Corrected 2026-12-30.) Every number is printed by
 `tools/check_voice_change_claims.py` (C1–C7) or
 `tools/compare_voice_methods.py` (C8–C11), both rerun on 2026-10-02 after
 `so.MFCC` was merged; both prototype the operations rather than call the
@@ -237,11 +239,18 @@ settled by the data.**
   valleys*: across 100–6000 Hz in voiced time windows, the correlation of
   envelope dB and aperiodicity dB, with a straight line in frequency taken
   out of each so a shared tilt does not count, has median −0.33. On the
-  synthetic vowel the same measure gives −0.05, so the relation is in the
-  recording, not made by the estimator. If that noise is tied to the
-  valleys (for example noise not shaped by the same resonances as the
-  harmonics), warping keeps it in the valleys; keeping it puts noisier
-  bands where the shifted formants now are.
+  synthetic vowel the same measure gives −0.05. That vowel has a steady
+  F0, though, and speech does not. The same vowel with its F0 gliding from
+  100 to 140 Hz, 140 to 100 Hz or 100 to 180 Hz over 0.8 s, analyzed with
+  its exact F0 and with a noise share that is still a straight line in
+  frequency, gives −0.20, −0.23 and −0.45. So the estimator alone can make
+  a relation of bdl's size when the F0 moves, and the data do not show
+  whether bdl's noise is tied to the valleys. If it were (for example
+  noise not shaped by the same resonances as the harmonics), warping
+  would keep it in the valleys and keeping it would put noisier bands
+  where the shifted formants now are. (The gliding vowels were added on
+  2026-12-30; this bullet used to conclude that the relation "is in the
+  recording, not made by the estimator".)
 - *D4C shows no such relation on bdl* (median +0.02). At 16 kHz D4C
   measures a single band (`views/world.md`), and on the synthetic vowel it gives
   +0.62 where the truth is 0, so its shape follows its own band layout
@@ -360,6 +369,15 @@ envelope from another source (a formant model, a hand-drawn one) may need
 a larger FFT or smoothing before WORLD's synthesis, which D4 has to
 handle.
 
+*Amended 2026-12-30:* C10 measured the WORLD port, which was removed on
+2026-10-18. With today's `source_filter_synthesize` (harmonics plus shaped
+noise), `tools/compare_voice_methods.py` prints a resynthesis error of
+0.08 dB median and 0.12 dB worst with the true envelope, against 0.44 and
+0.63 dB with CheapTrick, and 0.01 dB at FFT sizes 1024, 4096 and 16384 for
+the vowel above. So the exact envelope is now the best input, the FFT size
+no longer matters, and an envelope from another source needs no smoothing
+for this synthesizer.
+
 **C11. On the recordings CheapTrick still resynthesizes best, even under a
 score that favors the MFCC envelope.** [compare] Level-free log mel
 distance, median over voiced time windows:
@@ -433,7 +451,15 @@ on_harmonics = so.harmonic_complex(snd.duration, snd.fs, so.scale_f0(track, 1.53
   samples any other envelope at its time windows and frequencies, which
   it already knows from the aperiodicity; it reads an F0 contour that is
   not on its grid onto it. `harmonic_complex` recognizes a grid envelope
-  and reads it point by point itself, as amplitude.
+  and reads it point by point itself, as amplitude. A plain function is
+  not read as an envelope by `harmonic_complex`: there a function
+  `amplitudes(t, f)` is called with one time and one frequency per
+  harmonic sample, arrays of equal shape, and returns amplitude, not
+  power. So a power function `env(t, f)` written for the grid convention
+  above, or `warp_frequency` of one, works with `source_filter_synthesize`
+  but not with `harmonic_complex`; wrap it in a `SpectralEnvelope` first.
+  (Added 2026-12-30; until then this bullet said every synthesizer takes
+  any envelope.)
 
 ### What these changes are not
 
@@ -521,6 +547,14 @@ large part of what separates bdl from slt.
 *What came of it (2026-12-12):* each synthesizer adapts on the way in; the docstring
 asks for a smooth envelope rather than raising the FFT size.
 
+*What came of it (2026-12-30):* an adversarial review (a fresh Claude
+reviewer, so still Claude checking Claude) found two things. Today's
+`source_filter_synthesize` has no smoothing advice in its docstring and
+needs none: the exact envelope gives it the smallest error (C10's
+amendment). And `harmonic_complex` takes a grid envelope or its own
+point-by-point amplitude function, not a plain power function on the grid
+convention; the proposed design now says so.
+
 **D5. A named pitch change.**
 - *`so.scale_f0(contour, ratio, range=1.0)`* (recommended): the change is
   one line either way, but the function keeps the contour's type and the
@@ -572,11 +606,13 @@ asks for a smooth envelope rather than raising the FFT size.
 **D9. The aperiodicity.**
 - *Keep it as measured; warp it only when asked* (recommended): first-order
   source-filter theory puts the noise in the source, and C5 shows that is
-  right where it holds; with D4C at 16 kHz the choice changes the output by
-  −28 dB re its level. `so.warp_frequency(ap, ratio)` is there for the other case.
+  right on a synthetic vowel built that way (which shows only that the
+  measure and the synthesis agree, not that real voices work so); with D4C
+  at 16 kHz the choice changes the output by −28 dB re its level. `so.warp_frequency(ap, ratio)` is there for the other case.
 - *Warp it with the envelope by default*: right if the measured noise is
-  tied to the resonances, which the harmonic residual's −0.33 on bdl
-  hints at (C5); it changes the output by −15 dB re its level with that
+  tied to the resonances. The harmonic residual's −0.33 on bdl seemed to
+  hint at that, but C5 now shows a gliding F0 alone gives a relation of
+  that size, so it is not evidence either way; it changes the output by −15 dB re its level with that
   measure. Cho's listening would decide between these better than the
   numbers can.
 - *A `change_voice` keyword* (`aperiodicity="keep" | "warp"`) if D1 adds

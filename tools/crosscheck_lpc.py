@@ -69,10 +69,12 @@ def praat_comparison():
             [[praat.get_value_at_time(number, time) for number in (1, 2, 3)] for time in times]
         )
         found_16k = candidates(signal, times)
+        found_16k_all = candidates(signal, times, max_bandwidth=np.inf)
         found_ceiling = ceiling_candidates(signal, times, CEILINGS[label])
         estimates = {
             "16 kHz, order 18, bandwidth < 400 Hz, by count": by_count(found_16k),
             "16 kHz, order 18, bandwidth < 400 Hz, tracker": track(found_16k),
+            "16 kHz, order 18, all roots, by count": by_count(found_16k_all),
             "Praat's recipe, by count": by_count(found_ceiling),
             "Praat's recipe, tracker": track(found_ceiling),
         }

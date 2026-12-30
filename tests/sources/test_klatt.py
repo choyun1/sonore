@@ -199,12 +199,31 @@ def test_parallel_formants_alternate_in_sign():
     assert at(1500) - at(2000) < 15
 
 
-def test_first_parallel_formant_input_is_not_differenced():
-    y = so.klatt_synthesize(4.0, FS, AV=0, AF=60, A1=60, F1=500, B1=60, rng=0).data[:, 0]
+def test_parallel_formants_get_white_frication():
+    # In Klatt's (1980) program the frication reaches the parallel formants
+    # as it is; only the voicing is differenced there. So below F2 the level
+    # follows the resonator alone.
+    y = so.klatt_synthesize(4.0, FS, AV=0, AF=60, A2=60, F2=1500, B2=90, rng=0).data[:, 0]
     f, level = _band_levels(y)
     at = lambda fc: level[np.argmin(np.abs(f - fc))]  # noqa: E731
-    want = 20 * np.log10(_gain(500, 60, 112) / _gain(500, 60, 500))
-    assert at(112) - at(500) == pytest.approx(want, abs=1)
+    want = 20 * np.log10(_gain(1500, 90, 300) / _gain(1500, 90, 1500))
+    assert at(300) - at(1500) == pytest.approx(want, abs=1)
+
+
+def test_first_parallel_formant_is_refused():
+    # Klatt's parallel F1 is excited by voicing only, and voicing goes
+    # through the cascade here, so A1 would excite nothing.
+    with pytest.raises(ValueError, match="A1 is on"):
+        so.klatt_synthesize(0.1, FS, AV=0, AF=60, A1=60, rng=0)
+
+
+def test_bypass_is_subtracted():
+    # Klatt's program subtracts the bypass path from the parallel formants.
+    # With no formants on, the output is the bypass alone: minus the noise
+    # that rng=0 draws.
+    bypass = so.klatt_synthesize(0.2, FS, AV=0, AF=60, AB=60, rng=0).data[:, 0]
+    noise = np.random.default_rng(0).standard_normal(len(bypass))
+    np.testing.assert_allclose(bypass, -noise / np.sqrt(np.mean(noise**2)), atol=1e-12)
 
 
 def test_parallel_formants_at_a_low_rate():

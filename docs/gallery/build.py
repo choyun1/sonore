@@ -1543,7 +1543,7 @@ MOVED = {
     },
     "speech": {
         "d-f1": f"{SF}#d-f1",
-        "h-nothing-is-lost": "resynthesis.html#h-nothing-is-lost",
+        "h-nothing-is-lost": "resynthesis.html#h-resynthesis-from-every-frame",
         "h-a-higher-voice": WHAT,
     },
     "talkers": {

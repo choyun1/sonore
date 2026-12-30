@@ -232,26 +232,23 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 })();</script></nav>
 <header>
   <h1>Hearing a modulation spectrum</h1>
-<p>A modulation spectrum says how much of a sound's envelope pattern moves at each rate (Hz) and
-each density (cycles per octave). <a href="ripples.html#h-how-a-ripple-is-made">Spectrotemporal ripples</a>
-defines it and goes from a pattern to its spectrum. This page goes the other way: from a
-spectrum, measured and edited or drawn from scratch, to a sound that has it.</p>
+<p>A modulation spectrum says how much of a sound's envelope pattern moves at each rate (in Hz) and
+each density (in cycles per octave). The <a href="ripples.html#h-how-a-ripple-is-made">Spectrotemporal
+ripples</a> page defines it and goes from a pattern to its
+spectrum. This page goes the other way, from a spectrum, measured and edited or drawn from
+scratch, to a sound that has it.</p>
 <p>A magnitude is not enough to make a sound. The spectrum has dropped the phase of the
 modulations, which says when each event happens, and the fine structure under each band's
-envelope. <code>ModulationSpectrum.to_sound(carrier=...)</code> puts envelopes with the spectrum's
-magnitudes on a <em>carrier</em>, always named: a sound lends its own modulation phase and fine
-structure, while <code>carrier=&quot;tone&quot;</code> draws a random modulation phase and puts the envelopes on
-steady tones.</p>
-<p>The sentence is read by the <a href="whatisavoice.html#h-the-two-talkers">two talkers</a> every speech page
-uses, and every demo on it plays both.</p>
-<ul><li><a href="#h-same-spectrum-different-sound">Same spectrum, different sound</a>: the sentence, and a sound with its modulation spectrum and a random modulation phase.</li><li><a href="#h-a-drawn-spectrum">A drawn spectrum</a>: one patch of modulation, heard on three carriers.</li><li><a href="#h-random-spectrograms">Random spectrograms</a>: noise shaped by a spectrogram drawn at random with the coarse correlations of natural sounds.</li><li><a href="#h-an-edited-sentence">An edited sentence</a>: the sentence with every modulation faster than 4 Hz removed, and how close the sound comes to that.</li><li><a href="#h-timing-from-one-sound-magnitudes-from-another">Timing from one sound, magnitudes from another</a>: the sentence and rain trade halves.</li><li><a href="#h-twins-band-by-band">Twins band by band</a>: crickets and a fire with their timing randomized, keeping each band's own modulation.</li><li><a href="#h-what-this-page-leaves-out">What this page leaves out</a>: drawing with a mouse, dB targets, and the other modulation spectra.</li></ul>
-<p><strong>In short.</strong> A modulation spectrum keeps the magnitude of each rate and density but drops when
-events happen and the fine structure under the envelopes, so <code>ModulationSpectrum.to_sound</code> has to
-be given a carrier that supplies them. The page makes sounds from a measured spectrum with a
-random modulation phase, from a drawn patch on three carriers, from random spectrograms, from a
-sentence with its modulations above 4 Hz removed (and measures how close the result comes to that
-target), and from two sounds trading timing and magnitudes. Sounds with the same modulation
-spectrum can differ a great deal, and each example shows how.</p>
+envelope. <code>ModulationSpectrum.to_sound(carrier=...)</code> therefore puts envelopes with the
+spectrum's magnitudes on a <em>carrier</em>, which must always be named. A sound used as the carrier
+lends its own modulation phase and fine structure, while <code>carrier=&quot;tone&quot;</code> draws a random
+modulation phase and puts the envelopes on steady tones.</p>
+<p>The page makes sounds from a measured spectrum with a random modulation phase, from a drawn
+patch on three carriers, from random spectrograms, from a sentence with its modulations above 4
+Hz removed (measuring how close the result comes to that target), and from two sounds that trade
+timing and magnitudes. The examples show how much sounds with the same modulation spectrum can
+differ. The sentence is read by the <a href="whatisavoice.html#h-the-two-talkers">two talkers</a> that
+every speech page uses, and every example on it plays both.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
 
@@ -342,24 +339,24 @@ def show_pair(sounds, targets=None, f_lo=125):
 </header>
 <section aria-labelledby="h-same-spectrum-different-sound">
 <h2 id="h-same-spectrum-different-sound">Same spectrum, different sound</h2>
-<p>Each talker's modulation spectrum, measured in 12 bands per octave from 125 Hz to 8 kHz, then
-heard with the sentence's own modulation phase thrown away. <code>to_sound</code> with <code>carrier=&quot;tone&quot;</code>
-draws a random phase, builds the envelopes from it and the stored magnitudes, and puts each one
-on a steady tone at its band's center. The random phase leaves the zero-rate column alone,
-since that column (its phase as well as its magnitudes) is the sentence's long-term spectrum:
-which bands are loud.</p>
+<p>This section measures each talker's modulation spectrum in 12 bands per octave from 125 Hz to 8
+kHz, and then plays it with the sentence's own modulation phase thrown away. <code>to_sound</code> with
+<code>carrier=&quot;tone&quot;</code> draws a random phase, builds the envelopes from it and the stored magnitudes,
+and puts each envelope on a steady tone at its band's center. The random phase leaves the
+zero-rate column alone, since that column, its phase as well as its magnitudes, is the
+sentence's long-term spectrum, which says which bands are loud.</p>
 
 <article class="sound pair" id="d-mt1">
   <div class="about">
     <h3>A sentence</h3>
-    <div class="desc"><p>The sentence, read by each talker. Its modulation spectrum is brightest at low rates and
-densities, as for most natural sounds (Singh &amp; Theunissen, 2003); how that modulation changes over
-the sentence is on <a href="modspectrogram.html#d-s1">Modulation spectrogram</a>. The <a href="classic.html#d-k1">speech-shaped
-noise</a> on Tones and noises has the long-term spectrum of speech but none of
-this: its modulation spectrum is a single line at zero rate. In the cochleagrams the lowest
-harmonics show as separate lines, farther apart for the female talker (<a href="sourcefilter.html#h-harmonics-sample-the-envelope">Harmonics sample the
-envelope</a>); at the slow rates shown here the
-two modulation spectra are much alike.</p></div>
+    <div class="desc"><p>This is the sentence, read by each talker. Its modulation spectrum is brightest at low rates and
+densities, as for most natural sounds (Singh &amp; Theunissen, 2003), and how that modulation
+changes over the sentence is on <a href="modspectrogram.html#d-s1">Modulation spectrogram</a>. The
+<a href="classic.html#d-k1">speech-shaped noise</a> on Tones and noises has the long-term spectrum of
+speech but none of this modulation, and its modulation spectrum is a single line at zero rate.
+In the cochleagrams the lowest harmonics show as separate lines, farther apart for the female
+talker (<a href="sourcefilter.html#h-harmonics-sample-the-envelope">Harmonics sample the envelope</a>). At
+the slow rates shown here the two modulation spectra are much alike.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/mt1_a_sentence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
@@ -381,14 +378,13 @@ fig, playhead = show_pair(sounds)</code></pre></details>
 <article class="sound pair" id="d-mt2">
   <div class="about">
     <h3>Its modulation spectrum, random modulation phase</h3>
-    <div class="desc"><p>The same magnitudes with a random modulation phase. The syllables, the pauses and the onsets
-are gone from the envelopes, which change at the sentence's rates and densities but never at
-its moments. A random phase also asks for envelopes below zero, which no envelope can be;
-<code>to_sound</code> clips them at zero, with a warning, and that is why the measured spectrum is
+    <div class="desc"><p>This sound has the same magnitudes with a random modulation phase. The syllables, the pauses and
+the onsets are gone from the envelopes, which change at the sentence's rates and densities but
+never at its moments. A random phase also asks for envelopes below zero, which no envelope can
+be, so <code>to_sound</code> clips them at zero with a warning, and that is why the measured spectrum is
 smoother than the target. The long-term spectrum is kept only roughly. A two-dimensional
-modulation spectrum does not say which bands carry which modulation, so the random phase
-spreads the sentence's modulation into bands that were quiet, and clipping turns it into level
-there.</p></div>
+modulation spectrum does not say which bands carry which modulation, so the random phase spreads
+the sentence's modulation into bands that were quiet, and clipping turns it into level there.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/mt2_its_modulation_spectrum_random_modulation_phase_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
@@ -408,9 +404,9 @@ there.</p></div>
 }
 fig, playhead = show_pair(sounds, targets=spectra_of)</code></pre></details>
 </article>
-<p>The same draw as envelopes, against the sentence's own envelopes: how many values were
-clipped, how closely the two arrays correlate, and how often the summed envelope is more than
-30 dB below its peak, as it is in the pauses.</p>
+<p>The cell below compares the same draw, as envelopes, with the sentence's own envelopes. It
+prints how many values were clipped, how closely the two arrays correlate, and how often the
+summed envelope is more than 30 dB below its peak, as it is in the pauses.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">def summed_quiet(envelopes):
     &quot;&quot;&quot;Share of the time the envelope summed over bands is more than 30 dB below its peak.&quot;&quot;&quot;
     summed = envelopes.sum(axis=1)
@@ -426,10 +422,10 @@ for label, snd in talkers.items():
         f&quot;quiet {summed_quiet(own):.1%} of the time in the sentence, {summed_quiet(twin):.1%} in the twin&quot;
     )</code></pre></details><pre class="out">Male talker: 34% clipped, correlation 0.07, quiet 8.2% of the time in the sentence, 0.0% in the twin
 Female talker: 38% clipped, correlation 0.16, quiet 15.4% of the time in the sentence, 0.0% in the twin</pre></div>
-<p>So a modulation spectrum fixes how a sound changes, not when. The two envelope arrays barely
-correlate, and the twin has no pauses. Sounds made this way, with a natural sound's modulation
-spectrum and a random modulation phase, have been used to ask what auditory neurons respond
-to (Hsu et al., 2004).</p>
+<p>A modulation spectrum therefore fixes how a sound changes but not when the changes happen. The
+two envelope arrays barely correlate, and the twin has no pauses. Sounds made this way, with a
+natural sound's modulation spectrum and a random modulation phase, have been used to ask what
+auditory neurons respond to (Hsu et al., 2004).</p>
 </section>
 <section aria-labelledby="h-a-drawn-spectrum">
 <h2 id="h-a-drawn-spectrum">A drawn spectrum</h2>
@@ -449,11 +445,11 @@ need clipping is refused, with the largest depth that fits.</p>
 <article class="sound" id="d-mt3" data-regions="[{&quot;x0&quot;: 0.05486893916377316, &quot;x1&quot;: 0.3324715104166668, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.9995000000000003}]">
   <div class="about">
     <h3>A drawn blob, on tones</h3>
-    <div class="desc"><p>Downward sweeps around 4 Hz and half a cycle per octave, on steady tones at the band centers.
-Unlike a ripple, the sweeps come at irregular moments and with varying slopes, since the blob
-spreads over a range of rates and densities and the phase is random. The faint patch at
-negative rates along the bottom is the tail of the blob's mirror image at (−4 Hz, −0.5
-cycle/octave), which every real pattern has.</p></div>
+    <div class="desc"><p>This target is a set of downward sweeps around 4 Hz and half a cycle per octave, on steady tones
+at the band centers. Unlike a ripple, the sweeps come at irregular moments and with varying
+slopes, since the blob spreads over a range of rates and densities and the phase is random. The
+faint patch at negative rates along the bottom is the tail of the blob's mirror image at (−4 Hz,
+−0.5 cycle/octave), which every real pattern has.</p></div>
     <audio controls preload="metadata" src="audio/mt3_a_drawn_blob_on_tones.flac"></audio>
     <p class="file">mt3_a_drawn_blob_on_tones.flac, 3.0 s, mono</p>
   </div>
@@ -470,10 +466,10 @@ fig, playhead = show(sound, target=target)</code></pre></details>
 <article class="sound" id="d-mt4" data-regions="[{&quot;x0&quot;: 0.05486893916377316, &quot;x1&quot;: 0.3324715104166668, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.9995000000000003}]">
   <div class="about">
     <h3>The same blob, on noise</h3>
-    <div class="desc"><p>The same target on a noise: each envelope multiplies the fine structure of a band of noise
-instead of a tone, with the same drawn modulation phase. The sweeps are still there, under a
-hiss whose own fluctuations fill the whole modulation spectrum. A noise passed as the carrier
-gives only its fine structure; bands of noise as they come would bring random envelopes of
+    <div class="desc"><p>This is the same target on a noise. Each envelope multiplies the fine structure of a band of
+noise instead of a tone, with the same drawn modulation phase. The sweeps are still there, under
+a hiss whose own fluctuations fill the whole modulation spectrum. A noise passed as the carrier
+gives only its fine structure. Bands of noise used as they come would bring random envelopes of
 their own on top.</p></div>
     <audio controls preload="metadata" src="audio/mt4_the_same_blob_on_noise.flac"></audio>
     <p class="file">mt4_the_same_blob_on_noise.flac, 3.0 s, mono</p>
@@ -490,13 +486,13 @@ fig, playhead = show(sound, target=target)</code></pre></details>
 <article class="sound pair" id="d-mt5">
   <div class="about">
     <h3>The same blob, on the sentence</h3>
-    <div class="desc"><p>The same target on each talker's sentence, drawn for as long as that sentence and a little
-shallower (<code>rms_depth=0.15</code>): the default depth would push some of the female talker's
-envelope values below zero with this phase, and is refused. A sound as carrier lends its own
-modulation phase as well as its fine structure, so the sweeps now come when the sentence's
-syllables did, in each talker's voice: the sentence keeps its fine structure and gets new
-envelopes. A <a href="vocoder.html#d-ci8">noise vocoder</a> makes the opposite
-trade, keeping the envelopes and replacing the fine structure with noise.</p></div>
+    <div class="desc"><p>This is the same target on each talker's sentence, drawn for as long as that sentence and a
+little shallower (<code>rms_depth=0.15</code>), because the default depth would push some of the female
+talker's envelope values below zero with this phase and is refused. A sound used as the carrier
+lends its own modulation phase as well as its fine structure, so the sweeps now come when the
+sentence's syllables did, in each talker's voice. The sentence keeps its fine structure and gets
+new envelopes. A <a href="vocoder.html#d-ci8">noise vocoder</a> makes the opposite trade, keeping the
+envelopes and replacing the fine structure with noise.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/mt5_the_same_blob_on_the_sentence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
@@ -518,8 +514,9 @@ on_sentence = {label: short_targets[label].to_sound(carrier=snd) for label, snd 
 sounds = {label: finish(snd) for label, snd in on_sentence.items()}
 fig, playhead = show_pair(sounds, targets=short_targets, f_lo=250)</code></pre></details>
 </article>
-<p>How much of each sound's measured modulation power lies where the target has its power (within
-20 dB of its peak), leaving out the zero-rate column, which holds the long-term spectrum:</p>
+<p>The cell below prints how much of each sound's measured modulation power lies where the target
+has its power (within 20 dB of its peak), leaving out the zero-rate column, which holds the
+long-term spectrum:</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">def share_in_target(snd, target):
     &quot;&quot;&quot;Share of the measured modulation power, off the zero-rate column, inside the target.&quot;&quot;&quot;
     measured = measure(snd, f_lo=250)
@@ -579,7 +576,7 @@ def show_spectrograms(env, sound):
 <article class="sound" id="d-rs1" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.8881973238297525, &quot;top&quot;: 0.04991383547008543, &quot;bottom&quot;: 0.4236519426916401, &quot;t0&quot;: -1.1337868480725624e-05, &quot;t1&quot;: 0.9999886621315193}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.8881973238297525, &quot;top&quot;: 0.5306968904413729, &quot;bottom&quot;: 0.9044349976629273, &quot;t0&quot;: -1.1337868480725624e-05, &quot;t1&quot;: 0.9999886621315193}]">
   <div class="about">
     <h3>A random spectrogram</h3>
-    <div class="desc"><p>The paper's settings. Each draw is a new sound; this one is seed 1.</p></div>
+    <div class="desc"><p>This draw uses the paper's settings. Each draw is a new sound, and this one is seed 1.</p></div>
     <audio controls preload="metadata" src="audio/rs1_a_random_spectrogram.flac"></audio>
     <p class="file">rs1_a_random_spectrogram.flac, 1.0 s, mono</p>
   </div>
@@ -594,7 +591,8 @@ fig, playhead = show_spectrograms(env, sound)</code></pre></details>
 <article class="sound" id="d-rs2" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.8881973238297525, &quot;top&quot;: 0.04991383547008543, &quot;bottom&quot;: 0.4236519426916401, &quot;t0&quot;: -1.1337868480725624e-05, &quot;t1&quot;: 0.9999886621315193}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.8881973238297525, &quot;top&quot;: 0.5306968904413729, &quot;bottom&quot;: 0.9044349976629273, &quot;t0&quot;: -1.1337868480725624e-05, &quot;t1&quot;: 0.9999886621315193}]">
   <div class="about">
     <h3>Longer correlations</h3>
-    <div class="desc"><p>Longer correlations, 500 ms in time and 20 ERB in frequency: slower, broader shapes.</p></div>
+    <div class="desc"><p>This draw uses longer correlations, 500 ms in time and 20 ERB in frequency, which give slower
+and broader shapes.</p></div>
     <audio controls preload="metadata" src="audio/rs2_longer_correlations.flac"></audio>
     <p class="file">rs2_longer_correlations.flac, 1.0 s, mono</p>
   </div>
@@ -609,7 +607,8 @@ fig, playhead = show_spectrograms(env, sound)</code></pre></details>
 <article class="sound" id="d-rs3" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.8881973238297525, &quot;top&quot;: 0.04991383547008543, &quot;bottom&quot;: 0.4236519426916401, &quot;t0&quot;: -1.1337868480725624e-05, &quot;t1&quot;: 0.9999886621315193}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.8881973238297525, &quot;top&quot;: 0.5306968904413729, &quot;bottom&quot;: 0.9044349976629273, &quot;t0&quot;: -1.1337868480725624e-05, &quot;t1&quot;: 0.9999886621315193}]">
   <div class="about">
     <h3>Shorter correlations</h3>
-    <div class="desc"><p>Shorter correlations, 40 ms and 3 ERB: closer to noise with a lumpy spectrum.</p></div>
+    <div class="desc"><p>This draw uses shorter correlations, 40 ms and 3 ERB, which make it closer to noise with a lumpy
+spectrum.</p></div>
     <audio controls preload="metadata" src="audio/rs3_shorter_correlations.flac"></audio>
     <p class="file">rs3_shorter_correlations.flac, 1.0 s, mono</p>
   </div>
@@ -633,9 +632,9 @@ edited magnitudes, so wherever the gain is 1 the timing is kept.</p>
 <article class="sound pair" id="d-mt6">
   <div class="about">
     <h3>Modulations above 4 Hz removed</h3>
-    <div class="desc"><p>The edit, put straight back on each sentence. The measured spectrum keeps some power above
-4 Hz, less than the sentence had but more than the edit asks for: the sentence's fine
-structure brings fast modulation of its own back into every band.</p></div>
+    <div class="desc"><p>Here the edit is put straight back on each sentence. The measured spectrum keeps some power
+above 4 Hz, less than the sentence had but more than the edit asks for, because the sentence's
+fine structure brings fast modulation of its own back into every band.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/mt6_modulations_above_4_hz_removed_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
@@ -661,10 +660,10 @@ fig, playhead = show_pair(sounds, targets=slow)</code></pre></details>
 <article class="sound pair" id="d-mt7">
   <div class="about">
     <h3>The same edit, after 20 iterations</h3>
-    <div class="desc"><p>The same edit with 20 rounds of a search in the manner of Griffin &amp; Lim (1984): analyze the
-sound, keep its fine structure and modulation phase, impose the edited magnitudes again, and
-resynthesize. Each round brings the sound's own spectrum closer to the edit. This is the
-slowest cell on the page: each round is one analysis and one synthesis.</p></div>
+    <div class="desc"><p>This is the same edit with 20 rounds of a search in the manner of Griffin &amp; Lim (1984). Each
+round analyzes the sound, keeps its fine structure and modulation phase, imposes the edited
+magnitudes again, and resynthesizes, which brings the sound's own spectrum closer to the edit.
+This is the slowest cell on the page, because each round is one analysis and one synthesis.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/mt7_the_same_edit_after_20_iterations_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
@@ -686,8 +685,8 @@ fig, playhead = show_pair(sounds, targets=slow)</code></pre></details>
 <article class="sound pair" id="d-mt8">
   <div class="about">
     <h3>The same edit, on tones</h3>
-    <div class="desc"><p>The same edit on steady tones, with a random modulation phase: the slow modulations survive,
-but the sentence's timing does not.</p></div>
+    <div class="desc"><p>This is the same edit on steady tones, with a random modulation phase. The slow modulations
+survive, but the sentence's timing does not.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/mt8_the_same_edit_on_tones_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
@@ -707,7 +706,8 @@ but the sentence's timing does not.</p></div>
 sounds = {label: finish(snd) for label, snd in on_tones_edit.items()}
 fig, playhead = show_pair(sounds, targets=slow)</code></pre></details>
 </article>
-<p>The modulation power left between 6 and 40 Hz, relative to each talker's sentence:</p>
+<p>The cell below prints the modulation power left between 6 and 40 Hz, relative to each talker's
+sentence:</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">def fast_share(snd):
     &quot;&quot;&quot;Share of the measured modulation power at 6-40 Hz.&quot;&quot;&quot;
     measured = measure(snd, f_lo=125)
@@ -727,9 +727,10 @@ Female talker
            edit: -4.2 dB
   20 iterations: -15.2 dB
        on tones: -13.6 dB</pre></div>
-<p>None of them reaches the edit exactly, which removed everything there. A sound's envelopes are
-not free: they come from filtering one waveform, so most arrays of magnitudes belong to no
-sound at all, and the search finds a sound whose spectrum is close, never equal.</p>
+<p>None of the sounds reaches the edit exactly, since the edit removed everything in that range. A
+sound's envelopes are not free, because they come from filtering one waveform. Most arrays of
+magnitudes therefore belong to no sound at all, and the search finds a sound whose spectrum is
+close to the edit but never equal to it.</p>
 </section>
 <section aria-labelledby="h-timing-from-one-sound-magnitudes-from-another">
 <h2 id="h-timing-from-one-sound-magnitudes-from-another">Timing from one sound, magnitudes from another</h2>
@@ -746,8 +747,8 @@ rain_spectra = {label: measure(rain, f_lo=125) for label, rain in rains.items()}
 <article class="sound pair" id="d-mt9">
   <div class="about">
     <h3>Rain magnitudes, sentence timing</h3>
-    <div class="desc"><p>Rain's modulation magnitudes and fine structure, with each sentence's modulation phase. The
-rain now swells and fades with the syllables.</p></div>
+    <div class="desc"><p>This sound has rain's modulation magnitudes and fine structure, with each sentence's modulation
+phase. The rain now swells and fades with the syllables.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/mt9_rain_magnitudes_sentence_timing_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
@@ -771,8 +772,8 @@ fig, playhead = show_pair(sounds, targets=rain_spectra)</code></pre></details>
 <article class="sound pair" id="d-mt10">
   <div class="about">
     <h3>Sentence magnitudes, rain timing</h3>
-    <div class="desc"><p>The other way round: each sentence's magnitudes and fine structure, with rain's modulation
-phase. The voice is still there, but its events come at rain's moments.</p></div>
+    <div class="desc"><p>This sound is the other way round, with each sentence's magnitudes and fine structure and rain's
+modulation phase. The voice is still there, but its events come at rain's moments.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
     <audio controls preload="metadata" src="audio/mt10_sentence_magnitudes_rain_timing_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
@@ -792,18 +793,18 @@ for label, snd in talkers.items():
     sounds[label] = finish((envelopes * bank.analyze(snd).tfs()).to_sound())
 fig, playhead = show_pair(sounds, targets=spectra_of)</code></pre></details>
 </article>
-<p>Listen for which words can still be made out in each: the first keeps the sentence's timing
-and the second its modulation magnitudes.</p>
+<p>Listen for which words can still be made out in each. The first sound keeps the sentence's
+timing and the second its modulation magnitudes.</p>
 </section>
 <section aria-labelledby="h-twins-band-by-band">
 <h2 id="h-twins-band-by-band">Twins band by band</h2>
 <p>A two-dimensional modulation spectrum says how much modulation there is at each rate and
 density, but not which bands carry it. A random phase therefore spreads modulation into bands
-that were steady or quiet, as in the sentence's twin above. A narrower description keeps it:
-each band's own modulation spectrum, close to the per-band modulation power that McDermott &amp;
-Simoncelli (2011) use among their texture statistics. A twin of that keeps each band's
-envelope magnitudes over rate and randomizes only its phase in time, band by band. Both kinds
-of twin below keep each band's own fine structure, so only the envelopes differ.</p>
+that were steady or quiet, as in the sentence's twin above. A narrower description keeps that
+information. It is each band's own modulation spectrum, close to the per-band modulation power
+that McDermott &amp; Simoncelli (2011) use among their texture statistics. A twin made from it keeps
+each band's envelope magnitudes over rate and randomizes only its phase in time, band by band.
+Both kinds of twin below keep each band's own fine structure, so only the envelopes differ.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">def band_twin(snd, rng=0):
     &quot;&quot;&quot;Each band keeps its envelope&#x27;s magnitude spectrum over time (and so its level); the phase is
     random, band by band. On the sound&#x27;s own fine structure.&quot;&quot;&quot;
@@ -830,8 +831,8 @@ def texture(name, seconds=3.5):
 <article class="sound" id="d-mt11" data-regions="[{&quot;x0&quot;: 0.08230340874565972, &quot;x1&quot;: 0.49772826171875006, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 3.4995000000000003}]">
   <div class="about">
     <h3>Crickets</h3>
-    <div class="desc"><p>3.5 s of crickets, from the <a href="textures.html">sound textures</a> page, whose modulation over time
-is on <a href="modspectrogram.html#d-x1">Modulation spectrogram</a>.</p></div>
+    <div class="desc"><p>This is 3.5 s of crickets from the <a href="textures.html">sound textures</a> page. Their modulation over
+time is on <a href="modspectrogram.html#d-x1">Modulation spectrogram</a>.</p></div>
     <audio controls preload="metadata" src="audio/mt11_crickets.flac"></audio>
     <p class="file">mt11_crickets.flac, 3.5 s, mono</p>
   </div>
@@ -847,8 +848,9 @@ fig, playhead = show(sound, f_lo=125)</code></pre></details>
 <article class="sound" id="d-mt12" data-regions="[{&quot;x0&quot;: 0.08230340874565972, &quot;x1&quot;: 0.49772826171875006, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 3.4995000000000003}]">
   <div class="about">
     <h3>Crickets, twin on the plane</h3>
-    <div class="desc"><p>The crickets' twin on the plane. The long-term spectrum is kept, so the chirps stay at the
-top, but some of their modulation spreads into the bands below, which were nearly silent.</p></div>
+    <div class="desc"><p>This is the crickets' twin made on the whole rate and density plane. The long-term spectrum is
+kept, so the chirps stay at the top, but some of their modulation spreads into the bands below,
+which were nearly silent.</p></div>
     <audio controls preload="metadata" src="audio/mt12_crickets_twin_on_the_plane.flac"></audio>
     <p class="file">mt12_crickets_twin_on_the_plane.flac, 3.5 s, mono</p>
   </div>
@@ -863,8 +865,8 @@ fig, playhead = show(sound, f_lo=125)</code></pre></details>
 <article class="sound" id="d-mt13" data-regions="[{&quot;x0&quot;: 0.08230340874565972, &quot;x1&quot;: 0.49772826171875006, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 3.4995000000000003}]">
   <div class="about">
     <h3>Crickets, twin band by band</h3>
-    <div class="desc"><p>The crickets' twin band by band. Each band keeps its own modulation, and the chirps stay at
-the top.</p></div>
+    <div class="desc"><p>This is the crickets' twin made band by band. Each band keeps its own modulation, and the chirps
+stay at the top.</p></div>
     <audio controls preload="metadata" src="audio/mt13_crickets_twin_band_by_band.flac"></audio>
     <p class="file">mt13_crickets_twin_band_by_band.flac, 3.5 s, mono</p>
   </div>
@@ -879,7 +881,7 @@ fig, playhead = show(sound, f_lo=125)</code></pre></details>
 <article class="sound" id="d-mt14" data-regions="[{&quot;x0&quot;: 0.08230340874565972, &quot;x1&quot;: 0.49772826171875006, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 3.4995000000000003}]">
   <div class="about">
     <h3>Fire</h3>
-    <div class="desc"><p>3.5 s of a fire: a low roar with sharp crackles.</p></div>
+    <div class="desc"><p>This is 3.5 s of a fire, a low roar with sharp crackles.</p></div>
     <audio controls preload="metadata" src="audio/mt14_fire.flac"></audio>
     <p class="file">mt14_fire.flac, 3.5 s, mono</p>
   </div>
@@ -895,9 +897,9 @@ fig, playhead = show(sound, f_lo=125)</code></pre></details>
 <article class="sound" id="d-mt15" data-regions="[{&quot;x0&quot;: 0.08230340874565972, &quot;x1&quot;: 0.49772826171875006, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 3.4995000000000003}]">
   <div class="about">
     <h3>Fire, twin band by band</h3>
-    <div class="desc"><p>The fire's twin band by band. Every band keeps its level and its modulation spectrum, but the
-crackles are gone: a crackle is a brief event in many bands at once, and that alignment lives
-in the phase.</p></div>
+    <div class="desc"><p>This is the fire's twin made band by band. Every band keeps its level and its modulation
+spectrum, but the crackles are gone. A crackle is a brief event in many bands at once, and that
+alignment across bands is held in the phase.</p></div>
     <audio controls preload="metadata" src="audio/mt15_fire_twin_band_by_band.flac"></audio>
     <p class="file">mt15_fire_twin_band_by_band.flac, 3.5 s, mono</p>
   </div>
@@ -908,10 +910,10 @@ in the phase.</p></div>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound = finish(band_twin(fire))
 fig, playhead = show(sound, f_lo=125)</code></pre></details>
 </article>
-<p>So a band-by-band twin keeps a steady texture such as crickets, but not the sparse events of
-a fire. McDermott &amp; Simoncelli's statistics also include each band's envelope skew and
+<p>A band-by-band twin therefore keeps a steady texture such as crickets, but not the sparse events
+of a fire. McDermott &amp; Simoncelli's statistics also include each band's envelope skew and
 kurtosis, which measure sparseness, and correlations between bands, which measure how events
-line up across them; <a href="textures.html#h-what-the-statistics-do">What the statistics do</a> hears a
+line up across them. <a href="textures.html#h-what-the-statistics-do">What the statistics do</a> plays a
 fire synthesized with some of them left out.</p>
 </section>
 <section aria-labelledby="h-what-this-page-leaves-out">

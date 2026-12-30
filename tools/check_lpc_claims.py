@@ -238,16 +238,18 @@ def utterance(label):
     return signal, tracks[:3]
 
 
-def candidates(signal, times, order=18, win_dur=0.025, fmax=5000.0):
-    """LPC candidates (frequencies, bandwidths) below fmax at each time, pre-emphasized,
-    Hamming window."""
+def candidates(signal, times, order=18, win_dur=0.025, fmax=5000.0, max_bandwidth=400.0):
+    """LPC candidates (frequencies, bandwidths) below fmax and narrower than max_bandwidth at each
+    time, pre-emphasized, Hamming window."""
     emphasized = preemphasize(signal)
     length = round(win_dur * FS)
     window = hamming(length)
     found = []
     for time in times:
         start = round(time * FS) - length // 2
-        freqs, bandwidths = formants_from_roots(lpc(emphasized[start : start + length] * window, order)[0])
+        freqs, bandwidths = formants_from_roots(
+            lpc(emphasized[start : start + length] * window, order)[0], max_bandwidth=max_bandwidth
+        )
         keep = freqs < fmax
         found.append((freqs[keep], bandwidths[keep]))
     return found

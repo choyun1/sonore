@@ -537,7 +537,20 @@ class Filterbank(Frame):
         the unpadded signal, because masked energy that lands in the padding is
         discarded rather than refit; this is a deliberate choice, exact and
         non-iterative. Raises if the bank leaves a frequency
-        uncovered (A = 0).
+        uncovered (A = 0), and also when ``A <= 1e-12 B``.
+
+        A bank that is a frame but a poorly conditioned one (small
+        ``A / B`` from :meth:`frame_bounds`, as with
+        ``gammatone_filterbank(..., edges=False)``) still reconstructs
+        unmodified coefficients to round-off. After a mask, though, the
+        division by ``s`` multiplies whatever the mask leaves at frequencies
+        the bank barely covers. In an independent check with an ideal binary
+        mask on noise in noise and 30 bare gammatones from 100 to 6000 Hz
+        (``A / B`` about 8e-5), the masked output came out 1.7 times the
+        target's RMS, with 76% of its power above 6.5 kHz; a cosine bank
+        with its flat edges gave 0.89 times (filterbanks.md, C11). Keep the
+        edges for any bank whose coefficients will be changed before
+        synthesis.
         """
         coefs._require_frequency_domain()
         padded_bands, fs, n_pad = coefs._full, coefs.fs, coefs.pad
@@ -814,7 +827,10 @@ def gammatone_filterbank(
     ``spacing`` and ``centers`` place the filters as in
     :func:`cosine_filterbank`. ``edges=False`` gives the bare bank (for
     cochleagrams); it may be badly conditioned or not a frame at all, in
-    which case ``analyze`` still works but ``synthesize`` refuses."""
+    which case ``analyze`` still works but ``synthesize`` refuses. A badly
+    conditioned bare bank is accepted by ``synthesize``, which is fine for
+    unmodified coefficients but not after a mask: see
+    :meth:`Filterbank.synthesize`."""
     scale = _as_frequency_scale(scale)
     filter_type = Gammatone(order, bandwidth_factor, phase, edge_width)
     return Filterbank(scale, _knots(scale, n_bands, f_lo, f_hi, spacing, centers), filter_type, edges=edges)
