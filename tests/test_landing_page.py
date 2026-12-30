@@ -11,6 +11,7 @@ import importlib.util
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -123,3 +124,82 @@ def test_worker_loads_every_dependency_of_sonore():
     packages = re.search(r"const PACKAGES = \[(.*?)\]", WORKER.read_text()).group(1)
     loaded = set(re.findall(r'"([a-z0-9_-]+)"', packages))
     assert names <= loaded, names - loaded
+
+
+# ------------------------------------------------------------------ the featured examples
+# The front page's examples are rendered by docs/landing/build.py, which writes their
+# sounds, figures and HTML; these tests keep the three in step with the code shown.
+LANDING = ROOT / "docs" / "landing"
+
+
+def load_module(name, path):
+    """A script in docs/ as a module; registered first, as dataclasses need their module."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="module")
+def landing_build():
+    return load_module("landing_build", LANDING / "build.py")
+
+
+def test_featured_examples_sound_as_saved(landing_build):
+    """Each snippet, run after the tutorial's setup cell, makes the sound saved beside it.
+    The FLAC files hold 16-bit samples, so they match to within one quantization step.
+    Figures are not compared: matplotlib draws them a little differently between machines."""
+    import soundfile as sf
+
+    namespace = landing_build.setup_namespace()
+    for example in landing_build.EXAMPLES:
+        sound = landing_build.render(example, namespace)
+        saved, saved_fs = sf.read(LANDING / f"{example.key}.flac", always_2d=True)
+        assert saved_fs == sound.fs and saved.shape == sound.data.shape, example.key
+        assert abs(saved - sound.data).max() <= 1 / 2**15, f"{example.key}: rerun docs/landing/build.py"
+        assert abs(sound.data).max() < 1, f"{example.key} clips"
+
+
+def test_featured_examples_on_the_page_are_current(landing_build):
+    page = PAGE.read_text()
+    for example in landing_build.EXAMPLES:
+        assert landing_build.card(example) in page, f"{example.key}: rerun docs/landing/build.py"
+        assert (LANDING / f"{example.key}.png").exists()
+
+
+def test_featured_examples_run_in_the_cell(runner, landing_build):
+    """The page's button puts an example's code in the live cell; there it plays its sound."""
+    for example in landing_build.EXAMPLES:
+        assert kinds(runner.run(example.code)) == ["audio"], example.key
+
+
+def test_front_page_lists_every_gallery_page():
+    """The front page names each gallery group's pages; a new gallery page belongs there too."""
+    gallery = load_module("gallery_build", ROOT / "docs" / "gallery" / "build.py")
+    page = PAGE.read_text()
+    groups = page[page.index('<ul class="groups">') : page.index("</ul>", page.index('<ul class="groups">'))]
+    for group, pages in gallery.TOPICS:
+        assert f"<b>{html.escape(group)}" in groups, group
+        for href, _ in pages:
+            target = "live/" if href == "../live/" else f"gallery/{href}"
+            assert f'href="{target}"' in groups, (group, href)
+
+
+def test_front_page_anchor_links_have_targets():
+    page = PAGE.read_text()
+    ids = set(re.findall(r'\sid="([^"]+)"', page))
+    for anchor in re.findall(r'href="#([^"]+)"', page):
+        assert anchor in ids, f"#{anchor} has no target on docs/index.html"
+
+
+def test_sound_model_code_runs():
+    """The front page's sound model block runs as written, and says what it claims."""
+    page = PAGE.read_text()
+    pattern = r'<h2 id="model-code">.*?<pre class="model-code"><code>(.*?)</code></pre>'
+    block = re.search(pattern, page, re.DOTALL)
+    scope = {"so": so}
+    exec(html.unescape(block.group(1)), scope)
+    snd, stft = scope["snd"], scope["stft"]
+    assert abs(stft.to_sound().data - snd.data).max() < 1e-12
+    assert "phase" in scope["spectrum"].discards
