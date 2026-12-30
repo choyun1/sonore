@@ -52,8 +52,8 @@ A change is done when these pass and every new claim has its test or
   purpose; their `pyproject.toml` files hold the current pins. Cho keeps
   both on the latest release.
   A change to existing output goes in `CHANGELOG.md` with its size.
-- **Docs are tested.** `tests/test_docs.py` checks the README contents
-  table, README links to source lines (fix them with
+- **Docs are tested.** `tests/test_docs.py` checks the source links in
+  the README and docs/library.md (fix them with
   `python tools/update_readme_source_links.py`), gallery anchors and
   references, and that names cited in dated "What came of it" lines still
   exist.

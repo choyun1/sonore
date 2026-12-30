@@ -14,24 +14,6 @@ the spectrogram of
 [sonore saying its own name](https://choyun1.github.io/sonore/gallery/sourcefilter.html#d-fl1)
 with its formant synthesizer.
 
-<!-- Contents: one entry per ## section, in order (tests/test_docs.py checks it). -->
-<table><tr><td>
-
-<small><b>Contents</b><br>
-1&ensp;Using it<br>
-&emsp;1.1&ensp;[An example](#an-example)<br>
-&emsp;1.2&ensp;[Install](#install)<br>
-&emsp;1.3&ensp;[Status](#status)<br>
-&emsp;1.4&ensp;[Sounds, frames and views](#sounds-frames-and-views)<br>
-&emsp;1.5&ensp;[What is in the library](#what-is-in-the-library)<br>
-&emsp;1.6&ensp;[Related projects](#related-projects)<br>
-2&ensp;The project<br>
-&emsp;2.1&ensp;[Contributing and open work](#contributing-and-open-work)<br>
-&emsp;2.2&ensp;[How sonore was developed](#how-sonore-was-developed)<br>
-&emsp;2.3&ensp;[License and citation](#license-and-citation)</small>
-
-</td></tr></table>
-
 ## An example
 
 The code below mixes a 1 kHz tone with noise whose level is 5 dB higher than
