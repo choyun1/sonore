@@ -12,49 +12,32 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars
 #
-# Every sound on this page is sonore's reproduction of a demonstration from the Acoustical
-# Society of America's *Auditory Demonstrations* (Houtsma, Rossing & Wagenaars, 1987), the
-# compact disc made at the Institute for Perception Research (IPO) in Eindhoven. The
-# demonstrations, their design and what they show are their authors' work; their booklet is
-# published by the Eindhoven University of Technology
+# The sounds on this page are sonore's reproductions of demonstrations from the Acoustical Society
+# of America's *Auditory Demonstrations* (Houtsma, Rossing & Wagenaars, 1987), the compact disc
+# made at the Institute for Perception Research (IPO) in Eindhoven. The demonstrations, their
+# design and what they show are their authors' work. Their booklet is published by the Eindhoven
+# University of Technology
 # ([TU/e](https://research.tue.nl/en/publications/auditory-demonstrations)).
 #
-# **In short.** Nineteen sounds rebuild complex tones whose pitch the booklet reports at a
-# fundamental that is missing or never played: harmonics removed from the bottom, partials shifted
-# off the harmonic series, tunes on random harmonics, pitches set by a delay, and beats and
-# combination tones. `tools/check_classic_demos.py` reads this page's committed sound files and
-# measures 10 of their numbers (frequencies, timing, relative levels) against the booklet values the
-# page states, with NumPy alone; on 2026-12-12 all 10 agreed. Nothing on the page measures what a
-# listener hears.
+# A tone made of many harmonics of one fundamental is heard with a single pitch, the pitch of the
+# fundamental, even though no single harmonic carries that pitch. If the fundamental is removed,
+# the pitch stays the same. It is then heard from the pattern that the other harmonics make, and
+# it is called a *virtual pitch*. If every harmonic is shifted up by the same number of hertz, the
+# pitch rises by less than any of them, as if hearing looked for the nearest fundamental that fits
+# the shifted partials. A sound added to a delayed copy of itself has a pitch at one over the
+# delay. Two tones heard together can make beats, and can make tones that are not in the sound at
+# all. The examples below build each of these cases from the booklet's numbers. The [Pitch class
+# and height](chroma.html) page has the Shepard and Risset tones (Demonstration 27), and the
+# [Iterated rippled noise](irn.html) page takes repetition pitch further.
 #
-# **What they show.** A tone made of many harmonics of one fundamental is heard with a single
-# pitch, the pitch of the fundamental, even though no one harmonic carries it alone. Take the
-# fundamental away and the pitch stays: it is heard from the pattern the other harmonics make,
-# a *virtual pitch*. Shift every harmonic by the same amount and the pitch moves by less than any
-# of them, as if hearing looked for the nearest fundamental that fits. A sound added to a delayed
-# copy of itself has a pitch at one over the delay, and two tones heard together can make beats
-# and tones that are not in the sound at all. The examples below build each case from the
-# booklet's numbers.
-#
-# This page is a test of sonore: can its generators rebuild each stimulus from the description
-# in the booklet? Each example names the demonstration it reproduces, rebuilds it from the
-# booklet's frequencies, levels and timing, and says where it departs from them: where the
-# booklet leaves a value open, or where a long track is shortened. What listeners hear is
-# reported as the booklet reports it; this page has not tested any of it. Related pages:
-# [Pitch class and height](chroma.html) has the Shepard and Risset tones (Demonstration 27), and
-# [Iterated rippled noise](irn.html) carries repetition pitch further.
-#
-# - [How long a pitch takes](#h-how-long-a-pitch-takes): tone bursts from one period to 128
-#   (Demonstration 13), and matching an octave (Demonstration 15).
-# - [Pitch without a fundamental](#h-pitch-without-a-fundamental): harmonics removed from the
-#   bottom, partials shifted off the harmonic series, and two ways to hear a two-tone change
-#   (Demonstrations 20, 21 and 25).
-# - [Melodies of virtual pitch](#h-melodies-of-virtual-pitch): a tune that noise cannot mask where
-#   its pitch would be, and the same tune on random harmonics (Demonstrations 22 and 23).
-# - [Pitch from a repetition](#h-pitch-from-a-repetition): scales played by the delay between two
-#   clicks or two copies of a noise (Demonstration 26).
-# - [Beats and combination tones](#h-beats-and-combination-tones): beats between tones close to a
-#   simple ratio, and tones the ear adds (Demonstrations 32 and 34).
+# The page tests whether sonore's generators can rebuild each stimulus from the description in the
+# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+# timing it was built from, and says where it departs from the booklet, for example where the
+# booklet leaves a value open or where a long track is shortened. Each example begins with what to
+# listen for, which is what the booklet reports that listeners hear. Nothing on this page measures
+# what a listener hears. The script `tools/check_classic_demos.py` measures 10 of the page's
+# numbers (frequencies, timing and relative levels) in the sound files and compares them with the
+# booklet values the page states.
 
 # %% [setup]
 import os
@@ -86,11 +69,11 @@ def finish(snd):
 # %% [markdown]
 # ## Code the examples share
 #
-# Tones are placed at their onset times, as on the [Streams](streams.html) page. Like every
-# sonore generator, `so.pure_tone` and `so.harmonic_complex` scale the sound they make to RMS 1,
-# so a pure tone here has RMS 1 and `partials` gives each partial of a complex tone RMS 1 too;
-# the booklet's level relations are set from there, and `finish` keeps them, scaling only the
-# whole sound. The sample rate is 22.05 kHz.
+# Tones are placed at their onset times, as on the [Streams](streams.html) page. Like every sonore
+# generator, `so.pure_tone` and `so.harmonic_complex` scale their output to RMS 1, so a pure tone
+# here has RMS 1, and `partials` gives each partial of a complex tone RMS 1 as well. The booklet's
+# level relations are set by scaling from there, and `finish` keeps them because it scales only
+# the whole sound. The sample rate is 22.05 kHz.
 
 # %%
 FS = 22050
@@ -156,21 +139,22 @@ def show(snd, fmin=50, fmax=5000, title="Spectrogram (Hann 30 ms)", log=True, wi
 
 
 # %% [markdown]
-# ## How long a pitch takes
+# ## Pitch of short tones and of octaves
 #
-# A pitch needs some time to form, and the pitch heard is not always the one a frequency ratio
-# predicts.
+# The booklet reports that a pitch needs some time to form, and that the octave a listener hears
+# as correct is not exactly the 2 to 1 frequency ratio.
 
 # %% [about]
 # **Listen for** the moment a click turns into a tone. Each of the three series plays bursts of
-# one tone lasting 1, 2, 4 and on up to 128 periods: first at 300 Hz, then 1000 Hz, then 3000 Hz.
-# The booklet asks how many periods it takes to establish a sense of pitch, and describes the
-# shortest bursts as clicks that take on a pitch as they lengthen.
+# one tone lasting 1, 2, 4 and on up to 128 periods, first at 300 Hz, then at 1000 Hz and then at
+# 3000 Hz. The booklet asks how many periods it takes to establish a sense of pitch, and describes
+# the shortest bursts as clicks that take on a pitch as they get longer.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 13, after Doughty & Garner (1948). Bursts of 1, 2,
-# 4, 8, 16, 32, 64 and 128 periods of 300, 1000 and 3000 Hz, as in the booklet, each starting and
-# ending at a zero crossing of a sine with no ramps. Ours: the bursts start 0.6 s apart, with
-# 1 s between the series, which are played once where the disc plays them twice.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 13, which follows Doughty & Garner
+# (1948). As in the booklet, the bursts last 1, 2, 4, 8, 16, 32, 64 and 128 periods of 300, 1000
+# and 3000 Hz, and each starts and ends at a zero crossing of a sine, with no ramps. Our choices
+# are that the bursts start 0.6 s apart, that 1 s separates the series, and that each series plays
+# once where the disc plays it twice.
 
 # %% [demo pk1] Tone bursts from one period to 128
 events, start = [], 0.0
@@ -188,10 +172,10 @@ fig, playhead = show(sound, fmin=100, fmax=8000, win=10e-3, title="Spectrogram (
 # 1000 Hz, is the fourth pair. The booklet expects most listeners to choose a tone somewhere
 # around 1010 Hz, an octave a little wider than 2 to 1.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 15, after Ward (1954). A 500 Hz tone of 1 s
-# alternating with a 1 s tone from 985 to 1035 Hz in 5 Hz steps, as in the booklet. Ours: equal
-# levels, 20 ms ramps, 0.2 s between the tones of a pair and 0.5 s between pairs, and one pass
-# where the disc plays two.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 15, which follows Ward (1954). As
+# in the booklet, a 500 Hz tone lasting 1 s alternates with a 1 s tone that steps from 985 to 1035
+# Hz in 5 Hz steps. Our choices are equal levels, 20 ms ramps, 0.2 s between the tones of a pair,
+# 0.5 s between pairs, and one pass where the disc plays two.
 
 # %% [demo pk2] Matching an octave
 events = []
@@ -203,19 +187,20 @@ fig, playhead = show(sound, fmin=300, fmax=1500)
 # %% [markdown]
 # ## Pitch without a fundamental
 #
-# The pitch of a harmonic tone does not need its fundamental: hearing takes it from the spacing
-# and pattern of the harmonics that remain.
+# The booklet reports that the pitch of a harmonic tone does not depend on its fundamental being
+# present. Hearing takes the pitch from the spacing and pattern of the harmonics that remain.
 
 # %% [about]
 # **Listen for** whether the pitch changes as the tone loses its lowest harmonics, one at a time.
-# The timbre gets thinner and brighter at each step; the booklet asks whether the pitch changes
-# too. A soft low rumble plays throughout.
+# The timbre gets thinner and brighter at each step, and the booklet asks whether the pitch
+# changes too. A soft low rumble plays throughout.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 20. Ten harmonics of 200 Hz at equal amplitude, first
-# all ten, then without the fundamental, then without the lowest two, and so on, as in the booklet,
-# which adds noise below 300 Hz at -10 dB to mask any 200 Hz difference tone that distortion in the
-# playback might make. Ours: the steps go on until harmonics 7 to 10 are left; the tones are 0.8 s
-# long, 1.2 s apart, in sine phase with 20 ms ramps; and the noise's -10 dB is taken relative to the
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 20. As in the booklet, the tone has
+# ten harmonics of 200 Hz at equal amplitude. It plays first with all ten harmonics, then without
+# the fundamental, then without the lowest two, and so on. The booklet adds noise below 300 Hz at
+# -10 dB to mask any 200 Hz difference tone that distortion in the playback might make. Several
+# choices are ours. The steps continue until only harmonics 7 to 10 are left. The tones are 0.8 s
+# long, 1.2 s apart, in sine phase with 20 ms ramps. The noise's -10 dB is taken relative to the
 # full ten-harmonic tone.
 
 # %% [demo pk3] Harmonics removed from the bottom
@@ -226,16 +211,17 @@ sound = finish(so.Sound(place(tones, dur=8.4).data[: rumble.n_samples] + rumble.
 fig, playhead = show(sound, fmin=50, fmax=3000)
 
 # %% [about]
-# **Listen for** a low pitch that rises a little at each step. Three partials 200 Hz apart, 800,
-# 1000 and 1200 Hz, all move up 20 Hz at a time until they are 1000, 1200 and 1400 Hz. Each
-# partial rises by 200 Hz in all, yet the booklet expects the low pitch heard to rise only from
-# 200 Hz to about 241 Hz, a nearly common factor of the three, and notes that a second or even
-# third rising pitch may be heard as well. A difference tone made by distortion would stay at
-# 200 Hz, the spacing.
+# **Listen for** a low pitch that rises a little at each step. Three partials 200 Hz apart, at
+# 800, 1000 and 1200 Hz, all move up 20 Hz at a time until they reach 1000, 1200 and 1400 Hz. Each
+# partial rises by 200 Hz in all, but the booklet expects the low pitch to rise only from 200 Hz
+# to about 241 Hz, which is close to a common factor of the three. It notes that a second or even
+# a third rising pitch may be heard as well. A difference tone made by distortion would stay at
+# 200 Hz, the spacing between the partials.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 21, after Schouten, Ritsma & Cardozo (1962). Three
-# partials, equal in level, 0.5 s long, shifted up in ten 20 Hz steps, as in the booklet. Ours:
-# 20 ms ramps, a pause of 0.25 s between tones, and one pass where the disc plays two.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 21, which follows Schouten, Ritsma
+# & Cardozo (1962). As in the booklet, three partials of equal level, each 0.5 s long, are shifted
+# up in ten steps of 20 Hz. Our choices are 20 ms ramps, a 0.25 s pause between tones, and one
+# pass where the disc plays two.
 
 # %% [demo pk4] Three partials shifted off the harmonic series
 events = [(0.75 * k, partials(np.array([800, 1000, 1200]) + 20 * k, 0.5)) for k in range(11)]
@@ -243,15 +229,16 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=100, fmax=2000)
 
 # %% [about]
-# **Listen for** the pitch of each three-partial tone against the harmonic tone after it. First
-# 800, 1000 and 1200 Hz, then a harmonic tone on 200 Hz; then 850, 1050 and 1250 Hz, then a
-# harmonic tone on 210 Hz. The booklet reports the low pitches of the two three-partial tones well
-# matched by the two harmonic tones, although the second set is not harmonic and its spacing is
-# still 200 Hz.
+# **Listen for** the pitch of each three-partial tone compared with the harmonic tone after it.
+# First 800, 1000 and 1200 Hz are followed by a harmonic tone on 200 Hz. Then 850, 1050 and 1250
+# Hz are followed by a harmonic tone on 210 Hz. The booklet reports that the low pitches of the
+# two three-partial tones are well matched by the two harmonic tones, although the second set is
+# not harmonic and its spacing is still 200 Hz.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 21, its second part. The partials and fundamentals
-# are the booklet's. Ours: the matching tones hold harmonics 1 to 10 at equal amplitude, every
-# tone is 0.5 s long, and the pauses are 0.25 s within a pair and 0.75 s between pairs.
+# This is the second part of Houtsma, Rossing & Wagenaars's Demonstration 21. The partials and
+# fundamentals are the booklet's. Our choices are that the matching tones have harmonics 1 to 10
+# at equal amplitude, that every tone is 0.5 s long, and that the pauses are 0.25 s within a pair
+# and 0.75 s between pairs.
 
 # %% [demo pk4b] Matching the shifted pitch
 pairs = [((800, 1000, 1200), 200), ((850, 1050, 1250), 210)]
@@ -262,16 +249,17 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=100, fmax=3000)
 
 # %% [about]
-# **Listen for** which way the pitch goes from the first tone of each pair to the second: up or
-# down? In each pair, 800 and 1000 Hz are followed by 750 and 1000 Hz. The booklet explains that
-# listening to the separate partials, you hear one go down, from 800 to 750 Hz, while listening
-# to the whole, you hear the missing fundamental go up a major third, from 200 to 250 Hz. A soft
+# **Listen for** whether the pitch goes up or down from the first tone of each pair to the second.
+# In each pair, 800 and 1000 Hz are followed by 750 and 1000 Hz. The booklet explains that if you
+# listen to the separate partials, you hear one go down, from 800 to 750 Hz, and if you listen to
+# the whole, you hear the missing fundamental go up a major third, from 200 to 250 Hz. A soft
 # noise plays behind them.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 25, after Smoorenburg (1970). Two-tone complexes of
-# 800 and 1000 Hz, then 750 and 1000 Hz, the pair played four times against a background of
-# noise, as in the booklet. Ours: tones 0.5 s long with 20 ms ramps, 0.1 s apart, a pair every
-# 1.5 s, and the noise, from 100 to 5000 Hz at 20 dB below one tone.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 25, which follows Smoorenburg
+# (1970). As in the booklet, a two-tone complex of 800 and 1000 Hz is followed by one of 750 and
+# 1000 Hz, and the pair plays four times against a background of noise. Our choices are tones 0.5
+# s long with 20 ms ramps and 0.1 s apart, one pair every 1.5 s, and noise from 100 to 5000 Hz at
+# 20 dB below one tone.
 
 # %% [demo pk5] Up or down
 events = []
@@ -285,20 +273,22 @@ fig, playhead = show(sound, fmin=100, fmax=3000)
 # %% [markdown]
 # ## Melodies of virtual pitch
 #
-# A tune played with tones that have no energy at their own pitch still carries its melody. Noise
-# that covers the frequencies of the pitches does not mask it; noise that covers the harmonics
-# does.
+# The booklet reports that a tune played with tones that have no energy at their own pitch still
+# carries its melody. Noise that covers the frequencies of the pitches does not mask the melody,
+# but noise that covers the harmonics does.
 
 # %% [about]
-# **Listen for** the tune of the Westminster chime twice over, in pairs: each note first as a pure
-# tone, then as a tone of three high harmonics with the same pitch. The two versions carry the
-# same melody, though the second has no energy at any of the notes' frequencies.
+# **Listen for** the tune of the Westminster chime played twice, in pairs. Each note plays first
+# as a pure tone and then as a tone made of three high harmonics with the same pitch. The two
+# versions carry the same melody, although the second has no energy at any of the notes'
+# frequencies.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 22. Each note is a pure tone, then a complex of its
-# 4th, 5th and 6th harmonics, as in the booklet. The notes are ours: the first two changes of the
-# Westminster Quarters, G#4 F#4 E4 B3 and E4 G#4 F#4 B3, in equal temperament (247 to 415 Hz), each
-# tone 0.4 s long with 20 ms ramps, 0.1 s apart within a pair, a pair every 1.1 s. The complex tones
-# have the same RMS as the pure tones.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 22. As in the booklet, each note is
+# a pure tone followed by a complex of its 4th, 5th and 6th harmonics. The notes are our choice,
+# the first two changes of the Westminster Quarters, G#4 F#4 E4 B3 and E4 G#4 F#4 B3, in equal
+# temperament (247 to 415 Hz). Each tone is 0.4 s long with 20 ms ramps, the tones of a pair are
+# 0.1 s apart, and a pair starts every 1.1 s. The complex tones have the same RMS as the pure
+# tones.
 
 # %% [demo pk6] A tune in pure tones and in high harmonics
 NOTES = {"B3": 246.94, "E4": 329.63, "F#4": 369.99, "G#4": 415.30}
@@ -326,9 +316,10 @@ fig, playhead = show(sound, fmin=100, fmax=5000)
 # reports that the pitches of the complex tones are still heard, so the melody is still there,
 # although the noise covers the frequencies where those pitches lie.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 22, its second part: low-pass noise added. The
-# booklet does not give the noise; here it runs from 20 to 600 Hz, below the lowest harmonic of
-# the complex tones (988 Hz), at 15 dB above a pure tone's RMS, and is ours.
+# This is the second part of Houtsma, Rossing & Wagenaars's Demonstration 22, with low-pass noise
+# added. The booklet does not describe the noise. Here it runs from 20 to 600 Hz, below the lowest
+# harmonic of the complex tones (988 Hz), at 15 dB above a pure tone's RMS, and these values are
+# ours.
 
 # %% [demo pk6b] The tune under low noise
 low_noise = noise(1.1 * len(TUNE), (20, 600), 15, seed=22)
@@ -339,9 +330,9 @@ fig, playhead = show(sound, fmin=100, fmax=5000)
 # **Listen for** the same pairs under a high noise, which covers the harmonics of the complex
 # tones. The booklet reports that the pure-tone melody is still heard.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 22, its third part: high-pass noise added. Ours:
-# the noise runs from 800 to 5000 Hz, above the highest pure tone, at 20 dB above a pure tone's
-# RMS.
+# This is the third part of Houtsma, Rossing & Wagenaars's Demonstration 22, with high-pass noise
+# added. Our noise runs from 800 to 5000 Hz, above the highest pure tone, at 20 dB above a pure
+# tone's RMS.
 
 # %% [demo pk6c] The tune under high noise
 high_noise = noise(1.1 * len(TUNE), (800, 5000), 20, seed=23)
@@ -350,14 +341,14 @@ fig, playhead = show(sound, fmin=100, fmax=5000)
 
 # %% [about]
 # **Listen for** the same tune, now with each note made of three successive harmonics chosen at
-# random from the second to the sixth. The timbre changes from note to note; the booklet reports
-# that the melody stays clearly recognizable, which shows that it is not followed by tracking any
-# one harmonic from note to note.
+# random from the second to the sixth. The timbre changes from note to note. The booklet reports
+# that the melody stays clearly recognizable, which shows that listeners do not follow it by
+# tracking any one harmonic from note to note.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 23, after Houtsma (1984). Three successive harmonics
-# of each note, with harmonic numbers between 2 and 6, as in the booklet. Ours: the tune and
-# timing (0.4 s notes, one every 0.5 s), the random draws (seed 231), equal amplitudes and 20 ms
-# ramps.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 23, which follows Houtsma (1984).
+# As in the booklet, each note is made of three successive harmonics with harmonic numbers between
+# 2 and 6. The tune and its timing (0.4 s notes, one every 0.5 s), the random draws (seed 231),
+# the equal amplitudes and the 20 ms ramps are ours.
 #
 # The three figures share one frequency axis. Above each note are its harmonic numbers, and the
 # dashed line is its fundamental, which is not in the sound.
@@ -399,8 +390,8 @@ fig, playhead = show_harmonics(sound, firsts)
 # %% [about]
 # **Listen for** the tune again, with harmonics drawn from the fifth to the ninth.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 23, its second part: harmonic numbers between 5 and
-# 9. Ours as before (seed 232).
+# This is the second part of Houtsma, Rossing & Wagenaars's Demonstration 23, with harmonic
+# numbers between 5 and 9. Our choices are the same as before, with seed 232.
 
 # %% [demo pk7b] The tune on random middle harmonics
 sound, firsts = random_harmonics(5, 9, seed=232)
@@ -408,11 +399,11 @@ sound = finish(sound)
 fig, playhead = show_harmonics(sound, firsts)
 
 # %% [about]
-# **Listen for** the tune once more, with harmonics drawn from the eighth to the twelfth: the
-# highest and most crowded together of the three.
+# **Listen for** the tune once more, with harmonics drawn from the eighth to the twelfth, which
+# are the highest and most closely spaced of the three sets.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 23, its third part: harmonic numbers between 8 and
-# 12. Ours as before (seed 233).
+# This is the third part of Houtsma, Rossing & Wagenaars's Demonstration 23, with harmonic numbers
+# between 8 and 12. Our choices are the same as before, with seed 233.
 
 # %% [demo pk7c] The tune on random high harmonics
 sound, firsts = random_harmonics(8, 12, seed=233)
@@ -420,23 +411,24 @@ sound = finish(sound)
 fig, playhead = show_harmonics(sound, firsts)
 
 # %% [markdown]
-# ## Pitch from a repetition
+# ## Pitch from a sound and its delayed copy
 #
-# A sound added to a copy of itself delayed by a few milliseconds has a pitch at one over the
-# delay, whatever the sound. The booklet traces this to Huygens, who heard a pitch in the sound
-# of a fountain reflected from the steps of a staircase.
+# The booklet reports that a sound added to a copy of itself delayed by a few milliseconds has a
+# pitch at one over the delay, whatever the sound is. It traces this observation to Huygens, who
+# heard a pitch in the sound of a fountain reflected from the steps of a staircase.
 
 # %% [about]
 # **Listen for** a scale rising five octaves, played by pairs of clicks. Within each pair the
-# second click repeats the first after a delay, and the delay shrinks from note to note; the
+# second click repeats the first after a delay, and the delay gets shorter from note to note. The
 # booklet gives the pitch heard as one over the delay.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 26, its first part. A diatonic scale of five octaves
-# played with pairs of identical pulses whose delay goes from 15 ms (a pitch of 67 Hz) down. The
-# booklet gives the last delay as 0.48 ms; this scale, in equal temperament, ends at 15/32 =
-# 0.47 ms. Ours: the scale's tuning; the pairs repeat regularly, 25 a second, which is too slow to
-# give a pitch of its own; each note lasts 0.25 s; and the clicks are band-limited, so that delays
-# between samples are exact.
+# This is the first part of Houtsma, Rossing & Wagenaars's Demonstration 26. A diatonic scale of
+# five octaves is played with pairs of identical pulses, whose delay starts at 15 ms (a pitch of
+# 67 Hz) and gets shorter. The booklet gives the last delay as 0.48 ms, and this scale, in equal
+# temperament, ends at 15/32 = 0.47 ms. Several choices are ours. The scale is in equal
+# temperament. The pairs repeat regularly at 25 a second, which is too slow to give a pitch of its
+# own. Each note lasts 0.25 s. The clicks are band-limited, so that delays that fall between
+# samples are exact.
 
 # %% [demo pk8] A scale of click pairs
 STEPS = np.array([0, 2, 4, 5, 7, 9, 11])  # the major scale, in semitones
@@ -475,10 +467,10 @@ fig, playhead = show(sound, fmin=50, fmax=5000)
 # booklet reports that the pitch at one over the delay is heard as before, though the pairs no
 # longer come regularly.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 26, its second part. A diatonic scale of four
-# octaves; the pairs start at the times of a Poisson process, and the delay goes from 15 ms to
-# 15/16 = 0.94 ms (the booklet gives 0.95 ms). Ours: 100 pairs a second on average, each note
-# 0.25 s.
+# This is the second part of Houtsma, Rossing & Wagenaars's Demonstration 26. A diatonic scale of
+# four octaves is played with pairs that start at the times of a Poisson process, and the delay
+# goes from 15 ms to 15/16 = 0.94 ms (the booklet gives 0.95 ms). Our choices are an average of
+# 100 pairs a second and notes of 0.25 s.
 
 # %% [demo pk8b] A scale of click pairs at random times
 import scipy.stats
@@ -490,9 +482,9 @@ fig, playhead = show(sound, fmin=50, fmax=5000)
 # **Listen for** the same four-octave scale played by bursts of hiss, each added to a copy of
 # itself delayed by the same amounts.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 26, its third part: bursts of white noise echoed
-# 15 ms to 0.94 ms later. Ours: 0.25 s bursts with 10 ms ramps, and the delay made exact by a
-# phase shift in the frequency domain.
+# This is the third part of Houtsma, Rossing & Wagenaars's Demonstration 26, played with bursts of
+# white noise echoed 15 ms to 0.94 ms later. Our choices are 0.25 s bursts with 10 ms ramps and a
+# delay made exact by a phase shift in the frequency domain.
 
 
 # %% [demo pk8c] A scale of echoed noise
@@ -513,17 +505,18 @@ fig, playhead = show(sound, fmin=50, fmax=8000)
 # %% [markdown]
 # ## Beats and combination tones
 #
-# Two tones heard together can make beats, both when their frequencies are close and when they
-# are close to a simple ratio; and the ear itself adds tones that are not in the sound.
+# The booklet reports that two tones heard together can make beats, both when their frequencies
+# are close and when their ratio is close to a simple ratio. It also reports that the ear itself
+# adds tones that are not in the sound.
 
 # %% [about]
-# **Listen for** a steady tone, a second steady tone, then the two together, rising and falling
-# in loudness four times a second: beats.
+# **Listen for** a steady tone, then a second steady tone, and then the two together, rising and
+# falling in loudness four times a second. These changes in loudness are called beats.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 32, its first part. Pure tones of 1000 and 1004 Hz,
-# first separately and then together, as in the booklet, which gives beats at 4 Hz. Ours: equal
-# levels, 2 s each alone and 4 s together, 20 ms ramps and pauses of 0.5 s; one pass where the
-# disc plays two.
+# This is the first part of Houtsma, Rossing & Wagenaars's Demonstration 32. As in the booklet,
+# pure tones of 1000 and 1004 Hz play first separately and then together, which gives beats at 4
+# Hz. Our choices are equal levels, 2 s for each tone alone and 4 s together, 20 ms ramps, 0.5 s
+# pauses, and one pass where the disc plays two.
 
 # %% [demo pk9] Primary beats
 pause = so.silence(0.5, FS)
@@ -531,14 +524,14 @@ sound = finish(so.concat([tone(1000, 2.0), pause, tone(1004, 2.0), pause, partia
 fig, playhead = show(sound, fmin=500, fmax=2500)
 
 # %% [about]
-# **Listen for** beats again, four a second, in three pairs of tones that are far apart: a little
-# more than an octave, a fifth and a fourth. The booklet invites you to compare how strong the
+# **Listen for** beats again, four a second, in three pairs of tones that are far apart, a little
+# more than an octave, a fifth and a fourth. The booklet invites you to compare how strong these
 # beats are with those of the first part, where the two tones were 4 Hz apart.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 32, its second part. A 1000 Hz tone with 2004,
-# 1502 and 1334.67 Hz in turn, each mistuned from 2/1, 3/2 and 4/3 so that the second-order beats
-# come 4 times a second, as in the booklet. Ours: equal levels, 2.7 s each, 20 ms ramps, pauses
-# of 0.5 s.
+# This is the second part of Houtsma, Rossing & Wagenaars's Demonstration 32. As in the booklet, a
+# 1000 Hz tone plays with 2004, 1502 and 1334.67 Hz in turn. Each of these is mistuned from 2/1,
+# 3/2 and 4/3 so that the second-order beats come 4 times a second. Our choices are equal levels,
+# 2.7 s for each pair, 20 ms ramps and 0.5 s pauses.
 
 # %% [demo pk9b] Beats of mistuned consonances
 mistuned = [partials((1000, f), 2.7) for f in (2004, 1502, 1334.67)]
@@ -546,17 +539,17 @@ sound = finish(so.concat([mistuned[0], pause, mistuned[1], pause, mistuned[2]]))
 fig, playhead = show(sound, fmin=500, fmax=3000)
 
 # %% [about]
-# **Listen for** a third, softer tone joining two steady ones, and beating slowly, four times a
-# second. The two tones are 1000 and 1200 Hz; the third is 804 Hz. Nothing in the sound is at
+# **Listen for** a third, softer tone joining two steady ones and beating slowly, four times a
+# second. The two tones are 1000 and 1200 Hz, and the third is 804 Hz. Nothing in the sound is at
 # 800 Hz, but the booklet reports a combination tone made in the ear at 2 x 1000 - 1200 = 800 Hz,
-# which the 804 Hz probe beats with. Combination tones are louder at higher levels; the booklet
-# notes that at about 80 dB they are heard over a wide range.
+# and the 804 Hz probe beats with it. Combination tones are louder at higher levels, and the
+# booklet notes that at about 80 dB they are heard over a wide range.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 34, after Goldstein (1967). Tones of 1000 and 1200 Hz,
-# then an 804 Hz probe added, as in the booklet. Its text calls 800 Hz the quadratic difference
-# tone; it is the cubic one, 2f1 - f2 (the quadratic one, f2 - f1, is at 200 Hz). Ours: equal
-# levels for the two tones, the probe 20 dB below them, 2 s of the two tones before the probe
-# joins for 4 s, and 20 ms ramps.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 34, which follows Goldstein (1967).
+# As in the booklet, tones of 1000 and 1200 Hz play, and then an 804 Hz probe is added. The
+# booklet's text calls 800 Hz the quadratic difference tone, but it is the cubic one, 2f1 - f2.
+# The quadratic one, f2 - f1, is at 200 Hz. Our choices are equal levels for the two tones, the
+# probe 20 dB below them, 2 s of the two tones before the probe joins for 4 s, and 20 ms ramps.
 
 # %% [demo pk10] A probe beating with a tone that is not there
 two = partials((1000, 1200), 6.0)
@@ -565,14 +558,16 @@ sound = finish(so.Sound(two.data + probe.data[: two.n_samples], FS))
 fig, playhead = show(sound, fmin=500, fmax=2500)
 
 # %% [about]
-# **Listen for** a low tone moving down while the upper of the two tones rises, from 1200 to 1600
-# Hz and back. The booklet describes the cubic difference tone, 2f1 - f2, moving opposite to the
-# upper tone, soon joined by the quadratic one, f2 - f1, which rises with it; the two should
-# cross when the upper tone is at 1500 Hz, where both are at 500 Hz. Neither is in the sound.
+# **Listen for** a low tone moving down while the upper of the two tones rises from 1200 to 1600
+# Hz and back. The booklet describes the cubic difference tone, 2f1 - f2, moving in the opposite
+# direction to the upper tone, soon joined by the quadratic one, f2 - f1, which rises with it. The
+# two should cross when the upper tone is at 1500 Hz, where both are at 500 Hz. Neither of them is
+# in the sound.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 34, its second part. A steady 1000 Hz tone with a
-# second tone gliding from 1200 to 1600 Hz and back, as in the booklet, which says only that it
-# moves slowly. Ours: 8 s up and 8 s down in a straight line, equal levels, 20 ms ramps.
+# This is the second part of Houtsma, Rossing & Wagenaars's Demonstration 34. As in the booklet, a
+# steady 1000 Hz tone plays with a second tone gliding from 1200 to 1600 Hz and back. The booklet
+# says only that the glide is slow. Our choices are 8 s up and 8 s down in a straight line, equal
+# levels and 20 ms ramps.
 
 # %% [demo pk10b] Combination tones moving
 times = np.array([0.0, 8.0, 16.0])

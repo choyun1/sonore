@@ -12,51 +12,35 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Levels and masking: reproducing Houtsma, Rossing & Wagenaars
 #
-# Every sound on this page is sonore's reproduction of a demonstration from the Acoustical
-# Society of America's *Auditory Demonstrations* (Houtsma, Rossing & Wagenaars, 1987), the
-# compact disc made at the Institute for Perception Research (IPO) in Eindhoven. The
-# demonstrations, their design and what they show are their authors' work; their booklet is
-# published by the Eindhoven University of Technology
+# The sounds on this page are sonore's reproductions of demonstrations from the Acoustical Society
+# of America's *Auditory Demonstrations* (Houtsma, Rossing & Wagenaars, 1987), the compact disc
+# made at the Institute for Perception Research (IPO) in Eindhoven. The demonstrations, their
+# design and what they show are their authors' work. Their booklet is published by the Eindhoven
+# University of Technology
 # ([TU/e](https://research.tue.nl/en/publications/auditory-demonstrations)).
 #
-# **In short.** Twenty-nine sounds rebuild the booklet's level and masking demonstrations, most of
-# them staircases: a sound repeated in steps that fall by a stated number of decibels against a
-# masker that stays the same, so the number of steps a listener hears depends on the level relative
-# to the masker, not on the playback volume. `tools/check_classic_demos.py` reads this page's
-# committed sound files and measures 35 of their numbers (frequencies, timing, relative levels, step
-# sizes) against the booklet values the page states, with NumPy alone; on 2026-12-12 all 35 agreed.
-# Nothing on the page measures what a listener hears.
+# One sound can hide, or *mask*, another. A tone can be lost in noise or behind a louder tone, and
+# it can even be masked by a noise that comes just before or just after it. How much is masked
+# depends on how close the two sounds are in frequency and in time, and the demonstrations use
+# this to measure the ear's frequency bands (the *critical bands*) and how long the ear takes to
+# integrate sound. Most of them are *staircases*, in which a sound repeats in steps that get
+# quieter against a masker that stays the same, and the listener counts the steps they can hear.
+# Because the masker is part of the same sound, the count depends on the level of each step
+# relative to the masker and not on the playback volume. The page starts with the decibel itself,
+# using noise stepped down by 3 dB and by 1 dB, and ends with distortion, which adds frequencies
+# that the sound did not have. The [Tones and noises](classic.html) page has the generators on
+# their own, and the [Continuity and capture](continuity.html) page has the pulsation threshold
+# (Demonstration 11).
 #
-# **What they show.** One sound can hide another: a tone is lost in noise, or behind a louder
-# tone, or even behind a noise that comes just before or just after it. How much is hidden
-# depends on how close the two are in frequency and in time, which is how these demonstrations
-# measure the ear's frequency bands (the *critical bands*) and how long it takes in sound. Most
-# of them are *staircases*: a sound repeated in steps that get quieter, against a masker that
-# stays the same. You count the steps you can hear. Because the masker is in the same sound, the
-# count depends on the level of each step relative to the masker, not on your volume knob. The
-# page starts with the decibel itself, in noise stepped down by 3 and 1 dB, and ends with
-# distortion, where a sound gains frequencies it did not have.
-#
-# This page is a test of sonore: can its generators rebuild each stimulus from the description
-# in the booklet? Each example names the demonstration it reproduces, rebuilds it from the
-# booklet's frequencies, levels and timing, and says where it departs from them: where the
+# The page tests whether sonore's generators can rebuild each stimulus from the description in the
+# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+# timing it was built from, and says where it departs from the booklet, for example where the
 # booklet leaves a value open, such as the level of a staircase against its masker, or where a
-# staircase the disc plays twice is played once. What listeners hear is reported as the booklet
-# reports it; this page has not tested any of it. Related pages: [Tones and noises](classic.html)
-# has the generators on their own, and [Continuity and capture](continuity.html) has the
-# pulsation threshold (Demonstration 11).
-#
-# - [Decibels and filtered noise](#h-decibels-and-filtered-noise): noise in steps of 3 and 1 dB,
-#   a voice at three distances, noise through low-, high- and band-pass filters, and white, pink
-#   and brown noise (Demonstrations 4 and 5).
-# - [Critical bands](#h-critical-bands): a tone in noise of shrinking bandwidth, and noise bands
-#   of growing bandwidth at one power (Demonstrations 2 and 3).
-# - [Masking in time](#h-masking-in-time): noise bursts from 300 ms to 3 ms in noise, and a tone
-#   masked by a noise that follows or comes before it (Demonstrations 8 and 10).
-# - [Masking in frequency](#h-masking-in-frequency): a low tone masking a high one and the other
-#   way round, and pitch under masking and at two levels (Demonstrations 9, 14 and 12).
-# - [Distortion](#h-distortion): a tone through a compressor, a rectifier and a square law
-#   (Demonstration 33).
+# staircase that the disc plays twice is played once. Each example begins with what to listen for,
+# which is what the booklet reports that listeners hear. Nothing on this page measures what a
+# listener hears. The script `tools/check_classic_demos.py` measures 35 of the page's numbers
+# (frequencies, timing, relative levels and step sizes) in the sound files and compares them with
+# the booklet values the page states.
 
 # %% [setup]
 import os
@@ -88,13 +72,13 @@ def finish(snd):
 # %% [markdown]
 # ## Code the examples share
 #
-# Levels on this page are in dB re a pure tone at RMS 1, which is how `so.pure_tone` makes it.
-# `so.gaussian_noise` also makes its noise at RMS 1, so `noise` sets a band's RMS from there,
-# and `spectrum_noise` sets it from a *spectrum level*, the power in each 1 Hz of the band: a
-# band B Hz wide at spectrum level N dB has an RMS of N + 10 log10(B) dB. The examples of one
-# demonstration are scaled together by `finish_together`, so that a step at the same level in two
-# of them plays at the same level. The sample rate is 22.05 kHz, so the widest noise reaches
-# 11 kHz.
+# Levels on this page are in dB relative to a pure tone at RMS 1, which is how `so.pure_tone`
+# makes it. `so.gaussian_noise` also makes its noise at RMS 1, so `noise` sets a band's RMS from
+# there. `spectrum_noise` instead sets a band's RMS from its *spectrum level*, the power in each 1
+# Hz of the band, so that a band B Hz wide at spectrum level N dB has an RMS of N + 10 log10(B)
+# dB. The examples of one demonstration are scaled together by `finish_together`, so that steps at
+# the same level in two of them play at the same level. The sample rate is 22.05 kHz, so the
+# widest noise reaches 11 kHz.
 
 # %%
 FS = 22050
@@ -166,18 +150,20 @@ def show(snd, fmin=50, fmax=11000, log=True, win=30e-3):
 # %% [markdown]
 # ## Decibels and filtered noise
 #
-# The decibel is a ratio: each step of 6 dB halves the amplitude, and 3 dB halves the power.
-# These first examples give a feel for the steps, then pass noise through filters.
+# The decibel measures a ratio. A step of 6 dB halves the amplitude, and a step of 3 dB halves the
+# power. The first examples give a sense of how large these steps sound, and the later ones pass
+# noise through filters.
 
 # %% [about]
-# **Listen for** a noise getting quieter in thirteen steps of 3 dB each, about 8 s. Listen for
-# how large one step is: the booklet offers these steps to get a feeling for the decibel scale,
-# and 3 dB halves the power.
+# **Listen for** a noise getting quieter in thirteen steps of 3 dB each, over about 8 s, and
+# notice how large one step is. The booklet offers these steps to give a feeling for the decibel
+# scale, and each 3 dB step halves the power.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 4, its first part: broadband noise reduced in steps
-# of 3 dB, as in the booklet, which has 15 steps; ours has 13. Ours also: noise from 20 Hz to
-# 10 kHz, bursts of 0.4 s with 10 ms ramps, one every 0.6 s, and the first burst 10 dB below the
-# page's usual playback level. The disc also has 10 steps of 6 dB, left out here for length.
+# This is the first part of Houtsma, Rossing & Wagenaars's Demonstration 4, in which broadband
+# noise is reduced in steps of 3 dB, as in the booklet. The booklet has 15 steps, and this
+# reproduction has 13. Our other choices are noise from 20 Hz to 10 kHz, bursts of 0.4 s with 10
+# ms ramps, one every 0.6 s, and a first burst 10 dB below the page's usual playback level. The
+# disc also has 10 steps of 6 dB, which are left out here to keep the page shorter.
 
 # %%
 decibel_rng = np.random.default_rng(4)
@@ -198,24 +184,24 @@ fig, playhead = show(sound)
 # **Listen for** thirteen steps of 1 dB each, close to the smallest change in level that can be
 # heard.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 4: broadband noise reduced in steps of 1 dB; the
-# booklet has 20 steps, ours 13. Ours as before; the first burst is at the same level as in the
-# 3 dB steps.
+# This is also from Houtsma, Rossing & Wagenaars's Demonstration 4, with broadband noise reduced
+# in steps of 1 dB. The booklet has 20 steps, and this reproduction has 13. The other choices are
+# as before, and the first burst is at the same level as in the 3 dB steps.
 
 # %% [demo lm1b] Noise in steps of 1 dB
 sound = decibel_sounds[1]
 fig, playhead = show(sound)
 
 # %% [about]
-# **Listen for** one sentence at three distances from a microphone: 25, 50 and 100 cm. Each
-# doubling of the distance lowers the level by 6 dB, which the booklet says holds in a room
-# without echoes; in an ordinary room the reflections keep it from falling that fast.
+# **Listen for** one sentence at three distances from a microphone, 25, 50 and 100 cm. Each
+# doubling of the distance lowers the level by 6 dB. The booklet says this holds in a room without
+# echoes, and that in an ordinary room the reflections keep the level from falling that fast.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 4, its second part. The disc has a voice recorded
-# at 25, 50, 100 and 200 cm in an anechoic room. This is a stand-in: a recorded sentence (a male
-# talker from the CMU ARCTIC recordings) scaled by the inverse-square law with
-# `so.distance_gain_db`, 0, -6 and -12 dB, which changes the level and nothing else. Ours: three
-# of the four distances, 0.6 s between the sentences.
+# This is the second part of Houtsma, Rossing & Wagenaars's Demonstration 4. The disc has a voice
+# recorded at 25, 50, 100 and 200 cm in an anechoic room. This reproduction uses a stand-in, a
+# recorded sentence by a male talker from the CMU ARCTIC recordings, scaled by the inverse-square
+# law with `so.distance_gain_db` by 0, -6 and -12 dB, which changes the level and nothing else.
+# Using three of the four distances and 0.6 s between the sentences are our choices.
 
 # %% [demo lm1c] A voice at three distances
 speech = so.load(fetch("docs/speech/rms_arctic_a0132.flac")).resample(FS)
@@ -225,13 +211,14 @@ sound = finish(place([(step * k, speech.gain_db(g)) for k, g in enumerate(gains)
 fig, playhead = show(sound, fmax=8000)
 
 # %% [about]
-# **Listen for** a noise losing its highs: white noise, then the same noise through low-pass
-# filters with cutoffs at 10, 4, 2, 1 and 0.5 kHz.
+# **Listen for** a noise losing its high frequencies. White noise plays first, and then the same
+# noise through low-pass filters with cutoffs at 10, 4, 2, 1 and 0.5 kHz.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 5, its first part, with the booklet's cutoff
-# frequencies. The booklet does not give the filters' slopes; ours are brick-wall filters (the
-# noise is made only within its band), and each band keeps the white noise's spectrum level, as
-# a filter would, so a narrower band is quieter. Ours: 1 s for each, 0.3 s apart.
+# This is the first part of Houtsma, Rossing & Wagenaars's Demonstration 5, with the booklet's
+# cutoff frequencies. The booklet does not give the filters' slopes. Ours are brick-wall filters,
+# because the noise is made only within its band. Each band keeps the white noise's spectrum
+# level, as a filter would, so a narrower band is quieter. Each band plays for 1 s, with 0.3 s
+# between bands, and these timings are ours.
 
 # %%
 filter_rng = np.random.default_rng(5)
@@ -263,37 +250,40 @@ sound = filter_sounds[0]
 fig, playhead = show(sound)
 
 # %% [about]
-# **Listen for** the opposite: white noise, then high-pass filters with cutoffs at 0.5, 1, 2, 4
-# and 10 kHz, leaving less and less of the top.
+# **Listen for** the opposite change. White noise plays first, and then high-pass filters with
+# cutoffs at 0.5, 1, 2, 4 and 10 kHz leave less and less of the top of the spectrum.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 5, with the booklet's cutoffs. Ours as before; at
-# this page's sample rate the noise stops at 11 kHz, so the last band is 10 to 11 kHz.
+# This is also from Houtsma, Rossing & Wagenaars's Demonstration 5, with the booklet's cutoffs and
+# our choices as before. At this page's sample rate the noise stops at 11 kHz, so the last band
+# runs from 10 to 11 kHz.
 
 # %% [demo lm2b] Noise through high-pass filters
 sound = filter_sounds[1]
 fig, playhead = show(sound)
 
 # %% [about]
-# **Listen for** white noise, then noise bands one third of an octave wide, centered at 0.5, 1,
-# 2, 4 and 8 kHz, each higher in pitch than the one before.
+# **Listen for** white noise, and then noise bands one third of an octave wide, centered at 0.5,
+# 1, 2, 4 and 8 kHz, each higher in pitch than the one before.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 5, with the booklet's center frequencies. Ours as
-# before: each band spans 2^(-1/6) to 2^(1/6) times its center.
+# This is also from Houtsma, Rossing & Wagenaars's Demonstration 5, with the booklet's center
+# frequencies and our choices as before. Each band spans 2^(-1/6) to 2^(1/6) times its center.
 
 # %% [demo lm2c] Third-octave bands of noise
 sound = filter_sounds[2]
 fig, playhead = show(sound)
 
 # %% [about]
-# **Listen for** white noise, then pink noise, then brown noise, all of the same power. White
-# noise has the same power in every hertz, so most of its power is high; pink noise has the same
-# power in every octave, and the booklet's figures show it falling 3 dB per octave against white
-# noise. Brown noise falls 6 dB per octave, its power going as 1/f^2, and sounds deeper still.
+# **Listen for** white noise, then pink noise, then brown noise, all with the same power. White
+# noise has the same power in every hertz, so most of its power is at high frequencies. Pink noise
+# has the same power in every octave, and the booklet's figures show it falling 3 dB per octave
+# relative to white noise. Brown noise falls 6 dB per octave, because its power goes as 1/f^2, and
+# it sounds deeper still.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 5, its last part: white and pink noise with the
-# same power from 50 Hz to 10 kHz, as in the booklet. Brown noise is ours, added for comparison.
-# Ours also: all three made only in that band, pink and brown by `so.gaussian_noise(tilt=-3)`
-# and `tilt=-6`, 1.5 s each, 0.5 s apart.
+# This is the last part of Houtsma, Rossing & Wagenaars's Demonstration 5. As in the booklet,
+# white and pink noise have the same power from 50 Hz to 10 kHz. The brown noise is our addition,
+# for comparison. All three are made only in that band, the pink and brown noise by
+# `so.gaussian_noise(tilt=-3)` and `tilt=-6`, and each plays for 1.5 s with 0.5 s between them.
+# These choices are ours.
 
 # %% [demo lm2d] White, pink and brown noise
 colors = [
@@ -305,16 +295,17 @@ fig, playhead = show(sound)
 # %% [markdown]
 # ## Critical bands
 #
-# The ear analyzes sound in overlapping frequency bands. Noise masks a tone only through the band
-# around the tone, and noise bands sound louder once they spread over more than one band.
+# The ear analyzes sound in overlapping frequency bands, the critical bands. The booklet reports
+# that noise masks a tone only through the band around the tone, and that a noise band sounds
+# louder once it spreads over more than one critical band.
 
 # %% [about]
-# **Listen for** a 2000 Hz tone in ten steps, each 5 dB quieter than the one before, alone. Count
-# the steps: the next four examples play the same staircase in noise.
+# **Listen for** a 2000 Hz tone, alone, in ten steps, each 5 dB quieter than the one before. Count
+# the steps, because the next four examples play the same staircase in noise.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 2, after Fletcher (1940): the 2000 Hz tone in 10
-# decreasing steps of 5 dB, as in the booklet. Ours: tone bursts of 0.3 s with 10 ms ramps, one
-# every 0.5 s, and one pass where the disc plays two.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 2, which follows Fletcher (1940).
+# As in the booklet, the 2000 Hz tone plays in 10 decreasing steps of 5 dB. Our choices are tone
+# bursts of 0.3 s with 10 ms ramps, one every 0.5 s, and one pass where the disc plays two.
 
 # %%
 band_rng = np.random.default_rng(2)
@@ -343,9 +334,10 @@ fig, playhead = show(sound, fmin=500, fmax=8000)
 # **Listen for** the staircase in broadband noise, and count how many steps you hear now. The
 # noise masks the quieter steps.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 2, with broadband noise. The booklet does not give
-# the levels; ours: the noise from 20 Hz to 10 kHz at a spectrum level 50 dB below the first
-# step of the tone, so the last step is 5 dB above the noise's spectrum level.
+# This is Houtsma, Rossing & Wagenaars's Demonstration 2 with broadband noise. The booklet does
+# not give the levels. Here the noise runs from 20 Hz to 10 kHz at a spectrum level 50 dB below
+# the first step of the tone, so that the last step is 5 dB above the noise's spectrum level.
+# These values are ours.
 
 # %% [demo lm3b] The staircase in broadband noise
 sound = critical_sounds[1]
@@ -355,8 +347,8 @@ fig, playhead = show(sound, fmin=500, fmax=8000)
 # **Listen for** the staircase in noise only 1000 Hz wide, centered on the tone. The noise is
 # much quieter, since it has the same spectrum level over a narrower band.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 2: noise with a bandwidth of 1000 Hz, at the same
-# spectrum level, as in the booklet. Ours: from 1500 to 2500 Hz.
+# This is Houtsma, Rossing & Wagenaars's Demonstration 2 with noise 1000 Hz wide at the same
+# spectrum level, as in the booklet. The band, from 1500 to 2500 Hz, is our choice.
 
 # %% [demo lm3c] The staircase in noise 1000 Hz wide
 sound = critical_sounds[2]
@@ -367,34 +359,37 @@ fig, playhead = show(sound, fmin=500, fmax=8000)
 # 2000 Hz as about 280 Hz, and expects more steps to be heard once the noise is narrower than
 # that.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 2: a bandwidth of 250 Hz. Ours: from 1875 to
-# 2125 Hz.
+# This is Houtsma, Rossing & Wagenaars's Demonstration 2 with a bandwidth of 250 Hz. The band,
+# from 1875 to 2125 Hz, is our choice.
 
 # %% [demo lm3d] The staircase in noise 250 Hz wide
 sound = critical_sounds[3]
 fig, playhead = show(sound, fmin=500, fmax=8000)
 
 # %% [about]
-# **Listen for** the staircase in noise only 10 Hz wide, heard as a wavering tone of its own.
+# **Listen for** the staircase in noise only 10 Hz wide. The noise is heard as a wavering tone of
+# its own.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 2: a bandwidth of 10 Hz. Ours: from 1995 to
-# 2005 Hz.
+# This is Houtsma, Rossing & Wagenaars's Demonstration 2 with a bandwidth of 10 Hz. The band, from
+# 1995 to 2005 Hz, is our choice.
 
 # %% [demo lm3e] The staircase in noise 10 Hz wide
 sound = critical_sounds[4]
 fig, playhead = show(sound, fmin=500, fmax=8000)
 
 # %% [about]
-# **Listen for** eight pairs of noise bands. In each pair a reference band comes first, then a
-# test band with the same power, wider each time. Compare their loudness: the booklet says the
-# test band begins to sound louder once it is wider than a critical band.
+# **Listen for** eight pairs of noise bands. In each pair a reference band comes first, followed
+# by a test band with the same power that is wider each time. Compare their loudness. The booklet
+# says the test band begins to sound louder once it is wider than a critical band.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 3. A noise band centered on 1000 Hz from 930 to
-# 1075 Hz, as in the booklet, is the reference, and the first test band is the same. The booklet
-# calls this band 1.5% wide; it is 145 Hz, about 15% of its center, and the booklet then widens
-# the test band in 7 steps of 15%. Ours: test bands 1 to 8 times 145 Hz wide, centered on 1000 Hz
-# on a log scale like the reference, all at the same RMS, 0.5 s each with 10 ms ramps, 0.2 s
-# between the two bands of a pair and 0.6 s between pairs, and one pass where the disc plays two.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 3. As in the booklet, the reference
+# is a noise band centered on 1000 Hz, running from 930 to 1075 Hz, and the first test band is the
+# same. The booklet calls this band 1.5% wide, but it is 145 Hz wide, about 15% of its center
+# frequency, and the booklet then widens the test band in 7 steps of 15%. Several choices are
+# ours. The test bands are 1 to 8 times 145 Hz wide, centered on 1000 Hz on a log scale like the
+# reference, and all have the same RMS. Each band lasts 0.5 s with 10 ms ramps. There is 0.2 s
+# between the two bands of a pair and 0.6 s between pairs, and the series plays once where the
+# disc plays it twice.
 
 # %% [demo lm4] Noise bands of growing width at one power
 loudness_rng = np.random.default_rng(3)
@@ -418,19 +413,21 @@ fig, playhead = show(sound, fmin=200, fmax=5000)
 # %% [markdown]
 # ## Masking in time
 #
-# A brief sound is harder to hear than a long one at the same level, and a tone can be masked by
-# a noise that is not there at the same time, one that ends just before it or begins just after.
+# The booklet reports that a brief sound is harder to hear than a long one at the same level. It
+# also reports that a tone can be masked by a noise that is not playing at the same time, if the
+# noise ends just before the tone or begins just after it.
 
 # %% [about]
-# **Listen for** noise bursts 300 ms long, in eight steps that get quieter, in a steady
-# background noise. Count the steps you can hear; the next examples shorten the bursts.
+# **Listen for** noise bursts 300 ms long, in eight steps that get quieter, in a steady background
+# noise. Count the steps you can hear. The next examples make the bursts shorter.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 8: broadband noise bursts at 8 decreasing levels,
-# 0, -16, -20, -24, -28, -32, -36 and -40 dB, in a broadband masking noise, as in the booklet. The
-# booklet does not give the level of the masker; ours: 45 dB below the first step, both noises
-# from 20 Hz to 10 kHz. The disc has bursts of 1000, 300, 100, 30, 10, 3 and 1 ms; ours keeps
-# 300, 30 and 3 ms, a factor of ten apart. Ours also: a burst every 0.6 s for 300 ms bursts and
-# every 0.4 s for the others; ramps of 0.5 ms; one pass where the disc plays two.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 8. As in the booklet, broadband
+# noise bursts play at 8 decreasing levels, 0, -16, -20, -24, -28, -32, -36 and -40 dB, in a
+# broadband masking noise. The booklet does not give the level of the masker. Here it is 45 dB
+# below the first step, and both noises run from 20 Hz to 10 kHz. The disc has bursts of 1000,
+# 300, 100, 30, 10, 3 and 1 ms, and this reproduction keeps 300, 30 and 3 ms, a factor of ten
+# apart. Our other choices are a burst every 0.6 s for the 300 ms bursts and every 0.4 s for the
+# others, ramps of 0.5 ms, and one pass where the disc plays two.
 
 # %%
 integration_rng = np.random.default_rng(8)
@@ -458,11 +455,12 @@ sound = integration_sounds[0]
 fig, playhead = show(sound)
 
 # %% [about]
-# **Listen for** bursts of 30 ms, at the same levels. The booklet says hearing averages energy
+# **Listen for** bursts of 30 ms at the same levels. The booklet says that hearing averages energy
 # over about 200 ms, so bursts shorter than that sound softer at the same level, and fewer steps
 # are heard.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 8: bursts of 30 ms. Ours as before.
+# This is Houtsma, Rossing & Wagenaars's Demonstration 8 with bursts of 30 ms, and our other
+# choices as before.
 
 # %% [demo lm5b] Bursts of 30 ms
 sound = integration_sounds[1]
@@ -471,18 +469,20 @@ fig, playhead = show(sound)
 # %% [about]
 # **Listen for** bursts of 3 ms, short enough to sound like clicks.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 8: bursts of 3 ms. Ours as before.
+# This is Houtsma, Rossing & Wagenaars's Demonstration 8 with bursts of 3 ms, and our other
+# choices as before.
 
 # %% [demo lm5c] Bursts of 3 ms
 sound = integration_sounds[2]
 fig, playhead = show(sound)
 
 # %% [about]
-# **Listen for** a brief 2000 Hz tone in ten steps, each 4 dB quieter, alone. The next three
-# examples put a noise just after it or just before it.
+# **Listen for** a brief 2000 Hz tone, alone, in ten steps, each 4 dB quieter. The next three
+# examples put a noise just after the tone or just before it.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 10: 10 ms bursts of a 2000 Hz tone in 10 decreasing
-# steps of 4 dB, as in the booklet. Ours: 2 ms ramps within the 10 ms, one burst every 0.6 s.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 10. As in the booklet, 10 ms bursts
+# of a 2000 Hz tone play in 10 decreasing steps of 4 dB. Our choices are 2 ms ramps within the 10
+# ms and one burst every 0.6 s.
 
 # %%
 temporal_rng = np.random.default_rng(10)
@@ -531,33 +531,35 @@ fig, playhead = show(sound, fmin=200, fmax=8000, win=5e-3)
 # which you hear the tone before the noise. The booklet reports that a noise can mask a tone
 # that ends up to 10 ms before it begins.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 10, backward masking: the signal, then after a gap
-# of 20 ms a 250 ms noise burst from 1900 to 2100 Hz, as in the booklet. The booklet does not
-# give the level of the noise against the signal; ours: the first step of the tone at the noise's
-# RMS. The disc has gaps of 100, 20 and 0 ms each way and plays the noise alone between steps;
-# ours keeps three of the six and leaves out the noise alone, for length. Ours also: a step
-# every 0.6 s, and one pass where the disc plays two.
+# This is the backward masking part of Houtsma, Rossing & Wagenaars's Demonstration 10. As in the
+# booklet, the signal is followed, after a gap of 20 ms, by a 250 ms noise burst from 1900 to 2100
+# Hz. The booklet does not give the level of the noise relative to the signal. Here the first step
+# of the tone is at the noise's RMS. The disc has gaps of 100, 20 and 0 ms in each direction and
+# plays the noise alone between steps. This reproduction keeps three of the six gaps and leaves
+# out the noise alone, to keep the page shorter. Our other choices are a step every 0.6 s and one
+# pass where the disc plays two.
 
 # %% [demo lm6b] Noise 20 ms after the tone
 sound = temporal_sounds[1]
 fig, playhead = show(sound, fmin=200, fmax=8000, win=5e-3)
 
 # %% [about]
-# **Listen for** the noise first and the brief tone 20 ms after it ends. Count the steps in
-# which you hear the tone after the noise; compare with the count just before.
+# **Listen for** the noise first and the brief tone 20 ms after the noise ends. Count the steps in
+# which you hear the tone after the noise, and compare the count with the one just before.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 10, forward masking with a gap of 20 ms. The
-# booklet reports forward masking up to about 20 or 30 ms after the masker ends. Ours as before.
+# This is the forward masking part of Houtsma, Rossing & Wagenaars's Demonstration 10, with a gap
+# of 20 ms. The booklet reports forward masking up to about 20 or 30 ms after the masker ends. Our
+# choices are as before.
 
 # %% [demo lm6c] The tone 20 ms after the noise
 sound = temporal_sounds[2]
 fig, playhead = show(sound, fmin=200, fmax=8000, win=5e-3)
 
 # %% [about]
-# **Listen for** the tone 100 ms after the noise, past the reach of forward masking.
+# **Listen for** the tone 100 ms after the noise, which is beyond the reach of forward masking.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 10, forward masking with a gap of 100 ms. Ours as
-# before.
+# This is the forward masking part of Houtsma, Rossing & Wagenaars's Demonstration 10, with a gap
+# of 100 ms, and our choices as before.
 
 # %% [demo lm6d] The tone 100 ms after the noise
 sound = temporal_sounds[3]
@@ -566,19 +568,20 @@ fig, playhead = show(sound, fmin=200, fmax=8000, win=5e-3)
 # %% [markdown]
 # ## Masking in frequency
 #
-# A tone masks tones above it in frequency more than tones below it. Masking can also shift the
-# pitch of the tone it partly hides.
+# The booklet reports that a tone masks tones above it in frequency more than tones below it, and
+# that masking can also shift the pitch of a tone it partly hides.
 
 # %% [about]
-# **Listen for** a steady pulsing 1200 Hz tone; every other pulse, a 2000 Hz tone joins it,
+# **Listen for** a steady pulsing 1200 Hz tone. On every other pulse a 2000 Hz tone joins it,
 # quieter at each step. Count the steps in which you hear the higher tone. The booklet explains
 # that a tone masks tones above it more than tones below it.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 9: tones of 1200 and 2000 Hz in 200 ms bursts
-# separated by 100 ms, the test tone on every other pulse, decreasing in 10 steps of 5 dB except
-# the first, which is 15 dB, as in the booklet. The booklet does not give the level of the test
-# tone against the masker; ours: the first test pulse at the masker's level, then -15, -20 and on
-# to -55 dB. Ours also: 10 ms ramps.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 9. As in the booklet, tones of 1200
+# and 2000 Hz play in 200 ms bursts separated by 100 ms, with the test tone on every other pulse.
+# The test tone decreases in 10 steps of 5 dB, except for the first step, which is 15 dB. The
+# booklet does not give the level of the test tone relative to the masker. Here the first test
+# pulse is at the masker's level, and the following ones are at -15, -20 and so on down to -55 dB.
+# The 10 ms ramps are also ours.
 
 # %%
 TEST_LEVELS = [0] + [-15 - 5 * k for k in range(9)]
@@ -600,26 +603,28 @@ sound = asymmetry_sounds[0]
 fig, playhead = show(sound, fmin=500, fmax=5000)
 
 # %% [about]
-# **Listen for** the roles swapped: a pulsing 2000 Hz tone, and a 1200 Hz tone joining every
-# other pulse. Compare the count with the last example.
+# **Listen for** the same pattern with the roles swapped, a pulsing 2000 Hz tone with a 1200 Hz
+# tone joining every other pulse. Compare the count with the last example.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 9, with the 2000 Hz masker and the 1200 Hz test
-# tone. Ours as before.
+# This is Houtsma, Rossing & Wagenaars's Demonstration 9 with the 2000 Hz masker and the 1200 Hz
+# test tone, and our choices as before.
 
 # %% [demo lm7b] A high tone masking a low one
 sound = asymmetry_sounds[1]
 fig, playhead = show(sound, fmin=500, fmax=5000)
 
 # %% [about]
-# **Listen for** a 1000 Hz tone in a noise below it, then the same tone alone, three times; then
-# the two tones with no noise, twice. The booklet reports the tone in the noise as slightly
-# higher in pitch, and asks whether you agree; without the noise the two are the same.
+# **Listen for** a 1000 Hz tone in a noise below it, followed by the same tone alone, three times.
+# Then the two tones play with no noise, twice. The booklet reports that the tone in the noise is
+# slightly higher in pitch, and asks whether you agree. Without the noise the two tones are the
+# same.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 14, after Terhardt & Fastl (1971): a 1000 Hz tone of
-# 500 ms, partly masked by noise low-pass filtered at 900 Hz, alternating with the same tone
-# without noise, as in the booklet. The booklet does not give the noise's level or timing; ours:
-# noise from 20 to 900 Hz at an RMS 20 dB above the tone, from 0.1 s before the tone to 0.1 s
-# after it, tones 0.4 s apart, and 20 ms ramps.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 14, which follows Terhardt & Fastl
+# (1971). As in the booklet, a 1000 Hz tone of 500 ms, partly masked by noise low-pass filtered at
+# 900 Hz, alternates with the same tone without noise. The booklet does not give the noise's level
+# or timing. Here the noise runs from 20 to 900 Hz at an RMS 20 dB above the tone, from 0.1 s
+# before the tone to 0.1 s after it. The tones are 0.4 s apart with 20 ms ramps. These values are
+# ours.
 
 # %% [demo lm8] Pitch in a noise below the tone
 shift_rng = np.random.default_rng(14)
@@ -633,17 +638,18 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=100, fmax=4000)
 
 # %% [about]
-# **Listen for** pairs of tones, the second 30 dB louder than the first, at 200, 500, 1000,
-# 3000 and 4000 Hz. Compare the pitch within each pair. The booklet reports that for most pairs a
-# slight change of pitch is audible, and that the effect is small and varies from listener to
-# listener.
+# **Listen for** pairs of tones at 200, 500, 1000, 3000 and 4000 Hz, in which the second tone is
+# 30 dB louder than the first. Compare the pitch within each pair. The booklet reports that for
+# most pairs a slight change of pitch is audible, and that the effect is small and varies from
+# listener to listener.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 12: tone bursts of 500 ms at 200, 500, 1000, 3000
-# and 4000 Hz, the second of each pair 30 dB above the first, as in the booklet. The disc begins
-# with a 200 Hz tone to be set just audible, and plays the first tone of each pair 5 dB above it;
-# a page cannot set your playback level, so the calibration tone is here only as a reference,
-# 5 dB below the quieter tones. The booklet plays six pairs; ours: one pair at each of its five
-# frequencies, 0.3 s apart within a pair and 2 s from pair to pair, with 20 ms ramps.
+# This reproduces Houtsma, Rossing & Wagenaars's Demonstration 12. As in the booklet, tone bursts
+# of 500 ms play at 200, 500, 1000, 3000 and 4000 Hz, with the second tone of each pair 30 dB
+# above the first. The disc begins with a 200 Hz tone that the listener sets to be just audible,
+# and plays the first tone of each pair 5 dB above it. A web page cannot set your playback level,
+# so here the calibration tone is only a reference, 5 dB below the quieter tones. The booklet
+# plays six pairs. Our choices are one pair at each of its five frequencies, 0.3 s between the
+# tones of a pair, 2 s from one pair to the next, and 20 ms ramps.
 
 # %% [demo lm9] Pitch at two levels
 events = [(0, tone(200, 1.0, -35, ramp=20e-3))]
@@ -656,21 +662,21 @@ fig, playhead = show(sound, fmin=100, fmax=8000)
 # %% [markdown]
 # ## Distortion
 #
-# Distortion in a system the sound passes through adds frequencies the sound did not have:
-# harmonics of each tone, and for two tones, tones at sums and differences of their frequencies.
-# The booklet notes that this demonstration repeats one by W. M. Hartmann on the Harvard
-# demonstration tapes (1978).
+# Distortion in a system that the sound passes through adds frequencies that the sound did not
+# have. It adds harmonics of each tone, and for two tones it also adds tones at sums and
+# differences of their frequencies. The booklet notes that this demonstration repeats one by W. M.
+# Hartmann on the Harvard demonstration tapes (1978).
 
 # %% [about]
-# **Listen for** a 440 Hz tone through a symmetric compressor, alternating with a pure tone at
-# its third harmonic, 1320 Hz, as a pointer. A symmetric compressor adds only odd harmonics; the
-# pointer is there to help you hear the third in the distorted tone.
+# **Listen for** a 440 Hz tone through a symmetric compressor, alternating with a pure tone at its
+# third harmonic, 1320 Hz, which serves as a pointer. A symmetric compressor adds only odd
+# harmonics, and the pointer is there to help you hear the third harmonic in the distorted tone.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 33, its first part: a 440 Hz tone through a
-# symmetric compressor, alternating with its third harmonic, as in the booklet. The booklet does
-# not give the compressor; ours: y = tanh(4x) / tanh(4) for a sine x of peak 1. Ours also: the
-# pointer at the level of the third harmonic in the distorted tone, 1 s for each, 0.3 s apart,
-# twice through, with 20 ms ramps.
+# This is the first part of Houtsma, Rossing & Wagenaars's Demonstration 33. As in the booklet, a
+# 440 Hz tone passes through a symmetric compressor and alternates with its third harmonic. The
+# booklet does not describe the compressor. Ours is y = tanh(4x) / tanh(4) for a sine x of peak 1.
+# Our other choices are the pointer at the level of the third harmonic in the distorted tone, 1 s
+# for each sound, 0.3 s between them, two passes, and 20 ms ramps.
 
 
 # %%
@@ -717,21 +723,23 @@ fig, playhead = show(sound, fmin=200, fmax=8000)
 # half-cycles, alternating with a pointer at its second harmonic, 880 Hz. The rectifier is not
 # symmetric, and the booklet says it adds strong even harmonics.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 33: a 440 Hz tone through a half-wave rectifier,
-# alternating with its second harmonic, as in the booklet. Ours as before.
+# This is also from Houtsma, Rossing & Wagenaars's Demonstration 33. As in the booklet, a 440 Hz
+# tone passes through a half-wave rectifier and alternates with its second harmonic. Our choices
+# are as before.
 
 # %% [demo lm10b] A tone through a rectifier
 sound = finish(with_pointer(rectifier(sines([440], 1.0)), 880))
 fig, playhead = show(sound, fmin=200, fmax=8000)
 
 # %% [about]
-# **Listen for** two tones, 700 and 1000 Hz, through the symmetric compressor, alternating with
-# a pointer at 400 Hz, the cubic difference tone 2 x 700 - 1000. Listen for the low tone in the
+# **Listen for** two tones, 700 and 1000 Hz, through the symmetric compressor, alternating with a
+# pointer at 400 Hz, the cubic difference tone 2 x 700 - 1000. Try to hear the low tone in the
 # distorted pair.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 33: tones of 700 and 1000 Hz through a symmetric
-# compressor, alternating with a 400 Hz pointer, as in the booklet. Ours as before: the two tones
-# at equal amplitudes, their sum scaled to a peak of 1 before the compressor.
+# This is also from Houtsma, Rossing & Wagenaars's Demonstration 33. As in the booklet, tones of
+# 700 and 1000 Hz pass through a symmetric compressor and alternate with a 400 Hz pointer. Our
+# choices are as before, with the two tones at equal amplitudes and their sum scaled to a peak of
+# 1 before the compressor.
 
 # %% [demo lm10c] Two tones through a compressor
 sound = finish(with_pointer(compressor(sines([700, 1000], 1.0)), 400))
@@ -742,10 +750,10 @@ fig, playhead = show(sound, fmin=200, fmax=8000)
 # slowly from -90 to +90 degrees. The booklet says the ear is rather insensitive to the phases
 # of low harmonics, so the tone should change little.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 33, its last part: a 440 Hz tone plus its 880 Hz
-# second harmonic, the phase varying from -90 to +90 degrees, as in the booklet. Ours: equal
-# amplitudes, the phase moving at a steady rate over 5 s (which moves the harmonic's frequency by
-# 1/10 Hz), and 20 ms ramps.
+# This is the last part of Houtsma, Rossing & Wagenaars's Demonstration 33. As in the booklet, a
+# 440 Hz tone is added to its 880 Hz second harmonic, with the phase of the harmonic varying from
+# -90 to +90 degrees. Our choices are equal amplitudes, a phase that moves at a steady rate over 5
+# s (which shifts the harmonic's frequency by 1/10 Hz), and 20 ms ramps.
 
 
 # %%
@@ -763,13 +771,13 @@ sound = finish(ramped(so.Sound(sweep, FS), 20e-3))
 fig, playhead = show(sound, fmin=200, fmax=8000)
 
 # %% [about]
-# **Listen for** the same tone and harmonic through a square law. Now the booklet says the
-# quality of the tone changes as the phase moves: the distortion adds a component at 440 Hz (880
-# - 440), whose sum with the 440 Hz tone depends on the phase.
+# **Listen for** the same tone and harmonic through a square law. This time the booklet says that
+# the quality of the tone changes as the phase moves. The distortion adds a component at 440 Hz
+# (880 - 440), and the sum of this component and the 440 Hz tone depends on the phase.
 #
-# Houtsma, Rossing & Wagenaars, Demonstration 33: the same tones through a square-law device, as
-# in the booklet. The booklet does not give the device; ours: y = x + x^2 / 2 for the sum x of
-# the two sines, its mean removed.
+# This is also from Houtsma, Rossing & Wagenaars's Demonstration 33, with the same tones passed
+# through a square-law device, as in the booklet. The booklet does not describe the device. Ours
+# is y = x + x^2 / 2 for the sum x of the two sines, with its mean removed.
 
 # %% [demo lm10e] The phase moving through a square law
 squared = sweep + sweep**2 / 2
