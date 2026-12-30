@@ -536,10 +536,10 @@ def show_mask(snd, target, mask):
 
 target = gliding_target()
 masker = so.gaussian_noise(target.duration, FS, tilt=-3, rng=0)
-mixture = target + (masker + 5 * dB)
+mixture = target + (masker + 5*dB)
 S_t, S_m, S_x = (so.STFT(x, win_dur=25e-3) for x in (target, masker, mixture))
 mask = so.ideal_binary_mask(S_t, S_m, lc_db=0)
-snr = 20 * np.log10(target.rms / (masker + 5 * dB).rms)
+snr = 20 * np.log10(target.rms / (masker + 5*dB).rms)
 print(f&quot;signal-to-noise ratio: {snr:.1f} dB&quot;)</code></pre></details><pre class="out">signal-to-noise ratio: -8.6 dB</pre></div>
 
 <article class="sound" id="d-24" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4816640624999999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4359661454833107, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.0}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4816640624999999, &quot;top&quot;: 0.5257457790798608, &quot;bottom&quot;: 0.9198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.0}]">
