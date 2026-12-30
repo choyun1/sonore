@@ -189,15 +189,19 @@ def _harmonics(duration, fs, track, harmonic_power):
     # time windows counting 0; harmonic_complex returned RMS 1
     track_times, track_f0 = (np.asarray(values, dtype=float) for values in track)
     f_max = 0.45 * fs
-    asked = np.zeros(len(track_times))
-    for index, (time, f0) in enumerate(zip(track_times, track_f0, strict=True)):
-        if f0 > 0:
-            numbers = np.arange(1, int(f_max / f0) + 1)
-            harmonic_freqs = numbers * f0
-            position = (harmonic_freqs - _FADED_FROM * f_max) / ((1 - _FADED_FROM) * f_max)
-            fade = np.cos(np.pi / 2 * np.clip(position, 0, 1)) ** 2
-            levels = amplitudes(np.full(len(numbers), time), harmonic_freqs, numbers)
-            asked[index] = np.sum(levels**2 / 2 * fade**2)
+    # Every voiced window's harmonics are read in one call. Reading the envelope
+    # once per window made the time grow with the square of the duration, since
+    # each read takes the logarithm of the whole envelope: a 30 s voice took about
+    # 140 times as long as a 2 s one (sonore-sketch issue #153).
+    voiced = np.flatnonzero(track_f0 > 0)
+    counts = (f_max / track_f0[voiced]).astype(int)
+    window = np.repeat(voiced, counts)
+    numbers = (np.arange(counts.sum()) - np.repeat(np.cumsum(counts) - counts, counts) + 1).astype(float)
+    harmonic_freqs = numbers * track_f0[window]
+    position = (harmonic_freqs - _FADED_FROM * f_max) / ((1 - _FADED_FROM) * f_max)
+    fade = np.cos(np.pi / 2 * np.clip(position, 0, 1)) ** 2
+    levels = amplitudes(track_times[window], harmonic_freqs, numbers)
+    asked = np.bincount(window, weights=levels**2 / 2 * fade**2, minlength=len(track_times))
     sample_times = np.arange(sound.n_samples) / fs
     return sound.data[:, 0] * np.sqrt(np.mean(np.interp(sample_times, track_times, asked)))
 
