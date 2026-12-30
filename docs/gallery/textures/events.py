@@ -16,28 +16,22 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # `so.event_train`, then measures the events of a real texture, a fire's pops, and what a
 # synthesis from the texture model of [Sound textures](textures.html) keeps of them.
 #
-# - [From single events to a texture](#h-from-single-events-to-a-texture): one chirp copied at
-#   rising rates, from events that stand apart to a dense sum, and what level, pitch and timing
-#   spreads do.
-# - [How big the pops are](#h-how-big-the-pops-are): the sizes of a fire's pops follow a power
-#   law, measured by its exponent, and what a synthesis keeps of it.
-#
-# **In short.** `so.event_train` builds a texture from one 30 ms chirp copied at random onsets: at
-# 3, 30 and 300 events a second the long-term spectrum stays the chirp's while the envelope's
-# variance over its squared mean falls toward that of Gaussian noise. Spreads in level, pitch and
-# timing change that measure and the spectrum in the ways the figures show. A fire's pop sizes
-# follow a power law whose exponent, measured with the Hill estimator by `so.envelope_peaks`, stays
-# put as the recording gets longer, while the envelope kurtosis the texture model matches keeps
-# growing; the texture model's synthesis gets about the right exponent but the wrong spread of
-# sizes. A recipe of sonore's own, background synthesis plus pops added back, is described with the
-# single listener's comparison that is its only test.
+# `so.event_train` builds a texture from one 30 ms chirp copied at random onsets. At 3, 30 and 300
+# events a second the long-term spectrum stays the chirp's, while the envelope's variance over its
+# squared mean falls toward that of Gaussian noise. Spreads in level, pitch and timing change that
+# measure and the spectrum in the ways the figures show. A fire's pop sizes follow a power law.
+# Its exponent, measured with the Hill estimator by `so.envelope_peaks`, stays the same as the
+# recording gets longer, while the envelope kurtosis that the texture model matches keeps growing.
+# The texture model's synthesis gets about the right exponent but the wrong spread of sizes. The
+# last section describes a recipe of sonore's own, a background synthesis with pops added back,
+# together with the single listener's comparison that is its only test.
 
 # %% [markdown]
 # ## Code the examples share
 #
-# Every example below is the code shown with it, run after this cell: loading a recording and
-# its synthesis, the level the gallery plays sounds at, and the plots of the texture model's
-# statistics, the same as on [Sound textures](textures.html).
+# Every example below is the code shown with it, run after this cell. The cell loads a recording
+# and its synthesis, sets the level the gallery plays sounds at, and draws the plots of the
+# texture model's statistics, the same as on [Sound textures](textures.html).
 
 # %% [setup]
 import os
@@ -141,12 +135,12 @@ def texture_fig(snd, original, synthetic=False):
 # %% [markdown]
 # ## From single events to a texture
 #
-# A texture, by the definition on [Sound textures](textures.html), is many similar events, and
-# that can be built directly. `so.event_train` copies one
-# event at onsets whose intervals are drawn from a distribution, here exponential, which makes
-# the onsets a Poisson process. Its long-term spectrum is the event's own at every rate; what the
-# rate changes is how many events overlap, and with it the statistics beyond the spectrum (the
-# design notes measure both: [event-texture.md](https://github.com/choyun1/sonore/blob/main/docs/design/sources/event-texture.md)).
+# A texture, by the definition on [Sound textures](textures.html), is many similar events, and it
+# can be built directly from them. `so.event_train` copies one event at onsets whose intervals are
+# drawn from a distribution, here exponential, which makes the onsets a Poisson process. Its
+# long-term spectrum is the event's own at every rate. What the rate changes is how many events
+# overlap, and with it the statistics beyond the spectrum. The design notes measure both
+# ([event-texture.md](https://github.com/choyun1/sonore/blob/main/docs/design/sources/event-texture.md)).
 
 # %%
 from scipy import stats
@@ -173,42 +167,43 @@ def events_fig(snd):
     return fig, playhead
 
 # %% [about]
-# The event: a 30 ms sweep from 2 to 6 kHz, exponential in frequency, under a Hann window,
-# repeated once a second here so it can be heard on its own.
+# The event is a 30 ms sweep from 2 to 6 kHz, exponential in frequency, under a Hann window. Here
+# it repeats once a second so that it can be heard on its own.
 
 # %% [demo e00] The event
 sound = finish(so.event_train(chirp, 3.0, 1.0, lead=0.5))
 fig, playhead = events_fig(sound)
 
 # %% [about]
-# Three per second on average. With Poisson timing the gaps are irregular, and an event of 30 ms
-# overlaps another about 16% of the time.
+# Here the events come three per second on average. With Poisson timing the gaps are irregular,
+# and an event of 30 ms overlaps another about 16% of the time.
 
 # %% [demo e02] 3 events per second
 sound = finish(chorus(3))
 fig, playhead = events_fig(sound)
 
 # %% [about]
-# Thirty per second: about one event sounding at any moment, and most events overlap another.
+# At thirty events per second, about one event is sounding at any moment, and most events overlap
+# another.
 
 # %% [demo e04] 30 events per second
 sound = finish(chorus(30))
 fig, playhead = events_fig(sound)
 
 # %% [about]
-# Three hundred per second: nine events sounding at once on average. The sum starts resembling
-# Gaussian noise with the chirp's spectrum.
+# At three hundred events per second, nine events are sounding at once on average. The sum starts
+# to resemble Gaussian noise with the chirp's spectrum.
 
 # %% [demo e06] 300 events per second
 sound = finish(chorus(300))
 fig, playhead = events_fig(sound)
 
 # %% [about]
-# Where each rate sits on one of the texture model's statistics: the envelope variance over the
-# squared mean (`env_var`, as in the plots above), averaged over the bands from 2 to 6 kHz where
-# the chirp has its energy, measured on 10 s of each rate. The dashed line is Gaussian noise
-# filtered to the chirp's spectrum, the limit as the rate grows. This is a one-way view: it
-# places each sound on one statistic and says nothing about its rhythm or onsets.
+# The figure places each rate on one of the texture model's statistics, the envelope variance over
+# the squared mean (`env_var`, as in the plots above), averaged over the bands from 2 to 6 kHz
+# where the chirp has its energy and measured on 10 s of each rate. The dashed line is Gaussian
+# noise filtered to the chirp's spectrum, the limit as the rate grows. This is a one-way view,
+# because it places each sound on one statistic and says nothing about its rhythm or onsets.
 
 # %% [figure e08] Envelope sparsity against rate
 rates = [1, 3, 10, 30, 100, 300, 1000]
@@ -231,47 +226,47 @@ ax.grid(ls=":", which="both", lw=0.5)
 # %% [markdown]
 # ### Level, pitch and timing
 #
-# Each copy's level and pitch can be drawn from a distribution too, and so can the timing. All
-# examples below are at 30 events per second, the rate where events start to run into each
-# other. A spread in level leaves a few loud events standing out of the rest, which keeps the
-# sound sparse by the measure above for longer as the rate rises; a spread in pitch widens the
-# spectrum. Nearly regular timing puts a steady rhythm at the rate into the envelope.
+# Each copy's level and pitch can be drawn from a distribution too, and so can the timing. All the
+# examples below are at 30 events per second, the rate where events start to run into each other.
+# A spread in level leaves a few loud events standing out from the rest, which keeps the sound
+# sparse, by the measure above, up to higher rates. A spread in pitch widens the spectrum. Nearly
+# regular timing puts a steady rhythm at the rate into the envelope.
 
 # %% [about]
-# Levels drawn from a normal distribution in dB, standard deviation 9 dB.
+# Here the levels are drawn from a normal distribution in dB with a standard deviation of 9 dB.
 
 # %% [demo e10] Level spread, 9 dB
 sound = finish(chorus(30, level_db=stats.norm(0, 9)))
 fig, playhead = events_fig(sound)
 
 # %% [about]
-# Pitch shifts drawn from a normal distribution in cents, standard deviation 150 cents. Each copy
-# is resampled, so a higher copy is also a shorter one.
+# Here the pitch shifts are drawn from a normal distribution in cents with a standard deviation of
+# 150 cents. Each copy is resampled, so a higher copy is also a shorter one.
 
 # %% [demo e11] Pitch spread, 150 cents
 sound = finish(chorus(30, pitch_cents=stats.norm(0, 150)))
 fig, playhead = events_fig(sound)
 
 # %% [about]
-# Both spreads at once: levels with a standard deviation of 9 dB and pitch shifts with a standard
-# deviation of 150 cents, drawn independently for each copy.
+# Here both spreads are applied at once, levels with a standard deviation of 9 dB and pitch shifts
+# with a standard deviation of 150 cents, drawn independently for each copy.
 
 # %% [demo e13] Level and pitch spread together
 sound = finish(chorus(30, level_db=stats.norm(0, 9), pitch_cents=stats.norm(0, 150)))
 fig, playhead = events_fig(sound)
 
 # %% [about]
-# Intervals from a gamma distribution with shape 16: the same mean rate, but intervals vary by
-# only a quarter of their mean, so the events come almost evenly.
+# Here the intervals come from a gamma distribution with shape 16. The mean rate is the same, but
+# the intervals vary by only a quarter of their mean, so the events come almost evenly.
 
 # %% [demo e12] Nearly regular timing
 sound = finish(so.event_train(chirp, 5.0, stats.gamma(16, scale=1 / (30 * 16)), lead=0.03, rng=0))
 fig, playhead = events_fig(sound)
 
 # %% [about]
-# A rate that changes over time: `rate_scale` steps from 10 to 100 and 1000 events per second,
-# 3 s at each. A track is interpolated linearly between its points, so each step is written as
-# two points a microsecond apart.
+# Here the rate changes over time. `rate_scale` steps from 10 to 100 and 1000 events per second, 3
+# s at each. A track is interpolated linearly between its points, so each step is written as two
+# points a microsecond apart.
 
 # %% [demo e14] Steps of 10, 100 and 1000 events per second
 step_rates = [10, 100, 1000]
@@ -311,12 +306,13 @@ fig, playhead = events_fig(sound)
 # [envelope-peaks.md](https://github.com/choyun1/sonore/blob/main/docs/design/views/envelope-peaks.md).
 
 # %% [about]
-# The fraction of 5 ms bins whose largest envelope value exceeds each value, on log-log axes,
-# for the fire recording (20 s) and its synthesis (5 s). A power law is a straight line here, with
-# slope $-\alpha$; the dashed lines are the fits. The original is close to a straight line over
-# almost two decades. The synthesis gets about the same exponent from its largest 5%, but its
-# curve is not straight: a shelf of medium-sized peaks, then a steep drop. Its loud moments come
-# in a narrower range of sizes, which the single number misses and the curve shows.
+# The figure shows the fraction of 5 ms bins whose largest envelope value exceeds each value, on
+# log-log axes, for the fire recording (20 s) and its synthesis (5 s). A power law is a straight
+# line on these axes, with slope $-\alpha$, and the dashed lines are the fits. The original is
+# close to a straight line over almost two decades. The synthesis gets about the same exponent
+# from its largest 5%, but its curve is not straight. It has a shelf of medium-sized peaks and
+# then a steep drop. Its loud moments come in a narrower range of sizes, which the single number
+# misses and the curve shows.
 
 # %% [figure tp0] Envelope peaks of the fire and its synthesis
 fig, (ax_original, ax_synthesis) = plt.subplots(1, 2, figsize=(10, 3.6), layout="constrained", sharey=True)
@@ -326,12 +322,12 @@ ax_original.set_title("Fire, original")
 ax_synthesis.set_title("Fire, synthesized")
 
 # %% [markdown]
-# To hear what the exponent means, `so.event_train` can make pops whose sizes follow a power law
-# with a chosen exponent. A pop's level in dB above the smallest, $L = 20 \log_{10}(A / x_0)$, has
-# $P(L > l) = e^{-l \alpha \ln 10 / 20}$: power-law sizes are exponentially distributed levels, with
-# scale $20 / (\alpha \ln 10)$ dB. Below, a 3 ms burst of noise,
-# 30 times a second on average, with levels capped at 40 dB above the smallest. The exponent
-# measured on each comes out close to the one asked for.
+# To make the exponent audible, `so.event_train` can make pops whose sizes follow a power law with
+# a chosen exponent. A pop's level in dB above the smallest, $L = 20 \log_{10}(A / x_0)$, has $P(L
+# > l) = e^{-l \alpha \ln 10 / 20}$, so power-law sizes are exponentially distributed levels, with
+# scale $20 / (\alpha \ln 10)$ dB. Each example below is a 3 ms burst of noise, 30 times a second
+# on average, with levels capped at 40 dB above the smallest. The exponent measured on each comes
+# out close to the one asked for.
 
 # %%
 burst = so.gaussian_noise(0.003, FS, rng=0)
@@ -355,21 +351,22 @@ def pops_fig(snd):
     return fig, [ax_wave]
 
 # %% [about]
-# Exponent 1: most pops are small, and every few seconds one is far louder than the rest.
+# With an exponent of 1, most pops are small, and every few seconds one is far louder than the
+# rest.
 
 # %% [demo tp1] Pops, exponent 1
 sound = finish(pops(1.0))
 fig, playhead = pops_fig(sound)
 
 # %% [about]
-# Exponent 2: the loudest pops stand out less.
+# With an exponent of 2, the loudest pops stand out less.
 
 # %% [demo tp2] Pops, exponent 2
 sound = finish(pops(2.0))
 fig, playhead = pops_fig(sound)
 
 # %% [about]
-# Exponent 4: the pops are all of a similar size.
+# With an exponent of 4, the pops are all of a similar size.
 
 # %% [demo tp3] Pops, exponent 4
 sound = finish(pops(4.0))
@@ -378,13 +375,13 @@ fig, playhead = pops_fig(sound)
 # %% [markdown]
 # ### Background plus pops
 #
-# The fire's synthesis keeps pops, but too many of them are medium-sized, and the background
-# sits too close to the biggest: the median bin is 35 dB below the biggest pops in the
-# synthesis, 43 dB in the original. A synthesis as long as the original does no better, though
-# one started from noise that already has pops does ([Fire, synthesized from a pop
-# start](textures.html#d-t04c) on Sound textures). Before that start existed, what sounded closer
-# to the original by ear was to take the pops out, synthesize the rest, and put pops back with
-# `so.event_train`:
+# The fire's synthesis keeps pops, but too many of them are medium-sized, and the background sits
+# too close to the biggest. The median bin is 35 dB below the biggest pops in the synthesis and 43
+# dB below them in the original. A synthesis as long as the original does no better, though one
+# started from noise that already has pops does ([Fire, synthesized from a pop
+# start](textures.html#d-t04c) on Sound textures). Before that start existed, the approach that
+# sounded closer to the original by ear was to take the pops out, synthesize the rest, and put
+# pops back with `so.event_train`, in three steps:
 #
 # - **Remove the pops.** Scale each 5 ms bin so that its largest envelope value is at most twice
 #   the 80th percentile of those values, with the gain smoothed over 2 ms.
@@ -395,17 +392,18 @@ fig, playhead = pops_fig(sound)
 #   measured on the original, from the threshold up to the biggest pop. The background goes
 #   3 dB down, which sounds closer to the original than leaving it as it is.
 #
-# This recipe is sonore's own, put together for this page from standard parts (texture
-# synthesis, and shot noise with power-law sizes); we know of no paper that describes it, and it
-# is not a validated method. Its only test is one listener comparing it by ear with the plain
-# synthesis on a handful of the paper's recordings. There it sounded closer on two other fires
-# and a clapper close to the microphone, pops that are random in time over a steady background,
-# and no better on rhythmic or impact sounds (tapping, a bongo loop, a typewriter, castanets),
-# which the texture model also synthesizes poorly on its own; McDermott & Simoncelli (2011) list
-# rhythm among the model's failures. Against the pop start, the same listener heard the recipe as
-# a little better on the chimney fire, whose background sits lower than any synthesis puts it,
-# and the pop start as better on our fire and Fire1. The recipe keeps its place for a background
-# that needs turning down; neither helps the rhythmic sounds.
+# This recipe is sonore's own, put together for this page from standard parts (texture synthesis,
+# and shot noise with power-law sizes). We know of no paper that describes it, and it is not a
+# validated method. Its only test is one listener comparing it by ear with the plain synthesis on
+# a handful of the paper's recordings. In that comparison it sounded closer on two other fires and
+# on a clapper close to the microphone, which are pops that are random in time over a steady
+# background. It sounded no better on rhythmic or impact sounds (tapping, a bongo loop, a
+# typewriter, castanets), which the texture model also synthesizes poorly on its own, and
+# McDermott & Simoncelli (2011) list rhythm among the model's failures. Compared with the pop
+# start, the same listener heard the recipe as a little better on the chimney fire, whose
+# background sits lower than any synthesis puts it, and the pop start as better on our fire and
+# Fire1. The recipe is kept for backgrounds that need turning down, and neither method helps the
+# rhythmic sounds.
 
 # %%
 def remove_pops(sound):
@@ -473,22 +471,24 @@ fire_background = synthesized("fire", "background")
 fire_background = fire_background * (remove_pops(fire).rms / fire_background.rms)
 
 # %% [about]
-# The fire with its pops limited away: the hiss and rumble under the pops.
+# This is the fire with its pops limited away, which leaves the hiss and rumble under them.
 
 # %% [demo tp4] Fire with its pops removed
 sound = finish(remove_pops(fire))
 fig, playhead = pops_fig(sound)
 
 # %% [about]
-# The fire's background synthesized from its statistics alone, 10 s. {{ report("fire__background") }}
+# This is 10 s of the fire's background, synthesized from its statistics alone.
+# {{ report("fire__background") }}
 
 # %% [demo tp5] Background synthesized
 sound = finish(fire_background)
 fig, playhead = pops_fig(sound)
 
 # %% [about]
-# The synthesized background, 3 dB down, with the recording's own pops added back at power-law
-# sizes. Compare with [the original and the synthesis](textures.html#d-t04a) on Sound textures.
+# This is the synthesized background, 3 dB down, with the recording's own pops added back at
+# power-law sizes. Compare it with [the original and the synthesis](textures.html#d-t04a) on Sound
+# textures.
 
 # %% [demo tp6] Background plus pops
 sound = finish(background_plus_pops(fire, fire_background))
