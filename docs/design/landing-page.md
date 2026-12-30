@@ -325,6 +325,11 @@ renders are expected.
 are 265 KB in all and the four PNGs 103 KB, 368 KB together (measured with `du -cb` on the
 files `docs/landing/build.py` wrote). Levels are 24 to 27 dB below RMS 1.
 
+*What came of it (2026-12-30, later):* at Cho's request the tone-in-noise example now lowers the
+tone by 5 dB instead of raising the noise, with a comment that the generators make both sounds at
+the same level. The mixture is 28.8 dB below RMS 1, so the examples now sit 26 to 29 dB below it;
+the FLAC files are 261 KB and the PNGs 103 KB (`du -cb`).
+
 **R4. Each example can be sent to the live cell.** A button under each
 example copies its code into the cell and scrolls there, so "change this
 number and listen" is one click away. The code already runs in the cell,

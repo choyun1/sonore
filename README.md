@@ -16,18 +16,20 @@ with its formant synthesizer.
 
 ## An example
 
-The code below mixes a 1 kHz tone with noise whose level is 5 dB higher than
-the tone's. In sonore, a change of level is written in decibels, as in
-`noise + 5*dB`.
+The code below makes a 1 kHz tone and a noise at the same level, then lowers
+the tone by 5 dB and mixes the two. In sonore, a change of level is written in
+decibels, as in `tone - 5*dB`.
 
 ```python
 import sonore as so
 from sonore import dB
 
 fs = 44100
+# sonore's generators make every sound at an RMS of 1, so the tone and the
+# noise start at the same level, here 30 dB below that.
 tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30*dB
 noise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30*dB
-tone + (noise + 5*dB)  # the tone at -5 dB signal-to-noise ratio
+noise + (tone - 5*dB)  # the tone at -5 dB signal-to-noise ratio
 ```
 
 The figure shows the spectrogram of the result. You can

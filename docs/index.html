@@ -126,10 +126,12 @@ into the code cell further down this page, where you can change it and run it ag
 <!-- featured examples: begin (docs/landing/build.py) -->
 <article class="example" id="tone-in-noise">
 <h3>A tone in noise</h3>
-<p>This is a 1 kHz tone mixed with noise whose level is 5 dB higher than the tone&#x27;s. In sonore, a change of level is written in decibels, as in noise + 5*dB.</p>
-<pre class="snippet"><code>tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30*dB
+<p>A 1 kHz tone and a noise are made at the same level, then the tone is lowered by 5 dB and the two are mixed. In sonore, a change of level is written in decibels, as in tone - 5*dB.</p>
+<pre class="snippet"><code># sonore&#x27;s generators make every sound at an RMS of 1, so the tone and the
+# noise start at the same level, here 30 dB below that.
+tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30*dB
 noise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30*dB
-tone + (noise + 5*dB)  # the tone at -5 dB signal-to-noise ratio</code></pre>
+noise + (tone - 5*dB)  # the tone at -5 dB signal-to-noise ratio</code></pre>
 <audio controls preload="none" src="landing/tone-in-noise.flac"></audio>
 <p class="listen"><b>Listen for</b> whether you can still hear the tone through the noise.</p>
 <img src="landing/tone-in-noise.png" alt="Spectrogram of the sound: a tone in noise" loading="lazy">
@@ -175,7 +177,7 @@ so.concat([placed[0], gap, placed[1], gap, placed[2]])</code></pre>
 <img src="landing/itd.png" alt="Interaural time difference over time: three steps, from left-leading to right-leading" loading="lazy">
 <button type="button" class="quiet to-cell" data-example="itd">Copy to the code cell</button>
 </article>
-<script type="application/json" id="snippets">{"tone-in-noise": "tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30*dB\nnoise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30*dB\ntone + (noise + 5*dB)  # the tone at -5 dB signal-to-noise ratio", "missing-fundamental": "full = so.harmonic_complex(0.8, fs, 200, harmonics=range(1, 11))\nno_fundamental = so.harmonic_complex(0.8, fs, 200, harmonics=range(3, 11))\ngap = so.silence(0.3, fs)\nso.concat([full, gap, no_fundamental]) - 25*dB", "vowel": "duration = 1.0\nvowel = so.klatt_synthesize(\n    duration, fs,\n    F0=([0, duration], [125, 105]),  # a falling pitch contour [Hz]\n    AV=([0, 0.02, duration - 0.05, duration], [0, 60, 60, 0]),  # voicing [dB]\n    F1=730, F2=1090, F3=2440,  # formant frequencies [Hz]\n)\nvowel.normalize(rms=0.05)", "itd": "burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25*dB\ngap = so.silence(0.2, fs, n_channels=2)\nplaced = [so.apply_itd_ild(burst, itd=itd) for itd in (-500e-6, 0, 500e-6)]\nso.concat([placed[0], gap, placed[1], gap, placed[2]])"}</script>
+<script type="application/json" id="snippets">{"tone-in-noise": "# sonore's generators make every sound at an RMS of 1, so the tone and the\n# noise start at the same level, here 30 dB below that.\ntone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30*dB\nnoise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30*dB\nnoise + (tone - 5*dB)  # the tone at -5 dB signal-to-noise ratio", "missing-fundamental": "full = so.harmonic_complex(0.8, fs, 200, harmonics=range(1, 11))\nno_fundamental = so.harmonic_complex(0.8, fs, 200, harmonics=range(3, 11))\ngap = so.silence(0.3, fs)\nso.concat([full, gap, no_fundamental]) - 25*dB", "vowel": "duration = 1.0\nvowel = so.klatt_synthesize(\n    duration, fs,\n    F0=([0, duration], [125, 105]),  # a falling pitch contour [Hz]\n    AV=([0, 0.02, duration - 0.05, duration], [0, 60, 60, 0]),  # voicing [dB]\n    F1=730, F2=1090, F3=2440,  # formant frequencies [Hz]\n)\nvowel.normalize(rms=0.05)", "itd": "burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25*dB\ngap = so.silence(0.2, fs, n_channels=2)\nplaced = [so.apply_itd_ild(burst, itd=itd) for itd in (-500e-6, 0, 500e-6)]\nso.concat([placed[0], gap, placed[1], gap, placed[2]])"}</script>
 <!-- featured examples: end -->
 </div>
 </section>
@@ -241,8 +243,8 @@ tutorial</a>, which defines <code>so</code>, <code>dB</code>, <code>np</code>, <
 Cells that load HRIRs may fail, because the HRIRs are downloaded from another site.</p>
 <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code">
 tone = so.pure_tone(0.5, fs, 1000).ramp(10e-3) - 20*dB
-noise = so.gaussian_noise(0.5, fs, rng=0).ramp(10e-3) - 20*dB
-tone_in_noise = tone + (noise + 5*dB)  # the tone at -5 dB SNR
+noise = so.gaussian_noise(0.5, fs, rng=0).ramp(10e-3) - 20*dB  # the same level as the tone
+tone_in_noise = noise + (tone - 5*dB)  # the tone at -5 dB SNR
 show(tone_in_noise)
 </textarea>
 <div class="controls">
