@@ -310,7 +310,7 @@ axes[0, 0].legend()
 # - Overath, McDermott, Zarate & Poeppel (2015). The cortical analysis of speech-specific temporal
 #   structure revealed by responses to sound quilts. *Nature Neuroscience* 18, 903–911.
 #   [doi:10.1038/nn.4021](https://doi.org/10.1038/nn.4021).
-#   [`quilting.quilt`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/quilting.py#L26)
+#   [`quilting.quilt`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/quilting.py#L33)
 #   [`processing.splice`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/processing.py#L118)
 # - Panayotov, Chen, Povey & Khudanpur (2015). LibriSpeech: an ASR corpus based on public domain
 #   audio books. *Proc. ICASSP 2015*, 5206–5210.

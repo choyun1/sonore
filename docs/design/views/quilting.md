@@ -16,7 +16,7 @@ the paper's methods, not a port of the MATLAB toolbox. All decisions
 accepted by Cho 2026-10-14: D1 as two public names, `so.quilt` and
 `so.splice`, with the order private (see D1); D2-D7 as recommended.
 Built (see "As built"). Quilts longer than the source (D8-D11):
-proposed 2026-12-31, waiting for Cho.
+proposed 2026-12-31 and accepted by Cho the same day as recommended.
 
 This is the document rewritten on 2026-12-12 to the writing rule (see
 "Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
@@ -401,7 +401,7 @@ one on, and the list is short.
   quilt unless the source has at least one segment more than it needs, so
   the answer no longer depends on the seed.
 
-## Quilts longer than the source (proposed 2026-12-31)
+## Quilts longer than the source (accepted 2026-12-31)
 
 Issue #330. `so.quilt` refuses a quilt that needs as many segments as the
 source has, because the paper's rule uses each segment at most once. This
@@ -492,6 +492,12 @@ made from the few segments left.
   the gallery page), each with a "Listen for" line, before the issue
   closes. No gallery section until Cho has heard them. *Recommended: as
   written.*
+
+**Decided by Cho (2026-12-31): D8-D11 as recommended.** *What came of it
+(2026-12-31):* built as `so.quilt(..., reuse=True)`; a sound needs at
+least five segments for it, the fewest that leave a choice at every step.
+Quilts without `reuse` are unchanged (checked on the fire at 30, 120 and
+480 ms). The listening check is still to come.
 
 Rough size, an estimate: about 30 lines in `views/quilting.py` and 40 in
 tests (the reuse rule's repeated runs on a seeded matrix, the error still
