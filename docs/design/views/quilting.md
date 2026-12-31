@@ -15,7 +15,8 @@ Status: proposed 2026-10-14. Cho agreed to a clean-room implementation from
 the paper's methods, not a port of the MATLAB toolbox. All decisions
 accepted by Cho 2026-10-14: D1 as two public names, `so.quilt` and
 `so.splice`, with the order private (see D1); D2-D7 as recommended.
-Built (see "As built").
+Built (see "As built"). Quilts longer than the source (D8-D11):
+proposed 2026-12-31, waiting for Cho.
 
 This is the document rewritten on 2026-12-12 to the writing rule (see
 "Writing" in `philosophy.md`); no claim, decision, option or number changed. The text as accepted is
@@ -399,6 +400,102 @@ one on, and the list is short.
   2.5% with 40, and never with one segment to spare. Cho chose to refuse a
   quilt unless the source has at least one segment more than it needs, so
   the answer no longer depends on the seed.
+
+## Quilts longer than the source (proposed 2026-12-31)
+
+Issue #330. `so.quilt` refuses a quilt that needs as many segments as the
+source has, because the paper's rule uses each segment at most once. This
+section proposes a way to reuse segments, which the paper does not have.
+
+### In short
+
+**The problem.** A long quilt of a short recording (60 s of fire from a
+20 s recording, say) needs each segment more than once. The paper's rule
+always takes the closest match, so after the first segment the order is
+fixed by the border changes alone. Allowed to reuse segments, it falls into
+a loop: on the three recordings below, one run of 290 to 570 segments, on
+average, occurs twice in the same quilt (L1).
+
+**What is proposed.** An opt-in `reuse=True` (D8). With it, the next
+segment is drawn at random from the three closest matches, and a segment
+may return only after half the source's segments have followed it (D9).
+On the same recordings the longest run that occurs twice is about 5
+segments (at most 6), and the joins still match the source's own changes
+more closely than the paper's rule does on a quilt that uses every segment
+once (L2, L3). The two numbers are fixed, not arguments (D10). Cho
+listens to long quilts for repeats before the issue closes (D11).
+
+**What does not change.** Without `reuse=True`, `so.quilt` gives the same
+quilt as before for every seed, and still refuses a quilt that does not
+fit.
+
+### Terms
+
+- **Repeated run**: a stretch of consecutive segments that occurs twice in
+  one quilt, in the same order. A repeated run of 5 segments of 100 ms is
+  half a second heard twice.
+- **Repeated join**: a pair (segment k, then segment n) that already
+  occurred earlier in the quilt. Some are unavoidable when the quilt is
+  many times the source.
+- **Mismatch**: |d(k, n) - d(k, k + 1)| at a join, averaged over the
+  quilt's joins; d is the border change defined above. Lower means the
+  joins change the cochleagram more as the source itself changes.
+
+### Measurements
+
+`python tools/measure_quilt_reuse.py`, five seeds each, on the gallery's
+fire (20 s, 100 ms segments, 60 s quilt) and stream (7 s, 100 ms, 60 s)
+and the male LibriSpeech reader's passage (pauses left in, 120 ms, 90 s).
+The gap is the number of other segments that must follow a segment before
+it may return, here half the source's segments.
+
+| Source | Rule | Longest repeated run, mean (most) | Repeated joins | Mismatch |
+|---|---|---|---|---|
+| fire | paper's, no reuse, 199 segments (L3) | none | 0% | 0.00034 |
+| fire | best match, gap 100 (L1) | 339 (497) | 76% | 0.00021 |
+| fire | 3 best, gap 100 (L2) | 5.2 (6) | 20% | 0.00023 |
+| stream | paper's, no reuse, 69 segments (L3) | none | 0% | 0.00018 |
+| stream | best match, gap 35 (L1) | 478 (562) | 90% | 0.00004 |
+| stream | 3 best, gap 35 (L2) | 4.8 (5) | 41% | 0.00010 |
+| male reader | paper's, no reuse, 263 segments (L3) | none | 0% | 0.00082 |
+| male reader | best match, gap 132 (L1) | 292 (608) | 74% | 0.00029 |
+| male reader | 3 best, gap 132 (L2) | 4.8 (6) | 17% | 0.00054 |
+
+The script also prints 2 and 5 best and a gap of a quarter of the source.
+Two best leaves runs of 5 to 9 segments; five best shortens them to about
+4 and raises the mismatch toward the paper's one-pass value. The paper's
+rule without reuse has the highest mismatch because its last choices are
+made from the few segments left.
+
+### Decisions
+
+- **D8. Opt-in or automatic.** (a) `quilt` switches to the reuse rule by
+  itself when the quilt does not fit. (b) A keyword `reuse=False`; with
+  `reuse=True` the whole quilt uses the reuse rule, whether or not it
+  would fit. *Recommended: (b). Someone reproducing the paper gets the
+  error instead of a rule the paper did not use, and one quilt follows one
+  rule throughout.*
+- **D9. The reuse rule.** (a) The paper's rule with a gap before a
+  segment returns: it loops (L1). (b) A random pick among the n closest
+  matches, with a gap. (c) Segments in random order with no matching,
+  which `so.splice` can already do. *Recommended: (b) with the three
+  closest and a gap of half the source's segments, from the table above:
+  runs of about 5 segments and joins closer to the source's changes than
+  the paper's rule manages without reuse. The first segment and the
+  source's last segment are handled as now (D2).*
+- **D10. Arguments.** (a) The two numbers fixed and stated in the
+  docstring. (b) Keywords `n_best=3, min_gap=None` (half the segments).
+  *Recommended: (a), so `quilt` gains one keyword; add the others only if
+  a stimulus needs them.*
+- **D11. Checking by ear.** A private listening page with a 60 s fire
+  quilt, a 60 s stream quilt and a 90 s speech quilt (pauses cut, as on
+  the gallery page), each with a "Listen for" line, before the issue
+  closes. No gallery section until Cho has heard them. *Recommended: as
+  written.*
+
+Rough size, an estimate: about 30 lines in `views/quilting.py` and 40 in
+tests (the reuse rule's repeated runs on a seeded matrix, the error still
+raised without `reuse`, and existing quilts unchanged).
 
 ## References
 
