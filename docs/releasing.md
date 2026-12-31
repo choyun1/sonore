@@ -35,3 +35,7 @@ named GitHub environment.
 3. Real release: on GitHub, *Releases*, *Draft a new release*, tag `v0.3.0` (it must
    match the version exactly, or the workflow stops), paste the changelog
    section, *Publish release*. The workflow uploads to PyPI.
+
+Zenodo archives each published release by itself. The README names only the
+all-versions DOI, which always opens the latest version, so a release needs no
+README change for its DOI.

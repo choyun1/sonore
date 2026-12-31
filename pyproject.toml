@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "sonore"
 dynamic = ["version"]
-description = "Signals and stimuli for auditory research: generators, filterbanks, STFTs, binaural cues, HRIR spatialization, synthetic reverb."
+description = "A Python library for making, changing, and analyzing the sounds used in hearing research, such as tones, noises, voices, sound textures, and rooms."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Adrian Cho", email = "choyun1@gmail.com" }]
