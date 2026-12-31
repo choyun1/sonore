@@ -114,15 +114,33 @@ def test_lf_vowel_is_lf_flow_times_formants_times_radiation():
 
 
 def test_lf_source_is_darker_than_the_impulse_source():
+    """At 3 kHz, relative to the first harmonic, the two sources differ by
+    their source spectra alone, since both share the formants and radiation:
+    the LF flow spectrum at the default Rd against Klatt's glottal low-pass.
+    The difference is about 12 dB, so the LF source is the darker one."""
     impulses = _line_spectrum(so.klatt_synthesize(1.0, FS), 100, 30)
     lf = _line_spectrum(so.klatt_synthesize(1.0, FS, SS=3), 100, 30)
     drop = 20 * np.log10((lf[29] / lf[0]) / (impulses[29] / impulses[0]))
-    assert drop == pytest.approx(-11.8, abs=0.1)  # 3 kHz, relative to the first harmonic
+    numbers, f = np.array([1, 30]), np.array([100.0, 3000.0])
+    flow = np.abs(so.lf_harmonics(numbers, so.KLATT_DEFAULTS["RD"], flow=True))
+    low_pass = _gain(0, 100, f)
+    assert drop == pytest.approx(20 * np.log10((flow[1] / flow[0]) / (low_pass[1] / low_pass[0])), abs=1e-6)
+    assert drop < -10
+
+
+def _tilt(segment):
+    """Power above 2 kHz relative to power below 1 kHz [dB], Hann-windowed."""
+    power = np.abs(np.fft.rfft(segment * np.hanning(len(segment)))) ** 2
+    f = np.fft.rfftfreq(len(segment), 1 / FS)
+    return 10 * np.log10(power[f > 2000].sum() / power[f < 1000].sum())
 
 
 def test_rd_may_change_over_time():
+    # Rd going from tense (0.4) to lax (2.0) makes the end darker than the start.
     y = so.klatt_synthesize(0.3, FS, SS=3, RD=([0.0, 0.3], [0.4, 2.0]), F0=([0.0, 0.3], [100.0, 140.0]))
-    assert np.isfinite(y.data).all() and y.rms == pytest.approx(1)
+    assert np.isfinite(y.data).all()
+    window = int(0.08 * FS)
+    assert _tilt(y.data[:window, 0]) - _tilt(y.data[-window:, 0]) > 5
 
 
 def test_source_switch_is_checked():

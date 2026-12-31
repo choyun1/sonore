@@ -1,4 +1,4 @@
-"""sonore: signals and stimuli for auditory research.
+"""sonore: making, changing, and analyzing the sounds used in hearing research.
 
 Typical use in a notebook::
 
