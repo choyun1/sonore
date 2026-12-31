@@ -8,10 +8,13 @@ import sonore as so
 
 
 class TestGenerators:
-    def test_tone_frequency_exact_for_short_tones(self):
-        x = so.pure_tone(0.01, FS, 1000)
+    def test_tone_is_a_cosine_scaled_to_rms_one(self):
+        """cos(2 pi f t + phase), scaled to RMS 1 over its own samples."""
+        duration, freq, phase = 0.0123, 1000.0, 0.4  # not a whole number of cycles
+        x = so.pure_tone(duration, FS, freq, phase=phase).data[:, 0]
         t = np.arange(len(x)) / FS
-        np.testing.assert_allclose(x.data[:, 0], np.sqrt(2) * np.cos(2 * np.pi * 1000 * t), atol=1e-2)
+        expected = np.cos(2 * np.pi * freq * t + phase)
+        np.testing.assert_allclose(x, expected / np.sqrt(np.mean(expected**2)), atol=1e-12)
 
     def test_linear_chirp_phase(self):
         """cos(2 pi (f0 t + (f1 - f0) t^2 / 2T) + phase), scaled to RMS 1."""
