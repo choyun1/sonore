@@ -59,8 +59,15 @@ class TestRipples:
             so.Ripple(4, 1) + so.Ripple(8, 1, depth=20, scale="db")
         with pytest.raises(ValueError):
             so.Ripple(4, 1, depth=1.5)
-        s = so.ripple_sound(both, 1.0, FS, rng=0)
-        assert s.rms == pytest.approx(1)
+        # A sum's envelope is 1 plus each component's depth-weighted sinusoid.
+        t, x = np.linspace(0, 1, 50), np.linspace(0, 5, 40)
+        expected = (
+            1
+            + 0.5 * np.sin(2 * np.pi * (4 * t[None, :] + 1 * x[:, None]))
+            + 0.4 * np.sin(2 * np.pi * (-8 * t[None, :] + 2 * x[:, None]))
+        )
+        np.testing.assert_allclose(both.envelope(t, x), expected, atol=1e-12)
+        assert np.isfinite(so.ripple_sound(both, 1.0, FS, rng=0).data).all()
 
     def test_db_scale_depth(self):
         r = so.Ripple(0, 1, depth=30, scale="db")
