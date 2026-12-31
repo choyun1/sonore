@@ -8,6 +8,13 @@ version (0.x.y) only fixes bugs.
 
 ### Added
 
+- `so.quilt(..., reuse=True)` makes a quilt longer than its sound by
+  reusing segments, with sonore's own rule (a random pick among the three
+  closest matches, and half the sound's segments before one returns),
+  since the paper's best-match rule loops once segments may return
+  (#330). Quilts without `reuse` are unchanged; the error for a quilt
+  that does not fit now names the option.
+
 - `docs/examples/psychopy_ripple_detection.py`: a complete PsychoPy
   experiment (ripple detection with a 2-down 1-up staircase) whose stimuli
   come from sonore, linked from `docs/psychopy.md`.
