@@ -233,9 +233,10 @@ plots of the same audio and the code that made them. The pages are grouped as fo
 <h2 id="try">Run sonore in your browser</h2>
 <p class="how">You can edit the code below and run it with the Run button or with Ctrl+Enter (⌘+Enter on a
 Mac). The code runs in your browser through <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>,
-so you do not need to install anything, and the code is not sent anywhere. The first run downloads
-Python, numpy, scipy, matplotlib, and sonore, about 35 MB, which takes around half a minute. Later runs
-take a second or two.</p>
+so you do not need to install anything, and the code is not sent anywhere. Python, numpy, scipy,
+matplotlib, and sonore are about 35 MB, and the page starts downloading them when you scroll near this
+cell, so they are often ready by the time you press Run. If your browser is set to save data, the
+download waits until you click in the cell or press Run. After that, a run takes a second or two.</p>
 <p class="how">Before your code runs, the page runs the setup cell of the
 <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/notebooks/start.ipynb" target="_blank" rel="noopener">Colab
 tutorial</a>, which defines <code>so</code>, <code>dB</code>, <code>np</code>, <code>plt</code>, <code>fs</code>,
@@ -315,32 +316,61 @@ explains how to cite it.</p>
     }
   };
 
+  // Python loads in the background once the reader is within about a screen of the cell,
+  // so it is often ready by the first Run. A reader who never comes near the cell downloads
+  // nothing, and when the browser asks to save data (or reports a 2G connection) the page
+  // waits for a sign that the reader means to use the cell: a click in it, or Run.
+  let loaded = false, waiting = false;  // waiting: a Run was pressed and has no result yet
   const start = () => {
+    if (worker) return;
     worker = new Worker("try/worker.js", { type: "module" });
     worker.onmessage = ({ data }) => {
       if (data.type === "status") status.textContent = data.text;
-      if (data.type === "ready") status.textContent = `sonore ${data.version} ready in ${data.seconds.toFixed(0)} s. Running…`;
-      if (data.type === "failed") { status.textContent = "Python could not be loaded: " + data.text; runButton.disabled = false; worker = null; }
+      if (data.type === "ready") {
+        loaded = true;
+        status.textContent = `sonore ${data.version} ready in ${data.seconds.toFixed(0)} s.` + (waiting ? " Running…" : "");
+      }
+      if (data.type === "failed") {
+        status.textContent = "Python could not be loaded: " + data.text + (waiting ? "" : " Press Run to try again.");
+        worker.terminate();
+        worker = null;
+        waiting = false;
+        runButton.disabled = false;
+      }
       if (data.type === "result") {
         show(data.items);
         status.textContent = `Ran in ${data.seconds.toFixed(1)} s.`;
+        waiting = false;
         runButton.disabled = false;
       }
     };
   };
 
   const run = () => {
-    if (runButton.disabled) return;
+    if (waiting) return;
+    waiting = true;
     runButton.disabled = true;
-    if (!worker) start();
-    else status.textContent = "Running…";
+    start();
+    if (loaded) status.textContent = "Running…";
     worker.postMessage({ code: code.value });
   };
+
+  const connection = navigator.connection;
+  const sparing = connection && (connection.saveData || /2g/.test(connection.effectiveType || ""));
+  if (!sparing && "IntersectionObserver" in window) {
+    const near = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { near.disconnect(); start(); }
+    }, { rootMargin: "0px 0px 100% 0px" });  // the bottom margin of one screen height
+    near.observe(code);
+  }
+  code.addEventListener("focus", start);
+  runButton.addEventListener("pointerenter", start);
 
   // Each featured example's code goes into the cell, which runs it after the same setup the example was made with.
   const snippets = JSON.parse(document.getElementById("snippets").textContent);
   document.querySelectorAll("button.to-cell").forEach((button) => button.addEventListener("click", () => {
     code.value = snippets[button.dataset.example];
+    start();
     document.getElementById("try").scrollIntoView({ behavior: "smooth", block: "start" });
     code.focus({ preventScroll: true });
   }));

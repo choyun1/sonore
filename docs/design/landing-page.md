@@ -17,7 +17,8 @@ code cell a reader can edit and run in the browser, with nothing installed.
 The Pages site had no page at its root.
 
 **What was decided.** A hand-written page at the site root runs Python in
-the reader's browser with Pyodide, loaded from its CDN on the first Run. It
+the reader's browser with Pyodide, loaded from its CDN once the reader nears the
+cell (on the first Run until 2026-12-31, D4). It
 installs the latest sonore from PyPI, runs the Colab tutorial's setup cell
 first so tutorial cells can be pasted as they are, and shows one short
 example. The gallery stays where it was.
@@ -39,8 +40,8 @@ about 35 MB.
 - **Setup cell:** the first code cell of the Colab tutorial, which imports
   sonore and defines `show`, `download` and the other helpers the tutorial
   uses.
-- **First Run:** the reader's first press of Run, which downloads Pyodide
-  and sonore before the cell runs.
+- **First Run:** the reader's first press of Run. Until 2026-12-31 it started
+  the download of Pyodide and sonore; now the download usually starts earlier (D4).
 
 Cho asked for what some projects have on their front page: a code cell a reader can
 edit and run in the browser, with nothing installed. This note says what the page is,
@@ -71,7 +72,7 @@ builds of numpy, scipy, matplotlib and soundfile; sonore is a pure-Python wheel,
 micropip installs from PyPI. Files:
 
 - `docs/index.html`: the page, hand-written, with the gallery's colors and fonts.
-- `docs/try/worker.js`: loads Pyodide and sonore on the first Run, then runs cells.
+- `docs/try/worker.js`: loads Pyodide and sonore when the page starts it (D4), then runs cells.
 - `docs/try/runner.py`: the Python side, which runs a cell and turns what it shows into
   text, WAV bytes and PNGs. It is plain Python, so `tests/test_landing_page.py` runs it
   under CPython on the page's own example.
@@ -108,6 +109,19 @@ a reader who only reads the page shouldn't pay for it. The status line says what
 loading.
 
 *What came of it (2026-12-12):* as decided.
+
+*What came of it (2026-12-31):* changed at Cho's request, because waiting for the
+download after pressing Run was slow. Python now starts loading when the cell comes
+within one screen height of the window (an `IntersectionObserver` in `docs/index.html`),
+or when the reader clicks in the cell, points at Run, or sends a featured example to
+the cell. A reader who never scrolls near the cell still downloads nothing. When the
+browser reports Save-Data or a 2G connection, only the click, Run, or sending an
+example starts it. Measured in headless Chromium on the cloud container, with
+Pyodide from the real CDN and sonore from PyPI: pressing Run straight away gave the
+first result after 11 to 12 s, the same as before; after 25 s of reading near the
+cell, Run gave it in 1.2 s. Nothing was fetched from the CDN while the page sat at
+its top, and with Save-Data emulated nothing was fetched until the cell got focus.
+Phones and slow connections were not tried.
 
 **D5. A plain text area, no code editor library.** No syntax colors, but no extra
 download or script from another site, and the browser's own undo, find and
