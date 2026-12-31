@@ -12,6 +12,9 @@ const say = (text) => self.postMessage({ type: "status", text });
 
 const ready = (async () => {
   const started = performance.now();
+  // These two small files are fetched while Python downloads, rather than after it.
+  const text = (path) => fetch(new URL(path, import.meta.url)).then((response) => response.text());
+  const runnerSource = text("runner.py"), notebook = text("../notebooks/start.ipynb");
   say("Downloading Python and its scientific packages (about 35 MB, once)…");
   const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
   const pyodide = await loadPyodide({ indexURL: PYODIDE });
@@ -19,12 +22,10 @@ const ready = (async () => {
   say("Installing sonore from PyPI…");
   await pyodide.pyimport("micropip").install("sonore");
   say("Importing sonore…");
-  const runnerSource = await (await fetch(new URL("runner.py", import.meta.url))).text();
-  pyodide.FS.writeFile("/home/pyodide/runner.py", runnerSource);
+  pyodide.FS.writeFile("/home/pyodide/runner.py", await runnerSource);
   pyodide.runPython("import pyodide_http; pyodide_http.patch_all()");
   const runner = pyodide.pyimport("runner");
-  const notebook = await (await fetch(new URL("../notebooks/start.ipynb", import.meta.url))).text();
-  runner.prepare(notebook).destroy();
+  runner.prepare(await notebook).destroy();
   const run = runner.run;
   const version = pyodide.runPython("import sonore; sonore.__version__");
   self.postMessage({ type: "ready", version, seconds: (performance.now() - started) / 1000 });
