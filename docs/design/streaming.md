@@ -239,6 +239,10 @@ place. C7 measures this for the largest state in view.
   5.75% when deciding at once, 0.15% after 25 ms, and 0 after 50, 100 and
   200 ms. A zero on 16 recordings shows that differences are rare, not that
   they cannot happen.
+  *What came of it (2026-12-31):* since the periodicity score removes each
+  stretch's mean (#366), the shares are 5.37% at once, 0.21% after 25 ms,
+  0.024% (3 of 12,505 time windows) after 50 ms, and 0 after 100 and
+  200 ms.
 - **C9. The F0 candidates are local, except for one detail of today's
   code.** Computed from the sound cut 0.1 s before a time window, the
   candidates are identical to the whole sound's on 99.64% of time windows of

@@ -10,10 +10,10 @@ from typing import Literal, cast
 
 import numpy as np
 from numpy.typing import ArrayLike
-from scipy.signal import butter, lfilter, sosfilt, sosfiltfilt
+from scipy.signal import butter, lfilter, sosfilt
 
 from sonore.core.sound import Sound
-from sonore.core.utils import Align, amp_to_db, time_axis
+from sonore.core.utils import Align, _zero_phase_sos, amp_to_db, time_axis
 
 __all__ = [
     "match_fs",
@@ -283,10 +283,11 @@ def butter_filter(
     ``zero_phase=True`` runs it forward and backward: no phase shift, and the
     magnitude response is squared (twice the attenuation in dB, so the gain at
     the cutoff is -6 dB instead of -3 dB). This needs a sound longer than
-    SciPy's padding (15 samples for a 4th-order lowpass).
+    SciPy's padding (16 samples for a 4th-order lowpass, 28 for a 4th-order
+    band-pass), and a shorter one raises an error that gives the length.
     """
     sos = butter(order, cutoff, btype=btype, fs=sound.fs, output="sos")
-    run_filter = sosfiltfilt if zero_phase else sosfilt
+    run_filter = _zero_phase_sos if zero_phase else sosfilt
     return Sound(run_filter(sos, sound.data, axis=0), sound.fs)
 
 

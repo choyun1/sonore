@@ -31,7 +31,7 @@ from scipy.signal import ShortTimeFFT, get_window
 
 from sonore.core.sound import Sound
 from sonore.core.stream import SlidingWindowStream
-from sonore.core.utils import RNG, amp_to_db, as_rng, n_samples
+from sonore.core.utils import RNG, _check_long_enough, amp_to_db, as_rng, n_samples
 from sonore.frames.frame import Frame, _check_frame
 
 if TYPE_CHECKING:
@@ -169,7 +169,7 @@ class GaborFrame(_ShortTimeFourierFrame, SlidingWindowStream):
     def window_count(self, n_samples: int, fs: float) -> int:
         """How many time windows the STFT of ``n_samples`` samples has."""
         short_time_fft = _analysis_sft(self, float(fs))
-        _check_long_enough(n_samples, short_time_fft)
+        _check_window_fits(n_samples, short_time_fft)
         return short_time_fft.p_num(n_samples)
 
     def time_windows(self, samples: np.ndarray, fs: float, first: int, count: int, n_samples: int) -> STFT:
@@ -241,13 +241,9 @@ def _gabor_adjoint_sft(frame: GaborFrame, fs: float) -> ShortTimeFFT:
     return ShortTimeFFT(window, hop=hop, fs=fs, mfft=n_fft, dual_win=window, fft_mode="onesided")
 
 
-def _check_long_enough(n_samples: int, short_time_fft: ShortTimeFFT) -> None:
+def _check_window_fits(n_samples: int, short_time_fft: ShortTimeFFT) -> None:
     """SciPy needs at least half a window of sound."""
-    half_window = -(-short_time_fft.m_num // 2)
-    if n_samples < half_window:
-        raise ValueError(
-            f"the sound ({n_samples} samples) is shorter than half the window ({half_window} samples)"
-        )
+    _check_long_enough(n_samples, -(-short_time_fft.m_num // 2), "half the window")
 
 
 def _bin_weights(n_fft: int) -> np.ndarray:
@@ -564,7 +560,7 @@ class STFT(_ShortTimeCoefficients):
         self.frame = GaborFrame(win_dur, hop_dur) if frame is None else frame
         self.fs = sound.fs
         self.sft = _analysis_sft(self.frame, float(sound.fs))
-        _check_long_enough(len(sound), self.sft)
+        _check_window_fits(len(sound), self.sft)
         self.n_samples = len(sound)
         self.first_window = 0
         self.data = self.sft.stft(sound.data.T, axis=-1)

@@ -243,3 +243,43 @@ def test_reading_outside_the_signal_gives_zero_and_stretch_is_at_least_one():
     )  # the sinc reaches in from the first sample
     with pytest.raises(ValueError, match="at least 1"):
         _read_between_samples(signal, np.array([10.0]), stretch=0.5)
+
+
+FS_SHORT = 16000.0
+TEN_SAMPLES = so.Sound(np.random.default_rng(0).standard_normal(10), FS_SHORT)
+EMPTY = so.Sound(np.zeros(0), FS_SHORT)
+
+
+@pytest.mark.parametrize(
+    "call, match",
+    [
+        (
+            lambda: so.bandpass(TEN_SAMPLES, 300, 3000),
+            r"\(10 samples\) is shorter than a zero-phase filter's padding \(28",
+        ),
+        (lambda: so.butter_filter(TEN_SAMPLES, 1000, btype="lowpass"), r"zero-phase filter's padding \(16"),
+        (lambda: so.log_attack_time(TEN_SAMPLES), r"zero-phase filter's padding \(13"),
+        (lambda: so.attack_segment(TEN_SAMPLES), r"zero-phase filter's padding \(13"),
+        (lambda: so.time_stretch(TEN_SAMPLES, 1.5), r"\(10 samples\) is shorter than half the window \(368"),
+        (lambda: so.pitch_shift(TEN_SAMPLES, 2), "shorter than half the window"),
+        (lambda: so.pv_analyze(TEN_SAMPLES), "shorter than half the window"),
+        (
+            lambda: so.time_stretch(so.Sound(np.zeros(16000), FS_SHORT), 0.01),
+            r"result \(160 samples\) shorter than half the window",
+        ),
+        (lambda: EMPTY.envelope(), "the sound is empty; the Hilbert envelope needs at least one sample"),
+        (lambda: so.gammatone_filterbank().analyze(EMPTY), "the sound is empty"),
+        (lambda: so.partial_tracks(EMPTY), "the sound is empty"),
+    ],
+)
+def test_sounds_too_short_are_refused_in_sonores_terms(call, match):
+    # These used to fail inside SciPy with messages about padlen, m_num or N,
+    # which say nothing about the sound; the check names its length instead.
+    with pytest.raises(ValueError, match=match):
+        call()
+
+
+def test_the_zero_phase_length_rule_is_scipys():
+    # The check must refuse exactly what sosfiltfilt refuses, no more: 28
+    # samples is the shortest a 4th-order band-pass can filter.
+    assert so.bandpass(so.Sound(np.zeros(28), FS_SHORT), 300, 3000).n_samples == 28

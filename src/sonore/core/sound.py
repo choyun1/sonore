@@ -19,6 +19,7 @@ from scipy.signal import fftconvolve, hilbert
 from sonore.core.units import Decibels
 from sonore.core.utils import (
     Align,
+    _check_long_enough,
     _phase_ramp_delay,
     _resample_poly,
     amp_to_db,
@@ -418,6 +419,7 @@ class Sound:
         """
         from sonore.views.temporal_envelope import TemporalEnvelope
 
+        _check_long_enough(self.n_samples, 1, "the Hilbert envelope")
         n_pad = self.n_samples if pad == "auto" else int(round(float(pad) * self.fs))
         padded = np.pad(self._data, ((n_pad, n_pad), (0, 0))) if n_pad else self._data
         return TemporalEnvelope(np.abs(hilbert(padded, axis=0))[n_pad : n_pad + self.n_samples], self.fs)

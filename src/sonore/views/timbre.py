@@ -16,6 +16,7 @@ import numpy as np
 from scipy.signal import butter, filtfilt, hilbert, lfilter
 
 from sonore.core.sound import Sound
+from sonore.core.utils import _check_long_enough
 from sonore.views.view import View
 
 if TYPE_CHECKING:
@@ -85,6 +86,10 @@ def _energy_envelope(sound: Sound, channel: int, cutoff: float, zero_phase: bool
     that."""
     b, a = butter(3, cutoff / (sound.fs / 2))
     samples = sound.data[:, channel]
+    if zero_phase:  # filtfilt pads each end with 3 * max(len(a), len(b)) samples
+        _check_long_enough(len(samples), 3 * max(len(a), len(b)) + 1, "a zero-phase filter's padding")
+    else:
+        _check_long_enough(len(samples), 1, "the energy envelope")
     amplitude = np.abs(hilbert(samples, N=2 * len(samples)))[: len(samples)]
     return filtfilt(b, a, amplitude) if zero_phase else lfilter(b, a, amplitude)
 

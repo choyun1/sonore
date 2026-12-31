@@ -26,6 +26,28 @@ class TestGenerators:
             x = so.harmonic_complex(0.1, FS, 5000, harmonics=np.arange(1, 6))
         assert x.rms == pytest.approx(1)
 
+    @pytest.mark.parametrize(
+        "make",
+        [
+            lambda: so.pure_tone(0.1, FS, FS / 2),
+            lambda: so.pure_tone(0.1, FS, 0.6 * FS),
+            lambda: so.linear_chirp(0.1, FS, 100, 0.6 * FS),
+            lambda: so.exponential_chirp(0.1, FS, 0.6 * FS, 100),
+        ],
+    )
+    def test_frequencies_at_or_above_nyquist_are_refused(self, make):
+        # sampled, they would come out as a lower frequency (aliasing)
+        with pytest.raises(ValueError, match="Nyquist"):
+            make()
+
+    def test_arguments_that_leave_nothing_to_play_are_refused(self):
+        # every generator but silence promises RMS 1, so silence would hide the mistake
+        with pytest.raises(ValueError, match="no harmonic"):
+            so.harmonic_complex(0.1, FS, 0.6 * FS)
+        for band in [(2000, 1000), (0.6 * FS, 0.7 * FS)]:
+            with pytest.raises(ValueError, match="band"):
+                so.gaussian_noise(0.1, FS, band=band)
+
     def test_fixed_f0_honors_f_max(self):
         """A fixed F0 with f_max stops below it and fades as a contour does; without
         f_max it is unchanged."""

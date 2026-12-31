@@ -13,7 +13,7 @@ from typing import Literal
 
 import numpy as np
 from numpy.typing import ArrayLike
-from scipy.signal import resample_poly
+from scipy.signal import resample_poly, sosfiltfilt
 from scipy.special import i0
 
 __all__ = [
@@ -313,6 +313,28 @@ def _resample_poly(data: np.ndarray, fs: float, fs_new: float, axis: int = 0, **
     ``kwargs`` go to ``scipy.signal.resample_poly`` (``padtype``)."""
     ratio = Fraction(fs_new / fs).limit_denominator(10000)
     return resample_poly(data, ratio.numerator, ratio.denominator, axis=axis, **kwargs)
+
+
+def _check_long_enough(n_samples: int, minimum: int, what: str) -> None:
+    """Refuse a sound shorter than ``minimum`` samples, naming ``what`` needs
+    that many, so the error says what is wrong in sonore's terms instead of
+    in those of the SciPy routine that would otherwise fail on it."""
+    if n_samples >= minimum:
+        return
+    if n_samples == 0:
+        at_least = "one sample" if minimum == 1 else f"{minimum} samples"
+        raise ValueError(f"the sound is empty; {what} needs at least {at_least}")
+    raise ValueError(f"the sound ({n_samples} samples) is shorter than {what} ({minimum} samples)")
+
+
+def _zero_phase_sos(sos: np.ndarray, data: np.ndarray, axis: int = 0) -> np.ndarray:
+    """``scipy.signal.sosfiltfilt`` with a length check first. Run forward and
+    backward, the filter pads each end with a reflection of the signal
+    ``3 * n_taps`` samples long (SciPy's default ``padlen``), so the signal
+    must be longer than that."""
+    n_taps = 2 * len(sos) + 1 - min(int((sos[:, 2] == 0).sum()), int((sos[:, 5] == 0).sum()))
+    _check_long_enough(data.shape[axis], 3 * n_taps + 1, "a zero-phase filter's padding")
+    return sosfiltfilt(sos, data, axis=axis)
 
 
 def _fit_length(data: np.ndarray, length: int, mode: Literal["constant", "edge"] = "constant") -> np.ndarray:
