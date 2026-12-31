@@ -1797,7 +1797,7 @@ for ax, (label, pair), color in zip(axes, spectra.items(), ("C0", "C3"), strict=
 # - Klatt (1980). Software for a cascade/parallel formant synthesizer. *J. Acoust. Soc. Am.*
 #   67(3), 971–995. [doi:10.1121/1.383940](https://doi.org/10.1121/1.383940).
 #   [`klatt.klatt_synthesize`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/klatt.py#L97)
-#   [`processing.resonator`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/processing.py#L381)
+#   [`processing.resonator`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/processing.py#L382)
 # - Klatt & Klatt (1990). Analysis, synthesis, and perception of voice quality variations among
 #   female and male talkers. *J. Acoust. Soc. Am.* 87(2), 820–857.
 #   [doi:10.1121/1.398894](https://doi.org/10.1121/1.398894). The `SS` source switch.

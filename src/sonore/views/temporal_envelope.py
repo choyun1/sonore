@@ -49,10 +49,10 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 import numpy as np
 from numpy.typing import ArrayLike
-from scipy.signal import butter, resample, resample_poly, sosfiltfilt
+from scipy.signal import butter, resample, resample_poly
 
 from sonore.core.stream import SlidingWindowStream, WindowState
-from sonore.core.utils import RNG, _fit_length, amp_to_db, as_rng
+from sonore.core.utils import RNG, _fit_length, _zero_phase_sos, amp_to_db, as_rng
 from sonore.frames.filterbank import Subbands, _PaddedBands, cosine_filterbank
 from sonore.views.view import View
 
@@ -94,7 +94,7 @@ def _nonnegative(values: np.ndarray) -> np.ndarray:
 
 def _lowpass(data: np.ndarray, cutoff: float, fs: float, order: int) -> np.ndarray:
     sos = butter(order, cutoff, fs=fs, output="sos")
-    return np.maximum(sosfiltfilt(sos, data, axis=0), 0.0)
+    return np.maximum(_zero_phase_sos(sos, data, axis=0), 0.0)
 
 
 # A polyphase filter grows with the up and down factors of the rate ratio (a

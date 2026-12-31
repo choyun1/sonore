@@ -28,7 +28,7 @@ from scipy.signal import ShortTimeFFT, resample_poly
 from scipy.signal.windows import hann
 
 from sonore.core.sound import Sound
-from sonore.core.utils import _fit_length, db_to_amp, n_samples, time_axis
+from sonore.core.utils import _check_long_enough, _fit_length, db_to_amp, n_samples, time_axis
 from sonore.frames.gabor import _bin_weights
 from sonore.views.view import View
 
@@ -37,6 +37,11 @@ __all__ = ["PVAnalysis", "pv_analyze", "time_stretch", "pitch_shift"]
 
 def _wrap(phase: np.ndarray) -> np.ndarray:
     return (phase + np.pi) % (2 * np.pi) - np.pi
+
+
+def _check_window_fits(sound: Sound, n_win: int) -> None:
+    """SciPy's ShortTimeFFT needs at least half a window of sound."""
+    _check_long_enough(sound.n_samples, -(-n_win // 2), "half the window")
 
 
 def _sft(n_win: int, hop: int, fs: float) -> ShortTimeFFT:
@@ -160,6 +165,7 @@ def pv_analyze(sound: Sound, *, win_dur: float = 46e-3, hop_dur: float | None = 
     instantaneous frequency is unambiguous across a Hann main lobe)."""
     n_win = _win_len(win_dur, sound.fs)
     hop = max(1, n_samples(hop_dur, sound.fs)) if hop_dur else n_win // 4
+    _check_window_fits(sound, n_win)
     sft = _sft(n_win, hop, sound.fs)
     spectrum = sft.stft(sound.data.T, axis=-1)
     phase = np.angle(spectrum)
@@ -196,6 +202,13 @@ def time_stretch(sound: Sound, factor: float, *, win_dur: float = 46e-3, phase_l
         raise ValueError("factor must be positive")
     fs = sound.fs
     n_win = _win_len(win_dur, fs)
+    _check_window_fits(sound, n_win)
+    n_out = int(round(len(sound) * factor))
+    if n_out < -(-n_win // 2):  # the resynthesis needs half a window too
+        raise ValueError(
+            f"factor {factor:g} makes the result ({n_out} samples) shorter than half the window "
+            f"({-(-n_win // 2)} samples)"
+        )
     synthesis_hop = n_win // 4
     analysis_hop = max(1, int(round(synthesis_hop / factor)))
     analysis_sft, synthesis_sft = _sft(n_win, analysis_hop, fs), _sft(n_win, synthesis_hop, fs)
@@ -239,7 +252,6 @@ def time_stretch(sound: Sound, factor: float, *, win_dur: float = 46e-3, phase_l
 
     # place analysis time window m (time (analysis_sft.p_min + m)*analysis_hop) at synthesis
     # slot analysis_sft.p_min + m
-    n_out = int(round(len(sound) * factor))
     n_slots = synthesis_sft.p_max(n_out) - synthesis_sft.p_min
     offset = analysis_sft.p_min - synthesis_sft.p_min
     slotted = np.zeros(stretched.shape[:-1] + (n_slots,), complex)

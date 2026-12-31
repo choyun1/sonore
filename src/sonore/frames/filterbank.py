@@ -64,6 +64,7 @@ from sonore.core.utils import (
     FrequencyScale,
     ScaleName,
     _as_frequency_scale,
+    _check_long_enough,
     _parabola_vertex,
     amp_to_db,
     db_to_amp,
@@ -513,6 +514,7 @@ class Filterbank(Frame):
             return subbands
         if domain != "frequency":
             raise ValueError(f"domain must be 'frequency' or 'time', not {domain!r}")
+        _check_long_enough(sound.n_samples, 1, "a filterbank analysis")
         n_pad = self._pad_samples(pad, sound.fs, sound.data.shape[0])
         padded = np.pad(sound.data, ((n_pad, n_pad), (0, 0))) if n_pad else sound.data
         n_padded = padded.shape[0]
@@ -1197,6 +1199,7 @@ class DecimatedFilterbank(Frame):
         """The decimated coefficients of ``sound``, padded as
         :meth:`Filterbank.analyze` pads (by default at least the filters'
         ringing; ``pad=0`` is circular)."""
+        _check_long_enough(sound.n_samples, 1, "a filterbank analysis")
         n_pad = self._pad_samples(pad, sound.fs, sound.data.shape[0])
         padded = np.pad(sound.data, ((n_pad, n_pad), (0, 0))) if n_pad else sound.data
         n_padded = padded.shape[0]

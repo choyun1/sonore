@@ -49,6 +49,15 @@ version (0.x.y) only fixes bugs.
   Nyquist, and `gaussian_noise` (and the noises built on it) a `band` that
   holds no frequency from 0 to Nyquist, such as one with its edges
   swapped; both used to return silence (#369).
+- A sound too short for a function now raises an error that gives its
+  length in samples and the length needed, from one shared check, instead
+  of failing inside SciPy with a message about `padlen`, `m_num` or `N`
+  (#371). This covers `butter_filter` and `bandpass` (zero phase),
+  `log_attack_time` and `attack_segment`, the temporal envelope's low-pass,
+  `time_stretch` (also when the factor makes the result shorter than half
+  a window), `pitch_shift`, `pv_analyze`, and an empty sound in
+  `Sound.envelope`, `Filterbank.analyze` and `partial_tracks`. The STFT's
+  existing check now uses the same helper; its message is unchanged.
 
 - `source_filter_synthesize` reads the envelope once for every voiced time
   window together, instead of once per window. Each read takes the logarithm
