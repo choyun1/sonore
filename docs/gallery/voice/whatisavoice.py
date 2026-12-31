@@ -895,7 +895,7 @@ male, female = indicators["Male talker"], indicators["Female talker"]
 # - Fant (1960). *Acoustic Theory of Speech Production*. Mouton, The Hague. The quarter-wave tube.
 # - Fant (1995). The LF-model revisited. Transformations and frequency domain analysis. *STL-QPSR*
 #   36(2–3), 119–156. The Rd parameter and its fit to H1–H2.
-#   [`waveforms.glottal_source`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L914)
+#   [`waveforms.glottal_source`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L1015)
 # - Fitch & Giedd (1999). Morphology and development of the human vocal tract: a study using
 #   magnetic resonance imaging. *J. Acoust. Soc. Am.* 106(3), 1511–1522.
 #   [doi:10.1121/1.427148](https://doi.org/10.1121/1.427148).

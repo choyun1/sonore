@@ -485,6 +485,46 @@ def claim_interpolation():
             worst_db,
         )
         report("C8", f"Rd table at {step} steps: worst phase error, radians", worst_phase)
+    # Every harmonic a source uses: 960 at 50 Hz and 96 kHz. Interpolating the
+    # unwrapped phase as it stands fails above about harmonic 200, where te's move
+    # between rows turns a harmonic by pi and unwrapping can take either branch
+    # (issue #348). Removing each row's excitation delay, exp(2 pi i k te), before
+    # unwrapping, and putting it back from te at the Rd in between, avoids that.
+    numbers = np.arange(1, 961)
+    step = 0.002
+    grid = np.arange(0.3, 2.7 + step / 2, step)
+    shapes = [lf_from_rd(rd) for rd in grid]
+    table = np.array([shape.harmonics(numbers) for shape in shapes])
+    midpoints = (grid[:-1] + grid[1:]) / 2
+    exact = np.array([lf_from_rd(rd).harmonics(numbers) for rd in midpoints])
+    for label, delays, delays_between in (
+        ("as it stands", np.zeros(len(grid)), np.zeros(len(midpoints))),
+        (
+            "after removing the excitation delay",
+            np.array([shape.te for shape in shapes]),
+            np.array([lf_from_rd(rd).te for rd in midpoints]),
+        ),
+    ):
+        advanced = table * np.exp(2j * np.pi * np.outer(delays, numbers))
+        phases = np.unwrap(np.angle(advanced), axis=0)
+        log_levels = np.log(np.abs(advanced))
+        between = np.exp((log_levels[:-1] + log_levels[1:]) / 2 + 1j * (phases[:-1] + phases[1:]) / 2)
+        between = between * np.exp(-2j * np.pi * np.outer(delays_between, numbers))
+        error_power = np.abs(between - exact) ** 2
+        for first, last in ((1, 80), (1, 960)):
+            columns = slice(first - 1, last)
+            ratio = error_power[:, columns].sum(axis=1) / (np.abs(exact[:, columns]) ** 2).sum(axis=1)
+            report(
+                "C8",
+                f"Rd table at 0.002 steps, phase {label}: worst error halfway between rows, "
+                f"harmonics {first}-{last}, dB re their power",
+                10 * np.log10(ratio.max()),
+            )
+        report(
+            "C8",
+            f"Rd table at 0.002 steps, phase {label}: largest step between rows above harmonic 200, rad",
+            np.abs(np.diff(phases[:, 200:], axis=0)).max(),
+        )
 
 
 def claim_phase():

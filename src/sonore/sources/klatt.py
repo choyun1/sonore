@@ -145,13 +145,21 @@ def klatt_synthesize(
     - **Radiation.** The voiced source is differenced (+6 dB per octave), the
       radiation from the lips; the noises are white as they leave the lips.
 
-    Amplitudes are in dB: at 60 a source has RMS 1 as it leaves the lips
-    (before the formants), so equal values mean equal source levels; each
-    20 dB is a factor of 10, and 0 or less is off. The result is normalized
-    to RMS 1, like every generator; relative levels within one call are
-    kept. Klatt's quasi-sinusoidal voicing (``AVS``) and KLSYN88's other
-    voice-quality controls (open quotient, spectral tilt, flutter, double
-    pulsing) are not included.
+    Amplitudes are in dB: at 60 the voiced source has RMS 1 as it leaves the
+    lips (before the formants), and so does each noise where voicing is off;
+    each 20 dB is a factor of 10, and 0 or less is off. It does not equalize
+    two things. While voicing is on, the 50% modulation leaves a noise 2.0 dB
+    below that. And after the formants, voicing and noise at the same value
+    differ by an amount that depends on F0, because the harmonics fall at
+    different places against the formants while noise fills every frequency:
+    through an /a/ (F1-F5 at 730, 1090, 2440, 3400 and 4500 Hz) with
+    ``SS = 1``, unvoiced aspiration re voicing is -0.7 dB at 90 Hz, +0.2 at
+    100, +0.3 at 110, -1.4 at 125, -2.4 at 150 and 0.0 at 200 Hz
+    (``tools/check_klatt_claims.py``, C7). The result is normalized to RMS 1,
+    like every generator; relative levels within one call are kept. Klatt's
+    quasi-sinusoidal voicing (``AVS``) and KLSYN88's other voice-quality
+    controls (open quotient, spectral tilt, flutter, double pulsing) are not
+    included.
 
     ``rng`` seeds the noise, so a call can be repeated exactly.
     """

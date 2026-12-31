@@ -39,6 +39,34 @@ version (0.x.y) only fixes bugs.
   or below before the fix (digital silence and the zeros past the ends,
   now about 21 dB lower), and the aperiodicity moves by at most 0.0001 dB.
   `tools/measure_envelope_level.py` measures all of this.
+- `glottal_source` with an Rd track (and `klatt_synthesize` with `SS = 3`
+  and an `RD` track) is now accurate on every harmonic below Nyquist, not
+  only the first 80 (#348). Above about harmonic 200 the phase of the Rd
+  table could turn by π between rows and be unwrapped on the wrong branch;
+  each row's excitation delay is now taken out before interpolating. At
+  60 Hz and 48 kHz with Rd moving from 0.3 to 0.34, the source's
+  difference from the exact coefficients falls from −56 to −97 dB re its
+  power. Sounds with an Rd track move by −67 to −104 dB re their RMS in
+  the three cases measured (16 kHz at 100 Hz, 48 kHz at 60 Hz, 96 kHz at
+  50 Hz); sounds with a fixed Rd move by rounding only (at most 1.5e-15 of
+  the largest coefficient).
+- `lf_pulse`, `lf_harmonics` and `glottal_source` accept Rd within 1e-9 of
+  either end of 0.3–2.7 as that end, so `np.arange(0.3, 2.71, 0.1)`'s last
+  value, 2.7000000000000006, is no longer refused (#349).
+- LF pulses whose return time ta nearly fills the closed phase, 1 − te,
+  now have zero net flow and correct coefficients (#349): the return
+  phase's formulas lost their digits as epsilon went to 0, giving a net
+  flow of 157 at ta = 0.9999998 (1 − te) and a NaN error closer still.
+  Timings within about 1e-12 of te = 2 tp, which floating point cannot
+  solve, raise a ValueError that says so.
+
+- `klatt_synthesize`'s docstring no longer says that equal levels mean
+  equal source levels without limits (#351). It now says that 60 dB is
+  RMS 1 at the lips for voicing and for unvoiced noise, that the 50%
+  modulation lowers noise by 2.0 dB while voiced, and that after the
+  formants the voicing-to-noise balance depends on F0 (−2.4 to +0.3 dB
+  through an /a/, `tools/check_klatt_claims.py`, C7). No output changes.
+
 - `f0_track` removes each scored stretch's mean before the periodicity
   correlation, as Boersma (1993) does (#366). A constant offset repeats
   every period, so it counted as periodic: with a DC offset of 0.01 and

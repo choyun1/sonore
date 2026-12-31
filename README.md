@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/choyun1/sonore/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/choyun1/sonore/actions/workflows/tests.yml) [![PyPI](https://img.shields.io/pypi/v/sonore)](https://pypi.org/project/sonore/) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://pypi.org/project/sonore/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23086165.svg)](https://doi.org/10.5281/zenodo.23086165)
 
-sonore is a Python library for making, changing and analyzing the sounds used
+sonore is a Python library for making, changing, and analyzing the sounds used
 in hearing research, such as tones, harmonic complexes, shaped noises, voices,
 sound textures, binaural cues, and rooms. It is written for students, teachers,
 and researchers, including people who are new to Python, and it is meant to be
@@ -173,16 +173,7 @@ research, please cite it using
 [CITATION.cff](https://github.com/choyun1/sonore/blob/main/CITATION.cff). The *Cite this
 repository* button in the GitHub sidebar gives the same citation in APA and BibTeX.
 
-Every release is archived on Zenodo. The all-versions DOI
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23086165.svg)](https://doi.org/10.5281/zenodo.23086165)
-always points to the latest version. Each version also has its own DOI; cite the version you used.
-
-- 0.11.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25502777.svg)](https://doi.org/10.5281/zenodo.25502777)
-- 0.10.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23770426.svg)](https://doi.org/10.5281/zenodo.23770426)
-- 0.9.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23745468.svg)](https://doi.org/10.5281/zenodo.23745468)
-- 0.8.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23463707.svg)](https://doi.org/10.5281/zenodo.23463707)
-- 0.7.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23358082.svg)](https://doi.org/10.5281/zenodo.23358082)
-- 0.6.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23289306.svg)](https://doi.org/10.5281/zenodo.23289306)
-- 0.5.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23148920.svg)](https://doi.org/10.5281/zenodo.23148920)
-- 0.4.0: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23114390.svg)](https://doi.org/10.5281/zenodo.23114390)
-- 0.3.1: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23086166.svg)](https://doi.org/10.5281/zenodo.23086166)
+Every release is archived on Zenodo under the all-versions DOI
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23086165.svg)](https://doi.org/10.5281/zenodo.23086165),
+which always opens the latest version. That Zenodo page also lists every
+version with its own DOI; cite the version you used.
