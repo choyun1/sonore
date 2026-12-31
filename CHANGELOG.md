@@ -27,6 +27,18 @@ version (0.x.y) only fixes bugs.
 
 ### Fixed
 
+- `pitch_adaptive_envelope` and `band_aperiodicity` set their power floor
+  at 1e-12 times each channel's mean power instead of an absolute 1e-12
+  (#352), so a sound scaled by g has an envelope exactly g² times as large
+  (within 0.001 dB) and the same aperiodicity. With the absolute floor, the
+  stored sentence excerpt scaled down by 40, 60 and 80 dB moved its
+  envelope by up to 25, 45 and 65 dB. Sounds with an RMS of 1 (every sonore
+  generator's output) are unchanged. On the gallery's male and female
+  sentences (about -22 dB RMS), 0.36% and 0.23% of the envelope's
+  time-frequency cells move by more than 0.1 dB, all of them at -98 dB re 1
+  or below before the fix (digital silence and the zeros past the ends,
+  now about 21 dB lower), and the aperiodicity moves by at most 0.0001 dB.
+  `tools/measure_envelope_level.py` measures all of this.
 - `glottal_source` with an Rd track (and `klatt_synthesize` with `SS = 3`
   and an `RD` track) is now accurate on every harmonic below Nyquist, not
   only the first 80 (#348). Above about harmonic 200 the phase of the Rd

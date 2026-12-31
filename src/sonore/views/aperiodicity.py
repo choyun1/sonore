@@ -22,11 +22,11 @@ from sonore.core.utils import db_to_amp, time_axis
 from sonore.sources.waveforms import _contour_per_channel
 from sonore.views.spectral_envelope import (
     _FLOOR_F0,
-    _POWER_FLOOR,
     _envelope_fft_size,
     _fft_frequencies,
     _GridView,
     _hann,
+    _power_floor,
     _power_of_two_above,
     _power_on_grid,
     _smooth_rectangular,
@@ -56,6 +56,12 @@ _ZERO_HZ_DB = -60.0  # the paper's anchor at 0 Hz
 
 
 _CORRECTION_DB = 8.0  # the bias measured by tools/check_paper_vocoder_claims.py
+
+
+# Guards the division that turns a band's power into shares of its total. The power is
+# of the shaped group delay, a ratio of two spectra of the sound, so it does not change
+# with the sound's level and the guard can be absolute.
+_SHARE_GUARD = 1e-12
 
 
 # the 4-term Nuttall window (Nuttall, 1981), side lobes about 98 dB down
@@ -188,7 +194,9 @@ def band_aperiodicity(
     Choices the paper leaves open: F0 below ``f0_floor`` is raised to it; the FFT
     size is the smallest power of two above ``4 fs / f0_floor``; samples beyond
     the ends of the sound are zeros; spectra are mirrored about 0 Hz and Nyquist
-    where a smoothing reaches past them; ``1e-12`` guards the division; only the
+    where a smoothing reaches past them; ``1e-12`` times the channel's mean power
+    guards the division by the power (so the result does not change when the
+    sound is scaled); only the
     positive half of each band's transform is kept (it holds the lobe at one
     period once); ``w_bw`` is the first zero of the Nuttall window's transform.
 
@@ -224,11 +232,14 @@ def band_aperiodicity(
     data = np.ones((sound.n_channels, n_fft_out // 2 + 1, len(times)))
     for channel in range(sound.n_channels):
         samples = sound.data[:, channel].astype(float)
+        power_floor = _power_floor(samples)
         for window_index, (time, window_f0) in enumerate(zip(times, f0_values[channel], strict=True)):
             if window_f0 == 0:
                 continue
             center_sample = int(np.round(time * fs))
-            shaped = _shaped_group_delay(samples, fs, center_sample, max(window_f0, f0_floor), n_fft)
+            shaped = _shaped_group_delay(
+                samples, fs, center_sample, max(window_f0, f0_floor), n_fft, power_floor
+            )
             shares = [
                 _band_noise_share(shaped, bin_width, center, band_window, main_lobe)
                 for center in band_centers
@@ -261,7 +272,7 @@ def _group_delay_numerator(samples, fs, center, f0, n_fft):
     return np.real(np.conj(spectrum) * np.fft.rfft(time * segment, n_fft))
 
 
-def _shaped_group_delay(samples, fs, center, f0, n_fft):
+def _shaped_group_delay(samples, fs, center, f0, n_fft, power_floor):
     """Steps 1 and 2 of :func:`band_aperiodicity` at one time window: ``tau_D`` of Eq. 24."""
     bin_width = fs / n_fft
     quarter_period = fs / (4.0 * f0)
@@ -272,7 +283,7 @@ def _shaped_group_delay(samples, fs, center, f0, n_fft):
     window_length = 4.0 * fs / f0
     power = _unit_energy_power(samples, center, _hann(window_length), window_length / 2.0, n_fft)
     smoothed_power = _smooth_rectangular(power, (f0 / 2.0) / bin_width)  # Eq. 21
-    group_delay = numerator / (smoothed_power + _POWER_FLOOR)  # Eq. 22
+    group_delay = numerator / (smoothed_power + power_floor)  # Eq. 22
     smoothed = _smooth_rectangular(group_delay, (f0 / 4.0) / bin_width)  # Eq. 23
     trend = _smooth_rectangular(smoothed, (f0 / 2.0) / bin_width)  # Eq. 25
     return smoothed - trend  # Eq. 24
@@ -319,7 +330,7 @@ def _band_noise_share(shaped, bin_width, center, band_window, main_lobe):
     # the shaped group delay is real, so |p(t)|^2 is the same at t and -t: the
     # positive half holds the lobe at one period once (Eq. 27 integrates from 0)
     power = np.abs(waveform[: len(waveform) // 2 + 1]) ** 2
-    power = power / (np.sum(power) + _POWER_FLOOR)
+    power = power / (np.sum(power) + _SHARE_GUARD)
     sorted_power = np.sort(power)[::-1]
     # Eq. 27 at t = 2 w_bw, counting the last sample by the part of it inside
     time_step = 1.0 / (len(band_window) * bin_width)
