@@ -244,8 +244,16 @@ release are in [CHANGELOG.md](../CHANGELOG.md).
   gammatone stream on the microphone in the browser through Pyodide (pull
   requests #289, #290, #293 and #296), and was tried by Cho on a phone and a
   laptop microphone; pull request #301 explains on the page what the F0
-  tracker expects and how it fails. A test of `so.live_blocks` on a real
-  sound card is still on the roadmap. Done 2026-12-07.
+  tracker expects and how it fails. Done 2026-12-07. On 2026-12-30 Cho ran
+  `docs/examples/live_f0.py` (`so.live_blocks` into the F0 tracker) on a
+  Windows PC's microphone: 1,620 blocks of 10 ms at 16 kHz (about 16 s) with
+  no lost samples, each block analyzed in 3.3 ms (median) and 5.7 ms (99th
+  percentile). It was one short run on one machine. Two choices left open by
+  pull request #287 were then settled: a lost sample stays an error
+  (`DroppedSamplesError`), because with only a warning every time after the
+  gap would be wrong and could go unnoticed; and the sound card's timestamps
+  are not checked as well, since sonore already stops when the card reports
+  a loss and the test showed no need (issue #327).
 - **Classic auditory demonstrations, five pages.** Reproductions, as tests
   of sonore, of demonstrations from the ASA *Auditory Demonstrations* disc
   (Houtsma, Rossing & Wagenaars, 1987) and Bregman & Ahad (1996), crediting

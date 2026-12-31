@@ -547,6 +547,10 @@ of their own), and states are built by `start`, so no factory is involved.
   after these as `so.live_blocks` (the `live` extra): it yields each input
   buffer as a `Sound`, and a lost sample (an overflow, or a reader more than
   2 s behind) raises `DroppedSamplesError` once the blocks before it are read.
+  *What came of it (2026-12-31):* `docs/examples/live_f0.py` ran on a real
+  microphone (Cho's Windows PC, 2026-12-30) for 1,620 blocks of 10 ms with no
+  lost samples, at 3.3 ms per block (median). A lost sample stays an error,
+  not a warning, and device timestamps are not checked (issue #327).
 - Streaming synthesis (Klatt, the source-filter synthesizer): a separate
   direction ("real-time synthesis").
 - Streaming the time-varying STFT (`TVGaborFrame`) and WORLD-style views: their
