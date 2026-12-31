@@ -51,17 +51,83 @@ def test_flow_coefficients_are_integrated_derivative_coefficients():
     )
 
 
-def test_rd_gives_fant_1995_figure_5a_parameters():
-    """Rd = 1 gives Ra = 0.038, Rk = 0.342 (Fant 1995, Eqs. 2-3); the pulse's
-    own Rd, U0 / (0.11 Ee T0), is close to the request (Fant's Eq. 4 is an
-    approximation)."""
+@pytest.mark.parametrize(
+    ("rd", "printed"),
+    [
+        # Fant (1995) Fig. 5A: OQ = te / T0, Fa in Hz at F0 = 100 Hz, Rk, Rg
+        (0.3, (0.35, 3600, 0.26, 1.79)),
+        (0.7, (0.55, 660, 0.31, 1.18)),
+        (1.4, (0.73, 280, 0.39, 0.95)),
+        (2.7, (0.79, 130, 0.54, 0.98)),
+    ],
+)
+def test_pulse_has_fant_1995_figure_5a_timings(rd, printed):
+    """The timings measured on the pulse itself match the values Fant
+    printed in Fig. 5A, which are rounded to two digits (worst 2.4%).
+
+    tp is where the flow peaks, te where the derivative's slope jumps, and
+    ta = 1 / (the return phase's slope just after te), the time its tangent
+    takes from -1 to 0. Fa = 1 / (2 pi ta) at F0 = 100 Hz."""
+    x = np.linspace(0, 1, 1_000_001)
+    derivative = so.lf_pulse(x, rd)
+    tp = x[np.argmax(so.lf_pulse(x, rd, flow=True))]
+    slope = np.diff(derivative) / np.diff(x)
+    kink = np.argmax(np.abs(np.diff(slope))) + 1
+    te, ta = x[kink], 1 / slope[kink + 1]
+    measured = (te, 100 / (2 * np.pi * ta), (te - tp) / tp, 1 / (2 * tp))
+    np.testing.assert_allclose(measured, printed, rtol=0.03)
+
+
+def test_pulse_has_about_the_rd_it_was_asked_for():
+    """The pulse's own Rd, U0 / (0.11 Ee T0), is close to the request (Fant's
+    Eq. 4 is an approximation); Ra, Rg, Rk given directly give the same
+    pulse as the Rd they come from."""
     x = np.linspace(0, 1, 200001)
     for rd in (0.5, 1.0, 2.0):
         own_rd = so.lf_pulse(x, rd, flow=True).max() / 0.11
         assert own_rd == pytest.approx(rd, rel=0.12)
     ra, rg, rk, _ = fant_parameters(1.0)
-    assert (ra, rk) == pytest.approx((0.038, 0.342))
     np.testing.assert_allclose(so.lf_harmonics([1, 5], ra=ra, rg=rg, rk=rk), so.lf_harmonics([1, 5], 1.0))
+
+
+def test_rd_at_the_range_end_by_rounding_is_accepted():
+    """np.arange(0.3, 2.71, 0.1) ends at 2.7000000000000006, which is 2.7."""
+    last = np.arange(0.3, 2.71, 0.1)[-1]
+    assert last > 2.7
+    np.testing.assert_array_equal(so.lf_pulse([0.2, 0.5], last), so.lf_pulse([0.2, 0.5], 2.7))
+    np.testing.assert_array_equal(so.lf_harmonics([1, 9], 0.3 - 1e-12), so.lf_harmonics([1, 9], 0.3))
+    so.glottal_source(0.05, FS, 100.0, ([0.0, 0.05], [0.3, last]))
+
+
+@pytest.mark.parametrize("closed_share", [0.9, 1 - 1e-4, 1 - 1e-7, 1 - 1e-10])
+def test_return_phase_filling_the_closed_phase_still_has_zero_net_flow(closed_share):
+    """With ta nearly the whole closed phase, 1 - te, epsilon goes to 0 and
+    the plain return-phase formulas lose their digits (they gave a net flow
+    of 157 at ta = 0.9999998 (1 - te)). The pulse still integrates to zero,
+    and its coefficients are still its Fourier integrals."""
+    tp, te = 0.4, 0.5
+    ta = closed_share * (1 - te)
+    ra, rg, rk = ta, 1 / (2 * tp), (te - tp) / tp
+    net_flow = quad(lambda x: so.lf_pulse(x, ra=ra, rg=rg, rk=rk), 0, 1, points=[te], limit=200)[0]
+    assert abs(net_flow) < 1e-12
+    assert so.lf_pulse(1 - 1e-12, ra=ra, rg=rg, rk=rk, flow=True) == pytest.approx(0, abs=1e-10)
+    for k in (1, 7):
+
+        def part(trig, k=k):
+            def integrand(x):
+                return so.lf_pulse(x, ra=ra, rg=rg, rk=rk) * trig(2 * np.pi * k * x)
+
+            return quad(integrand, 0, 1, points=[te], limit=200)[0]
+
+        want = part(np.cos) - 1j * part(np.sin)
+        np.testing.assert_allclose(so.lf_harmonics([k], ra=ra, rg=rg, rk=rk)[0], want, rtol=1e-8, atol=1e-12)
+
+
+def test_timings_too_close_to_the_limit_are_refused_by_name():
+    """te within 1e-12 of 2 tp leaves an open phase floating point cannot
+    solve; that is a named error, not a NaN from the root finder."""
+    with pytest.raises(ValueError, match="zero net flow"):
+        so.lf_pulse([0.5], ra=0.4, rg=1 / 0.6, rk=0.999999999998)
 
 
 def test_parameters_are_checked():
@@ -105,6 +171,29 @@ def test_rd_track_interpolates_between_exact_coefficients():
         )
     scale = np.sqrt(np.mean(exact**2))
     np.testing.assert_allclose(tracked.data[:, 0], exact / scale, atol=1e-3)
+
+
+def test_rd_track_is_exact_on_high_harmonics_of_a_low_tense_voice():
+    """At 60 Hz and 48 kHz the source uses 399 harmonics, every one below
+    Nyquist. As Rd moves, the excitation's move turns a high harmonic's
+    phase by up to pi between rows of the Rd table; the table takes that
+    delay out before interpolating, so the source's difference from the
+    exact coefficients stays below -80 dB re its power (-97 dB measured;
+    -56 dB with the delay left in, issue #348)."""
+    fs, f0, duration = 48000, 60.0, 0.02
+    rd_track = ([0.0, duration], [0.3, 0.34])
+    tracked = so.glottal_source(duration, fs, f0, rd_track).data[:, 0]
+    t = np.arange(len(tracked)) / fs
+    rd_now = np.interp(t, *rd_track)
+    harmonic_numbers = np.arange(1, int(np.ceil(fs / 2 / f0)))
+    exact = np.zeros_like(t)
+    for index in range(len(t)):
+        c = so.lf_harmonics(harmonic_numbers, rd_now[index])
+        exact[index] = np.sum(
+            2 * np.abs(c) * np.cos(2 * np.pi * harmonic_numbers * f0 * t[index] + np.angle(c))
+        )
+    error = tracked - exact / np.sqrt(np.mean(exact**2))
+    assert 10 * np.log10(np.mean(error**2)) < -80
 
 
 def test_source_does_not_alias():
