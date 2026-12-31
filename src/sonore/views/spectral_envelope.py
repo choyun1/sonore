@@ -60,12 +60,23 @@ _FLOOR_F0 = 71.0  # the lowest F0 analyzed; it sets the FFT size
 _UNVOICED_F0 = 500.0  # unvoiced time windows are analyzed as if F0 were this
 
 
-# Added to a power spectrum before a logarithm or a division. The windows have unit
-# energy, so white noise of variance s**2 has power s**2 in every bin; 16-bit quantization
-# noise on a +-1 scale is about (2**-15)**2 / 12 = 8e-11, so 1e-12 lies about 19 dB below
-# the quietest noise a 16-bit recording holds and only changes bins that are numerically 0
-# (digital silence, or the zeros beyond the ends of the sound).
-_POWER_FLOOR = 1e-12
+# Added to a power spectrum before a logarithm or a division, as a fraction of the
+# channel's mean power (_power_floor), so that the envelope of a sound scaled by g is
+# exactly g**2 times the envelope of the sound: an absolute floor would decide more bins
+# the quieter the recording. The windows have unit energy, so white noise of variance
+# s**2 has power s**2 in every bin. A sound within +-1 has a mean power of at most 1, so
+# the floor is at most 1e-12, which lies about 19 dB below 16-bit quantization noise on a
+# +-1 scale ((2**-15)**2 / 12 = 8e-11) and 120 dB below the sound's own mean power: it
+# only changes bins that are numerically 0 (digital silence, or the zeros beyond the ends
+# of the sound).
+_RELATIVE_POWER_FLOOR = 1e-12
+
+
+def _power_floor(samples: np.ndarray) -> float:
+    """``1e-12`` times the mean power of one channel's samples; ``1e-12`` itself for a
+    channel that is all zeros, which has no level to be relative to."""
+    mean_power = float(np.mean(samples**2)) if len(samples) else 0.0
+    return _RELATIVE_POWER_FLOOR * (mean_power if mean_power > 0.0 else 1.0)
 
 
 def _power_of_two_above(value: float) -> int:
@@ -368,7 +379,9 @@ def pitch_adaptive_envelope(
 
     Choices the paper leaves open: where the smoothing reaches below 0 Hz or above
     Nyquist the spectrum is mirrored there; samples beyond the ends of the sound are
-    zeros; ``1e-12`` is added to the power before the logarithm; unvoiced time
+    zeros; ``1e-12`` times the channel's mean power is added to the power before
+    the logarithm (so scaling the sound by ``g`` scales the envelope by exactly
+    ``g**2``, however quiet the recording); unvoiced time
     windows are analyzed at ``unvoiced_f0`` (a short window and wide smoothing,
     which suits noise); F0 below ``f0_floor`` is raised to it; the FFT size is the
     smallest power of two above ``3 fs / f0_floor``.
@@ -396,24 +409,25 @@ def pitch_adaptive_envelope(
     data = np.empty((sound.n_channels, n_fft // 2 + 1, len(times)))
     for channel in range(sound.n_channels):
         samples = sound.data[:, channel].astype(float)
+        power_floor = _power_floor(samples)
         for window_index, (time, window_f0) in enumerate(zip(times, f0_values[channel], strict=True)):
             analyzed_f0 = max(unvoiced_f0 if window_f0 == 0 else window_f0, f0_floor)
             data[channel, :, window_index] = _cheaptrick_window(
-                samples, fs, int(np.round(time * fs)), analyzed_f0, n_fft, q1
+                samples, fs, int(np.round(time * fs)), analyzed_f0, n_fft, q1, power_floor
             )
     settings = {"q1": q1, "f0_floor": f0_floor, "unvoiced_f0": unvoiced_f0}
     freqs = _fft_frequencies(fs, n_fft)
     return SpectralEnvelope(data, times, freqs, fs=fs, method="CheapTrick", settings=settings)
 
 
-def _cheaptrick_window(samples, fs, center, f0, n_fft, q1):
+def _cheaptrick_window(samples, fs, center, f0, n_fft, q1, power_floor):
     """Steps 1 to 3 of :func:`pitch_adaptive_envelope` at one time window."""
     window_length = 3.0 * fs / f0
     power = _unit_energy_power(samples, center, _hann(window_length), window_length / 2.0, n_fft)
     # the moving average over 2 F0 / 3 (Eq. 4)
     smoothed = _smooth_rectangular(power, (f0 / 3.0) / (fs / n_fft))
     # the cepstrum of the log power (Eq. 9), at quefrencies tau in seconds
-    cepstrum = np.fft.irfft(np.log(smoothed + _POWER_FLOOR), n_fft)
+    cepstrum = np.fft.irfft(np.log(smoothed + power_floor), n_fft)
     bins = np.arange(n_fft)
     tau = np.minimum(bins, n_fft - bins) / fs
     smoothing_lifter = np.sinc(f0 * tau)  # Eq. 7

@@ -61,6 +61,32 @@ def test_unvoiced_windows_are_close_to_worlds(reference):
     assert np.percentile(difference[unvoiced, 1:], 95) < 2.0
 
 
+@pytest.mark.parametrize("gain_db", [-40.0, -80.0])
+def test_a_quieter_sound_has_the_same_envelope_and_aperiodicity_scaled(reference, gain_db):
+    # the power floor is a fraction of the sound's own mean power, so a recording
+    # stored quietly is analyzed as it would be at full scale: with the old
+    # absolute floor of 1e-12 this excerpt's envelope moved by up to 25 dB at
+    # -40 dB and 65 dB at -80 dB (tools/measure_envelope_level.py)
+    sound, track = case(reference, "sentence")
+    gain = 10 ** (gain_db / 20)
+    quiet = so.Sound(sound.data * gain, FS)
+    envelope = so.pitch_adaptive_envelope(sound, track).data
+    quiet_envelope = so.pitch_adaptive_envelope(quiet, track).data
+    assert np.max(np.abs(10 * np.log10(quiet_envelope / (envelope * gain**2)))) < 1e-3
+    aperiodicity = so.band_aperiodicity(sound, track).data
+    np.testing.assert_allclose(so.band_aperiodicity(quiet, track).data, aperiodicity, rtol=1e-6)
+
+
+def test_digital_silence_has_a_finite_envelope():
+    # a channel of zeros has no level for the floor to be relative to; it gets 1e-12
+    samples = np.zeros((1600, 2))
+    samples[:, 1] = 0.5
+    silence = so.Sound(samples, FS)
+    envelope = so.pitch_adaptive_envelope(silence, ([0.05], [100.0]))
+    assert np.all(np.isfinite(envelope.db))
+    np.testing.assert_allclose(envelope.db[0], -120.0, atol=1e-6)
+
+
 def test_smoothing_is_the_moving_average_of_the_two_sided_spectrum():
     """Over +-2.7 bins of the linearly interpolated spectrum, mirrored about 0 Hz
     and Nyquist as a real signal's two-sided spectrum is, against a fine-grid sum."""
