@@ -266,7 +266,7 @@ def period_marks(sound: Sound, track: F0Track, *, search: float = 0.2) -> Period
     periods long 40% low. On synthetic sustained vowels with 1% jitter, the
     local jitter read from these marks is 0.49 to 1.23 times the jitter
     between the vowels' glottal closures as F0 goes from 90 to 250 Hz: near
-    1 at 100 and 110 Hz, 0.85 at 120 Hz, 1.18 at 130 Hz and about half above
+    1 at 100 and 110 Hz, 0.86 at 120 Hz, 1.18 at 130 Hz and about half above
     230 Hz. Praat's reading moves with it (0.53 to 1.09 times), so the
     swing comes from what the waveform shows, not from these marks alone.
     Read a jitter value as good to within a few tens of percent
@@ -337,7 +337,10 @@ def _match_periods(samples, fs, times, voiced_f0, start, end, search):
     first_period = fs / np.interp(start, times, voiced_f0)
     if not np.isfinite(first_period):
         return np.zeros(0)
-    begin = int(round(start * fs))
+    # Each mark's window is centered on it, so the first mark is looked for
+    # no earlier than half a period into the sound, where that window fits
+    # (with room for the period to grow by ``search`` before the mark).
+    begin = max(int(round(start * fs)), int(np.ceil((1 + search) * first_period / 2)))
     opening = samples[begin : begin + int(first_period)]
     if len(opening) < 3:
         return np.zeros(0)

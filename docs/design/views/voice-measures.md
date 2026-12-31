@@ -400,6 +400,13 @@ limit: the score's window is two periods long, so this is a short-time HNR
 that follows the voice window by window, and a mean over a recording is a
 mean of those, not Yumoto's average over many periods (C6).
 
+*What came of it (2026-12-31):* the score now removes each stretch's
+mean before the correlation, so a DC offset no longer counts as periodic
+(#366). The table's rows from 5 to 30 dB move by at most 0.01 dB. At 0 dB
+the tracker voices none of the time windows instead of a third, so that
+row has no mean: 0 dB is the voicing threshold itself, where a small
+change in the score moves many time windows across it.
+
 **C3, with jitter** [measured]. The same vowel with jitter (cycle-length
 sd as in C1) and no noise, three voices each, mean HNR in dB:
 
@@ -520,6 +527,10 @@ closure-to-closure jitter (median of the five voices):
 |---|---|---|---|---|---|---|---|---|
 | `so.period_marks` | 0.69 | 0.84 | 1.03 | 0.93 | 0.90 | 0.79 | 0.49 | 0.54 |
 | Praat | 0.67 | 0.74 | 1.04 | 0.94 | 1.09 | 0.91 | 0.53 | 0.57 |
+
+*What came of it (2026-12-31):* with the score's mean removed (#366), the
+`so.period_marks` reading at 120 Hz is 0.86 (0.79 to 0.88 over the five
+voices) instead of 0.85; the other F0s are unchanged.
 
 The five voices at one F0 agree closely (most spreads are under 0.1; the
 checker prints the smallest and largest), so the swings come from the

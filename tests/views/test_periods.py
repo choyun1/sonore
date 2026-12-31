@@ -85,6 +85,18 @@ def click_train(gains, period=160, fs=16000.0):
     return so.Sound(x, fs)
 
 
+@pytest.mark.parametrize("cut", [0.0, 0.002, 0.004, 0.006, 0.008])
+def test_a_sound_voiced_from_its_first_sample_is_marked(cut):
+    # A sustained vowel trimmed to start mid-vowel: the first mark is looked
+    # for where its centered window fits, so the stretch is marked wherever
+    # in the cycle the cut falls. Before, half of such cuts lost the stretch.
+    sound, _ = sustained_vowel(np.full(60, 1 / 110.0))
+    trimmed = sound[0.1 + cut : 0.5]
+    marks = marks_of(trimmed)
+    assert len(marks.periods()) and len(marks.periods()[0]) > 30
+    assert marks.jitter()[0] < 1e-3
+
+
 def test_shimmer_is_exact_where_a_periods_amplitude_is():
     rng = np.random.default_rng(3)
     gains = 1 + 0.05 * rng.standard_normal(200)

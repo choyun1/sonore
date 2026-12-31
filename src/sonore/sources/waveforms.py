@@ -54,8 +54,17 @@ def silence(duration: float, fs: float, *, n_channels: int = 1) -> Sound:
     return Sound(np.zeros((n_samples(duration, fs), n_channels)), fs)
 
 
+def _check_below_nyquist(fs: float, **freqs: float) -> None:
+    """Refuse a frequency at or above Nyquist: sampled, it would come out as
+    another, lower frequency (aliasing)."""
+    for name, freq in freqs.items():
+        if not abs(freq) < fs / 2:
+            raise ValueError(f"{name}={freq:g} Hz is not below Nyquist ({fs / 2:g} Hz) and would alias")
+
+
 def pure_tone(duration: float, fs: float, freq: float, *, phase: float = 0.0) -> Sound:
-    """``cos(2*pi*freq*t + phase)``."""
+    """``cos(2*pi*freq*t + phase)``, for ``freq`` below Nyquist."""
+    _check_below_nyquist(fs, freq=freq)
     t = time_axis(n_samples(duration, fs), fs)
     return _finish(np.cos(2 * np.pi * freq * t + phase), fs)
 
@@ -309,6 +318,10 @@ def harmonic_complex(
         if f0 <= 0:
             raise ValueError(f"f0 must be positive, got {f0:g}")
         harmonics = np.arange(1, int(np.ceil((fs / 2 if f_max is None else f_max) / f0)))
+        if not len(harmonics):
+            raise ValueError(
+                f"f0={f0:g} Hz leaves no harmonic below {'Nyquist' if f_max is None else 'f_max'}"
+            )
     harmonics = np.atleast_1d(np.asarray(harmonics))
     gains = _gains(amplitudes, harmonics)
     start_phases = _harmonic_phases(harmonics, phases, rng)
@@ -490,13 +503,15 @@ def pulse_train(
 
 
 def linear_chirp(duration: float, fs: float, f0: float, f1: float, *, phase: float = 0.0) -> Sound:
-    """Linear frequency sweep from ``f0`` to ``f1``."""
+    """Linear frequency sweep from ``f0`` to ``f1``, both below Nyquist."""
+    _check_below_nyquist(fs, f0=f0, f1=f1)
     t = time_axis(n_samples(duration, fs), fs)
     return _finish(chirp(t, f0, duration, f1, "linear", phi=np.degrees(phase)), fs)
 
 
 def exponential_chirp(duration: float, fs: float, f0: float, f1: float, *, phase: float = 0.0) -> Sound:
-    """Exponential (log-frequency) sweep from ``f0`` to ``f1``."""
+    """Exponential (log-frequency) sweep from ``f0`` to ``f1``, both below Nyquist."""
+    _check_below_nyquist(fs, f0=f0, f1=f1)
     t = time_axis(n_samples(duration, fs), fs)
     return _finish(chirp(t, f0, duration, f1, "logarithmic", phi=np.degrees(phase)), fs)
 
@@ -525,7 +540,12 @@ def _spectral_gain(
     gain = np.ones_like(freqs)
     if band is not None:
         f_lo, f_hi = band
-        gain[(freqs < f_lo) | (freqs > f_hi)] = 0.0
+        in_band = (freqs >= f_lo) & (freqs <= f_hi)
+        if not in_band.any():
+            raise ValueError(
+                f"band {band} holds no frequency between 0 and Nyquist; give (f_lo, f_hi) with f_lo < f_hi"
+            )
+        gain[~in_band] = 0.0
     if tilt:
         with np.errstate(divide="ignore"):
             # any reference frequency would do, since the output is scaled to RMS 1

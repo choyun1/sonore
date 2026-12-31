@@ -20,6 +20,36 @@ version (0.x.y) only fixes bugs.
 
 ### Fixed
 
+- `f0_track` removes each scored stretch's mean before the periodicity
+  correlation, as Boersma (1993) does (#366). A constant offset repeats
+  every period, so it counted as periodic: with a DC offset of 0.01 and
+  noise at 1e-4 RMS, 87% of the time windows in pauses came out voiced
+  (now none), and on a vowel 10 dB above white noise an offset equal to
+  the vowel's RMS raised the mean HNR from 9.8 to 12.9 dB (now 9.8).
+  Sounds without an offset move little: the mean HNR of the voice-measure
+  checker's vowels moves by at most 0.01 dB from 5 to 30 dB, the gallery
+  sentence's share of Harvest-voiced time windows that are voiced goes
+  from 83.1% to 83.3%, and the FDA voicing errors are unchanged. At an
+  HNR of 0 dB, which is the voicing threshold itself, the tracker now
+  voices none of the time windows of that checker's vowel instead of a
+  third. Deciding 50 ms late (`delay=0.05`, `F0TrackStream`'s default)
+  now differs from the whole-track pass on 3 of the 12,505 time windows
+  of `tools/check_streaming_claims.py`, where it differed on none; at
+  100 ms it still differs on none.
+- `period_marks` looks for the first mark of a stretch no earlier than
+  half a period into the sound, where the window centered on it fits
+  (#367). Before, a stretch voiced from the sound's first sample lost all
+  its marks whenever the first period's peak fell in its first half, so
+  `jitter` and `shimmer` were NaN for half of the 0.3 s cuts of a voiced
+  ARCTIC stretch tried, and for `harmonic_complex(1, 16000, 120)`.
+  Stretches that start later are unchanged.
+- `pure_tone`, `linear_chirp` and `exponential_chirp` refuse a frequency
+  at or above Nyquist, which they used to return aliased (#368).
+  `harmonic_complex` refuses a fixed F0 that leaves no harmonic below
+  Nyquist, and `gaussian_noise` (and the noises built on it) a `band` that
+  holds no frequency from 0 to Nyquist, such as one with its edges
+  swapped; both used to return silence (#369).
+
 - `source_filter_synthesize` reads the envelope once for every voiced time
   window together, instead of once per window. Each read takes the logarithm
   of the whole envelope, so the time grew with the square of the duration:
