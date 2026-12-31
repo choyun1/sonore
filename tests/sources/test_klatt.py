@@ -48,8 +48,10 @@ def test_parallel_formant_levels_follow_their_amplitudes():
     assert level(1500) - level(800) > 10
 
 
-def test_equal_levels_mean_equal_sources():
-    # Aspiration and voicing at the same dB give about the same output level.
+def test_equal_levels_give_similar_output_levels():
+    # Aspiration and voicing at the same dB give output levels within a few dB;
+    # not exactly equal, because the voiced level after the formants depends on
+    # where the harmonics fall against them (tools/check_klatt_claims.py, C7).
     y = so.klatt_synthesize(
         0.5, FS, AV=([0, 0.25, 0.26], [60, 60, 0]), AH=([0, 0.25, 0.26], [0, 0, 60]), F1=730, F2=1090, rng=0
     ).data[:, 0]

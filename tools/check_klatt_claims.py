@@ -1,4 +1,4 @@
-"""Numerical checks for the claims in docs/design/sources/klatt.md (C1-C6).
+"""Numerical checks for the claims in docs/design/sources/klatt.md (C1-C7).
 
 Like the other claim checkers, this is independent of sonore: only NumPy and
 SciPy, with every step written out from its formula. It holds a small
@@ -272,6 +272,40 @@ def c6_vowel():
     report("C6", "/a/ harmonics 1-39 vs source x formants x radiation, max |dB|", np.abs(r).max())
 
 
+def c7_levels():
+    """What "60 dB is RMS 1 at the lips" equalizes. The voiced source after
+    radiation is scaled to RMS 1, and white noise at 60 dB has RMS 1 where
+    unvoiced. Through the same formants, white noise of unit power comes out
+    with the mean of |H|^2 over frequency; harmonics come out with |H| at
+    their own frequencies, so the ratio moves with F0. Both are computed in
+    closed form here, with no random seed."""
+    square = np.where(np.mod(np.arange(160000) / FS * 100, 1) >= 0.5, 0.5, 1.0)
+    report(
+        "C7",
+        "noise with 50% F0-synchronous modulation re unmodulated, power [dB]",
+        10 * np.log10(np.mean(square**2)),
+    )
+    grid = np.linspace(0, FS / 2, 2**16, endpoint=False)
+    filter_power = np.prod([np.abs(response(f, bw, grid)) ** 2 for f, bw in FORMANTS], axis=0)
+    noise_out = np.mean(filter_power)
+    f_max = 0.45 * FS
+    for f0 in (90.0, 100.0, 110.0, 125.0, 150.0, 200.0):
+        freqs = f0 * np.arange(1, int(f_max / f0) + 1)
+        freqs = freqs[freqs < f_max]
+        # harmonic_complex's cos^2 taper from 0.9 f_max to f_max
+        taper = np.cos(np.pi / 2 * np.clip((freqs - 0.9 * f_max) / (0.1 * f_max), 0, 1)) ** 2
+        lips = rgp_gain(freqs) * taper * np.abs(1 - np.exp(-2j * np.pi * freqs / FS))
+        lips = lips / np.sqrt(np.sum(lips**2) / 2)  # RMS 1
+        voiced_out = (
+            np.sum(lips**2 * np.prod([np.abs(response(f, bw, freqs)) ** 2 for f, bw in FORMANTS], axis=0)) / 2
+        )
+        report(
+            "C7",
+            f"F0 {f0:g} Hz, impulse source: unvoiced noise re voicing through /a/, both at 60 dB [dB]",
+            10 * np.log10(noise_out / voiced_out),
+        )
+
+
 if __name__ == "__main__":
     c1_resonator()
     c2_cascade_parallel()
@@ -279,3 +313,4 @@ if __name__ == "__main__":
     c4_glottal()
     c5_noise()
     c6_vowel()
+    c7_levels()
