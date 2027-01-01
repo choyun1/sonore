@@ -124,6 +124,37 @@ class TestHandWrittenValues:
             snd.ramp(0.004, shape="linear").data[:, 0], [*centers, 1, 1, *centers[::-1]], rtol=1e-12
         )
 
+    def test_ramp_onset_and_offset_separately(self):
+        """A 2-sample onset and a 4-sample offset use the curve sampled at their own centers."""
+        snd = self.sound(np.ones(10))
+        onset = np.array([1, 3]) / 4
+        offset = np.array([1, 3, 5, 7]) / 8
+        np.testing.assert_allclose(
+            snd.ramp(0.002, 0.004, shape="linear").data[:, 0], [*onset, 1, 1, 1, 1, *offset[::-1]], rtol=1e-12
+        )
+
+    def test_ramp_with_one_duration_fades_both_ends_alike(self):
+        snd = so.gaussian_noise(0.1, 16000, rng=0)
+        np.testing.assert_array_equal(snd.ramp(5e-3).data, snd.ramp(5e-3, 5e-3).data)
+
+    def test_ramp_of_zero_leaves_that_end_untouched(self):
+        """A zero offset must not fade the whole sound (gain[-0:] is every sample)."""
+        snd = self.sound(np.ones(10))
+        only_onset = snd.ramp(0.004, 0).data[:, 0]
+        only_offset = snd.ramp(0, 0.004).data[:, 0]
+        np.testing.assert_array_equal(only_onset[4:], 1)
+        assert only_onset[0] < 0.1
+        np.testing.assert_array_equal(only_offset[:6], 1)
+        assert only_offset[-1] < 0.1
+
+    def test_ramp_refuses_ramps_that_do_not_fit_or_are_negative(self):
+        snd = self.sound(np.ones(10))
+        snd.ramp(0.004, 0.006)  # exactly fills the sound
+        with pytest.raises(ValueError, match="longer than the sound"):
+            snd.ramp(0.004, 0.007)
+        with pytest.raises(ValueError, match="non-negative"):
+            snd.ramp(-0.001, 0.002)
+
     def test_pad_adds_silence_before_and_after(self):
         np.testing.assert_array_equal(self.sound([1.0, 1.0]).pad(0.001, 0.003).data[:, 0], [0, 1, 1, 0, 0, 0])
 

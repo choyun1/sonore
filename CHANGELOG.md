@@ -8,6 +8,12 @@ version (0.x.y) only fixes bugs.
 
 ### Added
 
+- `snd.ramp(onset, offset)` fades the two ends by different amounts, for
+  example a 5 ms onset with a 200 ms decay, and either may be 0 to fade one
+  end only. With one duration it fades both ends alike, and its output is
+  unchanged. The first parameter is now called `onset` (it was `duration`),
+  so a call that named it, `ramp(duration=...)`, needs the new name. A
+  negative duration is now an error.
 - `so.quilt(..., reuse=True)` makes a quilt longer than its sound by
   reusing segments, with sonore's own rule (a random pick among the three
   closest matches, and half the sound's segments before one returns),
@@ -22,6 +28,12 @@ version (0.x.y) only fixes bugs.
 - Gallery pages lead back to the front page: sonore's logo links there, and
   the sidebar's foot (the footer on narrow screens) has a "sonore home page"
   link. The API reference's sidebar has the same link.
+- The front page's missing fundamental example fades each tone in and out
+  over 10 ms; it started and stopped at about a quarter of full scale, which
+  clicked. Its sound file changed; the other three examples already began and
+  ended at zero. The front page also starts loading Python once it has
+  loaded (about 35 MB), has the gallery's width, and calls the texture group
+  "Sound textures", as the gallery's menus now do.
 
 - `docs/examples/psychopy_ripple_detection.py`: a complete PsychoPy
   experiment (ripple detection with a 2-down 1-up staircase) whose stimuli

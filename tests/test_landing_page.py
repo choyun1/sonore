@@ -201,8 +201,12 @@ def test_front_page_lists_every_gallery_page():
     gallery = load_module("gallery_build", ROOT / "docs" / "gallery" / "build.py")
     page = PAGE.read_text()
     groups = page[page.index('<ul class="groups">') : page.index("</ul>", page.index('<ul class="groups">'))]
+    index = (ROOT / "docs" / "gallery" / "index.html").read_text()
     for group, pages in gallery.TOPICS:
-        assert f"<b>{html.escape(group)}" in groups, group
+        # Each group's name links to its section of the gallery index.
+        slug = gallery.heading_slug(html.escape(group))
+        assert f'<b><a href="gallery/index.html#{slug}">{html.escape(group)}</a>' in groups, group
+        assert f'id="{slug}"' in index, (group, slug)
         for href, _ in pages:
             target = "live/" if href == "../live/" else f"gallery/{href}"
             assert f'href="{target}"' in groups, (group, href)
