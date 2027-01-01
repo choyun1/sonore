@@ -183,6 +183,7 @@ def least_squares(
     hold=None,
     outer=1.0,
     on_beat=1.0,
+    leaps="equal",
 ):
     """Tune every note by a weighted least-squares solve at each beat on which a note starts.
 
@@ -218,7 +219,7 @@ def least_squares(
         for note in free:
             before = previous_in_voice[id(note)]
             if melodic and before is not None and note in new and before["end"] >= beat - 1e-9:
-                springs.append((melodic, [(note, 1), (before, -1)], 0.0))
+                springs.append((melodic, [(note, 1), (before, -1)], melodic_target(before, note, leaps)))
             if anchor:
                 springs.append((anchor, [(note, 1)], 0.0))
             if bass_anchor and note["voice"] == "bass":
@@ -257,6 +258,17 @@ def least_squares(
         for column, note in enumerate(free):
             tuned[id(note)] = float(best[1][column])
     return tuned, solves
+
+
+def melodic_target(before, after, leaps):
+    """Where the melodic spring from ``before`` to ``after`` in one voice pulls, as cents away
+    from the equal-tempered step: 0 for a step of one or two semitones, and for a leap of three or
+    more either 0 too (leaps="equal") or the leap's just size (leaps="just"), since a leap of a
+    third, fourth, or fifth is itself a consonant interval."""
+    if leaps == "equal" or abs(after["midi"] - before["midi"]) < 3:
+        return 0.0
+    options, (low, high) = just_options(before, after)
+    return options[0] if high is after else -options[0]
 
 
 def assemble(springs, free, tuned):
