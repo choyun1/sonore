@@ -272,7 +272,9 @@ for (name, (contours, views, title)), label in zip(
     changes.items(), ("higher pitch", "higher formants", "higher pitch and formants"), strict=True
 ):
     sounds = {
-        talker: finish(so.source_filter_synthesize(contours[talker], views[talker], aperiodicities[talker], rng=1))
+        talker: finish(
+            so.source_filter_synthesize(contours[talker], views[talker], aperiodicities[talker], rng=1)
+        )
         for talker in talkers
     }
     fig, playhead = show_pair(sounds, title, contours)
