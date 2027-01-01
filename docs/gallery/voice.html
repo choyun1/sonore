@@ -84,6 +84,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
@@ -339,10 +345,7 @@ def show_pair(sounds, title, contours=None, fmax=5000):
     return fig, playhead
 
 
-medians = {label: np.median(track.f0[0][track.voiced[0]]) for label, track in tracks.items()}
-for label, median in medians.items():
-    print(f&quot;{label}: median voiced F0 {median:.0f} Hz&quot;)</code></pre></details><pre class="out">Male talker: median voiced F0 120 Hz
-Female talker: median voiced F0 183 Hz</pre></div>
+medians = {label: np.median(track.f0[0][track.voiced[0]]) for label, track in tracks.items()}</code></pre></details></div>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/voice.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/voice.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
@@ -449,14 +452,16 @@ original_db = {label: mean_voiced_db(envelope, label) for label, envelope in env
 
 
 def report(changed):
-    &quot;&quot;&quot;Print, for each changed sentence and each talker, the measured pitch ratio and the fitted
-    warp. changed maps a name to the pair of sentences and the F0 contours they were made on.&quot;&quot;&quot;
-    print(f&quot;{&#x27;&#x27;:44}{&#x27;pitch ratio&#x27;:&gt;12}{&#x27;fitted warp&#x27;:&gt;12}&quot;)
+    &quot;&quot;&quot;For each changed sentence and each talker, the measured pitch ratio and the fitted warp, as
+    rows (sentence, pitch ratio, fitted warp). changed maps a name to the pair of sentences and the
+    F0 contours they were made on.&quot;&quot;&quot;
+    rows = []
     for name, (sounds, changed_tracks) in changed.items():
         for label, snd in sounds.items():
             changed_db = mean_voiced_db(so.pitch_adaptive_envelope(snd, changed_tracks[label]), label)
             warp = fitted_warp(changed_db, original_db[label])[0]
-            print(f&quot;{name + &#x27;, &#x27; + label.lower():44}{median_f0(snd) / medians[label]:12.3f}{warp:12.3f}&quot;)
+            rows.append([f&quot;{name}, {label.lower()}&quot;, median_f0(snd) / medians[label], warp])
+    return rows
 
 
 changed = {}  # each change&#x27;s sentences, measured after the demos that make them</code></pre></details></div>
@@ -548,15 +553,10 @@ menu = &quot;Change&quot;</code></pre></details>
 </article>
 <p>The cell measures, on each output, the pitch ratio and the fitted warp of its envelope against
 the original's.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">report(changed)</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-nothing changed, male talker                       1.001       1.000
-nothing changed, female talker                     1.002       1.000
-F0 × 1.5, male talker                              1.501       1.005
-F0 × 1.5, female talker                            1.502       1.015
-formants × 1.2, male talker                        1.001       1.200
-formants × 1.2, female talker                      1.002       1.210
-both, male talker                                  1.502       1.205
-both, female talker                                1.502       1.220</pre></div>
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">one_at_a_time = report(changed)</code></pre></details></div>
+<p>A pitch ratio of 1 means the median pitch did not move, and a fitted warp of 1 means the
+formants did not.</p>
+<div class="table"><table><thead><tr><th class="left">Sentence</th><th class="right">Pitch ratio</th><th class="right">Fitted warp</th></tr></thead><tbody><tr><td class="left">nothing changed, male talker</td><td class="right">1.001</td><td class="right">1.000</td></tr><tr><td class="left">nothing changed, female talker</td><td class="right">1.002</td><td class="right">1.000</td></tr><tr><td class="left">F0 × 1.5, male talker</td><td class="right">1.501</td><td class="right">1.005</td></tr><tr><td class="left">F0 × 1.5, female talker</td><td class="right">1.502</td><td class="right">1.015</td></tr><tr><td class="left">formants × 1.2, male talker</td><td class="right">1.001</td><td class="right">1.200</td></tr><tr><td class="left">formants × 1.2, female talker</td><td class="right">1.002</td><td class="right">1.210</td></tr><tr><td class="left">both, male talker</td><td class="right">1.502</td><td class="right">1.205</td></tr><tr><td class="left">both, female talker</td><td class="right">1.502</td><td class="right">1.220</td></tr></tbody></table></div>
 <p>Each change shows up in its own measurement and not in the other's. The figure shows what the
 warp does to one time window's envelope, drawn on a linear frequency axis where a ratio
 stretches it from 0 Hz. Every feature moves up by the same proportion, so the higher formants
@@ -635,11 +635,8 @@ choices[&quot;phase vocoder&quot;] = {&quot;sounds&quot;: sounds, &quot;fig&quot
 menu = &quot;Method&quot;</code></pre></details>
 </article>
 <p>The cell measures it as above, beside <a href="#d-vc3">Higher pitch</a>.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">report({name: changed[name] for name in (&quot;F0 × 1.5&quot;, &quot;so.pitch_shift, a fifth up&quot;)})</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-F0 × 1.5, male talker                              1.501       1.005
-F0 × 1.5, female talker                            1.502       1.015
-so.pitch_shift, a fifth up, male talker            1.497       1.500
-so.pitch_shift, a fifth up, female talker          1.504       1.500</pre></div>
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">two_methods = report({name: changed[name] for name in (&quot;F0 × 1.5&quot;, &quot;so.pitch_shift, a fifth up&quot;)})</code></pre></details></div>
+<div class="table"><table><thead><tr><th class="left">Sentence</th><th class="right">Pitch ratio</th><th class="right">Fitted warp</th></tr></thead><tbody><tr><td class="left">F0 × 1.5, male talker</td><td class="right">1.501</td><td class="right">1.005</td></tr><tr><td class="left">F0 × 1.5, female talker</td><td class="right">1.502</td><td class="right">1.015</td></tr><tr><td class="left">so.pitch_shift, a fifth up, male talker</td><td class="right">1.497</td><td class="right">1.500</td></tr><tr><td class="left">so.pitch_shift, a fifth up, female talker</td><td class="right">1.504</td><td class="right">1.500</td></tr></tbody></table></div>
 <p>Both raise the pitch by about 1.5. The phase vocoder's fitted warp follows its pitch ratio, so
 the formants went up a fifth too. The source-filter rebuild's warp stays near 1.</p>
 </section>
@@ -842,7 +839,6 @@ then the tilt.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">toward = {&quot;Male talker&quot;: &quot;Female talker&quot;, &quot;Female talker&quot;: &quot;Male talker&quot;}
 pitch_ratio = medians[&quot;Female talker&quot;] / medians[&quot;Male talker&quot;]
 warp, tilt = fitted_warp(original_db[&quot;Female talker&quot;], original_db[&quot;Male talker&quot;], tilt=True)
-print(f&quot;pitch ratio {pitch_ratio:.3f}, fitted warp {warp:.3f}, tilt {tilt:+.1f} dB per octave&quot;)
 pitch_ratios = {&quot;Male talker&quot;: pitch_ratio, &quot;Female talker&quot;: 1 / pitch_ratio}
 warps = {&quot;Male talker&quot;: warp, &quot;Female talker&quot;: 1 / warp}
 tilts = {&quot;Male talker&quot;: tilt, &quot;Female talker&quot;: -tilt}
@@ -859,7 +855,9 @@ def tilted(view, ratio, tilt):
     return envelope
 
 
-moved = {label: so.scale_f0(tracks[label], pitch_ratios[label]) for label in talkers}</code></pre></details><pre class="out">pitch ratio 1.528, fitted warp 1.220, tilt -3.1 dB per octave</pre></div>
+moved = {label: so.scale_f0(tracks[label], pitch_ratios[label]) for label in talkers}</code></pre></details></div>
+<p>The pitch ratio is 1.528, the fitted warp 1.220, and the
+tilt -3.1 dB per octave.</p>
 
 <article class="sound choice pair" id="d-vc14" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]" data-choices="{&quot;original&quot;: {&quot;img&quot;: &quot;img/vc14_each_toward_the_other_talker_original.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_original_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_original_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]}]}, &quot;pitch&quot;: {&quot;img&quot;: &quot;img/vc14_each_toward_the_other_talker_pitch.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;pitch and formants&quot;: {&quot;img&quot;: &quot;img/vc14_each_toward_the_other_talker_pitch_and_formants.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_and_formants_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_and_formants_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;pitch, formants and tilt&quot;: {&quot;img&quot;: &quot;img/vc14_each_toward_the_other_talker_pitch_formants_and_tilt.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_formants_and_tilt_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_formants_and_tilt_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}}">
   <div class="choice-head">
@@ -913,7 +911,7 @@ above. It then measures how far each step's average envelope is from the other t
 RMS of the difference in dB, level removed, over 100 to 5000 Hz and over 100 to 4000 Hz,
 starting from the originals.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">steps = list(steps)
-report({name: changed[name] for name in steps})
+step_rows = report({name: changed[name] for name in steps})
 
 
 def level_free_rms(a_db, b_db, top):
@@ -923,8 +921,8 @@ def level_free_rms(a_db, b_db, top):
     return np.sqrt(np.mean((difference - difference.mean()) ** 2))
 
 
+distance_rows = []  # talker and band, then the distance of the original and of each step [dB]
 for top in (5000, 4000):
-    print(f&quot;\nfrom the other talker&#x27;s average envelope, 100 to {top} Hz:&quot;)
     for label, other in toward.items():
         averages = [original_db[label]] + [
             mean_voiced_db(
@@ -933,35 +931,21 @@ for top in (5000, 4000):
             for name in steps
         ]
         distances = [level_free_rms(average, original_db[other], top) for average in averages]
-        print(f&quot;{label:14}&quot; + &quot;, &quot;.join(f&quot;{d:.1f}&quot; for d in distances) + &quot; dB&quot;)
+        distance_rows.append([f&quot;{label}, 100 to {top} Hz&quot;, *distances])
 around_5k = (frequencies &gt;= 4500) &amp; (frequencies &lt;= 5500)
-print(&quot;\naverage envelope, dB re its mean over 100 to 5000 Hz:&quot;)
+valley_rows = []  # talker, then the average envelope re its mean over 100-5000 Hz [dB] near 5 kHz
 for label, average in original_db.items():
     relative = average - average[scored].mean()
     lowest = np.argmin(np.where(around_5k, relative, np.inf))
     at = {f: relative[np.argmin(np.abs(frequencies - f))] for f in (4000, 6000)}
-    print(
-        f&quot;{label:14}{at[4000]:+.1f} at 4 kHz, {relative[lowest]:+.1f} at {frequencies[lowest]:.0f} Hz &quot;
-        f&quot;(lowest from 4.5 to 5.5 kHz), {at[6000]:+.1f} at 6 kHz&quot;
-    )</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-pitch, male talker                                 1.527       1.005
-pitch, female talker                               0.655       1.000
-pitch and formants, male talker                    1.521       1.225
-pitch and formants, female talker                  0.655       0.820
-pitch, formants and tilt, male talker              1.527       1.195
-pitch, formants and tilt, female talker            0.655       0.815
-
-from the other talker&#x27;s average envelope, 100 to 5000 Hz:
-Male talker   6.1, 5.8, 4.4, 2.8 dB
-Female talker 6.1, 6.1, 6.6, 7.1 dB
-
-from the other talker&#x27;s average envelope, 100 to 4000 Hz:
-Male talker   5.4, 5.1, 4.0, 2.8 dB
-Female talker 5.4, 5.7, 5.0, 3.1 dB
-
-average envelope, dB re its mean over 100 to 5000 Hz:
-Male talker   -7.7 at 4 kHz, -27.2 at 5078 Hz (lowest from 4.5 to 5.5 kHz), -16.2 at 6 kHz
-Female talker -9.3 at 4 kHz, -14.2 at 5078 Hz (lowest from 4.5 to 5.5 kHz), -12.0 at 6 kHz</pre></div>
+    valley_rows.append([label, at[4000], relative[lowest], frequencies[lowest], at[6000]])</code></pre></details></div>
+<div class="table"><table><thead><tr><th class="left">Sentence</th><th class="right">Pitch ratio</th><th class="right">Fitted warp</th></tr></thead><tbody><tr><td class="left">pitch, male talker</td><td class="right">1.527</td><td class="right">1.005</td></tr><tr><td class="left">pitch, female talker</td><td class="right">0.655</td><td class="right">1.000</td></tr><tr><td class="left">pitch and formants, male talker</td><td class="right">1.521</td><td class="right">1.225</td></tr><tr><td class="left">pitch and formants, female talker</td><td class="right">0.655</td><td class="right">0.820</td></tr><tr><td class="left">pitch, formants and tilt, male talker</td><td class="right">1.527</td><td class="right">1.195</td></tr><tr><td class="left">pitch, formants and tilt, female talker</td><td class="right">0.655</td><td class="right">0.815</td></tr></tbody></table></div>
+<p>The next table gives each talker's distance from the other talker's average envelope, over each
+band, for the original and after each step.</p>
+<div class="table"><table><thead><tr><th class="left">Talker, band</th><th class="right">Original [dB]</th><th class="right">pitch [dB]</th><th class="right">pitch and formants [dB]</th><th class="right">pitch, formants and tilt [dB]</th></tr></thead><tbody><tr><td class="left">Male talker, 100 to 5000 Hz</td><td class="right">6.1</td><td class="right">5.8</td><td class="right">4.4</td><td class="right">2.8</td></tr><tr><td class="left">Female talker, 100 to 5000 Hz</td><td class="right">6.1</td><td class="right">6.1</td><td class="right">6.6</td><td class="right">7.1</td></tr><tr><td class="left">Male talker, 100 to 4000 Hz</td><td class="right">5.4</td><td class="right">5.1</td><td class="right">4.0</td><td class="right">2.8</td></tr><tr><td class="left">Female talker, 100 to 4000 Hz</td><td class="right">5.4</td><td class="right">5.7</td><td class="right">5.0</td><td class="right">3.1</td></tr></tbody></table></div>
+<p>The last table gives each talker's average envelope near 5 kHz, in dB relative to its mean over
+100 to 5000 Hz.</p>
+<div class="table"><table><thead><tr><th class="left">Talker</th><th class="right">At 4 kHz [dB]</th><th class="right">Lowest from 4.5 to 5.5 kHz [dB]</th><th class="right">Lowest at [Hz]</th><th class="right">At 6 kHz [dB]</th></tr></thead><tbody><tr><td class="left">Male talker</td><td class="right">-7.7</td><td class="right">-27.2</td><td class="right">5078</td><td class="right">-16.2</td></tr><tr><td class="left">Female talker</td><td class="right">-9.3</td><td class="right">-14.2</td><td class="right">5078</td><td class="right">-12.0</td></tr></tbody></table></div>
 <p>The pitch step leaves the average envelopes where they were, as it should. The formant and tilt
 steps bring the male talker's average envelope closer to the female talker's. Moving the female
 talker by the inverse brings it closer to the male talker's below 4 kHz, but farther over the
@@ -1036,24 +1020,18 @@ def distance(snd, label):
     return np.median(np.sqrt(np.mean((difference - difference.mean(axis=0)) ** 2, axis=0)))
 
 
+score_rows = []  # talker, pitch track, then the score of each envelope [dB]
 for label in talkers:
-    print(f&quot;{label}\n{&#x27;  pitch from&#x27;:&lt;14}&quot; + &quot;&quot;.join(f&quot;{name:&gt;13}&quot; for name in mixed_envelopes[label]))
     for track_name, track in pitch_tracks[label].items():
         aperiodicity = mixed_aperiodicities[label][track_name]
         scores = [
             distance(so.source_filter_synthesize(track, view, aperiodicity, rng=1), label)
             for view in mixed_envelopes[label].values()
         ]
-        print(f&quot;  {track_name:&lt;12}&quot; + &quot;&quot;.join(f&quot;{score:&gt;10.2f} dB&quot; for score in scores))</code></pre></details><pre class="out">Male talker
-  pitch from     CheapTrick     cepstral         MFCC   MFCC, area
-  so.f0_track       1.70 dB      2.78 dB      4.50 dB      3.07 dB
-  Harvest           1.66 dB      2.83 dB      4.48 dB      3.04 dB
-  cepstral          1.88 dB      3.08 dB      4.60 dB      3.25 dB
-Female talker
-  pitch from     CheapTrick     cepstral         MFCC   MFCC, area
-  so.f0_track       1.79 dB      4.96 dB      5.05 dB      3.54 dB
-  Harvest           1.80 dB      4.99 dB      5.08 dB      3.50 dB
-  cepstral          1.87 dB      5.06 dB      5.11 dB      3.62 dB</pre></div>
+        score_rows.append([label, track_name, *scores])</code></pre></details></div>
+<p>The table gives the score for each pitch track (the rows) and each envelope (the columns). A
+lower score is closer to the recording.</p>
+<div class="table"><table><thead><tr><th class="left">Talker</th><th class="left">Pitch from</th><th class="right">CheapTrick [dB]</th><th class="right">cepstral [dB]</th><th class="right">MFCC [dB]</th><th class="right">MFCC, area [dB]</th></tr></thead><tbody><tr><td class="left">Male talker</td><td class="left">so.f0_track</td><td class="right">1.70</td><td class="right">2.78</td><td class="right">4.50</td><td class="right">3.07</td></tr><tr><td class="left">Male talker</td><td class="left">Harvest</td><td class="right">1.66</td><td class="right">2.83</td><td class="right">4.48</td><td class="right">3.04</td></tr><tr><td class="left">Male talker</td><td class="left">cepstral</td><td class="right">1.88</td><td class="right">3.08</td><td class="right">4.60</td><td class="right">3.25</td></tr><tr><td class="left">Female talker</td><td class="left">so.f0_track</td><td class="right">1.79</td><td class="right">4.96</td><td class="right">5.05</td><td class="right">3.54</td></tr><tr><td class="left">Female talker</td><td class="left">Harvest</td><td class="right">1.80</td><td class="right">4.99</td><td class="right">5.08</td><td class="right">3.50</td></tr><tr><td class="left">Female talker</td><td class="left">cepstral</td><td class="right">1.87</td><td class="right">5.06</td><td class="right">5.11</td><td class="right">3.62</td></tr></tbody></table></div>
 <p>CheapTrick's envelope scores best for both talkers, whichever track drives it. The liftered
 cepstrum scores worse for the female talker than for the male talker, because with the harmonics
 farther apart the lifter has to cut lower (see <a href="sourcefilter.html#h-one-time-window">One time
@@ -1111,9 +1089,8 @@ for label, (contours, ratio, title) in mixtures.items():
 changed[&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;] = (sounds, higher)
 menu = &quot;Pitch and envelope&quot;</code></pre></details>
 </article>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">report({&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;: changed[&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;]})</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-cepstral F0 × 1.5, MFCC × 1.2, male talker         1.518       1.215
-cepstral F0 × 1.5, MFCC × 1.2, female talker       1.506       1.270</pre></div>
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">mixed_rows = report({&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;: changed[&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;]})</code></pre></details></div>
+<div class="table"><table><thead><tr><th class="left">Sentence</th><th class="right">Pitch ratio</th><th class="right">Fitted warp</th></tr></thead><tbody><tr><td class="left">cepstral F0 × 1.5, MFCC × 1.2, male talker</td><td class="right">1.518</td><td class="right">1.215</td></tr><tr><td class="left">cepstral F0 × 1.5, MFCC × 1.2, female talker</td><td class="right">1.506</td><td class="right">1.270</td></tr></tbody></table></div>
 <p><code>so.source_filter_synthesize</code> builds its harmonics with <code>so.harmonic_complex</code>, as in <a href="sourcefilter.html#h-putting-it-back-simply">Putting it
 back, simply</a>. It reads the envelope at each
 harmonic's frequency and time, on the aperiodicity's grid (15.6 Hz apart at 16 kHz), so an

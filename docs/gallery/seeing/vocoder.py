@@ -280,9 +280,9 @@ menu = "Carrier"
 # wideband spectrogram ([Seeing speech](speech.html#d-27)).
 #
 # Whether a talker's pulses get through depends on where the pitch sits relative to the cutoff.
-# The cell below prints the gain of the envelope lowpass (a fourth-order Butterworth run forward
+# The cell below works out the gain of the envelope lowpass (a fourth-order Butterworth run forward
 # and backward, so $1 / (1 + (f/f_c)^8)$ in amplitude) at the median and at the 95th percentile of
-# each talker's pitch track (see [What is a voice](whatisavoice.html#h-pitch)):
+# each talker's pitch track (see [What is a voice](whatisavoice.html#h-pitch)).
 
 
 # %%
@@ -292,14 +292,20 @@ def lowpass_gain_db(f, cutoff):
 
 
 pitch = {}
+gain_rows = []  # talker, which pitch, F0 [Hz], gain with a 50 Hz and with a 300 Hz cutoff [dB]
 for label, track in tracks.items():
     voiced = track.f0[0][track.voiced[0]]
     pitch[label] = {"median": np.median(voiced), "95th percentile": np.percentile(voiced, 95)}
     for name, f0 in pitch[label].items():
-        gains = ", ".join(f"{lowpass_gain_db(f0, cutoff):6.1f} dB at {cutoff} Hz" for cutoff in (50, 300))
-        print(f"{label}, {name:>15}: {f0:3.0f} Hz, lowpass gain {gains}")
+        gain_rows.append([label, name, f0, lowpass_gain_db(f0, 50), lowpass_gain_db(f0, 300)])
 
 # %% [markdown]
+# {{ markdown_table(
+#     ["Talker", "Pitch", "F0 [Hz]", "Gain, 50 Hz cutoff [dB]", "Gain, 300 Hz cutoff [dB]"],
+#     gain_rows,
+#     digits=[0, 0, 0, 1, 1],
+# ) }}
+#
 # With 50 Hz envelopes, the pulses of both voices are cut by at least
 # {{ f"{np.floor(-max(lowpass_gain_db(p['median'], 50) for p in pitch.values())):.0f}" }} dB at
 # the median pitch, so the noise-vocoded sentences above carry no voice pitch. With 300 Hz

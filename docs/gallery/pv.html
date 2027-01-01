@@ -84,6 +84,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
@@ -520,18 +526,17 @@ traded = {
     &quot;Male talker&quot;: so.pitch_shift(talkers[&quot;Male talker&quot;], interval),
     &quot;Female talker&quot;: so.pitch_shift(talkers[&quot;Female talker&quot;], -interval),
 }
-print(f&quot;the female talker&#x27;s median F0 is {interval:.1f} semitones above the male talker&#x27;s&quot;)
-for label in talkers:
-    print(f&quot;{label}: median F0 {medians[label]:.0f} Hz, after the shift {median_f0(traded[label]):.0f} Hz&quot;)</code></pre></details><pre class="out">the female talker&#x27;s median F0 is 7.3 semitones above the male talker&#x27;s
-Male talker: median F0 120 Hz, after the shift 183 Hz
-Female talker: median F0 183 Hz, after the shift 119 Hz</pre></div>
+shifted_medians = {label: median_f0(snd) for label, snd in traded.items()}</code></pre></details></div>
 
 <article class="sound pair" id="d-p3">
   <div class="about">
     <h3>The two talkers trade pitches</h3>
     <div class="desc"><p>Each talker is shifted by the interval between the two median pitches, 7.3
-semitones, the male talker up and the female talker down, so the two trade pitches, as the
-printout above shows. The formants moved by the same ratio, which is larger than the gap between
+semitones, the male talker up and the female talker down, so the two trade pitches. The male
+talker's median F0 moves from 120 Hz to
+183 Hz, and the female talker's from
+183 Hz to 119 Hz.
+The formants moved by the same ratio, which is larger than the gap between
 the two talkers' formants measured on <a href="whatisavoice.html#h-size-the-spectral-envelopes">What is a
 voice</a>. The male talker's formants therefore
 now sit above the female talker's, and the female talker's below the male talker's. Each voice
@@ -895,27 +900,32 @@ fig, playhead = show(sound)</code></pre></details>
   // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
   // Lissajous notes, description and colored chords, and keeps the place in the music.
   document.querySelectorAll(".sound.choice").forEach((el) => {
-    const item = items.find((o) => o.el === el), choices = JSON.parse(el.dataset.choices);
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
     const select = el.querySelector("select"), img = el.querySelector(".plate img");
     const notation = el.querySelector(".notation");
     if (notation) setupScore(item, notation);
     const show = (label) => {
-      const c = choices[label], playing = !item.audio.paused, t = item.audio.currentTime;
-      item.audio.pause();
-      if (!item.audio.src.endsWith(c.audio)) {
-        item.audio.src = c.audio;
-        item.audio.addEventListener("loadedmetadata", () => {
-          if (item.audio.currentTime === 0) item.audio.currentTime = t;  // unless the reader moved it meanwhile
-          if (playing) item.audio.play();
-        }, { once: true });
-      }
+      const c = choices[label];
       img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
-      item.lines.forEach((l) => l.remove());
-      item.regions = c.regions; item.lines = makeLines(el, c.regions);
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+      });
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
       if (item.score) markScore(item.score, c.marked);
-      draw(item);
+      own.forEach(draw);
     };
     select.addEventListener("change", () => show(select.value));
     show(select.value);

@@ -84,6 +84,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
@@ -480,18 +486,13 @@ pitch_stats = {}
 for label, f0 in voiced_f0.items():
     low, middle, high = np.percentile(f0, [5, 50, 95])
     pitch_stats[label] = dict(median=middle, low=low, high=high, sd=np.std(12 * np.log2(f0 / middle)))
-    print(
-        f&quot;{label}: median {middle:.0f} Hz, middle 90% {low:.0f} to {high:.0f} Hz &quot;
-        f&quot;({12 * np.log2(high / low):.1f} semitones), SD {pitch_stats[label][&#x27;sd&#x27;]:.1f} semitones&quot;
-    )
-ratio = pitch_stats[&quot;Female talker&quot;][&quot;median&quot;] / pitch_stats[&quot;Male talker&quot;][&quot;median&quot;]
-print(f&quot;female / male median: {ratio:.2f}, {12 * np.log2(ratio):.1f} semitones&quot;)</code></pre></details><pre class="out">Male talker: median 120 Hz, middle 90% 95 to 144 Hz (7.2 semitones), SD 2.2 semitones
-Female talker: median 183 Hz, middle 90% 164 to 210 Hz (4.3 semitones), SD 1.3 semitones
-female / male median: 1.53, 7.3 semitones</pre></div>
+ratio = pitch_stats[&quot;Female talker&quot;][&quot;median&quot;] / pitch_stats[&quot;Male talker&quot;][&quot;median&quot;]</code></pre></details></div>
+<div class="table"><table><thead><tr><th class="left">Talker</th><th class="right">Median [Hz]</th><th class="right">Middle 90% [Hz]</th><th class="right">Middle 90% [semitones]</th><th class="right">SD [semitones]</th></tr></thead><tbody><tr><td class="left">Male talker</td><td class="right">120</td><td class="right">95 to 144</td><td class="right">7.2</td><td class="right">2.2</td></tr><tr><td class="left">Female talker</td><td class="right">183</td><td class="right">164 to 210</td><td class="right">4.3</td><td class="right">1.3</td></tr></tbody></table></div>
 <p>The female talker's voice is about half as high again as the male talker's. The ratio is
-1.53, a little more than a fifth (seven semitones, 1.50) and well short of an
-octave. The male talker's pitch also moves more: 2.2
-semitones of standard deviation against 1.3.</p>
+1.53, or 7.3 semitones, a little more than a fifth
+(seven semitones, 1.50) and well short of an octave. The male talker's pitch also moves more:
+2.2 semitones of standard deviation against
+1.3.</p>
 
 <article class="still" id="d-tk2">
   <div class="about">
@@ -591,18 +592,17 @@ vowels = {
     label: [jittered_vowel(label, jitter, seed) for seed, jitter in enumerate(JITTERS)] for label in talkers
 }
 vowel_jitter = {}  # label -&gt; (jitter set, jitter measured) per level, in percent
-print(f&quot;{&#x27;&#x27;:&lt;16}{&#x27;jitter set&#x27;:&gt;12}{&#x27;measured&#x27;:&gt;10}{&#x27;shimmer&#x27;:&gt;10}{&#x27;HNR [dB]&#x27;:&gt;10}{&#x27;voiced&#x27;:&gt;8}&quot;)
+jitter_rows = []  # vowel, jitter set, measured, shimmer [%], HNR [dB], voiced [%]
 for label, made in vowels.items():
     vowel_jitter[label] = []
     for snd, jitter_set in made:
         vowel_track = so.f0_track(snd)
         marks = so.period_marks(snd, vowel_track)
         vowel_jitter[label].append((100 * jitter_set, 100 * marks.jitter()[0]))
-        print(
-            f&quot;{label:&lt;16}{100 * jitter_set:&gt;11.2f}%{100 * marks.jitter()[0]:&gt;9.2f}%&quot;
-            f&quot;{100 * marks.shimmer()[0]:&gt;9.2f}%{np.nanmedian(vowel_track.hnr[0]):&gt;10.1f}&quot;
-            f&quot;{100 * vowel_track.voiced[0].mean():&gt;7.0f}%&quot;
-        )
+        jitter_rows.append(
+            [f&quot;{label}&#x27;s&quot;, 100 * jitter_set, 100 * marks.jitter()[0], 100 * marks.shimmer()[0],
+             np.nanmedian(vowel_track.hnr[0]), 100 * vowel_track.voiced[0].mean()]
+        )  # fmt: skip
 
 # The 3% vowel at 200 Hz again, with the first two formants&#x27; bandwidths widened so that they ring
 # for a shorter time than a period.
@@ -610,26 +610,22 @@ BROAD = [(850, 250), (1220, 375)] + HOD[&quot;Female talker&quot;][2:]
 broad, broad_set = jittered_vowel(&quot;Female talker&quot;, JITTERS[2], 2, formants=BROAD)
 broad_track = so.f0_track(broad)
 broad_measured = 100 * so.period_marks(broad, broad_track).jitter()[0]
-print(
-    f&quot;{&#x27;Broad F1 and F2&#x27;:&lt;16}{100 * broad_set:&gt;11.2f}%{broad_measured:&gt;9.2f}%{&#x27;&#x27;:&gt;10}{&#x27;&#x27;:&gt;10}&quot;
-    f&quot;{100 * broad_track.voiced[0].mean():&gt;7.0f}%&quot;
+broad_voiced = 100 * broad_track.voiced[0].mean()
+jitter_rows.append(
+    [&quot;Female talker&#x27;s, F1 and F2 broad&quot;, 100 * broad_set, broad_measured, np.nan, np.nan, broad_voiced]
 )
-(male_set, male_measured), (female_set, female_measured) = (vowel_jitter[label][2] for label in talkers)</code></pre></details><pre class="out">                  jitter set  measured   shimmer  HNR [dB]  voiced
-Male talker            0.30%     0.30%     1.57%      25.6    100%
-Male talker            0.93%     0.94%     4.03%      16.3    100%
-Male talker            3.02%     2.74%     8.26%       7.3     94%
-Female talker          0.28%     0.26%     2.65%      24.8    100%
-Female talker          0.98%     0.88%     8.69%      15.3    100%
-Female talker          2.99%     1.95%    15.07%       7.1     77%
-Broad F1 and F2        2.99%     2.98%                        100%</pre></div>
+(male_set, male_measured), (female_set, female_measured) = (vowel_jitter[label][2] for label in talkers)</code></pre></details></div>
+<p>The table gives, for each vowel, the jitter set and the jitter <code>so.period_marks</code> measures, with
+the shimmer, the median HNR, and the share of the vowel the tracker calls voiced. The last row is
+the 3% vowel at the female pitch with its first two formants broadened.</p>
+<div class="table"><table><thead><tr><th class="left">Pitch and formants</th><th class="right">Jitter set [%]</th><th class="right">Jitter measured [%]</th><th class="right">Shimmer [%]</th><th class="right">HNR [dB]</th><th class="right">Voiced [%]</th></tr></thead><tbody><tr><td class="left">Male talker's</td><td class="right">0.30</td><td class="right">0.30</td><td class="right">1.57</td><td class="right">25.6</td><td class="right">100</td></tr><tr><td class="left">Male talker's</td><td class="right">0.93</td><td class="right">0.94</td><td class="right">4.03</td><td class="right">16.3</td><td class="right">100</td></tr><tr><td class="left">Male talker's</td><td class="right">3.02</td><td class="right">2.74</td><td class="right">8.26</td><td class="right">7.3</td><td class="right">94</td></tr><tr><td class="left">Female talker's</td><td class="right">0.28</td><td class="right">0.26</td><td class="right">2.65</td><td class="right">24.8</td><td class="right">100</td></tr><tr><td class="left">Female talker's</td><td class="right">0.98</td><td class="right">0.88</td><td class="right">8.69</td><td class="right">15.3</td><td class="right">100</td></tr><tr><td class="left">Female talker's</td><td class="right">2.99</td><td class="right">1.95</td><td class="right">15.07</td><td class="right">7.1</td><td class="right">77</td></tr><tr><td class="left">Female talker's, F1 and F2 broad</td><td class="right">2.99</td><td class="right">2.98</td><td class="right">–</td><td class="right">–</td><td class="right">100</td></tr></tbody></table></div>
 
 <article class="sound pair" id="d-jt1">
   <div class="about">
     <h3>One vowel, three jitters</h3>
     <div class="desc"><p>Here the vowel of "hod" is held for a second, three times, with the cycle lengths jittered by
 about 0.3%, 1%, and 3%. Nothing else changes: the pulse shape is the same, every cycle has the
-same strength, and no noise is added. The table above gives the jitter set and the jitter
-<code>so.period_marks</code> measures on each.</p><p><strong>Listen for:</strong> the buzz growing rougher from the first vowel to the third, at the same pitch
+same strength, and no noise is added.</p><p><strong>Listen for:</strong> the buzz growing rougher from the first vowel to the third, at the same pitch
 and the same vowel.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
@@ -700,7 +696,7 @@ loud_vowels = {
     for label in talkers
 }
 vowel_shimmer = {}  # label -&gt; (shimmer set, peak shimmer measured, RMS shimmer measured), in percent
-print(f&quot;{&#x27;&#x27;:&lt;16}{&#x27;shimmer set&#x27;:&gt;12}{&#x27;peak&#x27;:&gt;8}{&#x27;RMS&#x27;:&gt;8}{&#x27;jitter&#x27;:&gt;8}{&#x27;HNR [dB]&#x27;:&gt;10}&quot;)
+shimmer_rows = []  # vowel, shimmer set, peak and RMS shimmer measured, jitter [%], HNR [dB]
 for label, made in loud_vowels.items():
     vowel_shimmer[label] = []
     for snd, shimmer_set in made:
@@ -708,26 +704,19 @@ for label, made in loud_vowels.items():
         marks = so.period_marks(snd, vowel_track)
         peak, rms = 100 * marks.shimmer()[0], 100 * marks.shimmer(amplitude=&quot;rms&quot;)[0]
         vowel_shimmer[label].append((100 * shimmer_set, peak, rms))
-        print(
-            f&quot;{label:&lt;16}{100 * shimmer_set:&gt;11.2f}%{peak:&gt;7.2f}%{rms:&gt;7.2f}%&quot;
-            f&quot;{100 * marks.jitter()[0]:&gt;7.2f}%{np.nanmedian(vowel_track.hnr[0]):&gt;10.1f}&quot;
-        )
+        shimmer_rows.append(
+            [f&quot;{label}&#x27;s&quot;, 100 * shimmer_set, peak, rms,
+             100 * marks.jitter()[0], np.nanmedian(vowel_track.hnr[0])]
+        )  # fmt: skip
 (_, male_peak, male_rms), (_, female_peak, female_rms) = (vowel_shimmer[label][2] for label in talkers)
-male_high_set, female_high_set = (vowel_shimmer[label][2][0] for label in talkers)</code></pre></details><pre class="out">                 shimmer set    peak     RMS  jitter  HNR [dB]
-Male talker            1.92%   2.05%   1.90%   0.02%      37.6
-Male talker            5.28%   5.47%   5.00%   0.05%      28.2
-Male talker           14.99%  14.41%  13.66%   0.14%      19.3
-Female talker          1.88%   1.85%   1.66%   0.05%      35.8
-Female talker          5.70%   5.30%   4.85%   0.14%      26.0
-Female talker         15.51%  13.47%  11.83%   0.37%      17.7</pre></div>
+male_high_set, female_high_set = (vowel_shimmer[label][2][0] for label in talkers)</code></pre></details></div>
 
 <article class="sound pair" id="d-sh1">
   <div class="about">
     <h3>One vowel, three shimmers</h3>
     <div class="desc"><p>Here the vowel of "hod" is held for a second, three times, with each glottal cycle's strength
 scaled at random by about 2%, 6%, and 15% from one cycle to the next. Nothing else changes: every
-cycle has the same length and the same pulse shape, and no noise is added. The table above gives
-the shimmer set and the shimmer <code>so.period_marks</code> measures on each.</p><p><strong>Listen for:</strong> the level flickering from cycle to cycle, from not at all in the first vowel to
+cycle has the same length and the same pulse shape, and no noise is added.</p><p><strong>Listen for:</strong> the level flickering from cycle to cycle, from not at all in the first vowel to
 a rough, uneven buzz in the third, at the same pitch and the same vowel.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
@@ -746,6 +735,9 @@ a rough, uneven buzz in the third, at the same pitch and the same vowel.</p></di
 }
 fig, playhead = show_pair(sounds, &quot;shimmer 2%, 6%, 15%&quot;)</code></pre></details>
 </article>
+<p>The table gives, for each vowel, the shimmer set and the shimmer <code>so.period_marks</code> measures from
+each cycle's peak and from its RMS, with the jitter and the median HNR.</p>
+<div class="table"><table><thead><tr><th class="left">Pitch and formants</th><th class="right">Shimmer set [%]</th><th class="right">Peak shimmer [%]</th><th class="right">RMS shimmer [%]</th><th class="right">Jitter [%]</th><th class="right">HNR [dB]</th></tr></thead><tbody><tr><td class="left">Male talker's</td><td class="right">1.92</td><td class="right">2.05</td><td class="right">1.90</td><td class="right">0.02</td><td class="right">37.6</td></tr><tr><td class="left">Male talker's</td><td class="right">5.28</td><td class="right">5.47</td><td class="right">5.00</td><td class="right">0.05</td><td class="right">28.2</td></tr><tr><td class="left">Male talker's</td><td class="right">14.99</td><td class="right">14.41</td><td class="right">13.66</td><td class="right">0.14</td><td class="right">19.3</td></tr><tr><td class="left">Female talker's</td><td class="right">1.88</td><td class="right">1.85</td><td class="right">1.66</td><td class="right">0.05</td><td class="right">35.8</td></tr><tr><td class="left">Female talker's</td><td class="right">5.70</td><td class="right">5.30</td><td class="right">4.85</td><td class="right">0.14</td><td class="right">26.0</td></tr><tr><td class="left">Female talker's</td><td class="right">15.51</td><td class="right">13.47</td><td class="right">11.83</td><td class="right">0.37</td><td class="right">17.7</td></tr></tbody></table></div>
 <p>Here the peak shimmer follows the shimmer set within about 7% at the male pitch
 (14.4% for 15.0% set at the highest level) and reads lower at
 the female pitch (13.5% for 15.5%), probably for the same
@@ -911,15 +903,16 @@ def misfit(ratio, tilt=False):
 
 
 ratios = np.arange(0.80, 2.00, 0.005)
+fits = {}  # (best ratio, its RMS dB misfit), with only the level free and with the tilt free too
 for tilt in (False, True):
     errors = [misfit(r, tilt) for r in ratios]
-    best = ratios[np.argmin(errors)]
-    print(f&quot;{&#x27;level and tilt free&#x27; if tilt else &#x27;level free&#x27;:20}: r = {best:.3f}, {min(errors):.2f} dB RMS&quot;)
-warp = ratios[np.argmin([misfit(r, True) for r in ratios])]</code></pre></details><pre class="out">level free          : r = 1.645, 4.33 dB RMS
-level and tilt free : r = 1.220, 2.88 dB RMS</pre></div>
-<p>With only the level free, the best ratio is large, because the female talker's average envelope
-is also tilted differently, and moving formants is the only thing the fit can do about it. With
-the tilt free too, the ratio falls to 1.22. Changing a voice toward the other
+    fits[tilt] = (ratios[np.argmin(errors)], min(errors))
+warp = fits[True][0]</code></pre></details></div>
+<p>With only the level free, the best ratio is large, 1.65 with
+4.3 dB RMS left over, because the female talker's average envelope is
+also tilted differently, and moving formants is the only thing the fit can do about it. With the
+tilt free too, the ratio falls to 1.22, with 2.9 dB RMS
+left over. Changing a voice toward the other
 (<a href="voice.html#h-toward-another-talker">Rebuilding and changing a voice</a>) has to move the formants
 and the tilt separately, because size and phonation type are separate differences.</p>
 
@@ -1002,63 +995,17 @@ for label, snd in talkers.items():
         formants=formants,
     )
 
-bands = &quot;&quot;.join(f&quot;{f&#x27;{low}-{high}&#x27;:&gt;10}&quot; for low, high in zip(band_edges[:-1], band_edges[1:], strict=True))
-print(f&quot;{&#x27;&#x27;:&lt;30}{&#x27;Male talker&#x27;:&gt;14}{&#x27;Female talker&#x27;:&gt;16}&quot;)
-for name, key, fmt in ((&quot;F0 median [Hz]&quot;, &quot;median&quot;, &quot;.0f&quot;), (&quot;F0 middle 90% [Hz]&quot;, None, None)):
-    if key:
-        print(
-            f&quot;{name:&lt;30}&quot;
-            + &quot;&quot;.join(f&quot;{pitch_stats[label][key]:&gt;{14 + 2 * i}{fmt}}&quot; for i, label in enumerate(talkers))
-        )
-    else:
-        print(
-            f&quot;{name:&lt;30}&quot;
-            + &quot;&quot;.join(
-                f&quot;{pitch_stats[label][&#x27;low&#x27;]:.0f} to {pitch_stats[label][&#x27;high&#x27;]:.0f}&quot;.rjust(14 + 2 * i)
-                for i, label in enumerate(talkers)
-            )
-        )
-for name, key in (
-    (&quot;Jitter, local [%]&quot;, &quot;jitter&quot;),
-    (&quot;Shimmer, local [%]&quot;, &quot;shimmer&quot;),
-    (&quot;HNR [dB]&quot;, &quot;hnr&quot;),
-    (&quot;H1-H2 [dB]&quot;, &quot;h1_h2&quot;),
-    (&quot;CPP [dB]&quot;, &quot;cpp&quot;),
-):
-    print(
-        f&quot;{name:&lt;30}&quot;
-        + &quot;&quot;.join(f&quot;{indicators[label][key]:&gt;{14 + 2 * i}.1f}&quot; for i, label in enumerate(talkers))
-    )
-print(f&quot;{&#x27;Noise share [dB], band [Hz]&#x27;:&lt;30}{bands}&quot;)
-for label in talkers:
-    print(f&quot;{&#x27;  &#x27; + label:&lt;30}&quot; + &quot;&quot;.join(f&quot;{value:&gt;10.1f}&quot; for value in indicators[label][&quot;shares&quot;]))
-print(
-    f&quot;{&#x27;Median F1, F2, F3 [Hz]&#x27;:&lt;30}&quot;
-    + &quot;&quot;.join(
-        f&quot;{&#x27;, &#x27;.join(f&#x27;{f:.0f}&#x27; for f in indicators[label][&#x27;formants&#x27;]):&gt;{14 + 2 * i}}&quot;
-        for i, label in enumerate(talkers)
-    )
-)
 formant_ratios = indicators[&quot;Female talker&quot;][&quot;formants&quot;] / indicators[&quot;Male talker&quot;][&quot;formants&quot;]
 scaling = float(np.exp(np.mean(np.log(formant_ratios))))
-ratios_text = &quot;, &quot;.join(f&quot;{r:.2f}&quot; for r in formant_ratios)
-print(f&quot;{&#x27;Female / male formants&#x27;:&lt;30}{ratios_text:&gt;14}  geometric mean {scaling:.2f}&quot;)
 h1_h2_difference = indicators[&quot;Female talker&quot;][&quot;h1_h2&quot;] - indicators[&quot;Male talker&quot;][&quot;h1_h2&quot;]
-male, female = indicators[&quot;Male talker&quot;], indicators[&quot;Female talker&quot;]</code></pre></details><pre class="out">                                 Male talker   Female talker
-F0 median [Hz]                           120             183
-F0 middle 90% [Hz]                 95 to 144      164 to 210
-Jitter, local [%]                        2.0             1.1
-Shimmer, local [%]                       9.7             8.3
-HNR [dB]                                11.5            18.3
-H1-H2 [dB]                              -4.2             8.0
-CPP [dB]                                22.5            21.9
-Noise share [dB], band [Hz]       0-1000 1000-2000 2000-4000 4000-8000
-  Male talker                      -21.2      -8.0      -2.4      -1.1
-  Female talker                    -28.7     -10.8      -3.5      -1.6
-Median F1, F2, F3 [Hz]        386, 1388, 2641 490, 1677, 2996
-Female / male formants        1.27, 1.21, 1.13  geometric mean 1.20</pre></div>
-<p>The pitch tells the two talkers apart, as above. The formants scale by 1.20 on
-the median tracks, close to the 1.22 that moved the whole envelope. In the first
+male, female = indicators[&quot;Male talker&quot;], indicators[&quot;Female talker&quot;]</code></pre></details></div>
+<p>The table gives each measure for each talker, the noise share in four bands, and the medians of
+the first three formant tracks over the voiced time windows.</p>
+<div class="table"><table><thead><tr><th class="left">Measure</th><th class="right">Male talker</th><th class="right">Female talker</th></tr></thead><tbody><tr><td class="left">F0 median [Hz]</td><td class="right">120</td><td class="right">183</td></tr><tr><td class="left">F0 middle 90% [Hz]</td><td class="right">95 to 144</td><td class="right">164 to 210</td></tr><tr><td class="left">Jitter, local [%]</td><td class="right">2.0</td><td class="right">1.1</td></tr><tr><td class="left">Shimmer, local [%]</td><td class="right">9.7</td><td class="right">8.3</td></tr><tr><td class="left">HNR [dB]</td><td class="right">11.5</td><td class="right">18.3</td></tr><tr><td class="left">H1–H2 [dB]</td><td class="right">-4.2</td><td class="right">8.0</td></tr><tr><td class="left">CPP [dB]</td><td class="right">22.5</td><td class="right">21.9</td></tr><tr><td class="left">Noise share, 0 to 1000 Hz [dB]</td><td class="right">-21.2</td><td class="right">-28.7</td></tr><tr><td class="left">Noise share, 1000 to 2000 Hz [dB]</td><td class="right">-8.0</td><td class="right">-10.8</td></tr><tr><td class="left">Noise share, 2000 to 4000 Hz [dB]</td><td class="right">-2.4</td><td class="right">-3.5</td></tr><tr><td class="left">Noise share, 4000 to 8000 Hz [dB]</td><td class="right">-1.1</td><td class="right">-1.6</td></tr><tr><td class="left">Median F1, F2, F3 [Hz]</td><td class="right">386, 1388, 2641</td><td class="right">490, 1677, 2996</td></tr></tbody></table></div>
+<p>The pitch tells the two talkers apart, as above. The female talker's formants are higher by
+factors of 1.27, 1.21, 1.13 for F1, F2, and F3, so they scale
+by 1.20 on average (the geometric mean) on the median tracks, close to the
+1.22 that moved the whole envelope. In the first
 approximation that is a male tract 20% longer than the female
 one, or a female tract 17% shorter, within the range the
 literature gives for adult men against adult women. H1–H2 differs by
@@ -1378,27 +1325,32 @@ about how the two read this sentence than about their voices.</p>
   // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
   // Lissajous notes, description and colored chords, and keeps the place in the music.
   document.querySelectorAll(".sound.choice").forEach((el) => {
-    const item = items.find((o) => o.el === el), choices = JSON.parse(el.dataset.choices);
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
     const select = el.querySelector("select"), img = el.querySelector(".plate img");
     const notation = el.querySelector(".notation");
     if (notation) setupScore(item, notation);
     const show = (label) => {
-      const c = choices[label], playing = !item.audio.paused, t = item.audio.currentTime;
-      item.audio.pause();
-      if (!item.audio.src.endsWith(c.audio)) {
-        item.audio.src = c.audio;
-        item.audio.addEventListener("loadedmetadata", () => {
-          if (item.audio.currentTime === 0) item.audio.currentTime = t;  // unless the reader moved it meanwhile
-          if (playing) item.audio.play();
-        }, { once: true });
-      }
+      const c = choices[label];
       img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
-      item.lines.forEach((l) => l.remove());
-      item.regions = c.regions; item.lines = makeLines(el, c.regions);
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+      });
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
       if (item.score) markScore(item.score, c.marked);
-      draw(item);
+      own.forEach(draw);
     };
     select.addEventListener("change", () => show(select.value));
     show(select.value);
