@@ -311,9 +311,9 @@ uses the steady tone of the <a href="temperament.html">Tuning and temperament</a
 amplitudes falling as <span class="tex">1/n^{1.5}</span>, fading in over 60 ms and out over 120 ms. Every note is placed
 by its number of equal-tempered semitones from a reference note, as a frequency
 (<code>so.note_to_freq</code>, with A4 = 440 Hz). An interval is measured in cents, 1200 to the octave:
-<span class="tex">1200 \log_2 r</span> for a frequency ratio <span class="tex">r</span> (<code>so.ratio_to_cents</code>). The sample rate is 22.05 kHz,
+<span class="tex">1200 \log_2 r</span> for a frequency ratio <span class="tex">r</span> (<code>so.ratio_to_cents</code>). The sample rate is 44.1 kHz,
 and every sound starts with half a second of silence.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">FS = 22050
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">FS = 44100
 LEAD = 0.5  # silence before every sound [s]
 PARTIALS = np.arange(1, 9)
 
@@ -360,25 +360,24 @@ bass's key and still be accepted by many listeners, while a melody a semitone fl
 German drinking song, "In München steht ein Hofbräuhaus", written in 1935 and perhaps still
 under copyright. This page plays instead the first half of "O du lieber Augustin", a Viennese
 folk song first printed around 1800, which has the same kind of accompaniment: a bass that
-alternates between the keynote and the fifth. The melody is in C, from G4 to A5 (392 to 880 Hz),
-in 3/4 time at 0.4 s a beat. The bass plays one note a bar, C2 (65 Hz) under the tonic chord and
-G2 (98 Hz) under the dominant, two to three octaves below the melody, and 6 dB softer than the
-melody, so that its low harmonics do not cover the tune. The cell writes the tune down as rows
-of (note, beats).</p>
+alternates between the keynote and the fifth. The melody is in C, from G5 to A6 (784 to 1760 Hz),
+in 3/4 time at 0.4 s a beat. The bass plays one note a bar, C3 (131 Hz) under the tonic chord and
+G3 (196 Hz) under the dominant, two to three octaves below the melody. A bass an octave lower,
+on C2 (65 Hz), was hard to hear on laptop speakers. The cell writes the tune down as rows of
+(note, beats).</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">BEAT = 0.4  # one quarter note [s]
 AUGUSTIN = [  # the first half of the tune, eight bars of 3/4
-    (&quot;G5&quot;, 0.75), (&quot;A5&quot;, 0.25), (&quot;G5&quot;, 1), (&quot;F5&quot;, 1),
-    (&quot;E5&quot;, 1), (&quot;C5&quot;, 1), (&quot;C5&quot;, 1),
-    (&quot;D5&quot;, 1), (&quot;G4&quot;, 1), (&quot;G4&quot;, 1),
-    (&quot;E5&quot;, 1), (&quot;C5&quot;, 1), (&quot;C5&quot;, 1),
-    (&quot;G5&quot;, 0.75), (&quot;A5&quot;, 0.25), (&quot;G5&quot;, 1), (&quot;F5&quot;, 1),
-    (&quot;E5&quot;, 1), (&quot;C5&quot;, 1), (&quot;C5&quot;, 1),
-    (&quot;D5&quot;, 1), (&quot;G4&quot;, 1), (&quot;G4&quot;, 1),
-    (&quot;C5&quot;, 3),
+    (&quot;G6&quot;, 0.75), (&quot;A6&quot;, 0.25), (&quot;G6&quot;, 1), (&quot;F6&quot;, 1),
+    (&quot;E6&quot;, 1), (&quot;C6&quot;, 1), (&quot;C6&quot;, 1),
+    (&quot;D6&quot;, 1), (&quot;G5&quot;, 1), (&quot;G5&quot;, 1),
+    (&quot;E6&quot;, 1), (&quot;C6&quot;, 1), (&quot;C6&quot;, 1),
+    (&quot;G6&quot;, 0.75), (&quot;A6&quot;, 0.25), (&quot;G6&quot;, 1), (&quot;F6&quot;, 1),
+    (&quot;E6&quot;, 1), (&quot;C6&quot;, 1), (&quot;C6&quot;, 1),
+    (&quot;D6&quot;, 1), (&quot;G5&quot;, 1), (&quot;G5&quot;, 1),
+    (&quot;C6&quot;, 3),
 ]
-BASS = [&quot;C2&quot;, &quot;C2&quot;, &quot;G2&quot;, &quot;C2&quot;, &quot;C2&quot;, &quot;C2&quot;, &quot;G2&quot;, &quot;C2&quot;]  # one note a bar: keynote or fifth
+BASS = [&quot;C3&quot;, &quot;C3&quot;, &quot;G3&quot;, &quot;C3&quot;, &quot;C3&quot;, &quot;C3&quot;, &quot;G3&quot;, &quot;C3&quot;]  # one note a bar: keynote or fifth
 LEGATO = 0.1  # how long a melody note runs on into the next [s]
-BASS_GAIN = -6  # the bass&#x27;s level re the melody&#x27;s [dB], the page&#x27;s choice
 
 
 def melody_and_bass(shift):
@@ -388,7 +387,7 @@ def melody_and_bass(shift):
         events.append((beat * BEAT, beats * BEAT + LEGATO, so.note_to_freq(note) * 2 ** (shift / 12)))
         beat += beats
     for bar, note in enumerate(BASS):
-        events.append((3 * bar * BEAT, 3 * BEAT + LEGATO, so.note_to_freq(note), BASS_GAIN))
+        events.append((3 * bar * BEAT, 3 * BEAT + LEGATO, so.note_to_freq(note)))
     return events, beat * BEAT + LEGATO</code></pre></details></div>
 
 <article class="sound choice" id="d-sc1" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: 0.0, &quot;t1&quot;: 10.4}]" data-choices="{&quot;first&quot;: {&quot;img&quot;: &quot;img/sc1_a_melody_over_its_bass_three_times_first.png&quot;, &quot;size&quot;: [1000, 320], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/sc1_a_melody_over_its_bass_three_times_first.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: 0.0, &quot;t1&quot;: 10.4}]}]}, &quot;second&quot;: {&quot;img&quot;: &quot;img/sc1_a_melody_over_its_bass_three_times_second.png&quot;, &quot;size&quot;: [1000, 320], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/sc1_a_melody_over_its_bass_three_times_second.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: 0.0, &quot;t1&quot;: 10.4}]}]}, &quot;third&quot;: {&quot;img&quot;: &quot;img/sc1_a_melody_over_its_bass_three_times_third.png&quot;, &quot;size&quot;: [1000, 320], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/sc1_a_melody_over_its_bass_three_times_third.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: 0.0, &quot;t1&quot;: 10.4}]}]}}">
@@ -417,7 +416,7 @@ for label, shift in ((&quot;first&quot;, -1), (&quot;second&quot;, 1), (&quot;th
     events, total = melody_and_bass(shift)
     sound = finish(play(events, total + 0.2))
     fig, ax = plt.subplots(figsize=(10, 3.2), layout=&quot;constrained&quot;)
-    spectrogram(ax, sound, 50, 4000)
+    spectrogram(ax, sound, 100, 8000)
     ax.set(xlabel=&quot;Time [s]&quot;, xlim=(0, sound.duration))
     choices[label] = {&quot;sound&quot;: sound, &quot;fig&quot;: fig, &quot;playhead&quot;: [ax]}
 menu = &quot;Version&quot;</code></pre></details>
@@ -446,7 +445,7 @@ for ax, shift, title in zip(axes, (-1, 1, 0), titles, strict=True):
         ax.plot([start, start + duration - LEGATO], [f0, f0], color=&quot;0.75&quot;, lw=4, solid_capstyle=&quot;butt&quot;)
     for start, duration, f0, *_ in melody_and_bass(shift)[0]:
         ax.plot([start, start + duration - LEGATO], [f0, f0], color=&quot;C0&quot;, lw=2, solid_capstyle=&quot;butt&quot;)
-    ax.set(title=title, xlabel=&quot;Time [s]&quot;, ylim=(50, 1200))
+    ax.set(title=title, xlabel=&quot;Time [s]&quot;, ylim=(100, 2400))
     so.plotting.log_frequency_axis(ax)
 axes[0].set_ylabel(&quot;Fundamental [Hz]&quot;)
 reveal = &quot;Show the answer&quot;  # the gallery folds this figure away under that label</code></pre></details>

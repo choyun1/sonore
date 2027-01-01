@@ -68,11 +68,11 @@ def finish(snd):
 # amplitudes falling as $1/n^{1.5}$, fading in over 60 ms and out over 120 ms. Every note is placed
 # by its number of equal-tempered semitones from a reference note, as a frequency
 # (`so.note_to_freq`, with A4 = 440 Hz). An interval is measured in cents, 1200 to the octave:
-# $1200 \log_2 r$ for a frequency ratio $r$ (`so.ratio_to_cents`). The sample rate is 22.05 kHz,
+# $1200 \log_2 r$ for a frequency ratio $r$ (`so.ratio_to_cents`). The sample rate is 44.1 kHz,
 # and every sound starts with half a second of silence.
 
 # %%
-FS = 22050
+FS = 44100
 LEAD = 0.5  # silence before every sound [s]
 PARTIALS = np.arange(1, 9)
 
@@ -120,27 +120,26 @@ def spectrogram(ax, snd, fmin, fmax):
 # German drinking song, "In München steht ein Hofbräuhaus", written in 1935 and perhaps still
 # under copyright. This page plays instead the first half of "O du lieber Augustin", a Viennese
 # folk song first printed around 1800, which has the same kind of accompaniment: a bass that
-# alternates between the keynote and the fifth. The melody is in C, from G4 to A5 (392 to 880 Hz),
-# in 3/4 time at 0.4 s a beat. The bass plays one note a bar, C2 (65 Hz) under the tonic chord and
-# G2 (98 Hz) under the dominant, two to three octaves below the melody, and 6 dB softer than the
-# melody, so that its low harmonics do not cover the tune. The cell writes the tune down as rows
-# of (note, beats).
+# alternates between the keynote and the fifth. The melody is in C, from G5 to A6 (784 to 1760 Hz),
+# in 3/4 time at 0.4 s a beat. The bass plays one note a bar, C3 (131 Hz) under the tonic chord and
+# G3 (196 Hz) under the dominant, two to three octaves below the melody. A bass an octave lower,
+# on C2 (65 Hz), was hard to hear on laptop speakers. The cell writes the tune down as rows of
+# (note, beats).
 
 # %%
 BEAT = 0.4  # one quarter note [s]
 AUGUSTIN = [  # the first half of the tune, eight bars of 3/4
-    ("G5", 0.75), ("A5", 0.25), ("G5", 1), ("F5", 1),
-    ("E5", 1), ("C5", 1), ("C5", 1),
-    ("D5", 1), ("G4", 1), ("G4", 1),
-    ("E5", 1), ("C5", 1), ("C5", 1),
-    ("G5", 0.75), ("A5", 0.25), ("G5", 1), ("F5", 1),
-    ("E5", 1), ("C5", 1), ("C5", 1),
-    ("D5", 1), ("G4", 1), ("G4", 1),
-    ("C5", 3),
+    ("G6", 0.75), ("A6", 0.25), ("G6", 1), ("F6", 1),
+    ("E6", 1), ("C6", 1), ("C6", 1),
+    ("D6", 1), ("G5", 1), ("G5", 1),
+    ("E6", 1), ("C6", 1), ("C6", 1),
+    ("G6", 0.75), ("A6", 0.25), ("G6", 1), ("F6", 1),
+    ("E6", 1), ("C6", 1), ("C6", 1),
+    ("D6", 1), ("G5", 1), ("G5", 1),
+    ("C6", 3),
 ]
-BASS = ["C2", "C2", "G2", "C2", "C2", "C2", "G2", "C2"]  # one note a bar: keynote or fifth
+BASS = ["C3", "C3", "G3", "C3", "C3", "C3", "G3", "C3"]  # one note a bar: keynote or fifth
 LEGATO = 0.1  # how long a melody note runs on into the next [s]
-BASS_GAIN = -6  # the bass's level re the melody's [dB], the page's choice
 
 
 def melody_and_bass(shift):
@@ -150,7 +149,7 @@ def melody_and_bass(shift):
         events.append((beat * BEAT, beats * BEAT + LEGATO, so.note_to_freq(note) * 2 ** (shift / 12)))
         beat += beats
     for bar, note in enumerate(BASS):
-        events.append((3 * bar * BEAT, 3 * BEAT + LEGATO, so.note_to_freq(note), BASS_GAIN))
+        events.append((3 * bar * BEAT, 3 * BEAT + LEGATO, so.note_to_freq(note)))
     return events, beat * BEAT + LEGATO
 
 
@@ -170,7 +169,7 @@ for label, shift in (("first", -1), ("second", 1), ("third", 0)):
     events, total = melody_and_bass(shift)
     sound = finish(play(events, total + 0.2))
     fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
-    spectrogram(ax, sound, 50, 4000)
+    spectrogram(ax, sound, 100, 8000)
     ax.set(xlabel="Time [s]", xlim=(0, sound.duration))
     choices[label] = {"sound": sound, "fig": fig, "playhead": [ax]}
 menu = "Version"
@@ -194,7 +193,7 @@ for ax, shift, title in zip(axes, (-1, 1, 0), titles, strict=True):
         ax.plot([start, start + duration - LEGATO], [f0, f0], color="0.75", lw=4, solid_capstyle="butt")
     for start, duration, f0, *_ in melody_and_bass(shift)[0]:
         ax.plot([start, start + duration - LEGATO], [f0, f0], color="C0", lw=2, solid_capstyle="butt")
-    ax.set(title=title, xlabel="Time [s]", ylim=(50, 1200))
+    ax.set(title=title, xlabel="Time [s]", ylim=(100, 2400))
     so.plotting.log_frequency_axis(ax)
 axes[0].set_ylabel("Fundamental [Hz]")
 reveal = "Show the answer"  # the gallery folds this figure away under that label
