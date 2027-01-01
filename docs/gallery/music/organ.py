@@ -56,9 +56,11 @@ C4 = so.note_to_freq("C4")
 # written note, 4′ an octave higher and 16′ an octave lower, and a rank at $8/n$ feet sounds
 # harmonic $n$ of the 8′ stop, so 2⅔′ sounds the twelfth (harmonic 3) and 1⅗′ the tierce (harmonic
 # 5). The lengths are nominal. An ideal open pipe of 8 feet sounds about 70 Hz, while low C, which
-# the name stands for, is 65.4 Hz. The cell prints the footages and the harmonic each reinforces.
+# the name stands for, is 65.4 Hz. The cell works out which harmonic of the 8′ stop each footage
+# sounds, and its frequency when middle C is played.
 
 # %%
+footage_rows = []  # stop, the harmonic of the 8′ stop it sounds, its frequency on middle C [Hz]
 for footage, name in [
     (16, "16′"),
     (8, "8′"),
@@ -70,7 +72,12 @@ for footage, name in [
     (1, "1′"),
 ]:
     harmonic = 8 / footage
-    print(f"{name:>4s}: harmonic {harmonic:g} of the 8′ stop, {harmonic * C4:7.1f} Hz on middle C")
+    footage_rows.append([name, harmonic, harmonic * C4])
+
+# %% [markdown]
+# {{ markdown_table(
+#     ["Stop", "Harmonic of the 8′ stop", "Frequency on middle C [Hz]"], footage_rows, digits=[0, None, 1]
+# ) }}
 
 # %% [markdown]
 # ## The sound of one stop
@@ -94,11 +101,12 @@ for footage, name in [
 #
 # Mutation stops, and the fifths and thirds of mixtures, are tuned pure to the harmonic they
 # reinforce, not to the tempered notes of the keyboard. Tuned in equal temperament instead, as on
-# a tonewheel organ, a mutation would beat with the 8′ stop's own harmonic. The cell prints how
+# a tonewheel organ, a mutation would beat with the 8′ stop's own harmonic. The cell works out how
 # far the two lie apart on middle C and how fast they beat. The sounds will play a pure and a
 # tempered tierce.
 
 # %%
+mutation_rows = []  # stop, harmonic, tempered note's distance from it [cents], beat rate on middle C [Hz]
 for name, harmonic, semitones in [
     ("twelfth 2⅔′", 3, 19),
     ("tierce 1⅗′", 5, 28),
@@ -106,10 +114,17 @@ for name, harmonic, semitones in [
 ]:
     tempered = C4 * 2 ** (semitones / 12)
     pure = harmonic * C4
-    print(
-        f"{name:12s}: tempered {so.ratio_to_cents(tempered / pure):+6.2f} cents from harmonic {harmonic}, "
-        f"beating at {abs(tempered - pure):5.2f} Hz"
-    )
+    mutation_rows.append([name, harmonic, so.ratio_to_cents(tempered / pure), abs(tempered - pure)])
+
+# %% [markdown]
+# Tuned to the tempered note, the twelfth and the larigot lie about 2 cents flat of their harmonics and
+# beat slowly, while the tierce lies far sharp of its harmonic and beats many times a second.
+#
+# {{ markdown_table(
+#     ["Stop", "Harmonic", "Tempered note minus harmonic [cents]", "Beat rate on middle C [Hz]"],
+#     mutation_rows,
+#     digits=[0, 0, 2, 2],
+# ) }}
 
 # %% [markdown]
 # ## Celeste and tremulant

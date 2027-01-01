@@ -133,7 +133,7 @@ def show(snd):
 # side of the center, so its Q, the center frequency over the half-power bandwidth, is
 # $1/(2^{1/24} - 2^{-1/24})$, about 17.3 for every band. Because the squares add up to one,
 # filtering each band a second time and adding the bands gives the sound back exactly. The cell
-# measures both on noise. The cost is size. Every band keeps every sample, so the bank holds one
+# checks this on two seconds of noise. The cost is size. Every band keeps every sample, so the bank holds one
 # number per band for each sample of the sound. [Keeping fewer
 # numbers](resynthesis.html#h-keeping-fewer-numbers) on Analysis and resynthesis keeps each band
 # at its own rate instead, with about two numbers per sample, and is still exact.
@@ -143,9 +143,13 @@ bank = so.cosine_filterbank(f_lo=55, f_hi=7040, scale="cents", spacing=100)
 noise = so.gaussian_noise(2.0, FS, rng=0)
 back = bank.synthesize(bank.analyze(noise))
 error = np.linalg.norm(back.data - noise.data) / np.linalg.norm(noise.data)
-print(f"{bank.n_bands} bands, one per semitone from {bank.band_cfs[0]:.1f} to {bank.band_cfs[-1]:.0f} Hz")
-print(f"Q from the formula: {1 / (2 ** (1 / 24) - 2 ** (-1 / 24)):.2f}")
-print(f"analyze then synthesize, 2 s of noise: relative error {error:.1e}")
+
+# %% [markdown]
+# The bank has {{ bank.n_bands }} bands, one per semitone from {{ f"{bank.band_cfs[0]:.1f}" }} to
+# {{ f"{bank.band_cfs[-1]:.0f}" }} Hz. The noise it gives back differs from the noise that went in
+# by ${{ f"{error:.1e}".replace("e-", r" \times 10^{-") + "}" }}$ of the noise's size (the
+# root-mean-square difference over the noise's root-mean-square value), about the size of the
+# rounding errors of 64-bit floating-point arithmetic.
 
 # %% [about]
 # The figure shows the responses of the bands from A3 to A5, each a half cycle of a cosine over
@@ -171,8 +175,8 @@ ax.legend(loc="lower right")
 # together, so that C2, C3, C4, and every other C make one row. What is left is the power in each
 # of the twelve pitch classes in each time window. It drops octave height, and with it everything
 # that tells two voicings of a chord apart. It also counts overtones as notes. The third harmonic
-# of C is a G, and its fifth is an E, 14 cents flat. The cell prints how the power of the close C
-# major chord below is shared out.
+# of C is a G, and its fifth is an E, 14 cents flat. The cell measures how the power of the close
+# C major chord below is shared out among the pitch classes.
 
 # %%
 close = [so.note_to_freq(note) for note in ("C4", "E4", "G4")]
@@ -181,7 +185,14 @@ chord = sum(harmonic_tone(f0, 2.0) for f0 in close)
 power = so.chroma(chord).power[4:-4, :, 0].mean(axis=0)
 order = np.argsort(power)[::-1]
 names = so.views.chroma.PITCH_CLASSES
-print("share of the power:", ", ".join(f"{names[i]} {power[i] / power.sum():.1%}" for i in order[:5]))
+largest_shares = [(names[i], power[i] / power.sum()) for i in order[:5]]  # the five largest
+
+# %% [markdown]
+# The five pitch classes with the most power are
+# {{ ", ".join(f"{name} ({share:.1%})" for name, share in largest_shares[:-1]) }}, and
+# {{ "{} ({:.1%})".format(*largest_shares[-1]) }}. The three notes of the chord have most of it. B
+# comes from overtones, as the third harmonic of E and the fifth of G, and so does D, as the third
+# harmonic of G.
 
 # %% [about]
 # This plays C major, first as C4, E4, and G4 and then spread over three octaves as C3, G3, and E5,
@@ -249,8 +260,11 @@ def mean_octave(snd):
 
 
 means = [mean_octave(shepard_tone(c4 * 2 ** (step / 12), 1.0)) for step in range(12)]
-print(f"mean log2 frequency over the 12 pitch classes: {min(means):.3f} to {max(means):.3f} octaves")
-print(f"the bell's center, {BELL_CENTER:g} Hz: {np.log2(BELL_CENTER):.3f} octaves")
+
+# %% [markdown]
+# For all twelve, the mean lies between {{ f"{min(means):.3f}" }} and {{ f"{max(means):.3f}" }}
+# octaves above 1 Hz, where the center of the bell, {{ f"{BELL_CENTER:g}" }} Hz, lies at
+# {{ f"{np.log2(BELL_CENTER):.3f}" }} octaves.
 
 # %% [about]
 # This plays three pairs of Shepard tones a tritone apart, half a second each: C then F♯, D then
@@ -311,7 +325,7 @@ fig, playhead = show(sound)
 # repeated notes stay apart in the playback. Its notes have six harmonics, not ten, because the
 # seventh harmonic lies 31 cents below an equal-tempered pitch class, and played back as that
 # pitch class it sounds out of tune with the rest. The first six land on the note, its fifth and
-# its major third. The cell compares the chroma of each sound below with the tune's.
+# its major third. The cell compares the chroma of each playback below with the tune's.
 
 # %%
 # The first two lines of Twinkle, Twinkle, Little Star, as (note, beats); each line ends on a
@@ -347,12 +361,21 @@ played = {
     "its chroma, near E4": melody_chroma.to_sound(FS, octaves="E4"),
     "its chroma, near E6": melody_chroma.to_sound(FS, octaves="E6"),
 }
-for label, snd in played.items():
+reference = melody_chroma.power[:, :, 0].sum(axis=0) / melody_chroma.power.sum()
+difference_rows = []  # playback, largest difference in a pitch class's share [percentage points]
+for label, snd in list(played.items())[1:]:
     measured = so.chroma(snd).power[:, :, 0]
     shares = measured.sum(axis=0) / measured.sum()
-    reference = melody_chroma.power[:, :, 0].sum(axis=0) / melody_chroma.power.sum()
-    difference = np.abs(shares - reference).max()
-    print(f"{label:24s} largest difference in a pitch class's share of the power: {difference:.4f}")
+    difference_rows.append([label, 100 * np.abs(shares - reference).max()])
+
+# %% [markdown]
+# Each pitch class has a share of a sound's total chroma power. The table gives, for each
+# playback, the largest difference between a pitch class's share there and its share in the
+# tune, in percentage points. All of the differences are a fraction of a point.
+#
+# {{ markdown_table(
+#     ["Playback", "Largest difference in a share [percentage points]"], difference_rows, digits=2
+# ) }}
 
 # %% [about]
 # This plays the tune, then its chroma played back three ways: as Shepard tones with no height,

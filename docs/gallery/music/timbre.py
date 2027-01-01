@@ -172,19 +172,26 @@ def show(snd, tones, starts, labels, fmin=150, fmax=8000, lower="envelope"):
 # This section plays the same tone ($s = 1$) with its partials rising together over 5, 20, 80, and
 # 300 ms. In McAdams et al. (1995) the first dimension of the timbre space correlated with the
 # logarithm of the attack time, which is why it is measured on a log scale: 5 to 20 ms is as large
-# a step as 80 to 320 ms. The cell prints each tone's true and measured attack.
+# a step as 80 to 320 ms. The cell measures each tone's attack.
 
 # %%
 ATTACKS = [5e-3, 20e-3, 80e-3, 300e-3]
 attack_tones = [tone(attack=attack) for attack in ATTACKS]
+attack_rows = []  # attack as made [ms], attack as measured [ms], log attack time
 for attack, snd in zip(ATTACKS, attack_tones, strict=True):
     start, end = so.attack_segment(snd)
-    lat = so.log_attack_time(snd)
-    print(
-        f"attack {1000 * attack:3.0f} ms: measured {1000 * (end - start):5.1f} ms, log attack time {lat:+.2f}"
-    )
+    attack_rows.append([1000 * attack, 1000 * (end - start), so.log_attack_time(snd)])
 
 # %% [markdown]
+# The table compares the attack each tone was made with to the attack `so.attack_segment` finds
+# in it, and gives the log attack time, the base-10 logarithm of the measured attack in seconds.
+#
+# {{ markdown_table(
+#     ["Attack as made [ms]", "Attack measured [ms]", "Log attack time [log10 s]"],
+#     attack_rows,
+#     digits=[0, 1, 2],
+# ) }}
+#
 # The measure is not exact. The envelope has to be smoothed before the attack can be found, and
 # the smoothing stretches short attacks and shortens long linear ones, whose last tenth the
 # weakest-effort method leaves out. For a timbre space, the order of the tones and the size of the
@@ -208,23 +215,29 @@ fig, playhead = show(sound, attack_tones, starts, [f"{1000 * a:.0f} ms" for a in
 # The second dimension of most timbre spaces follows the spectral centroid, which says where the
 # energy sits on the frequency axis. This section plays five tones with the same attack (20 ms),
 # with the slope of their partials going from $s = 3$, where the fundamental dominates, to $s =
-# 0.5$, where the high partials are almost as strong. The cell prints each one's median centroid
-# over the power spectrum (the default), in hertz and in multiples of the fundamental, and over
-# the magnitude spectrum.
+# 0.5$, where the high partials are almost as strong. The cell measures each one's median centroid
+# over the power spectrum (the default) and over the magnitude spectrum.
 
 # %%
 SLOPES = [3.0, 2.0, 1.5, 1.0, 0.5]
 bright_tones = [tone(slope=slope) for slope in SLOPES]
+centroid_rows = []  # slope, power centroid [Hz], the same in multiples of F0, magnitude centroid [Hz]
 for slope, snd in zip(SLOPES, bright_tones, strict=True):
     power = so.spectral_centroid(snd).median[0]
     magnitude = so.spectral_centroid(snd, scale="magnitude").median[0]
-    ratio = power / F0
-    print(
-        f"slope {slope:3.1f}: power centroid {power:5.0f} Hz ({ratio:3.1f} x F0),"
-        f" magnitude centroid {magnitude:4.0f} Hz"
-    )
+    centroid_rows.append([slope, power, power / F0, magnitude])
 
 # %% [markdown]
+# In the table, the power centroid climbs from the fundamental, {{ f"{F0:.0f}" }} Hz, to more than
+# five times it as the slope falls, and the magnitude centroid is higher than the power centroid
+# for every tone.
+#
+# {{ markdown_table(
+#     ["Slope s", "Power centroid [Hz]", "Power centroid / F0", "Magnitude centroid [Hz]"],
+#     centroid_rows,
+#     digits=[1, 0, 1, 0],
+# ) }}
+#
 # Which spectrum the centroid is taken over matters. Peeters et al. (2011) offer both, and for the
 # same tone they can differ by a factor of more than two, so a centroid means little without
 # saying which. The power centroid of a steady tone is exactly the one computed from its partials.
@@ -249,19 +262,28 @@ fig, playhead = show(sound, bright_tones, starts, [f"s = {s:g}" for s in SLOPES]
 # The third dimension in McAdams et al. (1995) correlated, more weakly, with spectral flux, which
 # measures how much the spectrum changes over the course of a tone. A steady tone ($s = 1$
 # throughout) is played next to one whose slope glides from 2 to 0.5 over its second, so that it
-# starts dull and ends bright at a steady pitch and level. The cell prints the median flux of
+# starts dull and ends bright at a steady pitch and level. The cell measures the median flux of
 # each, for spectra 100 ms apart and, as in the paper, for successive time windows 5.8 ms apart.
 
 # %%
 steady = tone()
 gliding = tone(slope=lambda t: 2.0 - 1.5 * t / DUR)
 flux_tones = [steady, gliding]
+flux_rows = []  # tone, flux 100 ms apart, flux one time window apart, both times a million
 for name, snd in zip(["steady", "gliding"], flux_tones, strict=True):
     apart = so.spectral_flux(snd).median[0]
     hop = so.spectral_flux(snd, spacing=None).median[0]
-    print(f"{name:8s} flux x 1e6, 100 ms apart: {1e6 * apart:5.0f}, one time window apart: {1e6 * hop:4.0f}")
+    flux_rows.append([name, 1e6 * apart, 1e6 * hop])
 
 # %% [markdown]
+# The table gives the two medians for each tone, multiplied by a million to make them readable.
+#
+# {{ markdown_table(
+#     ["Tone", "Flux, spectra 100 ms apart [×10⁻⁶]", "Flux, spectra one time window apart [×10⁻⁶]"],
+#     flux_rows,
+#     digits=0,
+# ) }}
+#
 # At 100 ms the gliding tone's flux is many times the steady one's. One time window apart the two
 # are close, because a spectrum that changes slowly hardly changes in 5.8 ms. That is why sonore
 # measures flux 100 ms apart by default (`spacing=None` gives the paper's version). Flux is the
@@ -333,7 +355,7 @@ ax.grid(ls=":")
 # = 1$): all partials starting together over 20 ms; the partials building up at different rates,
 # from 20 ms for the fundamental to 200 ms for the 20th harmonic, as brass instruments do (an
 # illustration, not a measured brass onset); and the first tone with a 15 ms burst of noise at its
-# start, a stand-in for a transient. The cell prints the three descriptors of each, and the
+# start, a stand-in for a transient. The cell measures the three descriptors of each, and the
 # centroid over the first 100 ms alone.
 
 # %%
@@ -346,13 +368,11 @@ burst *= 2 * together.rms / np.sqrt(np.mean(burst**2))  # an estimate of a notic
 with_burst = so.Sound(together.data[:, 0] + np.pad(burst, (0, together.n_samples - len(burst))), FS)
 onset_tones = [together, staggered, with_burst]
 onset_labels = ["together", "staggered", "with a burst"]
+onset_rows = []  # onset, log attack time, median centroid [Hz], centroid of the first 100 ms [Hz], flux x 1e6
 for name, snd in zip(onset_labels, onset_tones, strict=True):
     lat, centroid, flux = describe(snd)
     early = so.spectral_centroid(so.Sound(snd.data[: int(0.1 * FS)], FS)).median[0]
-    print(
-        f"{name:13s} log attack {lat:+.2f}, centroid {centroid:5.0f} Hz (first 100 ms {early:5.0f} Hz),"
-        f" flux {1e6 * flux:4.0f} x 1e-6"
-    )
+    onset_rows.append([name, lat, centroid, early, 1e6 * flux])
 
 # %% [about]
 # This plays the same tone three times, with the partials starting together, with the high
@@ -365,9 +385,18 @@ sound, starts = sequence(onset_tones)
 fig, playhead = show(sound, onset_tones, starts, onset_labels)
 
 # %% [markdown]
-# Summaries over a whole tone hide most of what happens in its first tenth of a second. The median
-# centroids of the three are the same, while the centroid of the first 100 ms is lower for the
-# staggered onset. The burst affects the log attack time instead. Its peak is higher than the
+# Summaries over a whole tone hide most of what happens in its first tenth of a second. In the
+# table, the median centroids of the three are the same, while the centroid of the first 100 ms is
+# lower for the staggered onset.
+#
+# {{ markdown_table(
+#     ["Onset", "Log attack time [log10 s]", "Median centroid [Hz]", "Centroid, first 100 ms [Hz]",
+#      "Median flux [×10⁻⁶]"],
+#     onset_rows,
+#     digits=[0, 2, 0, 0, 0],
+# ) }}
+#
+# The burst affects the log attack time instead. Its peak is higher than the
 # tone's, so the weakest-effort method finds the burst itself and measures an attack of a few
 # milliseconds. A descriptor can weigh a transient far more than listeners did in Siedenburg's
 # study, where removing the transient cost 6 percentage points.
@@ -392,8 +421,12 @@ vowel_tones = []
 for f1, f2, f3 in VOWELS.values():
     voice = so.klatt_synthesize(DUR, FS, F0=F0, F1=f1, F2=f2, F3=f3, F4=4100, F5=4900)
     vowel_tones.append(voice * sung[:, None])
-for word, snd in zip(VOWELS, vowel_tones, strict=True):
-    print(f"{word:6s} centroid {so.spectral_centroid(snd).median[0]:5.0f} Hz")
+vowel_centroids = [so.spectral_centroid(snd).median[0] for snd in vowel_tones]
+
+# %% [markdown]
+# Their median power centroids are {{ f"{vowel_centroids[0]:.0f}" }} Hz for "heed",
+# {{ f"{vowel_centroids[1]:.0f}" }} Hz for "hod", and {{ f"{vowel_centroids[2]:.0f}" }} Hz for
+# "who'd".
 
 # %% [about]
 # This plays "heed", "hod", and "who'd" on one note. The harmonics are the same in all three, 311
