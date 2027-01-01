@@ -596,9 +596,9 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
   .side-closed .side .site-home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
   /* The fold button sits on the menu's right edge, halfway down the screen, and stays there as
      the page and the menu scroll (Cho 2027-01-01), open or folded. */
-  .side-toggle { position: fixed; top: 50%; left: calc(17rem - 0.95rem); z-index: 30; transform: translateY(-50%);
-    background: var(--paper); transition: left 0.25s ease; }
-  .side-closed .side-toggle { left: calc(4.25rem - 0.95rem); }
+  .side-toggle { position: fixed; top: 50%; left: calc(17rem - 1rem); z-index: 30; transform: translateY(-50%);
+    transition: left 0.25s ease; }
+  .side-closed .side-toggle { left: calc(4.25rem - 1rem); }
   /* With the sidebar folded, the top menu stays in view while the page scrolls. */
   .side-closed nav.pages { position: sticky; top: 0; z-index: 20; background: var(--paper);
     padding: 0.9rem 0; margin-top: -0.9rem; border-bottom: 1px solid var(--rule); }
@@ -638,9 +638,12 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side .home { display: block; }
 .logo .logo-ink { stroke: var(--ink); } .logo .logo-accent { stroke: var(--accent); }
 .side .home[aria-current] { font-weight: 600; }
-.side-toggle { flex: none; font: inherit; font-size: 1.1rem; line-height: 1; color: var(--muted); background: none;
-  border: 1px solid var(--rule); border-radius: 4px; width: 1.9rem; height: 1.9rem; cursor: pointer; }
-.side-toggle:hover { color: var(--ink); border-color: var(--muted); }
+/* An opaque button drawn in the page's ink, with a shadow, so it stands out over the menu's
+   border and scroll bar in light and dark mode alike (Cho 2027-01-01). */
+.side-toggle { flex: none; font: inherit; font-size: 1.15rem; line-height: 1; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--muted); border-radius: 4px; width: 2rem; height: 2rem; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.side-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .side .group { margin: 1.1rem 0 0; }
 .side .group > summary { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
   cursor: pointer; list-style: none; padding: 0.2rem 0; margin: 0 0 0.3rem; }
