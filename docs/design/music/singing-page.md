@@ -25,8 +25,8 @@ its Liljencrants-Fant source, so that one thing can change while everything else
 VocalSet, its vibrato rate and width and its 2 to 4 kHz peak lie inside their range, but from
 5 to 8 kHz it is 77 to 132 dB weaker than theirs (table 2). Part of that is the synthesizer's
 unit-gain resonators in series, and part is not yet accounted for: seventeen added resonators
-above F5 still leave it 9 to 52 dB short. D4 recommends finding the cause as its own piece of
-work, and building the page meanwhile with the limit stated. Short clips of the real singers, credited, would sit beside the synthetic ones
+above F5 still leave it 9 to 52 dB short. The cause is in the synthesizer, and
+`docs/design/sources/klatt-higher-poles.md` proposes the fix (D4). Short clips of the real singers, credited, would sit beside the synthetic ones
 where a comparison helps (D5).
 
 ## Terms
@@ -186,23 +186,13 @@ strongest alternative, since it keeps a real voice, but moving one formant in a 
 voice also moves whatever the envelope estimate got wrong, and Cho's listening has only
 checked the synthetic voice.
 
-**D4. The missing energy above 4 kHz.** Options: (a) build the page with the voice as it is,
-and say on the page that it has almost nothing above about 4 kHz; (b) first add resonances
-above F5 to `klatt_synthesize` (off by default, so no existing sound changes); (c) first add a
-fixed higher-pole correction, as cascade synthesizers have used, which stands in for the
-resonances left out (Sundberg 1995 describes a correction that "compensates for formants which
-are not included as such in the formant model"); (d) a high shelf on the gallery side.
-Measured for (b), adding resonators in series after the synthesizer [check:
-`tools/measure_singing.py`, rows "+4 poles" and "+17 poles"]: four poles from 3.7 to 6.8 kHz
-raise 5 kHz from −118 to −74 dB, still 33 to 43 dB short of the singers; seventeen poles 1 kHz
-apart from 3.7 to 19.7 kHz reach −50, −64, and −79 dB at 5, 6.3, and 8 kHz, still 9 to 52 dB
-short. Both also lift the 2 to 4 kHz peak (to −1.5 and +5.2 dB, above every singer), because a
-unit-gain resonator has gain above 1 below its own frequency, so the ring would have to be set
-again. (c) replaces the same missing poles, so it should be expected to do no better than the
-seventeen-pole test, with the same lift. Recommended: (a) for this page, and a separate ticket
-to find what else makes the gap (the source's slope first) before choosing among (b), (c), or a
-change to the source. (d) is rejected because it is the gallery doing signal processing that
-belongs in sonore.
+**D4. The missing energy above 4 kHz.** Cho chose on 2027-01-01 to find the cause before the
+page is built (ticket #415). The cause is in the synthesizer: its five resonators, run at
+44.1 kHz instead of Klatt's 10 kHz, lose the effect of the vocal tract's resonances above F5.
+`docs/design/sources/klatt-higher-poles.md` proposes an option of `klatt_synthesize` that adds
+them. This page would use it, with F3 to F5 set again, since the added resonances also raise the
+2 to 4 kHz peak. What the first draft measured for adding resonances by hand is kept in
+`tools/measure_singing.py`, rows "+4 poles" and "+17 poles".
 
 **D5. Real singers on the page.** Options: (a) none; (b) one short credited VocalSet clip per
 section where it helps (the "oo" on C3 and C5 in section 1, a scale through the passaggio in
