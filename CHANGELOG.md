@@ -26,6 +26,8 @@ version (0.x.y) only fixes bugs.
   The sidebar marks the section being read: its link turns from gray to ink,
   with an accent bar beside it, and a long menu scrolls to keep it in view,
   except within two seconds of the reader scrolling the menu.
+  With a mouse, the top menu's title, groups, and pages are highlighted
+  under the pointer.
 
 - Gallery, Tuning and temperament: a Bach chorale (St. Matthew Passion no. 10, in F
   as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on

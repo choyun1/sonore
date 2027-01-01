@@ -75,6 +75,13 @@ nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem)
   padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
 nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
+/* With a mouse, the top menu's title, groups and pages light up under the pointer (Cho 2027-01-01).
+   The padding is taken back by the margin, so the highlight does not move the menu. */
+nav.pages > a.home, nav.pages summary { padding: 0.15rem 0.45rem; margin: -0.15rem -0.45rem; border-radius: 4px; }
+@media (hover: hover) {
+  nav.pages > a.home:hover, nav.pages summary:hover, nav.pages details li a:hover {
+    background: var(--rule); color: var(--ink); text-decoration: none; }
+}
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
 .links a { display: inline-flex; align-items: center; gap: 0.45rem; }
 .links svg { width: 1.15rem; height: 1.15rem; }
