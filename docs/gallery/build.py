@@ -315,7 +315,8 @@ def example_page(path: Path) -> dict:
 
 def choice_part(ns: dict, about: str) -> dict:
     """A demo that offers several versions of one example, to be picked from a menu: the script
-    leaves ``choices``, a dict by label of dicts with ``sound``, ``fig``, ``playhead`` and
+    leaves ``choices``, a dict by label of dicts with ``sound`` (or ``sounds``, several by label,
+    with ``playhead`` then a dict by the same labels), ``fig``, ``playhead`` and
     optionally ``lissajous`` and ``marked``, and optionally ``score``, a dict with ``svg``, the
     path of a score engraved by tools/engrave_chorale.py, and ``timeline``, rows (time [s],
     beat) that tie the sound to the score's beats. A paragraph of the description that starts
@@ -325,16 +326,18 @@ def choice_part(ns: dict, about: str) -> dict:
     choices = {}
     for label, choice in ns.pop("choices").items():
         png, regions, size = encode_figure(choice["fig"], choice["playhead"])
+        # A choice has one sound, or several (``sounds``, by label) against one figure, as a pair has.
+        snd = choice["sounds"] if "sounds" in choice else choice["sound"]
         choices[label] = {
-            "sound": choice["sound"],
-            "audio": flac_bytes(choice["sound"]),
+            "sound": snd,
+            "audio": {k: flac_bytes(v) for k, v in snd.items()} if isinstance(snd, dict) else flac_bytes(snd),
             "png": png,
             "regions": regions,
             "size": size,
             "lissajous": lissajous_json(choice["lissajous"]) if "lissajous" in choice else None,
             "marked": [[float(beat), list(voices)] for beat, voices in choice.get("marked", [])],
         }
-    for name in ("sound", "fig", "playhead", "lissajous"):
+    for name in ("sound", "sounds", "fig", "playhead", "lissajous"):
         ns.pop(name, None)
     shared, own = [], {label: [] for label in choices}
     for block in re.findall(r"<p>.*?</p>|<ul>.*?</ul>|<div.*?</div>", about, flags=re.S):
@@ -868,28 +871,33 @@ JS = """
   // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
   // Lissajous notes, description and colored chords, and keeps the place in the music.
   document.querySelectorAll(".sound.choice").forEach((el) => {
-    const item = items.find((o) => o.el === el), choices = JSON.parse(el.dataset.choices);
-    const select = el.querySelector("select"), img = el.querySelector(".plate img"), file = el.querySelector(".file");
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img"), files = el.querySelectorAll(".file");
     const notation = el.querySelector(".notation");
     if (notation) setupScore(item, notation);
     const show = (label) => {
-      const c = choices[label], playing = !item.audio.paused, t = item.audio.currentTime;
-      item.audio.pause();
-      if (!item.audio.src.endsWith(c.audio)) {
-        item.audio.src = c.audio;
-        item.audio.addEventListener("loadedmetadata", () => {
-          if (item.audio.currentTime === 0) item.audio.currentTime = t;  // unless the reader moved it meanwhile
-          if (playing) item.audio.play();
-        }, { once: true });
-      }
+      const c = choices[label];
       img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
-      item.lines.forEach((l) => l.remove());
-      item.regions = c.regions; item.lines = makeLines(el, c.regions);
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+        files[k].textContent = track.file;
+      });
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
-      file.textContent = c.file + ", mono";
       if (item.score) markScore(item.score, c.marked);
-      draw(item);
+      own.forEach(draw);
     };
     select.addEventListener("change", () => show(select.value));
     show(select.value);
@@ -1582,18 +1590,24 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     beside the figure, all swapped for the chosen version's."""
     choices = part["choices"]
     first = next(iter(choices))
-    data = {
-        label: {
-            "audio": srcs[label][0],
-            "img": srcs[label][1],
-            "size": c["size"],
-            "regions": c["regions"],
-            "lissajous": c["lissajous"],
-            "marked": c["marked"],
-            "file": f"{file_name(key, title)}_{file_name('', label)[1:]}.flac, {c['sound'].duration:.1f} s",
-        }
-        for label, c in choices.items()
-    }
+
+    def track(name, snd, audio, regions):
+        """One player's sound: its source, playhead regions and the line naming its file."""
+        chan = "stereo" if snd.n_channels == 2 else "mono"
+        return {"audio": audio, "regions": regions, "file": f"{name}.flac, {snd.duration:.1f} s, {chan}"}
+
+    data = {}
+    for label, c in choices.items():
+        name = f"{file_name(key, title)}_{file_name('', label)[1:]}"
+        if isinstance(c["sound"], dict):  # several players, each swapped for the chosen version's
+            tracks = [
+                track(f"{name}_{file_name('', t)[1:]}", snd, srcs[label][0][t], c["regions"][t])
+                for t, snd in c["sound"].items()
+            ]
+        else:
+            tracks = [track(name, c["sound"], srcs[label][0], c["regions"])]
+        data[label] = {"img": srcs[label][1], "size": c["size"], "lissajous": c["lissajous"], "marked": c["marked"], "tracks": tracks}
+    pair = isinstance(choices[first]["sound"], dict)
     options = "".join(f'<option value="{html.escape(label)}">{html.escape(label[0].upper() + label[1:])}</option>' for label in choices)
     descs = "".join(
         f'<div class="choice-desc" data-choice="{html.escape(label)}"{"" if label == first else " hidden"}>{part["choice_about"][label]}</div>'
@@ -1614,20 +1628,42 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     )
     w, h = data[first]["size"]
     menu_id = f"menu-{key}"
-    return f"""
-<article class="sound choice" id="d-{key}" data-regions="{html.escape(json.dumps(data[first]["regions"]))}" data-choices="{html.escape(json.dumps(data))}">
-  <div class="choice-head">
-    <h3>{html.escape(title)}</h3>
-    <div class="desc">{part["about"]}</div>
-  </div>{score}
+    menu = f'<p class="choose"><label for="{menu_id}">{html.escape(part["menu"])}</label> <select id="{menu_id}">{options}</select></p>'
+    first_tracks = data[first]["tracks"]
+    if pair:  # the menu alone on its row, and a player for each sound beside the description
+        labels = list(choices[first]["sound"])
+        players = "".join(
+            f'''
+    <div><p class="track">{html.escape(t)}</p>
+    <audio controls preload="metadata" src="{tr["audio"]}" data-regions="{html.escape(json.dumps(tr["regions"]))}"></audio>
+    <p class="file">{html.escape(tr["file"])}</p></div>'''
+            for t, tr in zip(labels, first_tracks, strict=True)
+        )
+        controls = f'''
   <div class="controls">
-    <p class="choose"><label for="{menu_id}">{html.escape(part["menu"])}</label> <select id="{menu_id}">{options}</select></p>
-    <audio controls preload="metadata" src="{data[first]["audio"]}"></audio>
-    <p class="file">{html.escape(data[first]["file"])}, mono</p>
+    {menu}
+  </div>
+  <div class="about">
+    <div class="desc">{descs}</div>
+    <div class="players">{players}
+    </div>
+  </div>'''
+    else:
+        controls = f'''
+  <div class="controls">
+    {menu}
+    <audio controls preload="metadata" src="{first_tracks[0]["audio"]}"></audio>
+    <p class="file">{html.escape(first_tracks[0]["file"])}</p>
   </div>
   <div class="about">
     <div class="desc">{descs}</div>{figure}
-  </div>
+  </div>'''
+    return f"""
+<article class="sound choice{" pair" if pair else ""}" id="d-{key}" data-regions="{html.escape(json.dumps(first_tracks[0]["regions"]))}" data-choices="{html.escape(json.dumps(data))}">
+  <div class="choice-head">
+    <h3>{html.escape(title)}</h3>
+    <div class="desc">{part["about"]}</div>
+  </div>{score}{controls}
   <figure class="plot"><div class="plate">
     <img src="{data[first]["img"]}" width="{w}" height="{h}" alt="Plots of the {html.escape(title.lower())} sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
@@ -1963,7 +1999,16 @@ MOVED = {
         "d-b4": "binaural.html#d-b4",
         "h-binaural-beats": "binaural.html#d-b4",
     },
-    "reverb": {"d-r3": "reverb.html#d-r1"},
+    "reverb": {
+        "d-r3": "reverb.html#d-r2",
+        # The rooms became panels with a menu (2027-01-01): the pistol dry and in the natural room
+        # (d-16), the sentence nearby and farther (d-r2), and the unnatural rooms, one panel for
+        # the starter pistol (d-18) and one for the sentence (d-r4).
+        "d-17": "reverb.html#d-16",
+        "d-r1": "reverb.html#d-r2",
+        **{f"d-{n}": "reverb.html#d-18" for n in range(19, 24)},
+        **{f"d-r{n}": "reverb.html#d-r4" for n in range(5, 10)},
+    },
     "moving": {
         "d-m8": "moving.html#d-m2",
         "d-m9": "moving.html#d-m3",

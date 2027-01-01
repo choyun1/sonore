@@ -10,7 +10,7 @@
 <script>function renderTex() { document.querySelectorAll(".tex").forEach((el) => katex.render(el.textContent, el,
   { displayMode: el.classList.contains("display"), throwOnError: false })); }</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="renderTex()"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-r3": "reverb.html#d-r1"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-r3": "reverb.html#d-r2", "d-17": "reverb.html#d-16", "d-r1": "reverb.html#d-r2", "d-19": "reverb.html#d-18", "d-20": "reverb.html#d-18", "d-21": "reverb.html#d-18", "d-22": "reverb.html#d-18", "d-23": "reverb.html#d-18", "d-r5": "reverb.html#d-r4", "d-r6": "reverb.html#d-r4", "d-r7": "reverb.html#d-r4", "d-r8": "reverb.html#d-r4", "d-r9": "reverb.html#d-r4"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
 <script>try { if (localStorage.getItem("sonore-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
 <script>document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => { if (other !== event.target && !other.paused) other.pause(); }); }, true);</script>
 <style>
@@ -52,6 +52,20 @@ h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
@@ -453,64 +467,36 @@ longest: 1.23 s at 654 Hz</pre></div>
 <section aria-labelledby="h-a-room-that-follows-the-statistics-of-real-rooms">
 <h2 id="h-a-room-that-follows-the-statistics-of-real-rooms">A room that follows the statistics of real rooms</h2>
 
-<article class="sound" id="d-16" data-regions="[{&quot;x0&quot;: 0.040951722222222216, &quot;x1&quot;: 0.4825544976128472, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}, {&quot;x0&quot;: 0.5542302246093749, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}]">
-  <div class="about">
-    <h3>Starter pistol, dry</h3>
+<article class="sound choice" id="d-16" data-regions="[{&quot;x0&quot;: 0.040951722222222216, &quot;x1&quot;: 0.4825544976128472, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}, {&quot;x0&quot;: 0.5542302246093749, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}]" data-choices="{&quot;dry&quot;: {&quot;img&quot;: &quot;img/16_the_starter_pistol_dry_and_in_a_natural_room_dry.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/16_the_starter_pistol_dry_and_in_a_natural_room_dry.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.040951722222222216, &quot;x1&quot;: 0.4825544976128472, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}, {&quot;x0&quot;: 0.5542302246093749, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}], &quot;file&quot;: &quot;16_the_starter_pistol_dry_and_in_a_natural_room_dry.flac, 0.1 s, mono&quot;}]}, &quot;natural room&quot;: {&quot;img&quot;: &quot;img/16_the_starter_pistol_dry_and_in_a_natural_room_natural_room.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/16_the_starter_pistol_dry_and_in_a_natural_room_natural_room.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}], &quot;file&quot;: &quot;16_the_starter_pistol_dry_and_in_a_natural_room_natural_room.flac, 1.4 s, mono&quot;}]}}">
+  <div class="choice-head">
+    <h3>The starter pistol, dry and in a natural room</h3>
     <div class="desc"><p>The room examples start with a starter pistol, a sharp, broadband crack lasting a fraction of a
-millisecond. Its cochleagram shows the filterbank's own response to a click. The filters are
-zero-phase, so they ring symmetrically before and after it (visible at this 60 dB range),
-whereas a real cochlea rings only afterwards.</p></div>
-    <audio controls preload="metadata" src="audio/16_starter_pistol_dry.flac"></audio>
-    <p class="file">16_starter_pistol_dry.flac, 0.1 s, mono</p>
+millisecond. The menu plays it dry and in a natural room.</p></div>
   </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/16_starter_pistol_dry.png" width="1000" height="620" alt="Plots of the starter pistol, dry sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound = finish(pistol)
-fig, playhead = show(sound, None)</code></pre></details>
-</article>
-
-<article class="sound" id="d-17" data-regions="[{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}]">
+  <div class="controls">
+    <p class="choose"><label for="menu-16">Room</label> <select id="menu-16"><option value="dry">Dry</option><option value="natural room">Natural room</option></select></p>
+    <audio controls preload="metadata" src="audio/16_the_starter_pistol_dry_and_in_a_natural_room_dry.flac"></audio>
+    <p class="file">16_the_starter_pistol_dry_and_in_a_natural_room_dry.flac, 0.1 s, mono</p>
+  </div>
   <div class="about">
-    <h3>In a natural room</h3>
-    <div class="desc"><p>This is a synthetic room with an RT60 of 1 s whose decay follows the statistics of the 271 real
-rooms. The decay is exponential, and mid frequencies ring longest. In Traer &amp; McDermott's
-experiments, listeners could not tell IRs synthesized this way from real ones.</p></div>
-    <audio controls preload="metadata" src="audio/17_in_a_natural_room.flac"></audio>
-    <p class="file">17_in_a_natural_room.flac, 1.4 s, mono</p>
+    <div class="desc"><div class="choice-desc" data-choice="dry"><p><strong>Dry.</strong> This is the shot with no room. Its cochleagram shows the filterbank's own response to
+a click. The filters are zero-phase, so they ring symmetrically before and after it (visible at
+this 60 dB range), whereas a real cochlea rings only afterwards.</p></div><div class="choice-desc" data-choice="natural room" hidden><p><strong>Natural room.</strong> This is a synthetic room with an RT60 of 1 s whose decay follows the
+statistics of the 271 real rooms. The decay is exponential, and mid frequencies ring longest. In
+Traer &amp; McDermott's experiments, listeners could not tell IRs synthesized this way from real
+ones.</p></div></div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/17_in_a_natural_room.png" width="1000" height="620" alt="Plots of the in a natural room sound" loading="lazy">
+    <img src="img/16_the_starter_pistol_dry_and_in_a_natural_room_dry.png" width="1000" height="620" alt="Plots of the the starter pistol, dry and in a natural room sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">ir = ir_natural = room()
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-r1">
-  <div class="about">
-    <h3>A sentence in the same room</h3>
-    <div class="desc"><p>Here the sentence from <a href="speech.html">Seeing speech</a> is read by each of the <a href="whatisavoice.html#h-the-two-talkers">two
-talkers</a> in the same room. The reverberation fills the gaps
-between words and smears each syllable into the next. The impulse response belongs to the room,
-not to the talker, so the panels at the bottom are the same for both voices.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/r1_a_sentence_in_the_same_room_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]"></audio>
-    <p class="file">r1_a_sentence_in_the_same_room_male_talker.flac, 3.8 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/r1_a_sentence_in_the_same_room_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]"></audio>
-    <p class="file">r1_a_sentence_in_the_same_room_female_talker.flac, 3.9 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/r1_a_sentence_in_the_same_room.png" width="1000" height="840" alt="Plots of the a sentence in the same room sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir)</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">ir_natural = room()
+choices = {}
+for label, ir in ((&quot;dry&quot;, None), (&quot;natural room&quot;, ir_natural)):
+    sound = finish(pistol if ir is None else pistol.convolve(ir))
+    fig, playhead = show(sound, ir)
+    choices[label] = {&quot;sound&quot;: sound, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Room&quot;</code></pre></details>
 </article>
 </section>
 <section aria-labelledby="h-a-talker-four-times-farther-away">
@@ -575,297 +561,159 @@ def show_distance(ax_level, ax_drr, ir, kw=None):
 direct-to-reverberant ratio, near: -3.1 dB
 direct-to-reverberant ratio, four times farther: -15.3 dB</pre></div>
 
-<article class="sound pair" id="d-r2">
+<article class="sound choice pair" id="d-r2" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]" data-choices="{&quot;nearby&quot;: {&quot;img&quot;: &quot;img/r2_the_sentence_nearby_and_four_times_farther_nearby.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_nearby_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}], &quot;file&quot;: &quot;r2_the_sentence_nearby_and_four_times_farther_nearby_male_talker.flac, 3.8 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_nearby_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}], &quot;file&quot;: &quot;r2_the_sentence_nearby_and_four_times_farther_nearby_female_talker.flac, 3.9 s, mono&quot;}]}, &quot;four times farther&quot;: {&quot;img&quot;: &quot;img/r2_the_sentence_nearby_and_four_times_farther_four_times_farther.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_four_times_farther_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}], &quot;file&quot;: &quot;r2_the_sentence_nearby_and_four_times_farther_four_times_farther_male_talker.flac, 3.8 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_four_times_farther_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}], &quot;file&quot;: &quot;r2_the_sentence_nearby_and_four_times_farther_four_times_farther_female_talker.flac, 3.9 s, mono&quot;}]}}">
+  <div class="choice-head">
+    <h3>The sentence nearby and four times farther</h3>
+    <div class="desc"><p>Here the sentence from <a href="speech.html">Seeing speech</a> is read by each of the <a href="whatisavoice.html#h-the-two-talkers">two
+talkers</a> in the natural room, first nearby and then four
+times farther away. Every sound on this page is played at the same RMS, so what changes between
+the two is not the loudness but how much of the sentence is room. Compare the walk in a room on
+the Moving talkers page (<a href="moving.html#d-m6">Walking in, in a room</a>), where the same balance
+shifts the other way as the talker comes close.</p></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-r2">Distance</label> <select id="menu-r2"><option value="nearby">Nearby</option><option value="four times farther">Four times farther</option></select></p>
+  </div>
   <div class="about">
-    <h3>The same sentence, four times farther</h3>
-    <div class="desc"><p>Here each talker reads the same sentence in the same room, with the direct sound
-12 dB weaker, so the direct-to-reverberant ratio drops from
--3 to -15 dB. Every sound on this page
-is played at the same RMS, so what changes is not the loudness but how much of the sentence is
-room. Compare <a href="#d-r1">the sentence nearby</a>, and the walk in a room on the Moving talkers page
-(<a href="moving.html#d-m6">Walking in, in a room</a>), where the same balance shifts the other way as the
-talker comes close.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="nearby"><p><strong>Nearby.</strong> The reverberation fills the gaps between words and smears each syllable into the
+next. The impulse response belongs to the room, not to the talker, so the panels at the bottom
+are the same for both voices.</p></div><div class="choice-desc" data-choice="four times farther" hidden><p><strong>Four times farther.</strong> The direct sound is 12 dB weaker, so the
+direct-to-reverberant ratio drops from -3 to
+-15 dB.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/r2_the_same_sentence_four_times_farther_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]"></audio>
-    <p class="file">r2_the_same_sentence_four_times_farther_male_talker.flac, 3.8 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/r2_the_sentence_nearby_and_four_times_farther_nearby_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]"></audio>
+    <p class="file">r2_the_sentence_nearby_and_four_times_farther_nearby_male_talker.flac, 3.8 s, mono</p></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/r2_the_same_sentence_four_times_farther_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]"></audio>
-    <p class="file">r2_the_same_sentence_four_times_farther_female_talker.flac, 3.9 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/r2_the_sentence_nearby_and_four_times_farther_nearby_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]"></audio>
+    <p class="file">r2_the_sentence_nearby_and_four_times_farther_nearby_female_talker.flac, 3.9 s, mono</p></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/r2_the_same_sentence_four_times_farther.png" width="1000" height="840" alt="Plots of the the same sentence, four times farther sounds" loading="lazy">
+    <img src="img/r2_the_sentence_nearby_and_four_times_farther_nearby.png" width="1000" height="840" alt="Plots of the the sentence nearby and four times farther sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd.convolve(ir_far)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir_far, panels=show_distance)</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">choices = {}
+for label, ir, panels in ((&quot;nearby&quot;, ir_natural, show_room), (&quot;four times farther&quot;, ir_far, show_distance)):
+    sounds = {talker: finish(snd.convolve(ir)) for talker, snd in sentences.items()}
+    fig, playhead = show_pair(sounds, ir, panels=panels)
+    choices[label] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Distance&quot;</code></pre></details>
 </article>
 </section>
 <section aria-labelledby="h-rooms-that-break-the-regularities-of-real-rooms">
 <h2 id="h-rooms-that-break-the-regularities-of-real-rooms">Rooms that break the regularities of real rooms</h2>
 <p>Synthetic rooms that break the regularities of real ones sound wrong (Traer &amp; McDermott,
-2016). Each room below changes one thing about the natural room above, and is heard twice:
-first with the starter pistol, which lays the room bare, then with the sentence, to compare
-with <a href="#d-r1">the sentence in the natural room</a>. Where the decay is no longer exponential, an
-RT60 no longer describes it, so the last panel shows only what natural rooms would do. The
-three profiles that change how decay time depends on frequency do not all keep the natural
-room's median RT60; the cell prints the median of each over <code>so.synth_ir</code>'s bands.</p>
+2016). Each room below changes one thing about the natural room above. The first panel plays
+the starter pistol in each room, which lays the room bare, and the second plays the sentence.
+Each menu starts with the natural room, so a room can be compared with it while the sound plays.
+Where the decay is no longer exponential, an RT60 no longer describes it, so the last panel
+shows only what natural rooms would do. The three profiles that change how decay time depends on
+frequency do not all keep the natural room's median RT60; the cell prints the median of each
+over <code>so.synth_ir</code>'s bands, and then builds the rooms.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">for profile in (&quot;ecological&quot;, &quot;inverted&quot;, &quot;exaggerated&quot;, &quot;reduced&quot;):
-    print(f&quot;{profile:12s} median RT60 {np.median(so.band_rt60s(1.0, bands, profile=profile)):.2f} s&quot;)</code></pre></details><pre class="out">ecological   median RT60 0.98 s
+    print(f&quot;{profile:12s} median RT60 {np.median(so.band_rt60s(1.0, bands, profile=profile)):.2f} s&quot;)
+
+# Each room by its name in the menus, with the arguments to synth_ir that make it.
+ROOMS = {
+    &quot;natural room&quot;: {},
+    &quot;time-reversed decay&quot;: {&quot;decay_shape&quot;: &quot;time_reversed&quot;},
+    &quot;linear decay, matched start&quot;: {&quot;decay_shape&quot;: &quot;linear_matched_start&quot;},
+    &quot;linear decay, matched end&quot;: {&quot;decay_shape&quot;: &quot;linear_matched_end&quot;},
+    &quot;inverted frequency dependence&quot;: {&quot;rt60_profile&quot;: &quot;inverted&quot;},
+    &quot;exaggerated frequency dependence&quot;: {&quot;rt60_profile&quot;: &quot;exaggerated&quot;},
+    &quot;reduced frequency dependence&quot;: {&quot;rt60_profile&quot;: &quot;reduced&quot;},
+}
+irs = {label: room(**kw) for label, kw in ROOMS.items()}</code></pre></details><pre class="out">ecological   median RT60 0.98 s
 inverted     median RT60 0.37 s
 exaggerated  median RT60 0.96 s
 reduced      median RT60 1.00 s</pre></div>
 
-<article class="sound" id="d-18" data-regions="[{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}]">
+<article class="sound choice" id="d-18" data-regions="[{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}]" data-choices="{&quot;natural room&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_natural_room.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_natural_room.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}], &quot;file&quot;: &quot;18_the_starter_pistol_in_each_room_natural_room.flac, 1.4 s, mono&quot;}]}, &quot;time-reversed decay&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_time-reversed_decay.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_time-reversed_decay.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}], &quot;file&quot;: &quot;18_the_starter_pistol_in_each_room_time-reversed_decay.flac, 1.4 s, mono&quot;}]}, &quot;linear decay, matched start&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_linear_decay_matched_start.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_linear_decay_matched_start.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.3979591836734694}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.3979591836734694}], &quot;file&quot;: &quot;18_the_starter_pistol_in_each_room_linear_decay_matched_start.flac, 0.4 s, mono&quot;}]}, &quot;linear decay, matched end&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_linear_decay_matched_end.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_linear_decay_matched_end.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}], &quot;file&quot;: &quot;18_the_starter_pistol_in_each_room_linear_decay_matched_end.flac, 1.4 s, mono&quot;}]}, &quot;inverted frequency dependence&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_inverted_frequency_dependence.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_inverted_frequency_dependence.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}], &quot;file&quot;: &quot;18_the_starter_pistol_in_each_room_inverted_frequency_dependence.flac, 1.4 s, mono&quot;}]}, &quot;exaggerated frequency dependence&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_exaggerated_frequency_dependence.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_exaggerated_frequency_dependence.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.48800352074632675, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.4688662131519274}, {&quot;x0&quot;: 0.5666331437502004, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.4688662131519274}], &quot;file&quot;: &quot;18_the_starter_pistol_in_each_room_exaggerated_frequency_dependence.flac, 1.5 s, mono&quot;}]}, &quot;reduced frequency dependence&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_reduced_frequency_dependence.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_reduced_frequency_dependence.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.48849876490252125, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.2797732426303854}, {&quot;x0&quot;: 0.5661378995940062, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.2797732426303854}], &quot;file&quot;: &quot;18_the_starter_pistol_in_each_room_reduced_frequency_dependence.flac, 1.3 s, mono&quot;}]}}">
+  <div class="choice-head">
+    <h3>The starter pistol in each room</h3>
+    <div class="desc"></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-18">Room</label> <select id="menu-18"><option value="natural room">Natural room</option><option value="time-reversed decay">Time-reversed decay</option><option value="linear decay, matched start">Linear decay, matched start</option><option value="linear decay, matched end">Linear decay, matched end</option><option value="inverted frequency dependence">Inverted frequency dependence</option><option value="exaggerated frequency dependence">Exaggerated frequency dependence</option><option value="reduced frequency dependence">Reduced frequency dependence</option></select></p>
+    <audio controls preload="metadata" src="audio/18_the_starter_pistol_in_each_room_natural_room.flac"></audio>
+    <p class="file">18_the_starter_pistol_in_each_room_natural_room.flac, 1.4 s, mono</p>
+  </div>
   <div class="about">
-    <h3>Time-reversed decay</h3>
-    <div class="desc"><p>This is the natural decay run backwards, so the reverberation swells up to the shot instead of
-dying away after it. In the paper, listeners readily heard this decay, and the two linear ones
-after it, as synthetic, with impulses, speech, and noise alike.</p></div>
-    <audio controls preload="metadata" src="audio/18_time-reversed_decay.flac"></audio>
-    <p class="file">18_time-reversed_decay.flac, 1.4 s, mono</p>
+    <div class="desc"><div class="choice-desc" data-choice="natural room"><p><strong>Natural room.</strong> This is <a href="#d-16">the natural room</a> from the first section, for comparison.</p></div><div class="choice-desc" data-choice="time-reversed decay" hidden><p><strong>Time-reversed decay.</strong> This is the natural decay run backwards, so the reverberation swells up
+to the shot instead of dying away after it. In the paper, listeners readily heard this decay,
+and the two linear ones after it, as synthetic, with impulses, speech, and noise alike.</p></div><div class="choice-desc" data-choice="linear decay, matched start" hidden><p><strong>Linear decay, matched start.</strong> This decay starts at the natural level but falls linearly (in
+amplitude) rather than exponentially, with the same energy in each band, and it has to end
+early to do so.</p></div><div class="choice-desc" data-choice="linear decay, matched end" hidden><p><strong>Linear decay, matched end.</strong> This decay falls linearly and reaches zero where the natural decay
+is 60 dB down, again with the same energy in each band. On a dB scale it bows outward instead of
+falling in a straight line.</p></div><div class="choice-desc" data-choice="inverted frequency dependence" hidden><p><strong>Inverted frequency dependence.</strong> This decay is exponential, but low and high frequencies ring
+longest and the middle dies fastest, the reverse of real rooms. Listeners in the paper readily
+heard it as synthetic, and several reported noticing a high-frequency hiss.</p></div><div class="choice-desc" data-choice="exaggerated frequency dependence" hidden><p><strong>Exaggerated frequency dependence.</strong> This room uses the profile of a room twice as
+reverberant, scaled down, which is more sharply peaked than real rooms of this size. It is the
+subtlest variant. In the paper, it and the reduced profile were detected as synthetic with
+impulses but not with speech or noise.</p></div><div class="choice-desc" data-choice="reduced frequency dependence" hidden><p><strong>Reduced frequency dependence.</strong> This room uses the profile of a room half as reverberant,
+scaled up, which is flatter than real rooms of this size. As with the exaggerated profile, the
+paper's listeners detected it as synthetic only with impulses.</p></div></div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/18_time-reversed_decay.png" width="1000" height="620" alt="Plots of the time-reversed decay sound" loading="lazy">
+    <img src="img/18_the_starter_pistol_in_each_room_natural_room.png" width="1000" height="620" alt="Plots of the the starter pistol in each room sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">kw = {&quot;decay_shape&quot;: &quot;time_reversed&quot;}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">choices = {}
+for label, kw in ROOMS.items():
+    sound = finish(pistol.convolve(irs[label]))
+    fig, playhead = show(sound, irs[label], kw)
+    choices[label] = {&quot;sound&quot;: sound, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Room&quot;</code></pre></details>
 </article>
 
-<article class="sound pair" id="d-r4">
-  <div class="about">
-    <h3>The sentence, time-reversed decay</h3>
-    <div class="desc"><p>Here the sentence is played in the time-reversed room. Each sound's reverberation now grows
-after it rather than fading, cresting 1.2 s later, so every syllable is
-followed by a swell of itself and the swells pile up across the sentence.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/r4_the_sentence_time-reversed_decay_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]"></audio>
-    <p class="file">r4_the_sentence_time-reversed_decay_male_talker.flac, 3.8 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/r4_the_sentence_time-reversed_decay_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]"></audio>
-    <p class="file">r4_the_sentence_time-reversed_decay_female_talker.flac, 3.9 s, mono</p></div>
-    </div>
+<article class="sound choice pair" id="d-r4" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]" data-choices="{&quot;natural room&quot;: {&quot;img&quot;: &quot;img/r4_the_sentence_in_each_room_natural_room.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_natural_room_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_natural_room_male_talker.flac, 3.8 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_natural_room_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_natural_room_female_talker.flac, 3.9 s, mono&quot;}]}, &quot;time-reversed decay&quot;: {&quot;img&quot;: &quot;img/r4_the_sentence_in_each_room_time-reversed_decay.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_time-reversed_decay_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_time-reversed_decay_male_talker.flac, 3.8 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_time-reversed_decay_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_time-reversed_decay_female_talker.flac, 3.9 s, mono&quot;}]}, &quot;linear decay, matched start&quot;: {&quot;img&quot;: &quot;img/r4_the_sentence_in_each_room_linear_decay_matched_start.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_linear_decay_matched_start_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.79297052154195}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.79297052154195}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_linear_decay_matched_start_male_talker.flac, 2.8 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_linear_decay_matched_start_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.9030385487528343}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.9030385487528343}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_linear_decay_matched_start_female_talker.flac, 2.9 s, mono&quot;}]}, &quot;linear decay, matched end&quot;: {&quot;img&quot;: &quot;img/r4_the_sentence_in_each_room_linear_decay_matched_end.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_linear_decay_matched_end_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_linear_decay_matched_end_male_talker.flac, 3.8 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_linear_decay_matched_end_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_linear_decay_matched_end_female_talker.flac, 3.9 s, mono&quot;}]}, &quot;inverted frequency dependence&quot;: {&quot;img&quot;: &quot;img/r4_the_sentence_in_each_room_inverted_frequency_dependence.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_inverted_frequency_dependence_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_inverted_frequency_dependence_male_talker.flac, 3.8 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_inverted_frequency_dependence_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_inverted_frequency_dependence_female_talker.flac, 3.9 s, mono&quot;}]}, &quot;exaggerated frequency dependence&quot;: {&quot;img&quot;: &quot;img/r4_the_sentence_in_each_room_exaggerated_frequency_dependence.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_exaggerated_frequency_dependence_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.863877551020408}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.863877551020408}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_exaggerated_frequency_dependence_male_talker.flac, 3.9 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_exaggerated_frequency_dependence_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.9739455782312927}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.9739455782312927}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_exaggerated_frequency_dependence_female_talker.flac, 4.0 s, mono&quot;}]}, &quot;reduced frequency dependence&quot;: {&quot;img&quot;: &quot;img/r4_the_sentence_in_each_room_reduced_frequency_dependence.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_reduced_frequency_dependence_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.674784580498866}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.674784580498866}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_reduced_frequency_dependence_male_talker.flac, 3.7 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/r4_the_sentence_in_each_room_reduced_frequency_dependence_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.7848526077097504}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.7848526077097504}], &quot;file&quot;: &quot;r4_the_sentence_in_each_room_reduced_frequency_dependence_female_talker.flac, 3.8 s, mono&quot;}]}}">
+  <div class="choice-head">
+    <h3>The sentence in each room</h3>
+    <div class="desc"></div>
   </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/r4_the_sentence_time-reversed_decay.png" width="1000" height="840" alt="Plots of the the sentence, time-reversed decay sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)</code></pre></details>
-</article>
-
-<article class="sound" id="d-19" data-regions="[{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.3979591836734694}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.3979591836734694}]">
-  <div class="about">
-    <h3>Linear decay, matched start</h3>
-    <div class="desc"><p>This decay starts at the natural level but falls linearly (in amplitude) rather than
-exponentially, with the same energy in each band, and it has to end early to do so.</p></div>
-    <audio controls preload="metadata" src="audio/19_linear_decay_matched_start.flac"></audio>
-    <p class="file">19_linear_decay_matched_start.flac, 0.4 s, mono</p>
+  <div class="controls">
+    <p class="choose"><label for="menu-r4">Room</label> <select id="menu-r4"><option value="natural room">Natural room</option><option value="time-reversed decay">Time-reversed decay</option><option value="linear decay, matched start">Linear decay, matched start</option><option value="linear decay, matched end">Linear decay, matched end</option><option value="inverted frequency dependence">Inverted frequency dependence</option><option value="exaggerated frequency dependence">Exaggerated frequency dependence</option><option value="reduced frequency dependence">Reduced frequency dependence</option></select></p>
   </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/19_linear_decay_matched_start.png" width="1000" height="620" alt="Plots of the linear decay, matched start sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">kw = {&quot;decay_shape&quot;: &quot;linear_matched_start&quot;}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-r5">
   <div class="about">
-    <h3>The sentence, linear decay, matched start</h3>
-    <div class="desc"><p>Here the sentence is played in the room whose decay falls linearly from the natural starting
-level. Its IR is 0.27 s long, where the natural one is
-1.23 s, so less of each word spills into the gaps after it.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/r5_the_sentence_linear_decay_matched_start_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.79297052154195}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.79297052154195}]"></audio>
-    <p class="file">r5_the_sentence_linear_decay_matched_start_male_talker.flac, 2.8 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/r5_the_sentence_linear_decay_matched_start_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.9030385487528343}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.9030385487528343}]"></audio>
-    <p class="file">r5_the_sentence_linear_decay_matched_start_female_talker.flac, 2.9 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/r5_the_sentence_linear_decay_matched_start.png" width="1000" height="840" alt="Plots of the the sentence, linear decay, matched start sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)</code></pre></details>
-</article>
-
-<article class="sound" id="d-20" data-regions="[{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}]">
-  <div class="about">
-    <h3>Linear decay, matched end</h3>
-    <div class="desc"><p>This decay falls linearly and reaches zero where the natural decay is 60 dB down, again with the
-same energy in each band. On a dB scale it bows outward instead of falling in a straight line.</p></div>
-    <audio controls preload="metadata" src="audio/20_linear_decay_matched_end.flac"></audio>
-    <p class="file">20_linear_decay_matched_end.flac, 1.4 s, mono</p>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/20_linear_decay_matched_end.png" width="1000" height="620" alt="Plots of the linear decay, matched end sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">kw = {&quot;decay_shape&quot;: &quot;linear_matched_end&quot;}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-r6">
-  <div class="about">
-    <h3>The sentence, linear decay, matched end</h3>
-    <div class="desc"><p>Here the sentence is played in the room whose linear decay ends where the natural one is 60 dB
-down. Half a second in, its tail is 6 dB below its first 50 ms,
+    <div class="desc"><div class="choice-desc" data-choice="natural room"><p><strong>Natural room.</strong> This is <a href="#d-r2">the sentence nearby</a> again, for comparison.</p></div><div class="choice-desc" data-choice="time-reversed decay" hidden><p><strong>Time-reversed decay.</strong> Here the sentence is played in the time-reversed room. Each sound's
+reverberation now grows after it rather than fading, cresting
+1.2 s later, so every syllable is followed by a
+swell of itself and the swells pile up across the sentence.</p></div><div class="choice-desc" data-choice="linear decay, matched start" hidden><p><strong>Linear decay, matched start.</strong> Here the sentence is played in the room whose decay falls
+linearly from the natural starting level. Its IR is
+0.27 s long, where the natural one is
+1.23 s, so less of each word spills into the gaps after it.</p></div><div class="choice-desc" data-choice="linear decay, matched end" hidden><p><strong>Linear decay, matched end.</strong> Here the sentence is played in the room whose linear decay ends
+where the natural one is 60 dB down. Half a second in, its tail is
+6 dB below its first 50 ms,
 against 27 dB for the natural one, so each word lingers
-at nearly full strength before it falls away.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/r6_the_sentence_linear_decay_matched_end_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]"></audio>
-    <p class="file">r6_the_sentence_linear_decay_matched_end_male_talker.flac, 3.8 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/r6_the_sentence_linear_decay_matched_end_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]"></audio>
-    <p class="file">r6_the_sentence_linear_decay_matched_end_female_talker.flac, 3.9 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/r6_the_sentence_linear_decay_matched_end.png" width="1000" height="840" alt="Plots of the the sentence, linear decay, matched end sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)</code></pre></details>
-</article>
-
-<article class="sound" id="d-21" data-regions="[{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}]">
-  <div class="about">
-    <h3>Inverted frequency dependence</h3>
-    <div class="desc"><p>This decay is exponential, but low and high frequencies ring longest and the middle dies
-fastest, the reverse of real rooms. Listeners in the paper readily heard it as synthetic, and
-several reported noticing a high-frequency hiss.</p></div>
-    <audio controls preload="metadata" src="audio/21_inverted_frequency_dependence.flac"></audio>
-    <p class="file">21_inverted_frequency_dependence.flac, 1.4 s, mono</p>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/21_inverted_frequency_dependence.png" width="1000" height="620" alt="Plots of the inverted frequency dependence sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">kw = {&quot;rt60_profile&quot;: &quot;inverted&quot;}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-r7">
-  <div class="about">
-    <h3>The sentence, inverted frequency dependence</h3>
-    <div class="desc"><p>Here the sentence is played in the room where low and high frequencies ring longest. Above 4 kHz
-lies 0.7% of the male talker's energy and
+at nearly full strength before it falls away.</p></div><div class="choice-desc" data-choice="inverted frequency dependence" hidden><p><strong>Inverted frequency dependence.</strong> Here the sentence is played in the room where low and high
+frequencies ring longest. Above 4 kHz lies
+0.7% of the male talker's energy and
 1.4% of the female talker's, against
 20% of the shot's, so the long high-frequency tail has
-much less to ring with here.</p></div>
+much less to ring with here.</p></div><div class="choice-desc" data-choice="exaggerated frequency dependence" hidden><p><strong>Exaggerated frequency dependence.</strong> Here the sentence is played in the room with the sharply
+peaked profile, which the paper's listeners did not tell from a natural one when they heard it
+with speech.</p></div><div class="choice-desc" data-choice="reduced frequency dependence" hidden><p><strong>Reduced frequency dependence.</strong> Here the sentence is played in the room with the flatter
+profile, which the paper's listeners also did not tell from a natural one with speech.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/r7_the_sentence_inverted_frequency_dependence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]"></audio>
-    <p class="file">r7_the_sentence_inverted_frequency_dependence_male_talker.flac, 3.8 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/r4_the_sentence_in_each_room_natural_room_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]"></audio>
+    <p class="file">r4_the_sentence_in_each_room_natural_room_male_talker.flac, 3.8 s, mono</p></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/r7_the_sentence_inverted_frequency_dependence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]"></audio>
-    <p class="file">r7_the_sentence_inverted_frequency_dependence_female_talker.flac, 3.9 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/r4_the_sentence_in_each_room_natural_room_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]"></audio>
+    <p class="file">r4_the_sentence_in_each_room_natural_room_female_talker.flac, 3.9 s, mono</p></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/r7_the_sentence_inverted_frequency_dependence.png" width="1000" height="840" alt="Plots of the the sentence, inverted frequency dependence sounds" loading="lazy">
+    <img src="img/r4_the_sentence_in_each_room_natural_room.png" width="1000" height="840" alt="Plots of the the sentence in each room sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)</code></pre></details>
-</article>
-
-<article class="sound" id="d-22" data-regions="[{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.48800352074632675, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.4688662131519274}, {&quot;x0&quot;: 0.5666331437502004, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.4688662131519274}]">
-  <div class="about">
-    <h3>Exaggerated frequency dependence</h3>
-    <div class="desc"><p>This room uses the profile of a room twice as reverberant, scaled down, which is more sharply
-peaked than real rooms of this size. It is the subtlest variant. In the paper, it and the
-reduced profile below were detected as synthetic with impulses but not with speech or noise.</p></div>
-    <audio controls preload="metadata" src="audio/22_exaggerated_frequency_dependence.flac"></audio>
-    <p class="file">22_exaggerated_frequency_dependence.flac, 1.5 s, mono</p>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/22_exaggerated_frequency_dependence.png" width="1000" height="620" alt="Plots of the exaggerated frequency dependence sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">kw = {&quot;rt60_profile&quot;: &quot;exaggerated&quot;}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-r8">
-  <div class="about">
-    <h3>The sentence, exaggerated frequency dependence</h3>
-    <div class="desc"><p>Here the sentence is played in the room with the sharply peaked profile, which the paper's
-listeners did not tell from a natural one when they heard it with speech.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/r8_the_sentence_exaggerated_frequency_dependence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.863877551020408}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.863877551020408}]"></audio>
-    <p class="file">r8_the_sentence_exaggerated_frequency_dependence_male_talker.flac, 3.9 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/r8_the_sentence_exaggerated_frequency_dependence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.9739455782312927}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.9739455782312927}]"></audio>
-    <p class="file">r8_the_sentence_exaggerated_frequency_dependence_female_talker.flac, 4.0 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/r8_the_sentence_exaggerated_frequency_dependence.png" width="1000" height="840" alt="Plots of the the sentence, exaggerated frequency dependence sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)</code></pre></details>
-</article>
-
-<article class="sound" id="d-23" data-regions="[{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.48849876490252125, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.2797732426303854}, {&quot;x0&quot;: 0.5661378995940062, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.2797732426303854}]">
-  <div class="about">
-    <h3>Reduced frequency dependence</h3>
-    <div class="desc"><p>This room uses the profile of a room half as reverberant, scaled up, which is flatter than real
-rooms of this size. As with the previous room, the paper's listeners detected it as synthetic
-only with impulses.</p></div>
-    <audio controls preload="metadata" src="audio/23_reduced_frequency_dependence.flac"></audio>
-    <p class="file">23_reduced_frequency_dependence.flac, 1.3 s, mono</p>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/23_reduced_frequency_dependence.png" width="1000" height="620" alt="Plots of the reduced frequency dependence sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">kw = {&quot;rt60_profile&quot;: &quot;reduced&quot;}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-r9">
-  <div class="about">
-    <h3>The sentence, reduced frequency dependence</h3>
-    <div class="desc"><p>Here the sentence is played in the room with the flatter profile, which the paper's listeners
-also did not tell from a natural one with speech.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/r9_the_sentence_reduced_frequency_dependence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.674784580498866}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.674784580498866}]"></audio>
-    <p class="file">r9_the_sentence_reduced_frequency_dependence_male_talker.flac, 3.7 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/r9_the_sentence_reduced_frequency_dependence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.7848526077097504}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.7848526077097504}]"></audio>
-    <p class="file">r9_the_sentence_reduced_frequency_dependence_female_talker.flac, 3.8 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/r9_the_sentence_reduced_frequency_dependence.png" width="1000" height="840" alt="Plots of the the sentence, reduced frequency dependence sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">choices = {}
+for label, kw in ROOMS.items():
+    sounds = {talker: finish(snd.convolve(irs[label])) for talker, snd in sentences.items()}
+    fig, playhead = show_pair(sounds, irs[label], kw)
+    choices[label] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Room&quot;</code></pre></details>
 </article>
 </section>
 <section aria-labelledby="h-references">
@@ -879,10 +727,10 @@ fig, playhead = show_pair(sounds, ir, kw)</code></pre></details>
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -890,6 +738,10 @@ fig, playhead = show_pair(sounds, ir, kw)</code></pre></details>
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -1033,10 +885,97 @@ fig, playhead = show_pair(sounds, ir, kw)</code></pre></details>
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -1072,6 +1011,41 @@ fig, playhead = show_pair(sounds, ir, kw)</code></pre></details>
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img"), files = el.querySelectorAll(".file");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label];
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+        files[k].textContent = track.file;
+      });
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      if (item.score) markScore(item.score, c.marked);
+      own.forEach(draw);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).
