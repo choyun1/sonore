@@ -1,7 +1,7 @@
-"""Numerical checks for the claims in docs/design/music/instrument-tones.md (C1-C15).
+"""Numerical checks for the claims in docs/design/music/instrument-tones.md (C1-C16).
 
 C1-C12 are about three sets of recorded notes and about the notes the
-prototype rebuilt from them; C13-C15 are about the library's
+prototype rebuilt from them; C13-C16 are about the library's
 so.harmonic_tracks and HarmonicTracks.to_sound, run on the same recorded
 notes. Every number is measured here by heterodyne analysis (Moorer, 1977;
 the method of Grey's 1977 timbre studies): each harmonic k of a note with
@@ -415,6 +415,24 @@ def check_library(rebuilt):
         "C14",
         "library, 4 voices moved 3-5 semitones, keep=envelope: mean |level - envelope| [dB], worst",
         f"{worst:.2f}",
+    )
+
+    # Harmonic numbering: a harmonic within 40 dB of the loudest that jumps by more than
+    # 6 dB in one 5 ms hop of its raw (unsmoothed) track, inside the steady part, was the
+    # mark of a higher harmonic given the wrong number, heard as a click on the cello.
+    jumps = {}
+    for name in TINYSOL:
+        x, fs = read_mono(rebuilt / f"{name}_recorded.wav")
+        raw = so.harmonic_tracks(so.Sound(x, fs), smooth_hz=None)
+        inside = raw._steady_hops()
+        level = 20 * np.log10(raw.amp[:, inside] + 1e-12)
+        strong = np.median(level, axis=1) > np.median(level, axis=1).max() - 40
+        steps = np.abs(np.diff(level[strong], axis=1))
+        jumps[name] = int(np.sum(steps > 6))
+    report(
+        "C16",
+        "library, raw tracks: hops where a strong harmonic jumps > 6 dB, per note",
+        " ".join(f"{name} {count}" for name, count in jumps.items()),
     )
 
     # Notes made longer and shorter: no level step larger than the recording's own.

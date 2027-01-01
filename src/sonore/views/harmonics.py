@@ -369,13 +369,21 @@ def harmonic_tracks(
     n = int(sound.n_samples / fs / hop_dur) + 1
     hop_index = np.clip(np.rint(tracks.time / hop_dur).astype(int), 0, n - 1)
 
-    # A first pitch per hop: the breakpoint nearest the guess, within 150 cents.
+    # A first pitch per hop, from the loudest breakpoint within 100 cents of one of the
+    # first eight harmonics of the guess, divided by its harmonic number. Taking it from
+    # the fundamental alone failed on the cello, whose fundamental is 20 dB or more below
+    # its strongest harmonics: a stray peak 8% off the note there shifted every higher
+    # harmonic to the wrong number for a hop, which Cho heard as a click.
     pitch = np.full(n, np.nan)
-    near = np.flatnonzero(np.abs(1200 * np.log2(tracks.freq / guess)) < 150)
-    for row in near:
+    loudest = np.zeros(n)
+    number = np.rint(tracks.freq / guess)
+    near = (number >= 1) & (number <= 8)
+    near &= np.abs(1200 * np.log2(tracks.freq / (np.maximum(number, 1) * guess))) < 100
+    for row in np.flatnonzero(near):
         h = hop_index[row]
-        if np.isnan(pitch[h]) or abs(tracks.freq[row] - guess) < abs(pitch[h] - guess):
-            pitch[h] = tracks.freq[row]
+        if tracks.amp[row] > loudest[h]:
+            loudest[h] = tracks.amp[row]
+            pitch[h] = tracks.freq[row] / number[row]
     guide = np.where(np.isnan(pitch), guess, pitch)[hop_index]
     harmonic = np.rint(tracks.freq / guide).astype(int)
     close = (np.abs(tracks.freq - harmonic * guide) < guide / 4) & (harmonic >= 1) & (harmonic <= n_harmonics)
