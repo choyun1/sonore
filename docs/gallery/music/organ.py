@@ -16,8 +16,8 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # registration is therefore a kind of additive synthesis: ranks at the octave and at other
 # harmonics of the written note add partials to one tone, and change its timbre rather than adding
 # notes. This page is a template. Its sounds wait for measured spectra of real stops, so for now
-# it says what each section will show, and prints the arithmetic of footages and tuning, which
-# needs no pipe sounds.
+# it says what each section will show, and works out the arithmetic of footages and tuning,
+# which needs no pipe sounds.
 
 # %% [setup]
 import os
