@@ -279,3 +279,8 @@ def test_gallery_prose_tables_come_from_values():
     table = blocks[1][1]
     assert '<th class="left">Tuning</th><th class="right">C–G</th>' in table
     assert '<td class="left">just</td><td class="right">702.0</td>' in table
+    # one rounding per column, where None writes the number as short as it goes
+    rows = build.markdown_table(
+        ["Stop", "Harmonic", "Hz"], [["16′", 0.5, 130.81], ["8′", 1.0, 261.63]], [0, None, 1]
+    )
+    assert rows.splitlines()[2:] == ["| 16′ | 0.5 | 130.8 |", "| 8′ | 1 | 261.6 |"]

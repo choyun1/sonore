@@ -52,6 +52,20 @@ h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
@@ -69,6 +83,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
@@ -384,18 +404,16 @@ def show(snd, tones, starts, labels, fmin=150, fmax=8000, lower=&quot;envelope&q
 <p>This section plays the same tone (<span class="tex">s = 1</span>) with its partials rising together over 5, 20, 80, and
 300 ms. In McAdams et al. (1995) the first dimension of the timbre space correlated with the
 logarithm of the attack time, which is why it is measured on a log scale: 5 to 20 ms is as large
-a step as 80 to 320 ms. The cell prints each tone's true and measured attack.</p>
+a step as 80 to 320 ms. The cell measures each tone's attack.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">ATTACKS = [5e-3, 20e-3, 80e-3, 300e-3]
 attack_tones = [tone(attack=attack) for attack in ATTACKS]
+attack_rows = []  # attack as made [ms], attack as measured [ms], log attack time
 for attack, snd in zip(ATTACKS, attack_tones, strict=True):
     start, end = so.attack_segment(snd)
-    lat = so.log_attack_time(snd)
-    print(
-        f&quot;attack {1000 * attack:3.0f} ms: measured {1000 * (end - start):5.1f} ms, log attack time {lat:+.2f}&quot;
-    )</code></pre></details><pre class="out">attack   5 ms: measured  16.1 ms, log attack time -1.79
-attack  20 ms: measured  24.5 ms, log attack time -1.61
-attack  80 ms: measured  87.9 ms, log attack time -1.06
-attack 300 ms: measured 240.8 ms, log attack time -0.62</pre></div>
+    attack_rows.append([1000 * attack, 1000 * (end - start), so.log_attack_time(snd)])</code></pre></details></div>
+<p>The table compares the attack each tone was made with to the attack <code>so.attack_segment</code> finds
+in it, and gives the log attack time, the base-10 logarithm of the measured attack in seconds.</p>
+<div class="table"><table><thead><tr><th class="right">Attack as made [ms]</th><th class="right">Attack measured [ms]</th><th class="right">Log attack time [log10 s]</th></tr></thead><tbody><tr><td class="right">5</td><td class="right">16.1</td><td class="right">-1.79</td></tr><tr><td class="right">20</td><td class="right">24.5</td><td class="right">-1.61</td></tr><tr><td class="right">80</td><td class="right">87.9</td><td class="right">-1.06</td></tr><tr><td class="right">300</td><td class="right">240.8</td><td class="right">-0.62</td></tr></tbody></table></div>
 <p>The measure is not exact. The envelope has to be smoothed before the attack can be found, and
 the smoothing stretches short attacks and shortens long linear ones, whose last tenth the
 weakest-effort method leaves out. For a timbre space, the order of the tones and the size of the
@@ -425,23 +443,19 @@ fig, playhead = show(sound, attack_tones, starts, [f&quot;{1000 * a:.0f} ms&quot
 <p>The second dimension of most timbre spaces follows the spectral centroid, which says where the
 energy sits on the frequency axis. This section plays five tones with the same attack (20 ms),
 with the slope of their partials going from <span class="tex">s = 3</span>, where the fundamental dominates, to <span class="tex">s =
-0.5</span>, where the high partials are almost as strong. The cell prints each one's median centroid
-over the power spectrum (the default), in hertz and in multiples of the fundamental, and over
-the magnitude spectrum.</p>
+0.5</span>, where the high partials are almost as strong. The cell measures each one's median centroid
+over the power spectrum (the default) and over the magnitude spectrum.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">SLOPES = [3.0, 2.0, 1.5, 1.0, 0.5]
 bright_tones = [tone(slope=slope) for slope in SLOPES]
+centroid_rows = []  # slope, power centroid [Hz], the same in multiples of F0, magnitude centroid [Hz]
 for slope, snd in zip(SLOPES, bright_tones, strict=True):
     power = so.spectral_centroid(snd).median[0]
     magnitude = so.spectral_centroid(snd, scale=&quot;magnitude&quot;).median[0]
-    ratio = power / F0
-    print(
-        f&quot;slope {slope:3.1f}: power centroid {power:5.0f} Hz ({ratio:3.1f} x F0),&quot;
-        f&quot; magnitude centroid {magnitude:4.0f} Hz&quot;
-    )</code></pre></details><pre class="out">slope 3.0: power centroid   317 Hz (1.0 x F0), magnitude centroid  803 Hz
-slope 2.0: power centroid   345 Hz (1.1 x F0), magnitude centroid  952 Hz
-slope 1.5: power centroid   414 Hz (1.3 x F0), magnitude centroid 1237 Hz
-slope 1.0: power centroid   701 Hz (2.3 x F0), magnitude centroid 1792 Hz
-slope 0.5: power centroid  1730 Hz (5.6 x F0), magnitude centroid 2546 Hz</pre></div>
+    centroid_rows.append([slope, power, power / F0, magnitude])</code></pre></details></div>
+<p>In the table, the power centroid climbs from the fundamental, 311 Hz, to more than
+five times it as the slope falls, and the magnitude centroid is higher than the power centroid
+for every tone.</p>
+<div class="table"><table><thead><tr><th class="right">Slope s</th><th class="right">Power centroid [Hz]</th><th class="right">Power centroid / F0</th><th class="right">Magnitude centroid [Hz]</th></tr></thead><tbody><tr><td class="right">3.0</td><td class="right">317</td><td class="right">1.0</td><td class="right">803</td></tr><tr><td class="right">2.0</td><td class="right">345</td><td class="right">1.1</td><td class="right">952</td></tr><tr><td class="right">1.5</td><td class="right">414</td><td class="right">1.3</td><td class="right">1237</td></tr><tr><td class="right">1.0</td><td class="right">701</td><td class="right">2.3</td><td class="right">1792</td></tr><tr><td class="right">0.5</td><td class="right">1730</td><td class="right">5.6</td><td class="right">2546</td></tr></tbody></table></div>
 <p>Which spectrum the centroid is taken over matters. Peeters et al. (2011) offer both, and for the
 same tone they can differ by a factor of more than two, so a centroid means little without
 saying which. The power centroid of a steady tone is exactly the one computed from its partials.
@@ -472,16 +486,18 @@ fig, playhead = show(sound, bright_tones, starts, [f&quot;s = {s:g}&quot; for s 
 <p>The third dimension in McAdams et al. (1995) correlated, more weakly, with spectral flux, which
 measures how much the spectrum changes over the course of a tone. A steady tone (<span class="tex">s = 1</span>
 throughout) is played next to one whose slope glides from 2 to 0.5 over its second, so that it
-starts dull and ends bright at a steady pitch and level. The cell prints the median flux of
+starts dull and ends bright at a steady pitch and level. The cell measures the median flux of
 each, for spectra 100 ms apart and, as in the paper, for successive time windows 5.8 ms apart.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">steady = tone()
 gliding = tone(slope=lambda t: 2.0 - 1.5 * t / DUR)
 flux_tones = [steady, gliding]
+flux_rows = []  # tone, flux 100 ms apart, flux one time window apart, both times a million
 for name, snd in zip([&quot;steady&quot;, &quot;gliding&quot;], flux_tones, strict=True):
     apart = so.spectral_flux(snd).median[0]
     hop = so.spectral_flux(snd, spacing=None).median[0]
-    print(f&quot;{name:8s} flux x 1e6, 100 ms apart: {1e6 * apart:5.0f}, one time window apart: {1e6 * hop:4.0f}&quot;)</code></pre></details><pre class="out">steady   flux x 1e6, 100 ms apart:   153, one time window apart:   91
-gliding  flux x 1e6, 100 ms apart:  3272, one time window apart:  109</pre></div>
+    flux_rows.append([name, 1e6 * apart, 1e6 * hop])</code></pre></details></div>
+<p>The table gives the two medians for each tone, multiplied by a million to make them readable.</p>
+<div class="table"><table><thead><tr><th class="left">Tone</th><th class="right">Flux, spectra 100 ms apart [×10⁻⁶]</th><th class="right">Flux, spectra one time window apart [×10⁻⁶]</th></tr></thead><tbody><tr><td class="left">steady</td><td class="right">153</td><td class="right">91</td></tr><tr><td class="left">gliding</td><td class="right">3272</td><td class="right">109</td></tr></tbody></table></div>
 <p>At 100 ms the gliding tone's flux is many times the steady one's. One time window apart the two
 are close, because a spectrum that changes slowly hardly changes in 5.8 ms. That is why sonore
 measures flux 100 ms apart by default (<code>spacing=None</code> gives the paper's version). Flux is the
@@ -565,7 +581,7 @@ hammer's knock, a pipe's chiff) counted for less.</p>
 = 1</span>): all partials starting together over 20 ms; the partials building up at different rates,
 from 20 ms for the fundamental to 200 ms for the 20th harmonic, as brass instruments do (an
 illustration, not a measured brass onset); and the first tone with a 15 ms burst of noise at its
-start, a stand-in for a transient. The cell prints the three descriptors of each, and the
+start, a stand-in for a transient. The cell measures the three descriptors of each, and the
 centroid over the first 100 ms alone.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">together = tone()
 staggered = tone(attack=lambda n: 20e-3 + 180e-3 * (n - 1) / 19)
@@ -576,15 +592,11 @@ burst *= 2 * together.rms / np.sqrt(np.mean(burst**2))  # an estimate of a notic
 with_burst = so.Sound(together.data[:, 0] + np.pad(burst, (0, together.n_samples - len(burst))), FS)
 onset_tones = [together, staggered, with_burst]
 onset_labels = [&quot;together&quot;, &quot;staggered&quot;, &quot;with a burst&quot;]
+onset_rows = []  # onset, log attack time, median centroid [Hz], centroid of the first 100 ms [Hz], flux x 1e6
 for name, snd in zip(onset_labels, onset_tones, strict=True):
     lat, centroid, flux = describe(snd)
     early = so.spectral_centroid(so.Sound(snd.data[: int(0.1 * FS)], FS)).median[0]
-    print(
-        f&quot;{name:13s} log attack {lat:+.2f}, centroid {centroid:5.0f} Hz (first 100 ms {early:5.0f} Hz),&quot;
-        f&quot; flux {1e6 * flux:4.0f} x 1e-6&quot;
-    )</code></pre></details><pre class="out">together      log attack -1.61, centroid   701 Hz (first 100 ms   701 Hz), flux  153 x 1e-6
-staggered     log attack -1.59, centroid   701 Hz (first 100 ms   530 Hz), flux  240 x 1e-6
-with a burst  log attack -2.72, centroid   701 Hz (first 100 ms   701 Hz), flux  153 x 1e-6</pre></div>
+    onset_rows.append([name, lat, centroid, early, 1e6 * flux])</code></pre></details></div>
 
 <article class="sound" id="d-tb5" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.048065174897119145, &quot;bottom&quot;: 0.548699665935547, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.7}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.6134835651125018, &quot;bottom&quot;: 0.9079744421939301, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.7}]">
   <div class="about">
@@ -602,9 +614,11 @@ sharp tick at the start and is otherwise the first tone.</p></div>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence(onset_tones)
 fig, playhead = show(sound, onset_tones, starts, onset_labels)</code></pre></details>
 </article>
-<p>Summaries over a whole tone hide most of what happens in its first tenth of a second. The median
-centroids of the three are the same, while the centroid of the first 100 ms is lower for the
-staggered onset. The burst affects the log attack time instead. Its peak is higher than the
+<p>Summaries over a whole tone hide most of what happens in its first tenth of a second. In the
+table, the median centroids of the three are the same, while the centroid of the first 100 ms is
+lower for the staggered onset.</p>
+<div class="table"><table><thead><tr><th class="left">Onset</th><th class="right">Log attack time [log10 s]</th><th class="right">Median centroid [Hz]</th><th class="right">Centroid, first 100 ms [Hz]</th><th class="right">Median flux [×10⁻⁶]</th></tr></thead><tbody><tr><td class="left">together</td><td class="right">-1.61</td><td class="right">701</td><td class="right">701</td><td class="right">153</td></tr><tr><td class="left">staggered</td><td class="right">-1.59</td><td class="right">701</td><td class="right">530</td><td class="right">240</td></tr><tr><td class="left">with a burst</td><td class="right">-2.72</td><td class="right">701</td><td class="right">701</td><td class="right">153</td></tr></tbody></table></div>
+<p>The burst affects the log attack time instead. Its peak is higher than the
 tone's, so the weakest-effort method finds the burst itself and measures an attack of a few
 milliseconds. A descriptor can weigh a transient far more than listeners did in Siedenburg's
 study, where removing the transient cost 6 percentage points.</p>
@@ -626,10 +640,10 @@ vowel_tones = []
 for f1, f2, f3 in VOWELS.values():
     voice = so.klatt_synthesize(DUR, FS, F0=F0, F1=f1, F2=f2, F3=f3, F4=4100, F5=4900)
     vowel_tones.append(voice * sung[:, None])
-for word, snd in zip(VOWELS, vowel_tones, strict=True):
-    print(f&quot;{word:6s} centroid {so.spectral_centroid(snd).median[0]:5.0f} Hz&quot;)</code></pre></details><pre class="out">heed   centroid   334 Hz
-hod    centroid  1009 Hz
-who&#x27;d  centroid   349 Hz</pre></div>
+vowel_centroids = [so.spectral_centroid(snd).median[0] for snd in vowel_tones]</code></pre></details></div>
+<p>Their median power centroids are 334 Hz for "heed",
+1009 Hz for "hod", and 349 Hz for
+"who'd".</p>
 
 <article class="sound" id="d-tb6" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.048065174897119145, &quot;bottom&quot;: 0.548699665935547, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.7}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.6134835651125018, &quot;bottom&quot;: 0.9079744421939301, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.7}]">
   <div class="about">
@@ -663,10 +677,10 @@ envelope, describe vowels better than any one number, and the same is true of in
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -674,6 +688,10 @@ envelope, describe vowels better than any one number, and the same is true of in
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -817,10 +835,97 @@ envelope, describe vowels better than any one number, and the same is true of in
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -856,6 +961,41 @@ envelope, describe vowels better than any one number, and the same is true of in
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img"), files = el.querySelectorAll(".file");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label];
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+        files[k].textContent = track.file;
+      });
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      if (item.score) markScore(item.score, c.marked);
+      own.forEach(draw);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).
