@@ -223,7 +223,7 @@ Sections:
   intonation at its best; a short extra phrase with the ii chord (D minor) shows the cost, a
   fifth of 680.4 cents and a minor third of 294.1 [check C10]. Accepted as changed by Cho.
   *What came of it (2026-12-12):* `so.plotting.plot_lissajous` (in `plotting.py`, not re-exported as `so.plot_lissajous`) and the animated canvas, on Tuning and temperament.
-  *What came of it (2027-01-01):* Cho replaced Twinkle with a Bach chorale, St. Matthew Passion no. 10, in F major as The Hymnal 1982 prints it (no. 309). The tunings became twelve-note keyboards tuned from a keynote, F for the chorale. Just intonation on F then plays the chorale's ii chords (G minor) with the comma-narrow fifth [check C10], so the chorale shows just intonation's cost as well as its calm chords.
+  *What came of it (2027-01-01):* Cho added a Bach chorale beside Twinkle, St. Matthew Passion no. 10 in F major as The Hymnal 1982 prints it (no. 309), phrased with joined notes and line ends that die away, and chose a rounder tone (harmonics falling as 1/n^1.5) for every sound on the page. The tunings became twelve-note keyboards tuned from a keynote, F for the chorale, so just intonation on F plays the chorale's ii chords (G minor) with the comma-narrow fifth [check C10].
 - **D5. Where the pipe sounds come from.** (a) Synthesis only: each stop a `harmonic_complex`
   with a spectrum per stop family, a chiff from filtered noise, a little wind noise. The
   spectra would come from published measurements where they exist and be labeled estimates

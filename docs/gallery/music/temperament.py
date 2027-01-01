@@ -1,4 +1,4 @@
-"""Tuning and temperament: reference pitch, just intervals, commas and a Bach chorale in four tunings.
+"""Tuning and temperament: reference pitch, just intervals, commas, and a tune and a chorale in four tunings.
 
 This script is the gallery page https://choyun1.github.io/sonore/gallery/temperament.html:
 docs/gallery/build.py runs it cell by cell from the repository root and shows each
@@ -18,21 +18,22 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # cannot all do that at once, so every keyboard tuning is a compromise, and several of these
 # compromises have names.
 #
-# This page shows why twelve notes cannot keep every fifth and third just, plays a Bach chorale in
-# equal temperament, just intonation, Pythagorean tuning, and quarter-comma meantone, and plays its
-# first line at A4 = 440 Hz and at 432 Hz. It draws each pair of notes as a Lissajous figure, which stands
-# still when the ratio is exact and turns when it is not.
+# This page shows why twelve notes cannot keep every fifth and third just, plays one tune and then a
+# Bach chorale in equal temperament, just intonation, Pythagorean tuning, and quarter-comma
+# meantone, and plays the tune at A4 = 440 Hz and at 432 Hz. It draws each pair of notes as a
+# Lissajous figure, which stands still when the ratio is exact and turns when it is not.
 
 # %% [markdown]
 # ## Code the examples share
 #
-# Every note is a harmonic complex tone of eight partials with amplitudes falling as $1/n$, so
-# that the partials of two notes can meet and beat. It fades in over 60 ms and out over 120 ms, so
-# notes start and stop softly. The sounds are at 22.05 kHz. An interval is measured in cents, 1200
-# to the octave: $1200 \log_2 r$ for a frequency ratio $r$ (`so.ratio_to_cents`). A tuning here is
-# a keyboard: a table of its twelve notes as ratios to its keynote. Every tuning keeps the keynote
-# where equal temperament with A4 = 440 Hz puts it (`so.note_to_freq`), so that the tunings differ
-# only in the other notes. The keynote is C, except for the chorale, which is in F.
+# Every note is a harmonic complex tone of eight partials with amplitudes falling as $1/n^{1.5}$, a
+# round tone whose partials are still strong enough for two notes' partials to meet and beat. It
+# fades in over 60 ms and out over 120 ms, so notes start and stop softly. The sounds are at 22.05
+# kHz. An interval is measured in cents, 1200 to the octave: $1200 \log_2 r$ for a frequency ratio
+# $r$ (`so.ratio_to_cents`). A tuning here is a keyboard: a table of its twelve notes as ratios to
+# its keynote. Every tuning keeps the keynote where equal temperament with A4 = 440 Hz puts it
+# (`so.note_to_freq`), so that the tunings differ only in the other notes. The keynote is C, except
+# for the chorale, which is in F.
 #
 # Each sound is drawn as a spectrogram on a logarithmic frequency axis, and under it each note
 # as its distance in cents from the same note in equal temperament with A4 = 440 Hz. Every
@@ -51,7 +52,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [setup]
 import os
 import urllib.request
-from fractions import Fraction
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -125,12 +125,11 @@ def pitch(note, tuning, keynote="C4", a4=440.0):
     return so.note_to_freq(keynote, a4=a4) * TUNINGS[tuning][step] * 2.0**octaves
 
 
-def tone(f0, duration, attack=60e-3, release=120e-3, rolloff=1.0):
-    """One note: eight harmonics with amplitudes falling as 1/n (as 1/n**rolloff in general),
-    fading in over ``attack`` and out over ``release`` seconds (raised-cosine ramps), so that
-    notes start and stop softly."""
-    amplitudes = PARTIALS**-rolloff
-    note = so.harmonic_complex(duration, FS, f0, harmonics=PARTIALS, amplitudes=amplitudes, ramp=0)
+def tone(f0, duration, attack=60e-3, release=120e-3):
+    """One note: eight harmonics with amplitudes falling as 1/n^1.5, a round tone, fading in
+    over ``attack`` and out over ``release`` seconds (raised-cosine ramps), so that notes start
+    and stop softly."""
+    note = so.harmonic_complex(duration, FS, f0, harmonics=PARTIALS, amplitudes=PARTIALS**-1.5, ramp=0)
     n_attack, n_release = int(attack * FS), int(release * FS)
     envelope = np.ones(note.n_samples)
     envelope[:n_attack] = 0.5 - 0.5 * np.cos(np.pi * np.arange(n_attack) / n_attack)
@@ -291,7 +290,7 @@ print(f"{'just intervals':24s}" + "".join(f"{size:6.1f}" for size in just_sizes)
 # quarter of the syntonic comma, to {{ f"{so.ratio_to_cents(MEANTONE_FIFTH):.2f}" }} cents, so
 # that four of them make a just third. The comma left over goes into one unusable "wolf" fifth of
 # {{ f"{8400 - 11 * so.ratio_to_cents(MEANTONE_FIFTH):.1f}" }} cents (usually G♯–E♭), which this
-# page's chorale never plays but the two sounds below do. Just intonation on C has pure thirds and
+# page's tune and chorale never play but the two sounds below do. Just intonation on C has pure thirds and
 # fifths in its three main chords, but one fifth among its white notes, D–A, is a syntonic comma
 # narrow.
 
@@ -374,28 +373,163 @@ lissajous = {
 }
 
 # %% [markdown]
-# ## A Bach chorale in four tunings
+# ## One tune in four tunings
 #
-# The examples play a four-part chorale from Bach's St. Matthew Passion (1727), no. 10, "Ich
-# bin's, ich sollte büßen", on the tune "O Welt, ich muss dich lassen" (also called Innsbruck).
-# Bach wrote it in A♭ major. It is played here in F major, as The Hymnal 1982 prints the same
-# setting (no. 309, "O Food to pilgrims given"). In F it needs only F major's seven notes and
-# three more, F♯, C♯, and B♮, all of which a meantone keyboard tuned from F has, so it never meets
-# the wolf. In A♭ on a meantone keyboard tuned from C, the usual one, its home chord would be the
-# wolf chord of the A♭ example above. Each keyboard is tuned from F, which sits where equal
-# temperament with A4 = 440 Hz puts it.
-#
-# The chorale's notes are the same tone with rounder, weaker upper harmonics, falling as
-# $1/n^{1.5}$. A quarter note lasts 0.85 s. Within a line of the hymn the notes are joined, each
-# running on into the next as it fades out. A fermata marks the end of a line. The chord there
-# takes 5% longer than written and dies away over the last 0.45 s of that time, as a sound dies
-# away in a room, and the next line starts as it ends. The three-beat chord that ends the middle
-# line is played as 2.8 beats and then stretched by 10%. The last chord takes 3.5 beats and
-# starts to die away 0.75 beat earlier, so it fades more slowly.
+# The examples play the first line of Twinkle, Twinkle, Little Star in four parts, with the tune
+# in the soprano range (the fifth octave) and, below it, three-note chords in open position (C
+# major, F major, G major) changing every two beats. The tune only uses those three chords, which
+# just intonation on C keeps exactly just, so this is just intonation at its best. The next
+# section shows where it fails.
 
 # %%
+BEAT = 0.45
+MELODY = ["C5", "C5", "G5", "G5", "A5", "A5", "G5", None, "F5", "F5", "E5", "E5", "D5", "D5", "C5", None]
+CHORDS = {"I": ["C3", "G3", "E4"], "IV": ["F3", "C4", "A4"], "V": ["G2", "D4", "B4"]}  # open voicing
+HARMONY = ["I", "I", "IV", "I", "IV", "I", "V", "I"]  # one chord per two beats
+
+
+def twinkle(tuning, a4=440.0, beats=16):
+    """Events and Lissajous rows for the first ``beats`` beats of the tune in one tuning."""
+    events, chords = [], []
+    for beat in range(0, beats, 2):
+        chord = [pitch(note, tuning, "C4", a4) for note in CHORDS[HARMONY[beat // 2]]]
+        events += [(beat * BEAT, 2 * BEAT, f) for f in chord]
+    for beat, note in enumerate(MELODY[:beats]):
+        if note is None:  # the note before holds for two beats
+            continue
+        length = 2 if beat + 1 < beats and MELODY[beat + 1] is None else 1
+        melody = pitch(note, tuning, "C4", a4)
+        events.append((beat * BEAT, length * BEAT, melody))
+        bass = pitch(CHORDS[HARMONY[beat // 2]][0], tuning, "C4", a4)
+        chords.append((beat * BEAT, length * BEAT, (bass, melody)))
+    return events, figure_notes(chords)
+
+
+def twinkle_demo(tuning):
+    """The tune in one tuning: sound, figure, playhead and Lissajous data."""
+    events, notes = twinkle(tuning)
+    sound = finish(play(events, len(MELODY) * BEAT + 0.3))
+    fig, playhead = show(sound, events)
+    lissajous = {
+        "notes": notes,
+        "window": 0.016,
+        "xlabel": "bass",
+        "ylabel": "tune",
+        "title": "Bass against tune",
+        "start": LEAD + 2.5,
+    }
+    return sound, fig, playhead, lissajous
+
+
+# %% [about]
+# This is equal temperament. Every note sits on the zero line of the lower panel, by definition.
+# The fifths beat slowly and the thirds more than ten times faster, and the figure turns through
+# each chord. It stands still only on octaves (C over C, F over F), which every tuning here keeps
+# pure.
+
+# %% [demo tt2] Twinkle in equal temperament
+sound, fig, playhead, lissajous = twinkle_demo("equal temperament")
+
+# %% [about]
+# This is 5-limit just intonation on C. E is 13.7 cents and A 15.6 cents below equal temperament,
+# and B 11.7 cents below. The chords are smooth, and the figure stands still on every note of the
+# tune, since each melody note is a just interval above its bass.
+
+# %% [demo tt3] Twinkle in just intonation
+sound, fig, playhead, lissajous = twinkle_demo("just intonation")
+
+# %% [about]
+# This is Pythagorean tuning. Every fifth is pure, so the figure stands still on C over C, G over
+# C, and D over G. The major thirds are 408 cents, and the chords beat faster than in equal
+# temperament.
+
+# %% [demo tt4] Twinkle in Pythagorean tuning
+sound, fig, playhead, lissajous = twinkle_demo("Pythagorean")
+
+# %% [about]
+# This is quarter-comma meantone. The thirds are just, as in just intonation, and every fifth is
+# 5.4 cents narrower than just (3.4 narrower than equal temperament's), so the fifths beat a
+# little faster than in equal temperament while the thirds are calm.
+
+# %% [demo tt5] Twinkle in quarter-comma meantone
+sound, fig, playhead, lissajous = twinkle_demo("quarter-comma meantone")
+
+# %% [markdown]
+# ## A chord that just intonation on C cannot tune
+#
+# Just intonation fixed on C has one bad chord among the white notes: D minor, the ii chord, whose
+# fifth D–A is a syntonic comma narrow,
+# {{ f"{so.ratio_to_cents(pitch('A4', 'just intonation') / pitch('D4', 'just intonation')):.1f}" }}
+# cents, and whose minor third D–F is a Pythagorean 294.1 cents instead of 315.6. The example
+# plays four chords, C major, D minor, G major, and C major, with the top voice rising G, A, B, C,
+# in just intonation and then in equal temperament. In the just version the figure stands still on
+# the first, third, and fourth chords and spins on the second, where the top A is not quite three
+# times the bass D. In equal temperament it turns slowly on every chord.
+
+# %%
+PROGRESSION = [
+    ["C3", "E3", "G3", "G4"],
+    ["D3", "F3", "A3", "A4"],
+    ["G2", "B2", "D3", "B4"],
+    ["C3", "E3", "G3", "C5"],
+]
+HOLD = 1.6
+
+
+def progression(tuning):
+    chords = [
+        (i * HOLD, HOLD - 0.05, [pitch(name, tuning) for name in names])
+        for i, names in enumerate(PROGRESSION)
+    ]
+    events = [(start, duration, f) for start, duration, freqs in chords for f in freqs]
+    return events, figure_notes(chords)
+
+
+# %% [about]
+# This plays the four chords in just intonation and then in equal temperament. In the just
+# version, listen for the second chord, D minor, which beats roughly where its neighbors are
+# smooth.
+
+# %% [demo tt6] C, D minor, G, C, just then equal
+just_events, just_notes = progression("just intonation")
+equal_events, equal_notes = progression("equal temperament")
+gap = len(PROGRESSION) * HOLD + 0.6
+events = just_events + [(start + gap, *rest) for start, *rest in equal_events]
+sound = finish(play(events, 2 * gap))
+fig, playhead = show(sound, events)
+lissajous = {
+    "notes": just_notes + [(t0 + gap, t1 + gap, *rest) for t0, t1, *rest in equal_notes],
+    "window": 0.016,
+    "xlabel": "bass",
+    "ylabel": "top voice",
+    "title": "Bass against top voice",
+    "start": LEAD + 2.4,
+}
+
+# %% [markdown]
+# ## A Bach chorale in four tunings
+#
+# Twinkle keeps to the three chords that just intonation tunes well. This chorale also has a chord
+# on the second degree of its key, which just intonation tunes badly. The examples in this section
+# play a four-part chorale from Bach's St. Matthew Passion (1727), no. 10, "Ich bin's, ich sollte
+# büßen", on the tune "O Welt, ich muss dich lassen" (also called Innsbruck). Bach wrote it in A♭
+# major. It is played here in F major, as The Hymnal 1982 prints the same setting (no. 309, "O Food
+# to pilgrims given"). In F it needs only F major's seven notes and three more, F♯, C♯, and B♮, all
+# of which a meantone keyboard tuned from F has, so it never meets the wolf. In A♭ on a meantone
+# keyboard tuned from C, the usual one, its home chord would be the wolf chord of the A♭ example
+# above. Each keyboard is tuned from F, which sits where equal temperament with A4 = 440 Hz puts it.
+#
+# A quarter note lasts 0.85 s. Within a line of the hymn the notes are joined, each running on into
+# the next as it fades out. A fermata marks the end of a line. The chord there takes 5% longer than
+# written and dies away over the last 0.45 s of that time, as a sound dies away in a room, and the
+# next line starts as it ends. The three-beat chord that ends the middle line is played as 2.8 beats
+# and then stretched by 10%. The last chord takes 3.5 beats and starts to die away 0.75 beat
+# earlier, so it fades more slowly.
+
+# %%
+from fractions import Fraction
+
 BEAT = 0.85  # one quarter note [s]
-ROLLOFF = 1.5  # the chorale's harmonics fall as 1/n^1.5, a rounder tone than 1/n
 LINE_END_STRETCH = 1.05  # the last chord of a line, dying away, fills this times its written length
 MIDDLE_CHORD = 2.8 * 1.1  # beats the three-beat chord ending the middle line fills
 FINAL_CHORD = 3.5  # beats the last chord fills
@@ -409,16 +543,11 @@ def last_sigh(f0, duration):
     return sigh(f0, duration, fall=FINAL_SIGH)
 
 
-def chorale_note(f0, duration):
-    """A note within a line of the chorale: the page's tone with rounder, weaker upper harmonics."""
-    return tone(f0, duration, rolloff=ROLLOFF)
-
-
 def sigh(f0, duration, fall=SIGH):
-    """The last chord of a line: the chorale's tone, dying away over its last ``fall`` seconds
+    """The last chord of a line: the page's tone, dying away over its last ``fall`` seconds
     as a sound dies away in a room, by 45 dB. The level in dB follows a smoothstep, so the fall
     starts and ends gently."""
-    note = tone(f0, duration, release=10e-3, rolloff=ROLLOFF)
+    note = tone(f0, duration, release=10e-3)
     n_tail = int(fall * FS)
     position = np.arange(n_tail) / n_tail
     envelope = np.ones(note.n_samples)
@@ -499,7 +628,7 @@ def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
                 line_end = next((line_end for line_end in holds if abs(end - line_end) < 1e-9), None)
                 if line_end is None:
                     stop = seconds(end, starting=False)
-                    events.append((start, stop - start + LEGATO, frequency, chorale_note))
+                    events.append((start, stop - start + LEGATO, frequency))
                 else:
                     stop = seconds(end, starting=False) + BEAT * holds[line_end]
                     events.append((start, stop - start, frequency, last_sigh if end == last_end else sigh))
@@ -540,15 +669,15 @@ def chorale_demo(voices, tuning):
 # The fifths beat slowly and the thirds more than ten times faster, and the figure turns through
 # each chord. It stands still only on octaves, which every tuning here keeps pure.
 
-# %% [demo tt2] The chorale in equal temperament
+# %% [demo tt10] The chorale in equal temperament
 sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "equal temperament")
 
 # %% [about]
 # This is 5-limit just intonation on F. The chords on F, C, and B♭ are exactly just, and so are
 # the minor chords on D and A. The chord on G, the ii chord, is not: its fifth G–D is a syntonic
-# comma narrow, as D–A is on C in the next section, and it beats where its neighbors are still.
+# comma narrow, as D–A is on C in the section above, and it beats where its neighbors are still.
 
-# %% [demo tt3] The chorale in just intonation
+# %% [demo tt11] The chorale in just intonation
 sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "just intonation")
 
 # %% [about]
@@ -556,7 +685,7 @@ sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "just intonation")
 # and soprano are a fifth or octave apart. The major thirds are 408 cents, and the chords beat
 # faster than in equal temperament.
 
-# %% [demo tt4] The chorale in Pythagorean tuning
+# %% [demo tt12] The chorale in Pythagorean tuning
 sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "Pythagorean")
 
 # %% [about]
@@ -564,60 +693,8 @@ sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "Pythagorean")
 # narrower than just (3.4 narrower than equal temperament's), so the fifths beat a little faster
 # than in equal temperament while the thirds are calm.
 
-# %% [demo tt5] The chorale in quarter-comma meantone
+# %% [demo tt13] The chorale in quarter-comma meantone
 sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "quarter-comma meantone")
-
-# %% [markdown]
-# ## A chord that just intonation on C cannot tune
-#
-# Just intonation fixed on C has one bad chord among the white notes: D minor, the ii chord, whose
-# fifth D–A is a syntonic comma narrow,
-# {{ f"{so.ratio_to_cents(pitch('A4', 'just intonation') / pitch('D4', 'just intonation')):.1f}" }}
-# cents, and whose minor third D–F is a Pythagorean 294.1 cents instead of 315.6. The example
-# plays four chords, C major, D minor, G major, and C major, with the top voice rising G, A, B, C,
-# in just intonation and then in equal temperament. In the just version the figure stands still on
-# the first, third, and fourth chords and spins on the second, where the top A is not quite three
-# times the bass D. In equal temperament it turns slowly on every chord.
-
-# %%
-PROGRESSION = [
-    ["C3", "E3", "G3", "G4"],
-    ["D3", "F3", "A3", "A4"],
-    ["G2", "B2", "D3", "B4"],
-    ["C3", "E3", "G3", "C5"],
-]
-HOLD = 1.6
-
-
-def progression(tuning):
-    chords = [
-        (i * HOLD, HOLD - 0.05, [pitch(name, tuning) for name in names])
-        for i, names in enumerate(PROGRESSION)
-    ]
-    events = [(start, duration, f) for start, duration, freqs in chords for f in freqs]
-    return events, figure_notes(chords)
-
-
-# %% [about]
-# This plays the four chords in just intonation and then in equal temperament. In the just
-# version, listen for the second chord, D minor, which beats roughly where its neighbors are
-# smooth.
-
-# %% [demo tt6] C, D minor, G, C, just then equal
-just_events, just_notes = progression("just intonation")
-equal_events, equal_notes = progression("equal temperament")
-gap = len(PROGRESSION) * HOLD + 0.6
-events = just_events + [(start + gap, *rest) for start, *rest in equal_events]
-sound = finish(play(events, 2 * gap))
-fig, playhead = show(sound, events)
-lissajous = {
-    "notes": just_notes + [(t0 + gap, t1 + gap, *rest) for t0, t1, *rest in equal_notes],
-    "window": 0.016,
-    "xlabel": "bass",
-    "ylabel": "top voice",
-    "title": "Bass against top voice",
-    "start": LEAD + 2.4,
-}
 
 # %% [markdown]
 # ## Choosing a reference pitch
@@ -633,15 +710,15 @@ lissajous = {
 # (p = 0.05). That is one pilot result, not evidence that the tuning affects health.
 
 # %% [about]
-# This plays the chorale's first line in equal temperament, at A4 = 440 Hz and then at A4 = 432
+# This plays the first half of the tune in equal temperament, at A4 = 440 Hz and then at A4 = 432
 # Hz. In the lower panel every note of the second half is 31.8 cents below the zero line, and on
 # the spectrogram's logarithmic axis the whole picture moves down by the same distance.
 
-# %% [demo tt7] The chorale's first line at 440 Hz, then at 432 Hz
-first_line = 8  # beats, up to the first fermata
-first, _ = chorale(ICH_BINS, "equal temperament", beats=first_line)
-second, _ = chorale(ICH_BINS, "equal temperament", a4=432.0, beats=first_line)
-gap = max(start + duration for start, duration, *_ in first) + 0.6
+# %% [demo tt7] Twinkle at 440 Hz, then at 432 Hz
+half = 8
+first, _ = twinkle("equal temperament", beats=half)
+second, _ = twinkle("equal temperament", a4=432.0, beats=half)
+gap = half * BEAT + 0.6
 events = first + [(start + gap, *rest) for start, *rest in second]
 sound = finish(play(events, 2 * gap))
 fig, playhead = show(sound, events)
