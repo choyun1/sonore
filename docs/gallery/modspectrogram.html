@@ -682,8 +682,8 @@ fig, playhead = show_pair(sounds, marks, moments)</code></pre></details>
 <section aria-labelledby="h-three-textures">
 <h2 id="h-three-textures">Three textures</h2>
 <p>This section uses 3.5 s each of crickets, applause, and rain, from the recordings on the <a href="textures.html">Sound
-textures</a> page (<a href="textures.html#d-t02a">crickets</a>,
-<a href="textures.html#d-t03a">applause</a>, <a href="textures.html#d-t00a">rain</a>). A texture is a sound whose
+textures</a> page (<a href="textures.html#d-t02">crickets</a>,
+<a href="textures.html#d-t03">applause</a>, <a href="textures.html#d-t00">rain</a>). A texture is a sound whose
 statistics stay the same over time, so its modulation spectrogram should hold still while each
 texture lasts and change at the joins.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">textures = [so.load(fetch(f&quot;docs/textures/{n}.flac&quot;)).resample(fs) for n in (&quot;crickets&quot;, &quot;applause&quot;, &quot;rain&quot;)]
