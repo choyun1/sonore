@@ -55,7 +55,7 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
 .choice .choice-head .desc { max-width: 42rem; margin: 0; }
 .choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
-.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls .choose { margin: 0; }
 .choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
 .notation { overflow-x: auto; }
 .notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
@@ -968,7 +968,7 @@ envelope, describe vowels better than any one number, and the same is true of in
     // A version may have several sounds, a player each (as a pair has); each player swaps to the
     // chosen version's sound of the same place in the list.
     const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
-    const select = el.querySelector("select"), img = el.querySelector(".plate img"), files = el.querySelectorAll(".file");
+    const select = el.querySelector("select"), img = el.querySelector(".plate img");
     const notation = el.querySelector(".notation");
     if (notation) setupScore(item, notation);
     const show = (label) => {
@@ -986,7 +986,6 @@ envelope, describe vowels better than any one number, and the same is true of in
         }
         o.lines.forEach((l) => l.remove());
         o.regions = track.regions; o.lines = makeLines(el, track.regions);
-        files[k].textContent = track.file;
       });
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
