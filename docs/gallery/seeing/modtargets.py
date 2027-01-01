@@ -239,7 +239,7 @@ fig, playhead = show(sound, target=target)
 # talker's envelope values below zero with this phase and is refused. A sound used as the carrier
 # lends its own modulation phase as well as its fine structure, so the sweeps now come when the
 # sentence's syllables did, in each talker's voice. The sentence keeps its fine structure and gets
-# new envelopes. A [noise vocoder](vocoder.html#d-ci8) makes the opposite trade, keeping the
+# new envelopes. A [noise vocoder](vocoder.html#d-ci0) makes the opposite trade, keeping the
 # envelopes and replacing the fine structure with noise.
 
 # %% [demo mt5] The same blob, on the sentence

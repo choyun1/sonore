@@ -10,7 +10,7 @@
 <script>function renderTex() { document.querySelectorAll(".tex").forEach((el) => katex.render(el.textContent, el,
   { displayMode: el.classList.contains("display"), throwOnError: false })); }</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="renderTex()"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-cf0": "vocoder.html#d-ci0", "d-cf8": "vocoder.html#d-ci8", "d-cf8p": "vocoder.html#d-cp8", "h-a-higher-voice": "vocoder.html#h-pitch-from-the-envelope"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-cf0": "vocoder.html#d-ci0", "d-cf8": "vocoder.html#d-ci0", "d-cf8p": "vocoder.html#d-cp8", "h-a-higher-voice": "vocoder.html#h-pitch-from-the-envelope", "d-ci1": "vocoder.html#d-ci0", "d-ci4": "vocoder.html#d-ci0", "d-ci8": "vocoder.html#d-ci0", "d-ci16": "vocoder.html#d-ci0", "d-cm8": "vocoder.html#d-cm0", "d-cm8p": "vocoder.html#d-cm0"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
 <script>try { if (localStorage.getItem("sonore-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
 <script>document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => { if (other !== event.target && !other.paused) other.pause(); }); }, true);</script>
 <style>
@@ -52,6 +52,20 @@ h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
@@ -260,6 +274,16 @@ with a 50 Hz lowpass no envelope carries either talker's pitch. Higher envelope 
 harmonic carriers show how much pitch the envelope alone can carry. What implant users and
 listeners hearing a vocoder recognize is reported from the cited studies, and this page tests no
 listeners.</p>
+<p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
+  axis to play from that point. Start with your volume low.</p>
+<p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/vocoder.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/vocoder.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
+</header>
+<section aria-labelledby="h-what-vocoder-studies-have-found">
+<h2 id="h-what-vocoder-studies-have-found">What vocoder studies have found</h2>
+<p>The vocoder lets a researcher vary, one at a time, things that an implant user cannot vary: how
+many bands there are, how fast the envelopes may change, and what carries them. Its classic
+results were found in this way.</p>
+<ul><li><strong>Few bands are enough for speech in quiet.</strong> Shannon et al. (1995) found high recognition of the words in simple sentences through only three or four bands of noise, with no fine structure at all.</li><li><strong>Implant users get only a handful.</strong> The implant users of Friesen et al. (2001) had up to 20 active electrodes, but current spreads between neighbors, and they did no better with more than about seven to ten. Listeners hearing a vocoder kept improving up to the 20 channels tested, at every noise level.</li><li><strong>Pitch is what suffers most.</strong> With the fine structure gone, the only pitch cues left are which bands are loud and how fast the envelopes fluctuate. Implant users hear rhythm about as well as listeners with normal hearing but recognize melodies poorly (McDermott, 2004); they tell a question from a statement by its intonation less well as the voice gets higher (Chatterjee &amp; Peng, 2008); and they tell a male from a female voice about as well as listeners hearing a vocoder of four to eight bands, leaning on the envelopes' fluctuation (Fu et al., 2004).</li></ul>
 <p>Both talkers read the same sentence, recorded at 16 kHz. The vocoder splits each recording with
 half-cosine filters equally spaced on the ERB scale, with neighbors overlapping by half, that
 together cover 80 Hz to 7.6 kHz. What lies below 80 Hz, and between 7.6 kHz and the 8 kHz
@@ -361,16 +385,6 @@ def vocode_both(n_bands, **options):
         label: finish(so.channel_vocode(snd, n_bands, F_LO, F_HI, **options))
         for label, snd in talkers.items()
     }</code></pre></details></div>
-<p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
-  axis to play from that point. Start with your volume low.</p>
-<p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/vocoder.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/vocoder.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
-</header>
-<section aria-labelledby="h-what-vocoder-studies-have-found">
-<h2 id="h-what-vocoder-studies-have-found">What vocoder studies have found</h2>
-<p>The vocoder lets a researcher vary, one at a time, things that an implant user cannot vary: how
-many bands there are, how fast the envelopes may change, and what carries them. Its classic
-results were found in this way.</p>
-<ul><li><strong>Few bands are enough for speech in quiet.</strong> Shannon et al. (1995) found high recognition of the words in simple sentences through only three or four bands of noise, with no fine structure at all.</li><li><strong>Implant users get only a handful.</strong> The implant users of Friesen et al. (2001) had up to 20 active electrodes, but current spreads between neighbors, and they did no better with more than about seven to ten. Listeners hearing a vocoder kept improving up to the 20 channels tested, at every noise level.</li><li><strong>Pitch is what suffers most.</strong> With the fine structure gone, the only pitch cues left are which bands are loud and how fast the envelopes fluctuate. Implant users hear rhythm about as well as listeners with normal hearing but recognize melodies poorly (McDermott, 2004); they tell a question from a statement by its intonation less well as the voice gets higher (Chatterjee &amp; Peng, 2008); and they tell a male from a female voice about as well as listeners hearing a vocoder of four to eight bands, leaning on the envelopes' fluctuation (Fu et al., 2004).</li></ul>
 </section>
 <section aria-labelledby="h-how-many-bands">
 <h2 id="h-how-many-bands">How many bands</h2>
@@ -378,117 +392,46 @@ results were found in this way.</p>
 spectrum but not what the energy is made of. Fewer bands mean a coarser picture of the spectrum,
 so formants that fall in the same band can no longer be told apart.</p>
 
-<article class="sound pair" id="d-ci0">
+<article class="sound choice pair" id="d-ci0" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.3178902969901183, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.41506614575555045, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]" data-choices="{&quot;original&quot;: {&quot;img&quot;: &quot;img/ci0_the_sentence_through_more_and_more_bands_original.png&quot;, &quot;size&quot;: [1000, 360], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/ci0_the_sentence_through_more_and_more_bands_original_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.3178902969901183, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.41506614575555045, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}], &quot;file&quot;: &quot;ci0_the_sentence_through_more_and_more_bands_original_male_talker.flac, 2.5 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/ci0_the_sentence_through_more_and_more_bands_original_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.3178902969901183, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.41506614575555045, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}], &quot;file&quot;: &quot;ci0_the_sentence_through_more_and_more_bands_original_female_talker.flac, 2.6 s, mono&quot;}]}, &quot;one band&quot;: {&quot;img&quot;: &quot;img/ci0_the_sentence_through_more_and_more_bands_one_band.png&quot;, &quot;size&quot;: [1000, 560], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/ci0_the_sentence_through_more_and_more_bands_one_band_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.2034314352074469, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.27006487182918293, &quot;bottom&quot;: 0.5556700967373843, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6256558443502314, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}], &quot;file&quot;: &quot;ci0_the_sentence_through_more_and_more_bands_one_band_male_talker.flac, 2.5 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/ci0_the_sentence_through_more_and_more_bands_one_band_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20333353623311567, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.27042086809947874, &quot;bottom&quot;: 0.5558480948725322, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6258338424853793, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}], &quot;file&quot;: &quot;ci0_the_sentence_through_more_and_more_bands_one_band_female_talker.flac, 2.6 s, mono&quot;}]}, &quot;four bands&quot;: {&quot;img&quot;: &quot;img/ci0_the_sentence_through_more_and_more_bands_four_bands.png&quot;, &quot;size&quot;: [1000, 560], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/ci0_the_sentence_through_more_and_more_bands_four_bands_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20327755669552172, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.27062443005436543, &quot;bottom&quot;: 0.5559498758499756, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6259356234628227, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}], &quot;file&quot;: &quot;ci0_the_sentence_through_more_and_more_bands_four_bands_male_talker.flac, 2.5 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/ci0_the_sentence_through_more_and_more_bands_four_bands_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}], &quot;file&quot;: &quot;ci0_the_sentence_through_more_and_more_bands_four_bands_female_talker.flac, 2.6 s, mono&quot;}]}, &quot;eight bands&quot;: {&quot;img&quot;: &quot;img/ci0_the_sentence_through_more_and_more_bands_eight_bands.png&quot;, &quot;size&quot;: [1000, 560], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/ci0_the_sentence_through_more_and_more_bands_eight_bands_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}], &quot;file&quot;: &quot;ci0_the_sentence_through_more_and_more_bands_eight_bands_male_talker.flac, 2.5 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/ci0_the_sentence_through_more_and_more_bands_eight_bands_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}], &quot;file&quot;: &quot;ci0_the_sentence_through_more_and_more_bands_eight_bands_female_talker.flac, 2.6 s, mono&quot;}]}, &quot;sixteen bands&quot;: {&quot;img&quot;: &quot;img/ci0_the_sentence_through_more_and_more_bands_sixteen_bands.png&quot;, &quot;size&quot;: [1000, 560], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/ci0_the_sentence_through_more_and_more_bands_sixteen_bands_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.203299120825834, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.27054601503504794, &quot;bottom&quot;: 0.5559106683403168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6258964159531639, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}], &quot;file&quot;: &quot;ci0_the_sentence_through_more_and_more_bands_sixteen_bands_male_talker.flac, 2.5 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/ci0_the_sentence_through_more_and_more_bands_sixteen_bands_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}], &quot;file&quot;: &quot;ci0_the_sentence_through_more_and_more_bands_sixteen_bands_female_talker.flac, 2.6 s, mono&quot;}]}}">
+  <div class="choice-head">
+    <h3>The sentence through more and more bands</h3>
+    <div class="desc"><p>The menu plays the sentence as recorded and through one, four, eight, and sixteen bands.</p></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-ci0">Bands</label> <select id="menu-ci0"><option value="original">Original</option><option value="one band">One band</option><option value="four bands">Four bands</option><option value="eight bands">Eight bands</option><option value="sixteen bands">Sixteen bands</option></select></p>
+  </div>
   <div class="about">
-    <h3>The original sentence</h3>
-    <div class="desc"><p>These are the two readings as recorded, for comparison.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="original"><p><strong>Original.</strong> These are the two readings as recorded, for comparison.</p></div><div class="choice-desc" data-choice="one band" hidden><p><strong>One band.</strong> With one band, the envelope of the whole sentence is put on a single noise. It
+keeps when the sentence is loud and when it is quiet, and its syllable rhythm, but nothing about
+which frequencies are present.</p></div><div class="choice-desc" data-choice="four bands" hidden><p><strong>Four bands.</strong> Four bands is the largest number that Shannon et al. (1995) used, and with three
+or four bands their listeners recognized most of the words in simple sentences. The band
+envelopes here are four broad blocks, switching on and off with the syllables.</p></div><div class="choice-desc" data-choice="eight bands" hidden><p><strong>Eight bands.</strong> Eight bands is about as many as the implant users of Friesen et al. (2001)
+could make use of. The formant movements are now visible as energy moving from band to band.</p></div><div class="choice-desc" data-choice="sixteen bands" hidden><p><strong>Sixteen bands.</strong> With sixteen bands, no band of noise has a pitch, and the envelopes are
+lowpassed at 50 Hz, below both talkers' F0, so the intonation is gone from every band. What is
+left to tell the two talkers apart is mostly where their energy sits across the bands, which
+follows their <a href="whatisavoice.html#h-size-the-spectral-envelopes">spectral envelopes</a>, and how
+fast each one reads.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ci0_the_original_sentence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.3178902969901183, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.41506614575555045, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">ci0_the_original_sentence_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ci0_the_sentence_through_more_and_more_bands_original_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.3178902969901183, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.41506614575555045, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
+    <p class="file">ci0_the_sentence_through_more_and_more_bands_original_male_talker.flac, 2.5 s, mono</p></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ci0_the_original_sentence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.3178902969901183, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.41506614575555045, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">ci0_the_original_sentence_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ci0_the_sentence_through_more_and_more_bands_original_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.3178902969901183, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.41506614575555045, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
+    <p class="file">ci0_the_sentence_through_more_and_more_bands_original_female_talker.flac, 2.6 s, mono</p></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/ci0_the_original_sentence.png" width="1000" height="360" alt="Plots of the the original sentence sounds" loading="lazy">
+    <img src="img/ci0_the_sentence_through_more_and_more_bands_original.png" width="1000" height="360" alt="Plots of the the sentence through more and more bands sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = talkers
-fig, playhead = show_pair(sounds, title=&quot;original&quot;)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-ci1">
-  <div class="about">
-    <h3>One band</h3>
-    <div class="desc"><p>With one band, the envelope of the whole sentence is put on a single noise. It keeps when the
-sentence is loud and when it is quiet, and its syllable rhythm, but nothing about which
-frequencies are present.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ci1_one_band_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.2034314352074469, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.27006487182918293, &quot;bottom&quot;: 0.5556700967373843, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6256558443502314, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">ci1_one_band_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ci1_one_band_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20333353623311567, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.27042086809947874, &quot;bottom&quot;: 0.5558480948725322, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6258338424853793, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">ci1_one_band_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/ci1_one_band.png" width="1000" height="560" alt="Plots of the one band sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = vocode_both(1, rng=1)
-fig, playhead = show_pair(sounds, 1, title=&quot;one band&quot;)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-ci4">
-  <div class="about">
-    <h3>Four bands</h3>
-    <div class="desc"><p>Four bands is the largest number that Shannon et al. (1995) used, and with three or four bands
-their listeners recognized most of the words in simple sentences. The band envelopes here are
-four broad blocks, switching on and off with the syllables.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ci4_four_bands_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20327755669552172, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.27062443005436543, &quot;bottom&quot;: 0.5559498758499756, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6259356234628227, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">ci4_four_bands_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ci4_four_bands_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">ci4_four_bands_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/ci4_four_bands.png" width="1000" height="560" alt="Plots of the four bands sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = vocode_both(4, rng=4)
-fig, playhead = show_pair(sounds, 4, title=&quot;four bands&quot;)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-ci8">
-  <div class="about">
-    <h3>Eight bands</h3>
-    <div class="desc"><p>Eight bands is about as many as the implant users of Friesen et al. (2001) could make use of.
-The formant movements are now visible as energy moving from band to band.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ci8_eight_bands_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">ci8_eight_bands_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ci8_eight_bands_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">ci8_eight_bands_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/ci8_eight_bands.png" width="1000" height="560" alt="Plots of the eight bands sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = vocode_both(8, rng=8)
-fig, playhead = show_pair(sounds, 8, title=&quot;eight bands&quot;)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-ci16">
-  <div class="about">
-    <h3>Sixteen bands</h3>
-    <div class="desc"><p>With sixteen bands, no band of noise has a pitch, and the envelopes are lowpassed at 50 Hz,
-below both talkers' F0, so the intonation is gone from every band. What is left to tell the two
-talkers apart is mostly where their energy sits across the bands, which follows their <a href="whatisavoice.html#h-size-the-spectral-envelopes">spectral
-envelopes</a>, and how fast each one reads.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ci16_sixteen_bands_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.203299120825834, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.27054601503504794, &quot;bottom&quot;: 0.5559106683403168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6258964159531639, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">ci16_sixteen_bands_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ci16_sixteen_bands_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">ci16_sixteen_bands_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/ci16_sixteen_bands.png" width="1000" height="560" alt="Plots of the sixteen bands sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = vocode_both(16, rng=16)
-fig, playhead = show_pair(sounds, 16, title=&quot;sixteen bands&quot;)</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">choices = {}
+fig, playhead = show_pair(talkers, title=&quot;original&quot;)
+choices[&quot;original&quot;] = {&quot;sounds&quot;: talkers, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+for n_bands, label in ((1, &quot;one band&quot;), (4, &quot;four bands&quot;), (8, &quot;eight bands&quot;), (16, &quot;sixteen bands&quot;)):
+    sounds = vocode_both(n_bands, rng=n_bands)
+    fig, playhead = show_pair(sounds, n_bands, title=label)
+    choices[label] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Bands&quot;</code></pre></details>
 </article>
 </section>
 <section aria-labelledby="h-noise-or-tones">
@@ -503,26 +446,37 @@ pitches. Speech through either carrier is about equally intelligible (Dorman et 
 <a href="modtargets.html#d-mt5">Hearing a modulation spectrum</a> does the reverse of this page: it keeps
 the sentence's fine structure and gives it new envelopes.</p>
 
-<article class="sound pair" id="d-ct8">
+<article class="sound choice pair" id="d-ct8" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]" data-choices="{&quot;eight noise bands&quot;: {&quot;img&quot;: &quot;img/ct8_eight_noise_bands_or_eight_tones_eight_noise_bands.png&quot;, &quot;size&quot;: [1000, 560], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/ct8_eight_noise_bands_or_eight_tones_eight_noise_bands_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}], &quot;file&quot;: &quot;ct8_eight_noise_bands_or_eight_tones_eight_noise_bands_male_talker.flac, 2.5 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/ct8_eight_noise_bands_or_eight_tones_eight_noise_bands_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}], &quot;file&quot;: &quot;ct8_eight_noise_bands_or_eight_tones_eight_noise_bands_female_talker.flac, 2.6 s, mono&quot;}]}, &quot;eight tones&quot;: {&quot;img&quot;: &quot;img/ct8_eight_noise_bands_or_eight_tones_eight_tones.png&quot;, &quot;size&quot;: [1000, 560], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/ct8_eight_noise_bands_or_eight_tones_eight_tones_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}], &quot;file&quot;: &quot;ct8_eight_noise_bands_or_eight_tones_eight_tones_male_talker.flac, 2.5 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/ct8_eight_noise_bands_or_eight_tones_eight_tones_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}], &quot;file&quot;: &quot;ct8_eight_noise_bands_or_eight_tones_eight_tones_female_talker.flac, 2.6 s, mono&quot;}]}}">
+  <div class="choice-head">
+    <h3>Eight noise bands or eight tones</h3>
+    <div class="desc"></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-ct8">Carrier</label> <select id="menu-ct8"><option value="eight noise bands">Eight noise bands</option><option value="eight tones">Eight tones</option></select></p>
+  </div>
   <div class="about">
-    <h3>Eight tones</h3>
-    <div class="desc"><p>This is the sentence through eight tones, at the same eight band centers as the noise vocoder
-above.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="eight noise bands"><p><strong>Eight noise bands.</strong> This is the sentence through eight noise bands, as in <a href="#d-ci0">the section
+above</a>, for comparison.</p></div><div class="choice-desc" data-choice="eight tones" hidden><p><strong>Eight tones.</strong> This is the sentence through eight tones, at the same eight band centers as the
+noise vocoder.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ct8_eight_tones_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">ct8_eight_tones_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ct8_eight_noise_bands_or_eight_tones_eight_noise_bands_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
+    <p class="file">ct8_eight_noise_bands_or_eight_tones_eight_noise_bands_male_talker.flac, 2.5 s, mono</p></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ct8_eight_tones_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">ct8_eight_tones_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ct8_eight_noise_bands_or_eight_tones_eight_noise_bands_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
+    <p class="file">ct8_eight_noise_bands_or_eight_tones_eight_noise_bands_female_talker.flac, 2.6 s, mono</p></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/ct8_eight_tones.png" width="1000" height="560" alt="Plots of the eight tones sounds" loading="lazy">
+    <img src="img/ct8_eight_noise_bands_or_eight_tones_eight_noise_bands.png" width="1000" height="560" alt="Plots of the eight noise bands or eight tones sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = vocode_both(8, carrier=&quot;tone&quot;)
-fig, playhead = show_pair(sounds, 8, title=&quot;eight tones&quot;)</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">choices = {}
+for label, options in ((&quot;eight noise bands&quot;, {&quot;rng&quot;: 8}), (&quot;eight tones&quot;, {&quot;carrier&quot;: &quot;tone&quot;})):
+    sounds = vocode_both(8, **options)
+    fig, playhead = show_pair(sounds, 8, title=label)
+    choices[label] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Carrier&quot;</code></pre></details>
 </article>
 <h3 class="sub" id="h-a-harmonic-carrier-that-follows-the-pitch">A harmonic carrier that follows the pitch</h3>
 <p>A third carrier is made of harmonics on each talker's own <code>so.f0_track</code> pitch track, with white
@@ -533,25 +487,32 @@ the talker's own pitch. The band envelopes put the formants back only as coarsel
 allow, since the harmonics within one band share one envelope. <a href="voice.html">Rebuilding and changing a
 voice</a> does the same job with a smooth spectral envelope in place of band envelopes.</p>
 
-<article class="sound pair" id="d-he3">
+<article class="sound choice pair" id="d-he3" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.203299120825834, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.27054601503504794, &quot;bottom&quot;: 0.5559106683403168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6258964159531639, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]" data-choices="{&quot;sixteen noise bands&quot;: {&quot;img&quot;: &quot;img/he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_noise_bands.png&quot;, &quot;size&quot;: [1000, 560], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_noise_bands_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.203299120825834, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.27054601503504794, &quot;bottom&quot;: 0.5559106683403168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6258964159531639, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}], &quot;file&quot;: &quot;he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_noise_bands_male_talker.flac, 2.5 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_noise_bands_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}], &quot;file&quot;: &quot;he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_noise_bands_female_talker.flac, 2.6 s, mono&quot;}]}, &quot;sixteen bands on harmonics&quot;: {&quot;img&quot;: &quot;img/he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_bands_on_harmonics.png&quot;, &quot;size&quot;: [1000, 560], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_bands_on_harmonics_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}], &quot;file&quot;: &quot;he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_bands_on_harmonics_male_talker.flac, 2.5 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_bands_on_harmonics_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}], &quot;file&quot;: &quot;he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_bands_on_harmonics_female_talker.flac, 2.6 s, mono&quot;}]}}">
+  <div class="choice-head">
+    <h3>Sixteen bands on noise or on harmonics</h3>
+    <div class="desc"></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-he3">Carrier</label> <select id="menu-he3"><option value="sixteen noise bands">Sixteen noise bands</option><option value="sixteen bands on harmonics">Sixteen bands on harmonics</option></select></p>
+  </div>
   <div class="about">
-    <h3>Sixteen bands on harmonics</h3>
-    <div class="desc"><p>This is the sentence through sixteen bands on a harmonic carrier that follows each talker's
-pitch track, with noise where the track says the speech is unvoiced.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="sixteen noise bands"><p><strong>Sixteen noise bands.</strong> This is the sentence through sixteen noise bands, as in <a href="#d-ci0">the first
+section</a>, for comparison.</p></div><div class="choice-desc" data-choice="sixteen bands on harmonics" hidden><p><strong>Sixteen bands on harmonics.</strong> This is the sentence through sixteen bands on a harmonic carrier
+that follows each talker's pitch track, with noise where the track says the speech is unvoiced.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/he3_sixteen_bands_on_harmonics_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">he3_sixteen_bands_on_harmonics_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_noise_bands_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.203299120825834, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.27054601503504794, &quot;bottom&quot;: 0.5559106683403168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6258964159531639, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
+    <p class="file">he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_noise_bands_male_talker.flac, 2.5 s, mono</p></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/he3_sixteen_bands_on_harmonics_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">he3_sixteen_bands_on_harmonics_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_noise_bands_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
+    <p class="file">he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_noise_bands_female_talker.flac, 2.6 s, mono</p></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/he3_sixteen_bands_on_harmonics.png" width="1000" height="560" alt="Plots of the sixteen bands on harmonics sounds" loading="lazy">
+    <img src="img/he3_sixteen_bands_on_noise_or_on_harmonics_sixteen_noise_bands.png" width="1000" height="560" alt="Plots of the sixteen bands on noise or on harmonics sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {
+  <details class="code"><summary>Code</summary><pre><code class="language-python">harmonic = {
     label: finish(
         so.channel_vocode(
             snd,
@@ -563,7 +524,14 @@ pitch track, with noise where the track says the speech is unvoiced.</p></div>
     )
     for label, snd in talkers.items()
 }
-fig, playhead = show_pair(sounds, 16, title=&quot;16 bands, harmonic carrier&quot;)</code></pre></details>
+choices = {}
+for label, sounds, title in (
+    (&quot;sixteen noise bands&quot;, vocode_both(16, rng=16), &quot;sixteen bands&quot;),
+    (&quot;sixteen bands on harmonics&quot;, harmonic, &quot;16 bands, harmonic carrier&quot;),
+):
+    fig, playhead = show_pair(sounds, 16, title=title)
+    choices[label] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Carrier&quot;</code></pre></details>
 </article>
 </section>
 <section aria-labelledby="h-pitch-from-the-envelope">
@@ -588,8 +556,8 @@ for label, track in tracks.items():
     pitch[label] = {&quot;median&quot;: np.median(voiced), &quot;95th percentile&quot;: np.percentile(voiced, 95)}
     for name, f0 in pitch[label].items():
         gains = &quot;, &quot;.join(f&quot;{lowpass_gain_db(f0, cutoff):6.1f} dB at {cutoff} Hz&quot; for cutoff in (50, 300))
-        print(f&quot;{label}, {name:&gt;15}: {f0:3.0f} Hz, lowpass gain {gains}&quot;)</code></pre></details><pre class="out">Male talker,          median: 119 Hz, lowpass gain  -60.5 dB at 50 Hz,   -0.0 dB at 300 Hz
-Male talker, 95th percentile: 144 Hz, lowpass gain  -73.6 dB at 50 Hz,   -0.0 dB at 300 Hz
+        print(f&quot;{label}, {name:&gt;15}: {f0:3.0f} Hz, lowpass gain {gains}&quot;)</code></pre></details><pre class="out">Male talker,          median: 120 Hz, lowpass gain  -60.6 dB at 50 Hz,   -0.0 dB at 300 Hz
+Male talker, 95th percentile: 144 Hz, lowpass gain  -73.5 dB at 50 Hz,   -0.0 dB at 300 Hz
 Female talker,          median: 183 Hz, lowpass gain  -90.0 dB at 50 Hz,   -0.2 dB at 300 Hz
 Female talker, 95th percentile: 210 Hz, lowpass gain  -99.6 dB at 50 Hz,   -0.5 dB at 300 Hz</pre></div>
 <p>With 50 Hz envelopes, the pulses of both voices are cut by at least
@@ -636,28 +604,39 @@ for ax, (label, snd) in zip(axes, talkers.items(), strict=True):
     ax.grid(ls=&quot;:&quot;)</code></pre></details>
 </article>
 
-<article class="sound pair" id="d-cp8">
+<article class="sound choice pair" id="d-cp8" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]" data-choices="{&quot;50 Hz envelopes&quot;: {&quot;img&quot;: &quot;img/cp8_eight_bands_50_hz_or_300_hz_envelopes_50_hz_envelopes.png&quot;, &quot;size&quot;: [1000, 560], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/cp8_eight_bands_50_hz_or_300_hz_envelopes_50_hz_envelopes_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}], &quot;file&quot;: &quot;cp8_eight_bands_50_hz_or_300_hz_envelopes_50_hz_envelopes_male_talker.flac, 2.5 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/cp8_eight_bands_50_hz_or_300_hz_envelopes_50_hz_envelopes_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}], &quot;file&quot;: &quot;cp8_eight_bands_50_hz_or_300_hz_envelopes_50_hz_envelopes_female_talker.flac, 2.6 s, mono&quot;}]}, &quot;300 Hz envelopes&quot;: {&quot;img&quot;: &quot;img/cp8_eight_bands_50_hz_or_300_hz_envelopes_300_hz_envelopes.png&quot;, &quot;size&quot;: [1000, 560], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/cp8_eight_bands_50_hz_or_300_hz_envelopes_300_hz_envelopes_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.2033883493087575, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2702215478244172, &quot;bottom&quot;: 0.5557484347350015, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6257341823478486, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}], &quot;file&quot;: &quot;cp8_eight_bands_50_hz_or_300_hz_envelopes_300_hz_envelopes_male_talker.flac, 2.5 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/cp8_eight_bands_50_hz_or_300_hz_envelopes_300_hz_envelopes_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20340761699908672, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2701514834959474, &quot;bottom&quot;: 0.5557134025707665, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6256991501836136, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}], &quot;file&quot;: &quot;cp8_eight_bands_50_hz_or_300_hz_envelopes_300_hz_envelopes_female_talker.flac, 2.6 s, mono&quot;}]}}">
+  <div class="choice-head">
+    <h3>Eight bands, 50 Hz or 300 Hz envelopes</h3>
+    <div class="desc"></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-cp8">Envelopes</label> <select id="menu-cp8"><option value="50 Hz envelopes">50 Hz envelopes</option><option value="300 Hz envelopes">300 Hz envelopes</option></select></p>
+  </div>
   <div class="about">
-    <h3>Eight bands, 300 Hz envelopes</h3>
-    <div class="desc"><p>This version uses eight bands with envelopes lowpassed at 300 Hz instead of 50 Hz. Listen for
-the intonation of each talker, which is faint but back. The wideband spectrograms show the
-pulses as vertical striations again, closer together for the female talker, and you can zoom in
-to see single ones.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="50 Hz envelopes"><p><strong>50 Hz envelopes.</strong> This is the sentence through eight bands as in <a href="#d-ci0">the first section</a>,
+with envelopes lowpassed at 50 Hz, for comparison.</p></div><div class="choice-desc" data-choice="300 Hz envelopes" hidden><p><strong>300 Hz envelopes.</strong> This version uses eight bands with envelopes lowpassed at 300 Hz instead
+of 50 Hz. Listen for the intonation of each talker, which is faint but back. The wideband
+spectrograms show the pulses as vertical striations again, closer together for the female
+talker, and you can zoom in to see single ones.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/cp8_eight_bands_300_hz_envelopes_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.2033883493087575, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2702215478244172, &quot;bottom&quot;: 0.5557484347350015, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6257341823478486, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">cp8_eight_bands_300_hz_envelopes_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/cp8_eight_bands_50_hz_or_300_hz_envelopes_50_hz_envelopes_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.6240231980248696, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
+    <p class="file">cp8_eight_bands_50_hz_or_300_hz_envelopes_50_hz_envelopes_male_talker.flac, 2.5 s, mono</p></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/cp8_eight_bands_300_hz_envelopes_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20340761699908672, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2701514834959474, &quot;bottom&quot;: 0.5557134025707665, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6256991501836136, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">cp8_eight_bands_300_hz_envelopes_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/cp8_eight_bands_50_hz_or_300_hz_envelopes_50_hz_envelopes_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.046348561507936425, &quot;bottom&quot;: 0.20432939068639588, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.2667995791784592, &quot;bottom&quot;: 0.5540374504120226, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6240231980248695, &quot;bottom&quot;: 0.9112610692584325, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
+    <p class="file">cp8_eight_bands_50_hz_or_300_hz_envelopes_50_hz_envelopes_female_talker.flac, 2.6 s, mono</p></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/cp8_eight_bands_300_hz_envelopes.png" width="1000" height="560" alt="Plots of the eight bands, 300 hz envelopes sounds" loading="lazy">
+    <img src="img/cp8_eight_bands_50_hz_or_300_hz_envelopes_50_hz_envelopes.png" width="1000" height="560" alt="Plots of the eight bands, 50 hz or 300 hz envelopes sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = vocode_both(8, env_lowpass=300, rng=8)
-fig, playhead = show_pair(sounds, 8, env_lowpass=300, title=&quot;eight bands, 300 Hz envelopes&quot;)</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">choices = {}
+for cutoff in (50, 300):
+    sounds = vocode_both(8, env_lowpass=cutoff, rng=8)
+    fig, playhead = show_pair(sounds, 8, env_lowpass=cutoff, title=f&quot;eight bands, {cutoff} Hz envelopes&quot;)
+    choices[f&quot;{cutoff} Hz envelopes&quot;] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Envelopes&quot;</code></pre></details>
 </article>
 </section>
 <section aria-labelledby="h-a-melody-through-the-vocoder">
@@ -673,53 +652,34 @@ tones = [
 ]
 melody = finish(so.concat(tones))</code></pre></details></div>
 
-<article class="sound" id="d-cm0" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.0617980820105819, &quot;bottom&quot;: 0.3231686416597328, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.4064622263158174, &quot;bottom&quot;: 0.8816814256779101, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}]">
+<article class="sound choice" id="d-cm0" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.0617980820105819, &quot;bottom&quot;: 0.3231686416597328, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.4064622263158174, &quot;bottom&quot;: 0.8816814256779101, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}]" data-choices="{&quot;as played&quot;: {&quot;img&quot;: &quot;img/cm0_the_melody_through_the_vocoder_as_played.png&quot;, &quot;size&quot;: [1000, 420], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/cm0_the_melody_through_the_vocoder_as_played.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.0617980820105819, &quot;bottom&quot;: 0.3231686416597328, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.4064622263158174, &quot;bottom&quot;: 0.8816814256779101, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}], &quot;file&quot;: &quot;cm0_the_melody_through_the_vocoder_as_played.flac, 3.2 s, mono&quot;}]}, &quot;eight bands, 50 Hz envelopes&quot;: {&quot;img&quot;: &quot;img/cm0_the_melody_through_the_vocoder_eight_bands_50_hz_envelopes.png&quot;, &quot;size&quot;: [1000, 640], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/cm0_the_melody_through_the_vocoder_eight_bands_50_hz_envelopes.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06923335199652779, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.04055499131944451, &quot;bottom&quot;: 0.20574900116432204, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}, {&quot;x0&quot;: 0.06923335199652779, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.2604104160948775, &quot;bottom&quot;: 0.5607631612673825, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}, {&quot;x0&quot;: 0.06923335199652779, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.6220006904286235, &quot;bottom&quot;: 0.9223534356011285, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}], &quot;file&quot;: &quot;cm0_the_melody_through_the_vocoder_eight_bands_50_hz_envelopes.flac, 3.2 s, mono&quot;}]}, &quot;eight bands, 300 Hz envelopes&quot;: {&quot;img&quot;: &quot;img/cm0_the_melody_through_the_vocoder_eight_bands_300_hz_envelopes.png&quot;, &quot;size&quot;: [1000, 640], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/cm0_the_melody_through_the_vocoder_eight_bands_300_hz_envelopes.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.04055499131944451, &quot;bottom&quot;: 0.20574900116432204, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.2604104160948775, &quot;bottom&quot;: 0.5607631612673825, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.6220006904286235, &quot;bottom&quot;: 0.9223534356011285, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}], &quot;file&quot;: &quot;cm0_the_melody_through_the_vocoder_eight_bands_300_hz_envelopes.flac, 3.2 s, mono&quot;}]}}">
+  <div class="choice-head">
+    <h3>The melody through the vocoder</h3>
+    <div class="desc"></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-cm0">Version</label> <select id="menu-cm0"><option value="as played">As played</option><option value="eight bands, 50 Hz envelopes">Eight bands, 50 Hz envelopes</option><option value="eight bands, 300 Hz envelopes">Eight bands, 300 Hz envelopes</option></select></p>
+    <audio controls preload="metadata" src="audio/cm0_the_melody_through_the_vocoder_as_played.flac"></audio>
+    <p class="file">cm0_the_melody_through_the_vocoder_as_played.flac, 3.2 s, mono</p>
+  </div>
   <div class="about">
-    <h3>The melody</h3>
-    <div class="desc"><p>This is the melody as played.</p></div>
-    <audio controls preload="metadata" src="audio/cm0_the_melody.flac"></audio>
-    <p class="file">cm0_the_melody.flac, 3.2 s, mono</p>
+    <div class="desc"><div class="choice-desc" data-choice="as played"><p><strong>As played.</strong> This is the melody as played.</p></div><div class="choice-desc" data-choice="eight bands, 50 Hz envelopes" hidden><p><strong>Eight bands, 50 Hz envelopes.</strong> This is the melody through eight noise bands with 50 Hz
+envelopes. Each note changes which bands are loud only a little, and the tune is close to gone.</p></div><div class="choice-desc" data-choice="eight bands, 300 Hz envelopes" hidden><p><strong>Eight bands, 300 Hz envelopes.</strong> This is the same with 300 Hz envelopes. Every band now pulses
+at the note's fundamental, and the tune comes back as a rough, buzzy pitch.</p></div></div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/cm0_the_melody.png" width="1000" height="420" alt="Plots of the the melody sound" loading="lazy">
+    <img src="img/cm0_the_melody_through_the_vocoder_as_played.png" width="1000" height="420" alt="Plots of the the melody through the vocoder sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">fig, playhead = show(melody, title=&quot;C3 C3 G3 G3 A3 A3 G3&quot;)
-sound = melody</code></pre></details>
-</article>
-
-<article class="sound" id="d-cm8" data-regions="[{&quot;x0&quot;: 0.06923335199652779, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.04055499131944451, &quot;bottom&quot;: 0.20574900116432204, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}, {&quot;x0&quot;: 0.06923335199652779, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.2604104160948775, &quot;bottom&quot;: 0.5607631612673825, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}, {&quot;x0&quot;: 0.06923335199652779, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.6220006904286235, &quot;bottom&quot;: 0.9223534356011285, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}]">
-  <div class="about">
-    <h3>Eight bands, 50 Hz envelopes</h3>
-    <div class="desc"><p>This is the melody through eight noise bands with 50 Hz envelopes. Each note changes which bands
-are loud only a little, and the tune is close to gone.</p></div>
-    <audio controls preload="metadata" src="audio/cm8_eight_bands_50_hz_envelopes.flac"></audio>
-    <p class="file">cm8_eight_bands_50_hz_envelopes.flac, 3.2 s, mono</p>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/cm8_eight_bands_50_hz_envelopes.png" width="1000" height="640" alt="Plots of the eight bands, 50 hz envelopes sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">vocoded = finish(so.channel_vocode(melody, 8, F_LO, F_HI, rng=8))
-fig, playhead = show(vocoded, bands(melody, 8), &quot;eight bands, 50 Hz envelopes&quot;)
-sound = vocoded</code></pre></details>
-</article>
-
-<article class="sound" id="d-cm8p" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.04055499131944451, &quot;bottom&quot;: 0.20574900116432204, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.2604104160948775, &quot;bottom&quot;: 0.5607631612673825, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.6220006904286235, &quot;bottom&quot;: 0.9223534356011285, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2}]">
-  <div class="about">
-    <h3>Eight bands, 300 Hz envelopes</h3>
-    <div class="desc"><p>This is the same with 300 Hz envelopes. Every band now pulses at the note's fundamental, and the
-tune comes back as a rough, buzzy pitch.</p></div>
-    <audio controls preload="metadata" src="audio/cm8p_eight_bands_300_hz_envelopes.flac"></audio>
-    <p class="file">cm8p_eight_bands_300_hz_envelopes.flac, 3.2 s, mono</p>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/cm8p_eight_bands_300_hz_envelopes.png" width="1000" height="640" alt="Plots of the eight bands, 300 hz envelopes sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">vocoded = finish(so.channel_vocode(melody, 8, F_LO, F_HI, env_lowpass=300, rng=8))
-fig, playhead = show(vocoded, bands(melody, 8, env_lowpass=300), &quot;eight bands, 300 Hz envelopes&quot;)
-sound = vocoded</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">choices = {}
+fig, playhead = show(melody, title=&quot;C3 C3 G3 G3 A3 A3 G3&quot;)
+choices[&quot;as played&quot;] = {&quot;sound&quot;: melody, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+for cutoff in (50, 300):
+    label = f&quot;eight bands, {cutoff} Hz envelopes&quot;
+    vocoded = finish(so.channel_vocode(melody, 8, F_LO, F_HI, env_lowpass=cutoff, rng=8))
+    fig, playhead = show(vocoded, bands(melody, 8, env_lowpass=cutoff), label)
+    choices[label] = {&quot;sound&quot;: vocoded, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Version&quot;</code></pre></details>
 </article>
 </section>
 <section aria-labelledby="h-what-this-simulation-leaves-out">
@@ -739,10 +699,10 @@ implant user, and several things that matter for real implants are not on this p
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -750,6 +710,10 @@ implant user, and several things that matter for real implants are not on this p
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -893,10 +857,97 @@ implant user, and several things that matter for real implants are not on this p
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -932,6 +983,41 @@ implant user, and several things that matter for real implants are not on this p
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img"), files = el.querySelectorAll(".file");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label];
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+        files[k].textContent = track.file;
+      });
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      if (item.score) markScore(item.score, c.marked);
+      own.forEach(draw);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).

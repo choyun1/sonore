@@ -1877,7 +1877,7 @@ MOVED = {
     "harmonics": {
         "": "voice.html",
         **{f"d-{key}": f"voice.html#d-{key}" for key in ("hm3", "hm4")},
-        "d-he2": "vocoder.html#d-ci16",
+        "d-he2": "vocoder.html#d-ci0",
         "d-he3": "vocoder.html#d-he3",
         **{f"d-hf{i}": f"{RICHER}#d-hf{i}" for i in range(4)},
         "d-he1": f"{SF}#d-he1",
@@ -1914,7 +1914,7 @@ MOVED = {
     "voice": {
         "d-vc13": "voice.html#d-vc1",
         "d-vc16": f"{WHAT}#h-size-the-spectral-envelopes",
-        "d-he2": "vocoder.html#d-ci16",
+        "d-he2": "vocoder.html#d-ci0",
         "d-he3": "vocoder.html#d-he3",
         "h-envelopes-on-harmonics-and-on-noise": "vocoder.html#h-a-harmonic-carrier-that-follows-the-pitch",
         "d-he1": f"{SF}#d-he1",
@@ -1990,9 +1990,12 @@ MOVED = {
     "pv": {"d-p4": "pv.html#d-p1", "d-p5": "pv.html#d-p3", "h-a-higher-voice": "pv.html#d-p3"},
     "vocoder": {
         "d-cf0": "vocoder.html#d-ci0",
-        "d-cf8": "vocoder.html#d-ci8",
+        "d-cf8": "vocoder.html#d-ci0",
         "d-cf8p": "vocoder.html#d-cp8",
         "h-a-higher-voice": "vocoder.html#h-pitch-from-the-envelope",
+        # The band counts and the melody's versions became panels with a menu (2027-01-01).
+        **{f"d-ci{n}": "vocoder.html#d-ci0" for n in (1, 4, 8, 16)},
+        **{f"d-{key}": "vocoder.html#d-cm0" for key in ("cm8", "cm8p")},
     },
     "classic": {
         "d-k2": f"{SF}#d-tk4",

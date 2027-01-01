@@ -10,7 +10,7 @@
 <script>function renderTex() { document.querySelectorAll(".tex").forEach((el) => katex.render(el.textContent, el,
   { displayMode: el.classList.contains("display"), throwOnError: false })); }</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="renderTex()"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-vc13": "voice.html#d-vc1", "d-vc16": "whatisavoice.html#h-size-the-spectral-envelopes", "d-he2": "vocoder.html#d-ci16", "d-he3": "vocoder.html#d-he3", "h-envelopes-on-harmonics-and-on-noise": "vocoder.html#h-a-harmonic-carrier-that-follows-the-pitch", "d-he1": "sourcefilter.html#d-he1", "d-hu1": "sourcefilter.html#d-he1", "d-hu2": "sourcefilter.html#d-hu2", "h-putting-the-envelope-back": "sourcefilter.html#h-putting-it-back-simply", "h-unvoiced-gaps": "sourcefilter.html#d-hu2", "d-hf0": "richer.html#d-hf0", "d-hf1": "richer.html#d-hf1", "d-hf2": "richer.html#d-hf2", "d-hf3": "richer.html#d-hf3", "h-phases-on-a-moving-pitch": "richer.html#h-phases-on-a-moving-pitch"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-vc13": "voice.html#d-vc1", "d-vc16": "whatisavoice.html#h-size-the-spectral-envelopes", "d-he2": "vocoder.html#d-ci0", "d-he3": "vocoder.html#d-he3", "h-envelopes-on-harmonics-and-on-noise": "vocoder.html#h-a-harmonic-carrier-that-follows-the-pitch", "d-he1": "sourcefilter.html#d-he1", "d-hu1": "sourcefilter.html#d-he1", "d-hu2": "sourcefilter.html#d-hu2", "h-putting-the-envelope-back": "sourcefilter.html#h-putting-it-back-simply", "h-unvoiced-gaps": "sourcefilter.html#d-hu2", "d-hf0": "richer.html#d-hf0", "d-hf1": "richer.html#d-hf1", "d-hf2": "richer.html#d-hf2", "d-hf3": "richer.html#d-hf3", "h-phases-on-a-moving-pitch": "richer.html#h-phases-on-a-moving-pitch"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
 <script>try { if (localStorage.getItem("sonore-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
 <script>document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => { if (other !== event.target && !other.paused) other.pause(); }); }, true);</script>
 <style>
@@ -851,7 +851,7 @@ fig, playhead = show_pair(sounds, &quot;formants and aperiodicity × 1.2&quot;, 
     <h3>Whispered</h3>
     <div class="desc"><p>This is a whisper, with no harmonics at all. Instead of an aperiodicity set to all noise, it
 uses the simple rebuild's noise everywhere, white noise shaped to the liftered cepstral
-envelope, voiced stretches included. The <a href="vocoder.html#d-ci16">16-band noise vocoder</a> is its
+envelope, voiced stretches included. The <a href="vocoder.html#d-ci0">16-band noise vocoder</a> is its
 relative, with band envelopes in place of the cepstral one.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>

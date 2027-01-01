@@ -461,7 +461,7 @@ fig, playhead = show_pair(sounds, "formants and aperiodicity × 1.2", tracks)
 # %% [about]
 # This is a whisper, with no harmonics at all. Instead of an aperiodicity set to all noise, it
 # uses the simple rebuild's noise everywhere, white noise shaped to the liftered cepstral
-# envelope, voiced stretches included. The [16-band noise vocoder](vocoder.html#d-ci16) is its
+# envelope, voiced stretches included. The [16-band noise vocoder](vocoder.html#d-ci0) is its
 # relative, with band envelopes in place of the cepstral one.
 
 # %% [demo hm4] Whispered
