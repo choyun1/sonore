@@ -17,6 +17,9 @@ version (0.x.y) only fixes bugs.
   and a two-channel sound still has the headphones mark beside its title.
   That mark now carries the words "Use headphones", on the gallery pages and
   the front page, since its tooltip never shows on a touch screen.
+  The sidebar's fold button now sits on the sidebar's right edge, halfway
+  down the screen, and stays there as the page scrolls, open or folded; the
+  sidebar's scroll bar is thin, in the page's colors, with rounded ends.
 
 - Gallery, Tuning and temperament: a Bach chorale (St. Matthew Passion no. 10, in F
   as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on
