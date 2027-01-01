@@ -17,8 +17,8 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # differ: in pitch, in how steady each cycle of the buzz is, in how much breath noise it carries,
 # in how pressed or relaxed it sounds, and in the size of the speaker's vocal tract. Each section
 # plays the difference, on short vowels or on a recorded sentence, describes it in words, and then
-# defines the number that measures it. The longer definitions are folded away under "Show the
-# math" and open with a click. The other three voice pages build on the terms introduced here:
+# defines the number that measures it. The longer definitions are folded away, and clicking a
+# fold's title opens it. The other three voice pages build on the terms introduced here:
 # [The source-filter model](sourcefilter.html) builds the model, [A richer source-filter
 # model](richer.html) refines it, and [Rebuilding and changing a voice](voice.html) uses it to
 # change a voice.
@@ -187,7 +187,7 @@ for x in (0.345, 0.675):
 # follows on the voice pages is about measuring the source and the filter from their product,
 # changing one, and putting them back together.
 
-# %% [math] Show the math
+# %% [math] The formulas for the source, the tract, and the lips
 # The vocal folds open once every period $T_0$, so the source repeats with the fundamental
 # frequency $F_0 = 1/T_0$, and its spectrum has a line at every harmonic $kF_0$, with complex
 # amplitude $E_k$:
@@ -246,7 +246,7 @@ for x in (0.345, 0.675):
 # of it, and the variability is its standard deviation in semitones, the typical distance of the
 # pitch from its median.
 
-# %% [math] Show the math
+# %% [math] How the level, range, and variability are defined
 # The track gives $F_0[n]$ at its $N$ voiced time windows. The level is the median $\tilde F_0$.
 # The range runs from the 5th percentile $P_5$ to the 95th $P_{95}$ and is $\Delta(P_5, P_{95})$
 # semitones wide. The variability is the standard deviation of the track in semitones,
@@ -337,7 +337,7 @@ right.set_xticks([])
 # The vowel of "hod" below is held for a second at a steady pitch, three times, with the cycle
 # lengths drawn at random so that the local jitter is about 0.3%, 1%, and 3%.
 
-# %% [math] Show the math
+# %% [math] Other jitter and shimmer measures, and how sonore marks the cycles
 # Shimmer is also given in decibels, as the mean of $|20 \log_{10}(A_i / A_{i-1})|$. Both
 # are read from marks on each individual cycle of the waveform. The other variants in Praat's
 # report average over more neighbors: RAP over three periods and PPQ5 over five for jitter, APQ3,
@@ -571,7 +571,7 @@ fig, playhead = show_pair(sounds, "shimmer 2%, 6%, 15%")
 # measure depends on how the periodic part is separated from the rest; the fold below gives three
 # ways of doing it, and the last is the one sonore uses.
 
-# %% [math] Show the math
+# %% [math] Three ways to compute the HNR
 # Yumoto et al. took $n$ consecutive periods $x_i(t)$, $0 \le t < T_0$, of a sustained vowel,
 # called their average $\bar x(t) = \frac{1}{n} \sum_i x_i(t)$ the harmonic part and the
 # differences from it the noise:
@@ -606,7 +606,7 @@ fig, playhead = show_pair(sounds, "shimmer 2%, 6%, 15%")
 # and overall dysphonia. `Cepstrum.peak_prominence` computes it in every time window, and both
 # measures are in the table at the end of the page.
 
-# %% [math] Show the math
+# %% [math] How CPP is computed
 # With the cepstrum of a time window $c(q) = \mathcal{F}^{-1}\{\ln |X(f)|\}(q)$, taken in
 # decibels, $C(q) = 20 \log_{10} |c(q)|$, and $\hat C(q) = \alpha q + \beta$ the straight line
 # fitted to $C$ by least squares,
@@ -674,7 +674,7 @@ fig, playhead = show_pair(sounds, "Rd 0.5, 1, 2.5")
 # harmonic with the strongest harmonic near the third formant (Hanson, 1997). [Voice
 # quality](sourcefilter.html#h-voice-quality) draws the pulses and their spectra.
 
-# %% [math] Show the math
+# %% [math] How H1–H2, H1–A3, and Rd are defined
 # With $L(f)$ the spectrum of a time window in dB and $L_k$ the level of harmonic $k$, taken as
 # the largest value of $L$ within $F_0/4$ of $kF_0$,
 #
@@ -705,7 +705,7 @@ fig, playhead = show_pair(sounds, "Rd 0.5, 1, 2.5")
 # A single recording with no quiet or loud counterpart gives no effort measure, so effort is **not
 # measured** here.
 
-# %% [math] Show the math
+# %% [math] How the tilt is computed
 # Over a band of frequencies $\Phi$, with $L(f)$ the level in dB, the tilt is the slope $b$ of
 #
 # $$(a, b) = \arg\min_{a, b} \sum_{f \in \Phi} \left(L(f) - a - b \log_2 f\right)^2.$$
@@ -734,7 +734,7 @@ fig, playhead = show_pair(sounds, "Rd 0.5, 1, 2.5")
 # pitch period](richer.html#h-an-envelope-measured-to-the-pitch-period)), averaged over each
 # talker's voiced time windows.
 
-# %% [math] Show the math
+# %% [math] How the envelope fit is computed
 # Two tracts of the same shape, lengths $\ell_1$ and $\ell_2$, have every formant in the same
 # ratio, $F_k^{(2)} / F_k^{(1)} = \ell_1 / \ell_2$, so the envelope slides along a logarithmic
 # frequency axis by $\log(\ell_1 / \ell_2)$.

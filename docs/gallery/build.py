@@ -308,7 +308,9 @@ def example_page(path: Path) -> dict:
                 if cell.kind == "math":  # one fold, closed until the reader opens it; no headings inside
                     if any(kind in ("h1", "h2", "h3") for kind, _ in blocks):
                         raise ValueError(f"{path.name}: a [math] cell cannot hold a heading")
-                    label = html.escape(cell.title or "Show the math")
+                    if not cell.title:  # the label says what the fold holds, as a heading would
+                        raise ValueError(f"{path.name}: a [math] cell needs a label")
+                    label = html.escape(cell.title)
                     fold = f'<details class="reveal math"><summary>{label}</summary>{"".join(h for _, h in blocks)}</details>'
                     (sections[-1]["parts"] if sections else intro).append(fold)
                     continue
