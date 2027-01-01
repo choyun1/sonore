@@ -93,6 +93,8 @@ pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
+details.math > summary { margin: 0.5rem 0; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -290,7 +292,8 @@ measures each part back from the two recorded talkers of <a href="whatisavoice.h
 the pitch with the cepstrum and with <code>so.f0_track</code>, the formants with linear prediction, and the
 envelope with the liftered cepstrum and MFCCs. Last, it puts a voice back together from what it
 measured. That voice falls short of the recording in three ways, which the last section names
-and <a href="richer.html">A richer source-filter model</a> takes up.</p>
+and <a href="richer.html">A richer source-filter model</a> takes up. The longer definitions are folded away under "Show
+mathematical detail".</p>
 <p>Running the model backward is the hard direction. Finding both factors from their product
 alone is a <em>blind deconvolution</em>, the same problem as separating a sound from the room it was
 recorded in (<a href="reverb.html">Rooms</a>), and in general it has no single answer, just as
@@ -429,10 +432,11 @@ def show_talkers(sounds, title, contours=None, win_dur=0.0333):
 <p>The examples in this section build the vowel of "hod" with Peterson and Barney's (1952) average
 male formants, 730, 1090, and 2440 Hz. The pitch falls from 130 to 100 Hz, as at the end of a
 statement. Here the pieces are put together by hand with <code>so.resonator</code>, the second-order
-resonator of Klatt's (1980) synthesizer,</p>
-<div class="tex display">y[n] = A\,x[n] + B\,y[n-1] + C\,y[n-2],</div>
-<p>with <span class="tex">C = -e^{-2\pi B_k T}</span>, <span class="tex">B = 2e^{-\pi B_k T}\cos(2\pi F_k T)</span>, and <span class="tex">A = 1 - B - C</span> for a
-formant at <span class="tex">F_k</span> Hz, <span class="tex">B_k</span> Hz wide, sampled every <span class="tex">T</span> seconds.</p>
+resonator of Klatt's (1980) synthesizer, a filter that rings at one frequency, the formant, over
+a band of a given width, the formant's bandwidth.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Each output sample of the resonator is its input sample plus the two output samples before it,
+weighted:</p><div class="tex display">y[n] = A\,x[n] + B\,y[n-1] + C\,y[n-2],</div><p>with <span class="tex">C = -e^{-2\pi B_k T}</span>, <span class="tex">B = 2e^{-\pi B_k T}\cos(2\pi F_k T)</span>, and <span class="tex">A = 1 - B - C</span> for a
+formant at <span class="tex">F_k</span> Hz, <span class="tex">B_k</span> Hz wide, sampled every <span class="tex">T</span> seconds.</p></details>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">DUR = 1.0
 F0 = ([0, DUR], [130, 100])
 HOD = [(730, 60), (1090, 90), (2440, 150), (3500, 200), (4500, 250)]
@@ -892,15 +896,15 @@ fig, playhead = show(sound, &quot;breathy: aspiration 6 dB below voicing&quot;, 
 <p>Everything above used Klatt's 1980 source, whose spectrum is fixed. The glottal pulse itself
 changes with how the vocal folds are held. Pressed together, they close abruptly, which makes
 strong high harmonics. Held loosely, they close gradually, leaving little but the fundamental.
-The Liljencrants-Fant (LF) model (Fant, Liljencrants &amp; Lin, 1985) describes one period of the
-glottal flow's derivative <span class="tex">E(t)</span>: an exponentially growing sinusoid while the glottis opens,</p>
-<div class="tex display">E(t) = E_0\, e^{\alpha t} \sin(\pi t / t_p), \qquad 0 \le t \le t_e,</div>
-<p>down to its sharp negative peak <span class="tex">-E_e</span> at closure <span class="tex">t_e</span>, then an exponential return to zero.
-Fant (1995) set the whole shape with one number,</p>
-<div class="tex display">R_d = \frac{U_0}{0.11\, E_e T_0},</div>
-<p>the peak flow <span class="tex">U_0</span> against the strength of the closure, in a period <span class="tex">T_0</span>. It runs from about
-0.3 for a tense, pressed voice to 2.7 for a lax, breathy one, and is close to 0.7 for typical
-male voices. <code>so.glottal_source</code> makes LF pulses from their harmonics, which have an exact
+The Liljencrants-Fant (LF) model (Fant, Liljencrants &amp; Lin, 1985) describes the shape of one
+glottal pulse, and Fant (1995) set the whole shape with one number, <span class="tex">R_d</span>, which weighs the
+peak airflow through the glottis against how sharply the folds close. It runs from about 0.3 for
+a tense, pressed voice to 2.7 for a lax, breathy one, and is close to 0.7 for typical male
+voices.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>The LF model describes one period of the glottal flow's derivative <span class="tex">E(t)</span>: an exponentially
+growing sinusoid while the glottis opens,</p><div class="tex display">E(t) = E_0\, e^{\alpha t} \sin(\pi t / t_p), \qquad 0 \le t \le t_e,</div><p>down to its sharp negative peak <span class="tex">-E_e</span> at closure <span class="tex">t_e</span>, then an exponential return to zero.
+The shape parameter is</p><div class="tex display">R_d = \frac{U_0}{0.11\, E_e T_0},</div><p>the peak flow <span class="tex">U_0</span> against the strength of the closure <span class="tex">E_e</span>, in a period <span class="tex">T_0</span>.</p></details>
+<p><code>so.glottal_source</code> makes LF pulses from their harmonics, which have an exact
 formula, so nothing aliases, and <code>so.klatt_synthesize</code> uses them with <code>SS=3</code> (the source switch
 of Klatt &amp; Klatt's KLSYN88) and <code>RD</code>. The <code>RD</code> control is sonore's: KLSYN88 shapes its LF pulse
 with the open quotient, the speed quotient and a spectral tilt instead.</p>
@@ -1356,15 +1360,17 @@ fig, playhead = show_talkers(sounds, &quot;sawtooth on so.f0_track&quot;, tracks
 other way. It predicts each sample from the <span class="tex">p</span> before it,</p>
 <div class="tex display">x[n] \approx -\left(a_1 x[n-1] + \dots + a_p x[n-p]\right),</div>
 <p>with the weights chosen to make the error as small as possible over a short time window. The
-predictor is a filter: the window is modeled as white noise through <span class="tex">1/A(z)</span>, with
-<span class="tex">A(z) = 1 + a_1 z^{-1} + \dots + a_p z^{-p}</span>. That is an all-pole filter like the cascade of
-resonators of <a href="#h-a-vowel-piece-by-piece">A vowel, piece by piece</a>, and each pair of roots of
-<span class="tex">A(z)</span>, at radius <span class="tex">r</span> and angle <span class="tex">\theta</span>, is a resonance at <span class="tex">\theta f_s / 2\pi</span> Hz,
-<span class="tex">-\ln r \, f_s / \pi</span> Hz wide. This is Klatt's resonator read backward (its poles sit at radius
-<span class="tex">e^{-\pi B_k T}</span> and angle <span class="tex">2\pi F_k T</span>). <code>so.LPC</code> fits the predictor to every time window, and
+weights describe a filter with a few resonances, like the cascade of resonators of <a href="#h-a-vowel-piece-by-piece">A vowel,
+piece by piece</a>, and each resonance it finds is a candidate formant.
+<code>so.LPC</code> fits the predictor to every time window, and
 <code>so.formant_track</code> follows Praat's recipe for formants (resample to twice a ceiling, 5000 Hz for
-a male voice and 5500 Hz for a female one, fit ten poles, keep every root) and then links the
-roots of neighboring windows into F1, F2, and F3.</p>
+a male voice and 5500 Hz for a female one, fit ten poles) and then links the resonances of
+neighboring windows into F1, F2, and F3.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>The predictor is a filter: the window is modeled as white noise through <span class="tex">1/A(z)</span>, with
+<span class="tex">A(z) = 1 + a_1 z^{-1} + \dots + a_p z^{-p}</span>. That is an all-pole filter, and each pair of roots
+of <span class="tex">A(z)</span>, at radius <span class="tex">r</span> and angle <span class="tex">\theta</span>, is a resonance at <span class="tex">\theta f_s / 2\pi</span> Hz,
+<span class="tex">-\ln r \, f_s / \pi</span> Hz wide. This is Klatt's resonator read backward (its poles sit at radius
+<span class="tex">e^{-\pi B_k T}</span> and angle <span class="tex">2\pi F_k T</span>). Praat's recipe keeps every root.</p></details>
 <p>On a synthesized vowel the answer is known, so the estimate can be checked. The numbers below
 come from this page's sounds; docs/design/views/lpc.md measures them more widely, including how
 the estimate drifts as the pitch rises.</p>
@@ -1993,8 +1999,9 @@ envelope is the liftered cepstrum of <a href="#h-one-time-window">One time windo
 time window below half the pitch period there. <code>envelope_view()</code> holds it as power on its grid
 of time windows and frequencies, and <code>so.harmonic_complex</code> takes it as <code>amplitudes</code>, reading it
 at each harmonic's frequency and time. The result is harmonics that follow the track, with
-heights that follow the formants. Every harmonic follows <span class="tex">n</span> times the contour, with phase</p>
-<div class="tex display">x(t) = \sum_n a_n \cos\big(n\,\Phi(t) + \phi_n\big), \qquad \Phi(t) = 2\pi \int_0^t F_0(\tau)\,d\tau.</div>
+heights that follow the formants.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Harmonic <span class="tex">n</span> has amplitude <span class="tex">a_n</span>, read from the envelope, and follows <span class="tex">n</span> times the pitch
+contour, with a starting phase <span class="tex">\phi_n</span>:</p><div class="tex display">x(t) = \sum_n a_n \cos\big(n\,\Phi(t) + \phi_n\big), \qquad \Phi(t) = 2\pi \int_0^t F_0(\tau)\,d\tau.</div></details>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">def liftered_envelope(snd, track):
     &quot;&quot;&quot;The cepstrum of 40 ms Hann time windows every 5 ms, liftered below half the pitch period
     of each window (the track&#x27;s voiced F0, interpolated on a log scale across unvoiced gaps).&quot;&quot;&quot;

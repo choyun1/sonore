@@ -18,14 +18,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # 2004), and every picture is made for both talkers side by side, because the female talker's
 # higher pitch changes which picture works best.
 #
-# The analyses are fixed Hann windows of 5 and 33.3 ms, a Morlet and a gammatone filterbank,
-# windows three pitch periods long, a TANDEM-STRAIGHT-style power spectrum, and reassignment. The
-# 5 ms window is shorter than either talker's pitch period and shows each glottal pulse. The 33.3
-# ms window is about 45 Hz wide and resolves each harmonic. The derivations on the page show why
-# no fixed window does both, and why the female talker's higher pitch moves the boundary between
-# them. Windows three periods long separate neighboring harmonics equally well at every F0,
-# wherever the pitch track they follow is right. Where the track jumps, at the edges of voicing,
-# these windows fail with it.
+# Every spectrogram looks at the sound through a window of some length. A short window shows each
+# puff of air from the vocal folds as a separate vertical stripe but blurs the harmonics together.
+# A long window separates the harmonics into horizontal lines but blurs the puffs. The page shows
+# why no fixed window does both, and why the female talker's higher pitch moves the boundary
+# between the two. It then draws the sentence with windows whose length changes with frequency,
+# with windows that follow the pitch, and with reassignment, which sharpens what a window already
+# shows. The longer definitions are folded away under "Show mathematical detail".
 
 # %% [markdown]
 # ## Why the choice of picture matters
@@ -165,31 +164,36 @@ def shared_time(axes, images_from=0):
 # %% [markdown]
 # ## The short-time Fourier transform and its tradeoff
 #
-# The short-time Fourier transform (STFT) looks at the signal $x$ through a window $w$ slid to
-# time $t$, and measures how much of each frequency $f$ is in what it sees:
+# The short-time Fourier transform (STFT) looks at the sound through a short window slid along it,
+# and measures how much of each frequency is in what the window sees at each moment. A spectrogram
+# draws the result. Two sounds can be told apart in time only if they are farther apart than the
+# window is long, and in frequency only if they are farther apart than the window's bandwidth, the
+# range of frequencies it smears together.
+#
+# Duration and bandwidth trade against each other. With $\sigma_t$ the window's spread in time, in
+# seconds, and $\sigma_f$ its spread in frequency, in hertz, every window obeys
+#
+# $$\sigma_t\, \sigma_f \;\ge\; \frac{1}{4\pi},$$
+#
+# with equality only for a Gaussian window (Gabor, 1946). Making a window twice as long halves its
+# bandwidth, and making it half as long doubles it. The windows here are Hann windows. A Hann
+# window $L$ seconds long passes as much noise as an ideal bandpass filter $1.5/L$ Hz wide, which is
+# called its equivalent noise bandwidth: 300 Hz for a 5 ms window and 45 Hz for a 33.3 ms window.
+# The cell below measures $\sigma_t$, $\sigma_f$, and the noise bandwidth of the four windows this
+# page uses.
+
+# %% [math]
+# The STFT looks at the signal $x$ through a window $w$ slid to time $t$:
 #
 # $$X(t, f) = \int x(\tau)\, w(\tau - t)\, e^{-i 2\pi f \tau}\, d\tau$$
 #
 # Each coefficient is the inner product of $x$ with one *atom*, the window shifted to $t$ and
 # modulated to $f$. The atom has a duration, the window's, and a bandwidth, that of the window's
-# spectrum $W$. Two sounds can be told apart in time only if they are farther apart than the
-# window is long, and in frequency only if they are farther apart than $W$ is wide.
-#
-# Duration and bandwidth trade against each other. Measure each as a standard deviation,
-# $\sigma_t$ of the energy $|w(\tau)|^2$ over time and $\sigma_f$ of $|W(f)|^2$ over frequency.
-# Then for every window
-#
-# $$\sigma_t\, \sigma_f \;\ge\; \frac{1}{4\pi},$$
-#
-# with equality only for a Gaussian (Gabor, 1946). Stretching a window by a factor $k$ multiplies
+# spectrum $W$. The spreads are standard deviations: $\sigma_t$ of the energy $|w(\tau)|^2$ over
+# time and $\sigma_f$ of $|W(f)|^2$ over frequency. Stretching a window by a factor $k$ multiplies
 # $\sigma_t$ by $k$ and divides $\sigma_f$ by $k$: the product, and the area of the atom's
-# footprint in the time-frequency plane, stay the same.
-#
-# The windows here are Hann windows, $w(\tau) = \sin^2(\pi \tau / L)$ for $0 \le \tau \le L$. A
-# Hann window passes as much noise as an ideal bandpass filter of width $1.5/L$, which is called
-# its equivalent noise bandwidth. That bandwidth is 300 Hz for $L = 5$ ms and 45 Hz for $L = 33.3$
-# ms. The cell below measures $\sigma_t$, $\sigma_f$, and the noise bandwidth of the four windows
-# this page uses.
+# footprint in the time-frequency plane, stay the same. The Hann window of length $L$ is
+# $w(\tau) = \sin^2(\pi \tau / L)$ for $0 \le \tau \le L$.
 
 # %%
 short = so.GaborFrame(0.002, 0.0005, n_fft=2048)  # Hann 2 ms, 0.5 ms hop
@@ -338,17 +342,20 @@ sounds = talkers
 # the same number of harmonics at any pitch. For the female talker those harmonics reach higher in
 # frequency.
 #
+# The page uses two such analyses. A Morlet wavelet is a tone under a bell-shaped envelope that is
+# always about six cycles long, so it is short at high frequencies and long at low ones. The
+# cochlea is roughly constant-Q too, but its filters are causal: they cannot respond before the
+# sound arrives. A gammatone filter is a standard model of one place on the basilar membrane, and
+# its response to a click peaks later for lower, narrower filters.
+
+# %% [math]
 # A Morlet wavelet with $c$ cycles is a Gaussian in frequency whose width grows with $f_c$:
 #
 # $$\Psi(f) \propto \exp\!\left(-\frac{(f - f_c)^2}{2\,(f_c / c)^2}\right),$$
 #
 # minus a small correction that makes it zero at 0 Hz. In time it is a tone at $f_c$ under a
 # Gaussian envelope with a standard deviation of $c / (2\pi f_c)$, so it is always about $c$
-# cycles long, and $c$ is 6 here.
-#
-# The cochlea is roughly constant-Q too, but its filters are causal: they cannot respond before
-# the sound arrives. A gammatone filter, a standard model of one place on the basilar membrane, has
-# the impulse response
+# cycles long, and $c$ is 6 here. A gammatone filter has the impulse response
 #
 # $$g(t) = t^{3}\, e^{-2\pi b t} \cos(2\pi f_c t), \qquad t \ge 0,$$
 #
@@ -408,13 +415,16 @@ sounds = talkers
 #
 # Any window a few periods long still flickers, because the power it collects rises and falls with
 # period $T_0$ as pulses enter and leave it. TANDEM-STRAIGHT (Kawahara et al., 2011) cancels the
-# flicker by averaging two spectrograms half a period apart, where the flicker's fundamental is in
-# opposite phase:
+# flicker by averaging two spectrograms half a period apart, where the flicker is in opposite phase.
+# The result is only a power spectrum, because an average of the magnitudes of two frames has no
+# synthesis.
+
+# %% [math]
+# With $X$ the STFT, the two spectrograms half a period apart are averaged as
 #
 # $$P(t, f) = \tfrac12\left(\,\bigl|X(t - T_0/4,\, f)\bigr|^2 + \bigl|X(t + T_0/4,\, f)\bigr|^2\right),$$
 #
-# with Blackman windows 2.5 periods long. The result is only a power spectrum, because an average
-# of the magnitudes of two frames has no synthesis.
+# with Blackman windows 2.5 periods long.
 
 # %%
 # t_end runs half a longest window past the end, so the last sample is covered evenly.
@@ -548,15 +558,18 @@ for column, (label, (times, f0)) in zip(fig.subfigures(1, 2, wspace=0.03), harve
 #
 # A spectrogram cell reports energy at its own center $(t, f)$, even when that energy comes from
 # a pulse near the edge of the window or a harmonic between two bins. Reassignment moves each cell
-# to the center of gravity of its energy (Kodera et al., 1978; Auger & Flandrin, 1995):
+# to the center of gravity of its energy (Kodera et al., 1978; Auger & Flandrin, 1995). A pure tone
+# lands on its frequency, an impulse on its time, and a linear chirp on its instantaneous
+# frequency, whatever the window. The moved energy is then summed into display bins.
+
+# %% [math]
+# Each cell at $(t, f)$ moves to
 #
 # $$\hat t = t + \mathrm{Re}\,\frac{X_{\tau w}\, X_w^*}{|X_w|^2}, \qquad
 #   \hat f = f - \frac{1}{2\pi}\,\mathrm{Im}\,\frac{X_{w'}\, X_w^*}{|X_w|^2},$$
 #
 # where $X_w$ is the STFT with the window $w$, $X_{\tau w}$ with the time-weighted window
-# $\tau w(\tau)$, and $X_{w'}$ with its derivative. A pure tone lands on its frequency, an impulse
-# on its time, and a linear chirp on its instantaneous frequency, whatever the window. The moved
-# energy is then summed into display bins.
+# $\tau w(\tau)$, and $X_{w'}$ with its derivative.
 
 # %% [about]
 # The figure shows the 5 ms and 33.3 ms spectrograms, each followed by the same spectrogram with

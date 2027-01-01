@@ -93,6 +93,8 @@ pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
+details.math > summary { margin: 0.5rem 0; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -283,10 +285,9 @@ liftered cepstral envelope, and ended on <a href="sourcefilter.html#h-where-it-f
 short</a>: the envelope runs under the harmonic peaks,
 voicing is all or nothing, and the phases are chosen rather than measured. This page takes them
 in that order, and then puts a voice back together from all three.</p>
-<p>Each method is built up the same way: what goes wrong without the step, the step in one
-sentence, its equation with every symbol named, and what it does to one time window. The names
-are those of sonore's code. A symbol is used only where an equation needs one, and is defined
-beside it.</p>
+<p>Each method is built up the same way: what goes wrong without the step, the step in plain words,
+and what it does to one time window. The equations, with every symbol named, are folded away
+under "Show mathematical detail". The names are those of sonore's code.</p>
 <p>The examples use the sentence both talkers read (<a href="whatisavoice.html">What is a voice</a>), with
 <code>so.f0_track</code>'s pitch track and the track WORLD's Harvest (Morise, 2017) measured on each
 recording, stored with it.</p>
@@ -457,10 +458,9 @@ pitch_names = {label: f&quot;the {label.lower()}&#x27;s pitch, {f0:.0f} Hz&quot;
 <p>The spectral envelope is the smooth curve the vocal tract lays over the harmonics. Measured from
 one time window, it has to come from a spectrum that is not smooth: the harmonics of a voiced
 sound sample the envelope only every <span class="tex">F_0</span> hertz. Every method below starts from the power
-spectrum of the sound under a window <span class="tex">w</span>, centered at time <span class="tex">t</span> and scaled to unit energy so that
-its level does not depend on the window's length,</p>
-<div class="tex display">P(t, f) = \frac{\bigl|\sum_n w(n - t f_s)\, x(n)\, e^{-2\pi i f n / f_s}\bigr|^2}{\sum_n w(n)^2},</div>
-<p>with <span class="tex">x(n)</span> the sound's samples and <span class="tex">f_s</span> the sampling rate.</p>
+spectrum of the sound seen through a window centered at a time <span class="tex">t</span>, <span class="tex">P(t, f)</span>, scaled so that its
+level does not depend on the window's length.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>With the window <span class="tex">w</span> scaled to unit energy,</p><div class="tex display">P(t, f) = \frac{\bigl|\sum_n w(n - t f_s)\, x(n)\, e^{-2\pi i f n / f_s}\bigr|^2}{\sum_n w(n)^2},</div><p>with <span class="tex">x(n)</span> the sound's samples and <span class="tex">f_s</span> the sampling rate.</p></details>
 <h3 class="sub" id="h-a-fixed-window-ripples">A fixed window ripples</h3>
 <p>For a periodic sound no window length gives a smooth envelope. A window shorter than a period
 smears the harmonics together, so the spectrum is smooth across frequency, but the window then
@@ -591,20 +591,19 @@ pitch. Its window is a Gaussian whose width is a fixed multiple of the period <s
 so that the harmonics are separated equally well at every pitch. The ripple across frequency is
 then smoothed in frequency, with a triangular kernel as wide as the harmonic spacing <span class="tex">F_0</span>,
 which interpolates between the harmonic peaks rather than averaging them with the dips. The
-ripple over time is filled by a second, complementary window, the first one multiplied by
-<span class="tex">\sin(\pi t / T_0)</span>, whose power peaks where the first one's dips; the two powers <span class="tex">P</span> and <span class="tex">P_c</span>
-are combined as</p>
-<div class="tex display">P_{\text{STRAIGHT}}(t, f) = \sqrt{P(t, f)^2 + \xi\, P_c(t, f)^2},</div>
-<p>with <span class="tex">\xi</span> a constant the paper chose to leave the least fluctuation. sonore has no STRAIGHT
-code, and this section only describes it.</p>
+ripple over time is filled by a second, complementary window whose power peaks where the first
+one's dips, and the two powers are combined. sonore has no STRAIGHT code, and this section only
+describes it.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>The complementary window is the first one multiplied by <span class="tex">\sin(\pi t / T_0)</span>. With <span class="tex">P</span> and <span class="tex">P_c</span>
+the powers under the two windows,</p><div class="tex display">P_{\text{STRAIGHT}}(t, f) = \sqrt{P(t, f)^2 + \xi\, P_c(t, f)^2},</div><p>with <span class="tex">\xi</span> a constant the paper chose to leave the least fluctuation.</p></details>
 <h3 class="sub" id="h-tandem-straight">TANDEM-STRAIGHT</h3>
 <p>TANDEM-STRAIGHT (Kawahara et al., 2011) removes the ripple over time more simply. The flicker of
 a window's power repeats once a period, so at two positions half a period apart its
-fundamental is in opposite phase, and their average cancels it:</p>
-<div class="tex display">P_{\text{TANDEM}}(t, f) = \tfrac12\bigl(P(t - T_0/4, f) + P(t + T_0/4, f)\bigr),</div>
-<p>with Blackman windows 2.5 periods long. <a href="speech.html#h-following-the-pitch">Seeing speech</a> draws
+fundamental is in opposite phase, and their average cancels it. TANDEM uses Blackman windows 2.5
+periods long. <a href="speech.html#h-following-the-pitch">Seeing speech</a> draws
 this power spectrogram, as <code>so.tandem_power</code>. The table below gives the flicker of one Blackman
 window and of TANDEM's pair, on the same buzz.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>With <span class="tex">T_0</span> the period, the two windows sit a quarter period either side of <span class="tex">t</span>:</p><div class="tex display">P_{\text{TANDEM}}(t, f) = \tfrac12\bigl(P(t - T_0/4, f) + P(t + T_0/4, f)\bigr).</div></details>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">tandem_rows = []  # talker, flicker over time of one Blackman window and of TANDEM&#x27;s pair [dB]
 for label in talkers:
     single, pair = ripples(label, 2.5, &quot;blackman&quot;)[2], ripples(label, 2.5, &quot;blackman&quot;, pair=True)[2]
@@ -620,19 +619,17 @@ steps.</p>
    0.14 dB at the male talker's pitch and
    0.17 dB at the female talker's (the first table), so
    no second window is needed.
-2. <strong>The smoothing</strong> is a moving average across frequency over <span class="tex">2F_0/3</span>,</p>
-<p>   <span class="tex display">P_s(f) = \frac{3}{2F_0} \int_{-F_0/3}^{F_0/3} P(f + \nu)\, d\nu,</span></p>
-<p>   which fills the dips between harmonics, so that the logarithm can be taken, without yet
-   removing the ripple.
-3. <strong>The lifter.</strong> The cepstrum <span class="tex">c(\tau)</span> of <span class="tex">\log P_s</span>, at quefrencies <span class="tex">\tau</span> in seconds, is
-   multiplied by two lifters and transformed back:</p>
-<p>   <span class="tex display">E(f) = \exp\Bigl(\mathcal{F}\bigl[\,l_s(\tau)\, l_r(\tau)\, c(\tau)\,\bigr]\Bigr), \qquad
-   l_s(\tau) = \frac{\sin(\pi F_0 \tau)}{\pi F_0 \tau}, \qquad
-   l_r(\tau) = (1 - 2q_1) + 2q_1 \cos(2\pi F_0 \tau).</span></p>
-<p>   The smoothing lifter <span class="tex">l_s</span> is a moving average over one harmonic spacing, which removes the
-   ripple at <span class="tex">F_0</span>. The recovery lifter <span class="tex">l_r</span> gives back the sharpness that the two moving
-   averages took from the envelope's peaks; <code>q1</code> sets how much, and the paper's value is
-   <span class="tex">-0.09</span>.</p>
+2. <strong>The smoothing</strong> is a moving average across frequency over two thirds of the harmonic
+   spacing, which fills the dips between harmonics, so that the logarithm can be taken, without
+   yet removing the ripple.
+3. <strong>The lifter.</strong> The log spectrum's cepstrum is multiplied by two lifters and transformed
+   back. The smoothing lifter is a moving average over one harmonic spacing, which removes the
+   ripple at <span class="tex">F_0</span>. The recovery lifter gives back the sharpness that the two moving averages
+   took from the envelope's peaks; <code>q1</code> sets how much, and the paper's value is <span class="tex">-0.09</span>.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>The moving average of step 2 is</p><div class="tex display">P_s(f) = \frac{3}{2F_0} \int_{-F_0/3}^{F_0/3} P(f + \nu)\, d\nu.</div><p>In step 3, the cepstrum <span class="tex">c(\tau)</span> of <span class="tex">\log P_s</span>, at quefrencies <span class="tex">\tau</span> in seconds, is
+multiplied by the smoothing lifter <span class="tex">l_s</span> and the recovery lifter <span class="tex">l_r</span> and transformed back:</p><div class="tex display">E(f) = \exp\Bigl(\mathcal{F}\bigl[\,l_s(\tau)\, l_r(\tau)\, c(\tau)\,\bigr]\Bigr), \qquad
+l_s(\tau) = \frac{\sin(\pi F_0 \tau)}{\pi F_0 \tau}, \qquad
+l_r(\tau) = (1 - 2q_1) + 2q_1 \cos(2\pi F_0 \tau).</div></details>
 <p>The cell writes the three steps out with NumPy at one time window of the female talker's buzz,
 and compares the result with <code>so.pitch_adaptive_envelope</code>.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">label = &quot;Female talker&quot;
@@ -915,12 +912,12 @@ model</a> makes a breathy vowel with Klatt's aspiration noise.</p></div>
 fig, playhead = show_pair(sounds, {label: f&quot;Harmonics and noise, {pitch_names[label]}&quot; for label in sounds})</code></pre></details>
 </article>
 <p>Its aperiodicity is the noise's share of the source at each frequency. The harmonics and the
-noise both pass through the same filter <span class="tex">H</span>, so the share after it is</p>
-<div class="tex display">\frac{|H(f)|^2 N(f)}{|H(f)|^2 N(f) + |H(f)|^2 P(f)} = \frac{N(f)}{N(f) + P(f)}:</div>
-<p>the filter cancels. The aperiodicity is a property of the source, measured on the output,
-and it can be changed without touching the formants, and the formants without touching it.
-Here it is also the same at both pitches, since the noise is set against the harmonics at
-4 kHz in both.</p>
+noise both pass through the same vocal tract, which scales both by the same amount at each
+frequency, so the share is the same before the filter and after it. The aperiodicity is a
+property of the source, measured on the output, and it can be changed without touching the
+formants, and the formants without touching it. Here it is also the same at both pitches, since
+the noise is set against the harmonics at 4 kHz in both.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>With <span class="tex">H</span> the filter, the share after it is</p><div class="tex display">\frac{|H(f)|^2 N(f)}{|H(f)|^2 N(f) + |H(f)|^2 P(f)} = \frac{N(f)}{N(f) + P(f)}:</div><p>the filter cancels.</p></details>
 
 <article class="still" id="d-ap4">
   <div class="about">
@@ -1285,12 +1282,9 @@ none of the views here keeps.</p>
 <p><code>so.source_filter_synthesize</code> puts a voice back together from the three views as two parts
 added. With the envelope <span class="tex">S(t, f)</span> (power per hertz), the aperiodicity <span class="tex">A(t, f)</span>, and the pitch
 track <span class="tex">F_0(t)</span>:</p>
-<ul><li><strong>Harmonics</strong> on the pitch track, <span class="tex">\sum_n a_n \cos\bigl(n\,\Phi(t)\bigr)</span>, carrying the harmonics' share of the envelope, <span class="tex">S(1 - A)</span>. Harmonic <span class="tex">n</span> stands for one harmonic spacing, <span class="tex">F_0</span> hertz, of that power, so its amplitude is</li></ul>
-<p>  <span class="tex display">\frac{a_n^2}{2} = \frac{2 F_0}{f_s} S(1 - A) \text{ at } f = n F_0,</span></p>
-<p>  with <span class="tex">f_s</span> the sampling rate (the <span class="tex">2/f_s</span> converts the envelope's one-sided power per FFT bin
-  to power per hertz).
-- <strong>Noise</strong>: white noise whose STFT magnitude is multiplied by <span class="tex">\sqrt{S A}</span>, and by <span class="tex">\sqrt{S}</span>
-  where the track says unvoiced, then inverted.</p>
+<ul><li><strong>Harmonics</strong> on the pitch track, <span class="tex">\sum_n a_n \cos\bigl(n\,\Phi(t)\bigr)</span>, carrying the harmonics' share of the envelope, <span class="tex">S(1 - A)</span>. Harmonic <span class="tex">n</span> stands for one harmonic spacing, <span class="tex">F_0</span> hertz, of that power.</li><li><strong>Noise</strong>: white noise whose STFT magnitude is multiplied by <span class="tex">\sqrt{S A}</span>, and by <span class="tex">\sqrt{S}</span> where the track says unvoiced, then inverted.</li></ul>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Harmonic <span class="tex">n</span> stands for <span class="tex">F_0</span> hertz of the harmonics' power, so its amplitude is</p><div class="tex display">\frac{a_n^2}{2} = \frac{2 F_0}{f_s} S(1 - A) \text{ at } f = n F_0,</div><p>with <span class="tex">f_s</span> the sampling rate (the <span class="tex">2/f_s</span> converts the envelope's one-sided power per FFT bin
+to power per hertz).</p></details>
 <p>The examples below use each talker's Harvest track and CheapTrick envelope, with four
 aperiodicities. Time windows the track calls unvoiced are always noise.</p>
 

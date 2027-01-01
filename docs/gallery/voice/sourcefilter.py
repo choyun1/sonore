@@ -27,7 +27,8 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # the pitch with the cepstrum and with `so.f0_track`, the formants with linear prediction, and the
 # envelope with the liftered cepstrum and MFCCs. Last, it puts a voice back together from what it
 # measured. That voice falls short of the recording in three ways, which the last section names
-# and [A richer source-filter model](richer.html) takes up.
+# and [A richer source-filter model](richer.html) takes up. The longer definitions are folded away under "Show
+# mathematical detail".
 #
 # Running the model backward is the hard direction. Finding both factors from their product
 # alone is a *blind deconvolution*, the same problem as separating a sound from the room it was
@@ -174,7 +175,12 @@ def show_talkers(sounds, title, contours=None, win_dur=0.0333):
 # The examples in this section build the vowel of "hod" with Peterson and Barney's (1952) average
 # male formants, 730, 1090, and 2440 Hz. The pitch falls from 130 to 100 Hz, as at the end of a
 # statement. Here the pieces are put together by hand with `so.resonator`, the second-order
-# resonator of Klatt's (1980) synthesizer,
+# resonator of Klatt's (1980) synthesizer, a filter that rings at one frequency, the formant, over
+# a band of a given width, the formant's bandwidth.
+
+# %% [math]
+# Each output sample of the resonator is its input sample plus the two output samples before it,
+# weighted:
 #
 # $$y[n] = A\,x[n] + B\,y[n-1] + C\,y[n-2],$$
 #
@@ -561,19 +567,27 @@ fig, playhead = show(sound, "breathy: aspiration 6 dB below voicing", [730, 1090
 # Everything above used Klatt's 1980 source, whose spectrum is fixed. The glottal pulse itself
 # changes with how the vocal folds are held. Pressed together, they close abruptly, which makes
 # strong high harmonics. Held loosely, they close gradually, leaving little but the fundamental.
-# The Liljencrants-Fant (LF) model (Fant, Liljencrants & Lin, 1985) describes one period of the
-# glottal flow's derivative $E(t)$: an exponentially growing sinusoid while the glottis opens,
+# The Liljencrants-Fant (LF) model (Fant, Liljencrants & Lin, 1985) describes the shape of one
+# glottal pulse, and Fant (1995) set the whole shape with one number, $R_d$, which weighs the
+# peak airflow through the glottis against how sharply the folds close. It runs from about 0.3 for
+# a tense, pressed voice to 2.7 for a lax, breathy one, and is close to 0.7 for typical male
+# voices.
+
+# %% [math]
+# The LF model describes one period of the glottal flow's derivative $E(t)$: an exponentially
+# growing sinusoid while the glottis opens,
 #
 # $$E(t) = E_0\, e^{\alpha t} \sin(\pi t / t_p), \qquad 0 \le t \le t_e,$$
 #
 # down to its sharp negative peak $-E_e$ at closure $t_e$, then an exponential return to zero.
-# Fant (1995) set the whole shape with one number,
+# The shape parameter is
 #
 # $$R_d = \frac{U_0}{0.11\, E_e T_0},$$
 #
-# the peak flow $U_0$ against the strength of the closure, in a period $T_0$. It runs from about
-# 0.3 for a tense, pressed voice to 2.7 for a lax, breathy one, and is close to 0.7 for typical
-# male voices. `so.glottal_source` makes LF pulses from their harmonics, which have an exact
+# the peak flow $U_0$ against the strength of the closure $E_e$, in a period $T_0$.
+
+# %% [markdown]
+# `so.glottal_source` makes LF pulses from their harmonics, which have an exact
 # formula, so nothing aliases, and `so.klatt_synthesize` uses them with `SS=3` (the source switch
 # of Klatt & Klatt's KLSYN88) and `RD`. The `RD` control is sonore's: KLSYN88 shapes its LF pulse
 # with the open quotient, the speed quotient and a spectral tilt instead.
@@ -1011,16 +1025,21 @@ fig, playhead = show_talkers(sounds, "sawtooth on so.f0_track", tracks)
 # $$x[n] \approx -\left(a_1 x[n-1] + \dots + a_p x[n-p]\right),$$
 #
 # with the weights chosen to make the error as small as possible over a short time window. The
-# predictor is a filter: the window is modeled as white noise through $1/A(z)$, with
-# $A(z) = 1 + a_1 z^{-1} + \dots + a_p z^{-p}$. That is an all-pole filter like the cascade of
-# resonators of [A vowel, piece by piece](#h-a-vowel-piece-by-piece), and each pair of roots of
-# $A(z)$, at radius $r$ and angle $\theta$, is a resonance at $\theta f_s / 2\pi$ Hz,
-# $-\ln r \, f_s / \pi$ Hz wide. This is Klatt's resonator read backward (its poles sit at radius
-# $e^{-\pi B_k T}$ and angle $2\pi F_k T$). `so.LPC` fits the predictor to every time window, and
+# weights describe a filter with a few resonances, like the cascade of resonators of [A vowel,
+# piece by piece](#h-a-vowel-piece-by-piece), and each resonance it finds is a candidate formant.
+# `so.LPC` fits the predictor to every time window, and
 # `so.formant_track` follows Praat's recipe for formants (resample to twice a ceiling, 5000 Hz for
-# a male voice and 5500 Hz for a female one, fit ten poles, keep every root) and then links the
-# roots of neighboring windows into F1, F2, and F3.
-#
+# a male voice and 5500 Hz for a female one, fit ten poles) and then links the resonances of
+# neighboring windows into F1, F2, and F3.
+
+# %% [math]
+# The predictor is a filter: the window is modeled as white noise through $1/A(z)$, with
+# $A(z) = 1 + a_1 z^{-1} + \dots + a_p z^{-p}$. That is an all-pole filter, and each pair of roots
+# of $A(z)$, at radius $r$ and angle $\theta$, is a resonance at $\theta f_s / 2\pi$ Hz,
+# $-\ln r \, f_s / \pi$ Hz wide. This is Klatt's resonator read backward (its poles sit at radius
+# $e^{-\pi B_k T}$ and angle $2\pi F_k T$). Praat's recipe keeps every root.
+
+# %% [markdown]
 # On a synthesized vowel the answer is known, so the estimate can be checked. The numbers below
 # come from this page's sounds; docs/design/views/lpc.md measures them more widely, including how
 # the estimate drifts as the pitch rises.
@@ -1621,7 +1640,11 @@ for column, (label, snd) in zip(fig.subfigures(1, 2), sounds.items(), strict=Tru
 # time window below half the pitch period there. `envelope_view()` holds it as power on its grid
 # of time windows and frequencies, and `so.harmonic_complex` takes it as `amplitudes`, reading it
 # at each harmonic's frequency and time. The result is harmonics that follow the track, with
-# heights that follow the formants. Every harmonic follows $n$ times the contour, with phase
+# heights that follow the formants.
+
+# %% [math]
+# Harmonic $n$ has amplitude $a_n$, read from the envelope, and follows $n$ times the pitch
+# contour, with a starting phase $\phi_n$:
 #
 # $$x(t) = \sum_n a_n \cos\big(n\,\Phi(t) + \phi_n\big), \qquad \Phi(t) = 2\pi \int_0^t F_0(\tau)\,d\tau.$$
 

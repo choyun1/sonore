@@ -28,23 +28,29 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # ## How it works
 #
 # The analysis is a short-time Fourier transform with Hann windows 46 ms long, one every quarter
-# window, $H_a$ samples apart. Each bin $k$ of the transform is a bandpass filter centered on
-# $\omega_k = 2\pi k / N$ radians per sample, and its output is a slowly varying sinusoid with a
-# magnitude and a phase $\varphi_k(m)$ in time window $m$.
+# window. Each frequency bin of the transform is a bandpass filter, and its output is a slowly
+# varying sinusoid with a magnitude and a phase in each time window.
 #
-# The bins are $f_s/N$ apart, about 22 Hz here, which is far too coarse to say where a partial
-# lies. The phase says it precisely. A partial at exactly $\omega_k$ advances the phase by
-# $\omega_k H_a$ from one time window to the next, and any extra advance, wrapped into $(-\pi,
-# \pi]$, is the partial's offset from the bin center:
+# The bins are about 22 Hz apart here, which is far too coarse to say where a partial lies. The
+# phase says it precisely. A partial at exactly the bin's center frequency turns the phase by a
+# known amount from one time window to the next, and any extra turn tells how far the partial lies
+# from the bin center. Every bin near a partial reports that partial's frequency, the
+# *instantaneous frequency*, and with magnitudes and instantaneous frequencies the sound can be
+# rebuilt differently. `so.pv_analyze` returns all three.
+
+# %% [math]
+# The windows are $H_a$ samples apart. Bin $k$ is centered on $\omega_k = 2\pi k / N$ radians per
+# sample, and its phase in time window $m$ is $\varphi_k(m)$. The bins are $f_s/N$ apart. A
+# partial at exactly $\omega_k$ advances the phase by $\omega_k H_a$ from one time window to the
+# next, and any extra advance, wrapped into $(-\pi, \pi]$, is the partial's offset from the bin
+# center:
 #
 # $$\hat\omega_k(m) = \omega_k + \frac{\operatorname{wrap}\bigl(\varphi_k(m) - \varphi_k(m-1) -
 # \omega_k H_a\bigr)}{H_a}.$$
 #
 # The wrap is unambiguous only while the offset stays within $\pm\pi/H_a$, which is why the hop is
 # a quarter window, because the bins that a Hann window's main lobe reaches are then all close
-# enough. Every bin near a partial reports that partial's frequency, the *instantaneous
-# frequency*, and with magnitudes and instantaneous frequencies the sound can be rebuilt
-# differently. `so.pv_analyze` returns all three.
+# enough.
 
 # %% [setup]
 import os
@@ -162,14 +168,18 @@ for ax in (ax_m, ax_f):
 # %% [markdown]
 # ## Changing duration
 #
-# To make a sound twice as long, `so.time_stretch` reads time windows every $H_a$ samples and
-# writes them out every $H_s = 2H_a$. Magnitudes are copied as they are, but phases cannot be,
-# because a partial now has $H_s$ samples instead of $H_a$ to get from one time window to the
-# next. Each synthesis phase is therefore the previous one advanced by the instantaneous frequency
-# times the new hop,
+# To make a sound twice as long, `so.time_stretch` reads time windows a quarter window apart and
+# writes them out half a window apart. Magnitudes are copied as they are, but phases cannot be,
+# because a partial now has twice as long to get from one time window to the next. Each synthesis
+# phase is therefore the previous one advanced by the instantaneous frequency times the new hop.
+
+# %% [math]
+# With $H_a$ the analysis hop and $H_s = 2H_a$ the synthesis hop, the synthesis phase of bin $k$
+# in time window $m$ is
 #
 # $$\psi_k(m) = \psi_k(m-1) + \hat\omega_k(m)\, H_s.$$
-#
+
+# %% [markdown]
 # Overlap-adding the time windows then gives a sound twice as long whose partials have the same
 # frequencies. Every bin advances its own phase independently, though, and the bins that make up
 # one partial slowly drift out of step with each other. This smears the sound, a fault known as

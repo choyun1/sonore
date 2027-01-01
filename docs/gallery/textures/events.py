@@ -276,32 +276,39 @@ fig, playhead = events_fig(sound)
 # %% [markdown]
 # ## How big the pops are
 #
-# A fire's pops come in every size. Write $A$ for the size of a pop, say the largest envelope value
-# in a short bin. A power-law (Pareto) tail means
+# A fire's pops come in every size, and a pop ten times bigger is rarer by a fixed factor. That
+# kind of size distribution is a power-law (Pareto) tail, and its exponent $\alpha$ says how fast
+# the big pops thin out: a pop ten times bigger is $10^{\alpha}$ times rarer. When $\alpha$ is
+# small, averages such as the variance and the kurtosis of the pop sizes do not settle down. A
+# moment measured on a recording keeps growing with the recording's length, because a longer
+# recording catches rarer, bigger pops: over 1 s pieces of the fire recording the envelope
+# kurtosis is about 220, over all 20 s about 1900. The texture model describes each band by such
+# moments, so for a sound like this it matches numbers that belong to the excerpt more than to the
+# sound. The exponent does not drift, and `so.envelope_peaks` measures it. It applies the Hill
+# estimator to the largest envelope value in each 5 ms bin of the sound high-passed at 300 Hz and
+# at 2 kHz, fitting the largest 5%. Below about 2 a sound is made of pops; of the recordings on
+# [Sound textures](textures.html), the stream gives about 3, the rain about 5, and the crickets
+# about 10. The design notes give the measurement, how far to trust it, and a survey of the 168
+# recordings of McDermott & Simoncelli (2011):
+# [envelope-peaks.md](https://github.com/choyun1/sonore/blob/main/docs/design/views/envelope-peaks.md).
+
+# %% [math]
+# Write $A$ for the size of a pop, say the largest envelope value in a short bin. A power-law tail
+# means
 #
-# $$P(A > x) = (x / x_0)^{-\alpha}, \qquad x \ge x_0,$$
+# $$P(A > x) = (x / x_0)^{-\alpha}, \qquad x \ge x_0.$$
 #
-# so a pop ten times bigger is $10^{\alpha}$ times rarer. The moments of such a tail are
+# The moments of such a tail are
 #
 # $$E[A^n] = \frac{\alpha}{\alpha - n}\, x_0^n \quad \text{for } n < \alpha,$$
 #
 # and infinite for $n \ge \alpha$: the variance needs $\alpha > 2$ and the kurtosis $\alpha > 4$.
-# Below that, a moment measured on a recording keeps growing with the recording's length, because
-# a longer recording catches rarer, bigger pops: over 1 s pieces of the fire recording the
-# envelope kurtosis is about 220, over all 20 s about 1900. The texture model describes each band
-# by such moments, so for a sound like this it matches numbers that belong to the excerpt more
-# than to the sound. The exponent does not drift. From the $k$ largest values,
-# $x_{(1)} \ge x_{(2)} \ge \dots \ge x_{(k+1)}$, the Hill estimator is
+# From the $k$ largest values, $x_{(1)} \ge x_{(2)} \ge \dots \ge x_{(k+1)}$, the Hill estimator
+# is
 #
 # $$\hat\alpha = \frac{k}{\sum_{i=1}^{k} \ln\bigl(x_{(i)} / x_{(k+1)}\bigr)},$$
 #
-# with a standard error of about $\hat\alpha / \sqrt{k}$. `so.envelope_peaks` applies it to the
-# largest envelope value in each 5 ms bin of the sound high-passed at 300 Hz and at 2 kHz,
-# fitting the largest 5%. Below about 2 a sound is made of pops; of the recordings on [Sound
-# textures](textures.html), the stream gives about 3, the rain about 5, and the crickets about
-# 10. The design notes give the measurement, how far to trust it, and a survey of the 168
-# recordings of McDermott & Simoncelli (2011):
-# [envelope-peaks.md](https://github.com/choyun1/sonore/blob/main/docs/design/views/envelope-peaks.md).
+# with a standard error of about $\hat\alpha / \sqrt{k}$.
 
 # %% [about]
 # The figure shows the fraction of 5 ms bins whose largest envelope value exceeds each value, on
