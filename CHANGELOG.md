@@ -19,7 +19,7 @@ version (0.x.y) only fixes bugs.
   the front page, since its tooltip never shows on a touch screen.
   The sidebar's fold button now sits on the sidebar's right edge, halfway
   down the screen, and stays there as the page scrolls, open or folded; the
-  sidebar's scroll bar is thin and in the page's colors.
+  sidebar's scroll bar is thin, in the page's colors, with rounded ends.
 
 - Gallery, Tuning and temperament: a Bach chorale (St. Matthew Passion no. 10, in F
   as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on
