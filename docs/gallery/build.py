@@ -101,7 +101,7 @@ def file_name(key: str, title: str) -> str:
 #                              and `live`, an image that changes frame by frame as the sound plays,
 #                              and `lissajous`, two notes drawn against each other as the sound plays,
 #                              and `reveal`, a label: the example is folded away under it (an answer, say)
-#   # %% [figure KEY] Title    code that leaves `fig`: a figure without sound
+#   # %% [figure KEY] Title    code that leaves `fig`: a figure without sound, and optionally `reveal`, as for a demo
 #   # %% [setup]               the setup every page opens with: docs/gallery/common.py, copied in full
 #                              (tools/sync_gallery_setup.py copies it, tests/test_docs.py checks the copies)
 #   # %%                       any other code; what it prints is shown under it
@@ -130,6 +130,7 @@ EXAMPLE_PAGES = [
     "complexpitch",
     "masking",
     "twoears",
+    "scales",
     "binaural",
     "classic",
     "textures",
@@ -357,6 +358,8 @@ def example_page(path: Path) -> dict:
             elif cell.kind == "figure":
                 png, _, size = encode_figure(ns.pop("fig"), [])
                 part.update(png=png, size=size)
+                if "reveal" in ns:
+                    part["reveal"] = ns.pop("reveal")
             else:
                 printed = out.getvalue().rstrip()
                 label = "Setup, the same on every page" if cell.kind == "setup" else "Code"
@@ -1017,6 +1020,7 @@ TITLES = {
     "complexpitch.html": "Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars",
     "masking.html": "Levels and masking: reproducing Houtsma, Rossing & Wagenaars",
     "twoears.html": "Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad",
+    "scales.html": "Scales and tuning: reproducing Houtsma, Rossing & Wagenaars",
     "binaural.html": "Binaural cues",
     "textures.html": "Sound textures",
     "events.html": "Events and pops",
@@ -1093,6 +1097,11 @@ TOPICS = [
                 "sonore's reproductions of demonstrations of hearing with two ears: lateralization by"
                 " time and level, masking level differences, the octave illusion, and fusion by"
                 " correlation.",
+            ),
+            (
+                "scales.html",
+                "sonore's reproductions of the ASA demonstrations of musical scales: a melody a semitone"
+                " away from its bass, and scales with equal ratios and with equal differences.",
             ),
         ],
     ),
@@ -1857,7 +1866,10 @@ def build_example_page(site: Site, name: str) -> list[str]:
                     article = f'<details class="reveal"><summary>{html.escape(part["reveal"])}</summary>{article}</details>'
                 variants.append(article)
             else:
-                variants.append(still_article(key, title, part["about"], src[0], part["size"], part["code"]))
+                article = still_article(key, title, part["about"], src[0], part["size"], part["code"])
+                if part.get("reveal"):  # folded away until the reader asks
+                    article = f'<details class="reveal"><summary>{html.escape(part["reveal"])}</summary>{article}</details>'
+                variants.append(article)
         rendered[id(part)] = variants
         print(f"  {name}: {file_name(key, title)}")
 
@@ -1965,6 +1977,12 @@ MOVED = {
         "h-harmonics-sample-the-envelope": f"{SF}#h-harmonics-sample-the-envelope",
     },
     "sourcefilter": {"d-fq3": f"{WHAT}#d-fq3"},
+    # Demonstration 31 (stretched partials) moved to the Scales and tuning page (2027-01-01).
+    "temperament": {
+        "d-tt14": "scales.html#d-sc4",
+        "d-tt15": "scales.html#d-sc5",
+        "h-stretched-partials-and-a-stretched-scale": "scales.html#h-stretched-partials-and-a-stretched-scale",
+    },
     "voice": {
         "d-vc13": "voice.html#d-vc1",
         # Each comparison became one panel with a menu (2027-01-01).

@@ -148,6 +148,20 @@ def test_gallery_pages_open_with_the_shared_setup():
         assert first_code.startswith("# %% [setup]"), f"{script.name}: the setup must come before other code"
 
 
+def test_chorale_cell_is_the_same_on_both_pages():
+    """The chorale's notes and phrasing are one code cell, copied in full on the Tuning and
+    temperament page and on the Scales and tuning page so that each page shows all its code. The
+    two copies must match, so that the chorale cannot sound one way on one page and another way
+    on the other."""
+    marker = "# The chorale's notes and phrasing."
+    copies = []
+    for script in ("music/temperament.py", "demos/scales.py"):
+        cells = re.split(r"(?m)^(?=# %%)", (GALLERY / script).read_text())
+        copies.append([c.strip() for c in cells if c.partition("\n")[2].startswith(marker)])
+    assert len(copies[0]) == 1, "the Tuning and temperament page has no chorale cell"
+    assert copies[0] == copies[1], "the chorale cells of temperament.py and scales.py differ"
+
+
 def test_gallery_pages_have_notebooks():
     """Every page is also a notebook, linked from the page."""
     for page in PAGES:
