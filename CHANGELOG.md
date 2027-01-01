@@ -181,6 +181,17 @@ version (0.x.y) only fixes bugs.
 
 ### Changed
 
+- Gallery, Vocoder: the band counts (original, 1, 4, 8, and 16 bands), noise or
+  tones, noise or harmonics, 50 or 300 Hz envelopes, and the melody's three
+  versions are each one panel with a menu; each comparison panel starts with the
+  noise-vocoded version it is compared with. Every sound is the same file byte for
+  byte under a new name except the male talker's 16 bands on harmonics, which is
+  re-rendered: since the F0 fix in #370 the tracker marks one of the 505 points of
+  that reading's track differently as voiced or unvoiced (F0 elsewhere unchanged,
+  0 cents), which moves where the carrier switches to noise and so changes its
+  noise from there on. Links to the old anchors (#d-ci1 to #d-ci16, #d-cm8,
+  #d-cm8p) land on the panels.
+
 - Gallery, Rooms: every example is now in a panel with a menu. The starter pistol
   is heard dry and in the natural room in one panel, the sentence nearby and four
   times farther in another, and the six unnatural rooms in two more, one playing
