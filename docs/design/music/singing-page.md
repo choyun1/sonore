@@ -224,7 +224,7 @@ the page also in the 0.8 s room (`so.synth_ir(0.7, fs, drr_db=8)`).
 **D8. Math.** Per the plan Cho agreed for math-heavy pages (project note, 2027-01-01): each
 section opens with a sound and plain words; the one formula a section needs (harmonic k at
 k·f0; the crossing pitch f0 = F1/2; vibrato as f0(t) = f̄ · 2^(E sin(2π r t)/1200)) is said in
-words first, and longer derivations fold under "Show the math".
+words first, and longer derivations fold under "Show mathematical detail".
 
 ## Adversarial review (2027-01-01)
 
