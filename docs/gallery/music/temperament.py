@@ -827,7 +827,10 @@ def chorale_demo(voices, tuning):
 # **Pythagorean.** Every fifth is pure, so the figure stands still whenever the bass and soprano
 # are a fifth or octave apart. Every third and sixth is 21.5 cents from just, but only 8 cents
 # from equal temperament's (the major thirds are 408 cents against 400), so nothing is colored:
-# every chord with a third beats a little faster than in equal temperament.
+# every chord with a third beats a little faster than in equal temperament. In the opening F major
+# chord, F and C are within 2 cents of equal temperament, but the A is 7.8 cents sharp of it, so
+# the chord's major third is 408 cents, 21.5 cents wider than just. Heard right after just
+# intonation, whose A is 13.7 cents flat, the chord can sound sharp.
 #
 # **Quarter-comma meantone.** The major thirds are just, and every fifth is 5.4 cents narrower
 # than just (3.4 narrower than equal temperament's). In F the chorale never meets the wolf. The 8
