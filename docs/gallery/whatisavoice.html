@@ -282,8 +282,8 @@ that buzz into the vowels and consonants of speech. This page describes the ways
 differ: in pitch, in how steady each cycle of the buzz is, in how much breath noise it carries,
 in how pressed or relaxed it sounds, and in the size of the speaker's vocal tract. Each section
 plays the difference, on short vowels or on a recorded sentence, describes it in words, and then
-defines the number that measures it. The longer definitions are folded away, and clicking a
-fold's title opens it. The other three voice pages build on the terms introduced here:
+defines the number that measures it. The longer definitions are folded away under "Show
+mathematical detail" and open with a click. The other three voice pages build on the terms introduced here:
 <a href="sourcefilter.html">The source-filter model</a> builds the model, <a href="richer.html">A richer source-filter
 model</a> refines it, and <a href="voice.html">Rebuilding and changing a voice</a> uses it to
 change a voice.</p>
@@ -454,7 +454,7 @@ lips, <span class="tex">R(f)</span>:</p>
 harmonic's level is the source's level plus the two gains at its frequency. Everything that
 follows on the voice pages is about measuring the source and the filter from their product,
 changing one, and putting them back together.</p>
-<details class="reveal math"><summary>The formulas for the source, the tract, and the lips</summary><p>The vocal folds open once every period <span class="tex">T_0</span>, so the source repeats with the fundamental
+<details class="reveal math"><summary>Show mathematical detail</summary><p>The vocal folds open once every period <span class="tex">T_0</span>, so the source repeats with the fundamental
 frequency <span class="tex">F_0 = 1/T_0</span>, and its spectrum has a line at every harmonic <span class="tex">kF_0</span>, with complex
 amplitude <span class="tex">E_k</span>:</p><div class="tex display">E(f) = \sum_{k \ge 1} E_k\, \delta(f - kF_0).</div><p><a href="sourcefilter.html">The source-filter model</a> writes the same product as <span class="tex">S = EH</span>, with the
 radiation folded into the other two. In decibels the product becomes a sum, so the level of
@@ -488,7 +488,7 @@ a semitone is the same ratio of frequencies wherever it lies. The interval from 
 about 7. The level in the table below is the median of the track, the range is the middle 90%
 of it, and the variability is its standard deviation in semitones, the typical distance of the
 pitch from its median.</p>
-<details class="reveal math"><summary>How the level, range, and variability are defined</summary><p>The track gives <span class="tex">F_0[n]</span> at its <span class="tex">N</span> voiced time windows. The level is the median <span class="tex">\tilde F_0</span>.
+<details class="reveal math"><summary>Show mathematical detail</summary><p>The track gives <span class="tex">F_0[n]</span> at its <span class="tex">N</span> voiced time windows. The level is the median <span class="tex">\tilde F_0</span>.
 The range runs from the 5th percentile <span class="tex">P_5</span> to the 95th <span class="tex">P_{95}</span> and is <span class="tex">\Delta(P_5, P_{95})</span>
 semitones wide. The variability is the standard deviation of the track in semitones,</p><div class="tex display">\sigma = \sqrt{\frac{1}{N} \sum_{n=1}^{N} \left(s_n - \bar s\right)^2}, \qquad
 s_n = 12 \log_2 \frac{F_0[n]}{\tilde F_0},</div><p>with <span class="tex">\bar s</span> the mean of the <span class="tex">s_n</span>. The reference <span class="tex">\tilde F_0</span> only sets where zero is, so it
@@ -559,7 +559,7 @@ S = \frac{\frac{1}{N-1} \sum_{i=2}^{N} |A_i - A_{i-1}|}{\frac{1}{N} \sum_{i=1}^{
 <p>Clinical reports give them for a sustained vowel, where the voice is meant to be steady.</p>
 <p>The vowel of "hod" below is held for a second at a steady pitch, three times, with the cycle
 lengths drawn at random so that the local jitter is about 0.3%, 1%, and 3%.</p>
-<details class="reveal math"><summary>Other jitter and shimmer measures, and how sonore marks the cycles</summary><p>Shimmer is also given in decibels, as the mean of <span class="tex">|20 \log_{10}(A_i / A_{i-1})|</span>. Both
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Shimmer is also given in decibels, as the mean of <span class="tex">|20 \log_{10}(A_i / A_{i-1})|</span>. Both
 are read from marks on each individual cycle of the waveform. The other variants in Praat's
 report average over more neighbors: RAP over three periods and PPQ5 over five for jitter, APQ3,
 APQ5, and APQ11 for shimmer.</p><p>In sonore, <code>so.period_marks</code> puts one mark on each glottal cycle along the voiced stretches of a
@@ -778,7 +778,7 @@ periodic part of the voice, <span class="tex">P_H</span>, with the power of the 
 <p>An HNR of 20 dB means that the periodic part carries 100 times the power of the noise. The
 measure depends on how the periodic part is separated from the rest; the fold below gives three
 ways of doing it, and the last is the one sonore uses.</p>
-<details class="reveal math"><summary>Three ways to compute the HNR</summary><p>Yumoto et al. took <span class="tex">n</span> consecutive periods <span class="tex">x_i(t)</span>, <span class="tex">0 \le t &lt; T_0</span>, of a sustained vowel,
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Yumoto et al. took <span class="tex">n</span> consecutive periods <span class="tex">x_i(t)</span>, <span class="tex">0 \le t &lt; T_0</span>, of a sustained vowel,
 called their average <span class="tex">\bar x(t) = \frac{1}{n} \sum_i x_i(t)</span> the harmonic part and the
 differences from it the noise:</p><div class="tex display">\mathrm{HNR} = 10 \log_{10} \frac{n \int_0^{T_0} \bar x(t)^2 \, dt}
 {\sum_{i=1}^{n} \int_0^{T_0} \left(x_i(t) - \bar x(t)\right)^2 dt} \ \text{dB}.</div><p><a href="richer.html#h-a-source-that-is-partly-noise">A source that is partly noise</a> separates the two
@@ -797,7 +797,7 @@ voice with strong harmonics has a tall peak, and noise and irregularity both fla
 among the acoustic measures clinical studies most often report against ratings of breathiness
 and overall dysphonia. <code>Cepstrum.peak_prominence</code> computes it in every time window, and both
 measures are in the table at the end of the page.</p>
-<details class="reveal math"><summary>How CPP is computed</summary><p>With the cepstrum of a time window <span class="tex">c(q) = \mathcal{F}^{-1}\{\ln |X(f)|\}(q)</span>, taken in
+<details class="reveal math"><summary>Show mathematical detail</summary><p>With the cepstrum of a time window <span class="tex">c(q) = \mathcal{F}^{-1}\{\ln |X(f)|\}(q)</span>, taken in
 decibels, <span class="tex">C(q) = 20 \log_{10} |c(q)|</span>, and <span class="tex">\hat C(q) = \alpha q + \beta</span> the straight line
 fitted to <span class="tex">C</span> by least squares,</p><div class="tex display">\mathrm{CPP} = C(q^*) - \hat C(q^*), \qquad
 q^* = \arg\max_{1/F_{\max} \,\le\, q \,\le\, 1/F_{\min}} C(q),</div><p>in dB, the peak searched for among the periods a voice can have.</p></details>
@@ -861,7 +861,7 @@ fig, playhead = show_pair(sounds, &quot;Rd 0.5, 1, 2.5&quot;)</code></pre></deta
 <p>which rises as the voice gets breathier. A second measure, <strong>H1–A3</strong>, compares the first
 harmonic with the strongest harmonic near the third formant (Hanson, 1997). <a href="sourcefilter.html#h-voice-quality">Voice
 quality</a> draws the pulses and their spectra.</p>
-<details class="reveal math"><summary>How H1–H2, H1–A3, and Rd are defined</summary><p>With <span class="tex">L(f)</span> the spectrum of a time window in dB and <span class="tex">L_k</span> the level of harmonic <span class="tex">k</span>, taken as
+<details class="reveal math"><summary>Show mathematical detail</summary><p>With <span class="tex">L(f)</span> the spectrum of a time window in dB and <span class="tex">L_k</span> the level of harmonic <span class="tex">k</span>, taken as
 the largest value of <span class="tex">L</span> within <span class="tex">F_0/4</span> of <span class="tex">kF_0</span>,</p><div class="tex display">L_k = \max_{|f - kF_0| &lt; F_0/4} L(f), \qquad \mathrm{H1{-}H2} = L_1 - L_2, \qquad
 \mathrm{H1{-}A3} = L_1 - \max_{k \in \mathcal{K}_3} L_k,</div><p>with <span class="tex">\mathcal{K}_3</span> the harmonics under the third formant. The LF model's single number for
 the shape of the pulse is (Fant, 1995)</p><div class="tex display">R_d = \frac{U_0}{0.11\, E_e T_0},</div><p>with <span class="tex">U_0</span> the peak glottal flow, <span class="tex">E_e</span> the strength of the closure (the negative peak of the
@@ -876,7 +876,7 @@ the slope, in dB per octave, of the straight line that best fits a spectrum's le
 log frequency.</p>
 <p>A single recording with no quiet or loud counterpart gives no effort measure, so effort is <strong>not
 measured</strong> here.</p>
-<details class="reveal math"><summary>How the tilt is computed</summary><p>Over a band of frequencies <span class="tex">\Phi</span>, with <span class="tex">L(f)</span> the level in dB, the tilt is the slope <span class="tex">b</span> of</p><div class="tex display">(a, b) = \arg\min_{a, b} \sum_{f \in \Phi} \left(L(f) - a - b \log_2 f\right)^2.</div></details>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Over a band of frequencies <span class="tex">\Phi</span>, with <span class="tex">L(f)</span> the level in dB, the tilt is the slope <span class="tex">b</span> of</p><div class="tex display">(a, b) = \arg\min_{a, b} \sum_{f \in \Phi} \left(L(f) - a - b \log_2 f\right)^2.</div></details>
 <h3 class="sub" id="h-size-the-spectral-envelopes">Size: the spectral envelopes</h3>
 <p>Size is a property of the filter. A longer vocal tract resonates lower. The simplest tract, a
 uniform tube of length <span class="tex">\ell</span> closed at the glottis and open at the lips, resonates where a
@@ -895,7 +895,7 @@ at the end of the page as the ratio of their median formant frequencies.</p>
 harmonics. The envelope used here is CheapTrick's (Morise, 2015; <a href="richer.html#h-an-envelope-measured-to-the-pitch-period">An envelope measured to the
 pitch period</a>), averaged over each
 talker's voiced time windows.</p>
-<details class="reveal math"><summary>How the envelope fit is computed</summary><p>Two tracts of the same shape, lengths <span class="tex">\ell_1</span> and <span class="tex">\ell_2</span>, have every formant in the same
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Two tracts of the same shape, lengths <span class="tex">\ell_1</span> and <span class="tex">\ell_2</span>, have every formant in the same
 ratio, <span class="tex">F_k^{(2)} / F_k^{(1)} = \ell_1 / \ell_2</span>, so the envelope slides along a logarithmic
 frequency axis by <span class="tex">\log(\ell_1 / \ell_2)</span>.</p><p>CheapTrick's envelope is measured every 5 ms, as a power <span class="tex">P(t, f)</span>; averaging it in dB over each
 talker's voiced time windows <span class="tex">V</span> gives one curve per talker,</p><div class="tex display">\bar L(f) = \frac{1}{|V|} \sum_{n \in V} 10 \log_{10} P(t_n, f).</div><p>The cell reads the male average at <span class="tex">f/r</span> and finds the <span class="tex">r</span> that brings it closest to the

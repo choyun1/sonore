@@ -94,8 +94,9 @@ def file_name(key: str, title: str) -> str:
 #
 #   # %% [markdown]            prose: "# Title" names the page, "## Heading" starts a section
 #   # %% [about]               the description of the example that follows
-#   # %% [math] Label           prose folded away under Label until the reader opens it: the longer
-#                              definitions and derivations, so that a page reads in plain words first
+#   # %% [math]                prose folded away under "Show mathematical detail" (or under a label given
+#                              after the brackets) until the reader opens it: the longer definitions and
+#                              derivations, so that a page reads in plain words first
 #   # %% [demo KEY] Title      code that leaves `sound`, `fig` and `playhead` (the axes the playhead follows),
 #                              or, to hear several sounds against one figure (the two talkers, say),
 #                              `sounds` and `playhead` as dicts from each sound's label to the sound and to its axes,
@@ -308,9 +309,7 @@ def example_page(path: Path) -> dict:
                 if cell.kind == "math":  # one fold, closed until the reader opens it; no headings inside
                     if any(kind in ("h1", "h2", "h3") for kind, _ in blocks):
                         raise ValueError(f"{path.name}: a [math] cell cannot hold a heading")
-                    if not cell.title:  # the label says what the fold holds, as a heading would
-                        raise ValueError(f"{path.name}: a [math] cell needs a label")
-                    label = html.escape(cell.title)
+                    label = html.escape(cell.title or "Show mathematical detail")
                     fold = f'<details class="reveal math"><summary>{label}</summary>{"".join(h for _, h in blocks)}</details>'
                     (sections[-1]["parts"] if sections else intro).append(fold)
                     continue
