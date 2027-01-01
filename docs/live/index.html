@@ -85,6 +85,7 @@ nav.pages > a.home, nav.pages summary { padding: 0.15rem 0.45rem; margin: -0.15r
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
 .links a { display: inline-flex; align-items: center; gap: 0.45rem; }
 .links svg { width: 1.15rem; height: 1.15rem; }
+footer .counted { margin: 1rem 0 0; }
 footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side { display: none; }
 @media (min-width: 75rem) {
@@ -185,6 +186,7 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
   width: 2px; background: var(--accent); }
 </style>
 <!-- menu style: end -->
+<script src="../count.js" defer></script>
 </head>
 <body>
 <div class="layout">
@@ -287,7 +289,7 @@ cochleagram (the sound's envelope in 32 or 64 gammatone bands, every 10 ms) and 
 over it where the sound is voiced. Both are sonore's streams, the same code that
 <code>so.stream</code> runs in Python, here in Pyodide in your browser. A stream gives exactly
 what the analysis of the whole recording would give.</p>
-<p class="how">Nothing is recorded or sent anywhere: the sound stays in this page. The browser's
+<p class="how">The sound is not recorded or sent anywhere: it stays in this page. The browser's
 echo cancellation, noise suppression and automatic gain are asked to be off, but a browser may
 still change the sound and resamples it to 16 kHz, so this shows the streams at work; it is not a
 calibrated measurement. The picture runs a little more than 0.1 s behind: 50 ms to gather a block, and the
@@ -295,7 +297,7 @@ F0 tracker decides each moment once the 50 ms after it, and the samples its wind
 How it works: <a href="https://github.com/choyun1/sonore/blob/main/docs/design/live-page.md">docs/design/live-page.md</a>.</p>
 
 <div class="controls">
-  <button id="start" type="button" disabled>Start microphone</button>
+  <button id="start" type="button" data-count="start" disabled>Start microphone</button>
   <button id="stop" type="button" hidden>Stop microphone</button>
   <label class="bands">Bands <select id="bands"><option>32</option><option>64</option></select></label>
   <progress id="install" value="0" max="1" aria-label="Installing Python and sonore"></progress>
@@ -350,6 +352,7 @@ The numbers above come from synthetic sounds in
 <a href="https://github.com/choyun1/sonore/blob/main/tools/check_live_f0_limits.py">tools/check_live_f0_limits.py</a>;
 the tracker's design is in
 <a href="https://github.com/choyun1/sonore/blob/main/docs/design/views/f0.md">docs/design/views/f0.md</a>.</p>
+<p class="how">This site counts visits with <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>: it keeps totals of pages viewed, sounds played and code run, sets no cookies and stores no IP addresses.</p>
 </main>
 </div>
 

@@ -594,6 +594,7 @@ nav.pages > a.home, nav.pages summary { padding: 0.15rem 0.45rem; margin: -0.15r
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
 .links a { display: inline-flex; align-items: center; gap: 0.45rem; }
 .links svg { width: 1.15rem; height: 1.15rem; }
+footer .counted { margin: 1rem 0 0; }
 footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side { display: none; }
 @media (min-width: 75rem) {
@@ -1515,6 +1516,17 @@ def outside_links(page_html: str) -> str:
     return OUTSIDE_LINK.sub(r'<a \1href="\2" target="_blank" rel="noopener"\3>', page_html)
 
 
+# Every page loads the site's visitor counter, docs/count.js, and says in its footer what the counter
+# keeps, so a reader can see what is counted without looking for a policy page. The counter sends
+# nothing from a page opened locally.
+COUNT_SCRIPT = '<script src="../count.js" defer></script>'
+COUNT_NOTE = (
+    '<p class="counted">This site counts visits with '
+    '<a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>: it keeps totals of pages viewed, '
+    "sounds played and code run, sets no cookies and stores no IP addresses.</p>"
+)
+
+
 def page(title: str, current: str, header: str, sections_html: str, head: str = "", footer: str = "") -> str:
     fonts = (
         '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" '
@@ -1535,6 +1547,7 @@ def page(title: str, current: str, header: str, sections_html: str, head: str = 
 <link rel="icon" href="../logo/sonore-mark.svg" type="image/svg+xml">
 {fonts}
 {head}
+{COUNT_SCRIPT}
 <script>{SIDE_HEAD_JS}</script>
 <script>{ONE_SOUND_JS}</script>
 <style>{CSS}</style>
@@ -1549,7 +1562,7 @@ def page(title: str, current: str, header: str, sections_html: str, head: str = 
 {header}
 </header>
 {sections_html}
-<footer>{footer}{links()}</footer>
+<footer>{footer}{COUNT_NOTE}{links()}</footer>
 </main>
 </div>
 <script>{JS}</script>
