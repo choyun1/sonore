@@ -7,7 +7,10 @@ its intervals are from just and which chords are colored on the score. This scri
 page's code cells that define the tunings and the chorale (not its demos), then measures every
 chord again with its own interval arithmetic: for each beat on which a note starts, every pair
 of sounding notes whose size rounds to a third, fourth, fifth, or sixth (octaves folded away)
-is compared with the just interval of that size. It prints the numbers the page quotes.
+is compared with the just interval of that size. It prints the numbers the page quotes, and
+checks which chords the page colors: chords on a beat in which the soprano or the bass and
+another voice, at any interval, are more than 16 cents wider or narrower apart than in equal
+temperament. It does the same for the chorale tuned to the bass, whose notes it tunes again.
 """
 
 import math
@@ -81,8 +84,6 @@ def main():
             f"{tuning}: largest deviation {max(w[0] for w in worst):.1f} cents; "
             f"chords with an interval more than 20 cents off: {len(rough)}"
         )
-        page_rough = page["rough_chords"](page["ICH_BINS"], tuning)
-        assert len(page_rough) == len(rough), (tuning, len(page_rough), len(rough))
         if tuning == "just intonation":
             pairs = Counter()
             for _, s in all_chords:
@@ -107,7 +108,124 @@ def main():
         if tuning == "equal temperament":
             kinds = {steps: round(100 * steps - 1200 * math.log2(ratio), 1) for steps, ratio in JUST.items()}
             print(f"  equal minus just, by semitones: {kinds}")
+    # The colored notes: in chords on a beat, pairs of any interval with the soprano or the bass
+    # more than 16 cents wider or narrower apart than in equal temperament.
+    for tuning in TUNINGS:
+        far = []
+        for beat, s in all_chords:
+            if beat % 1:  # chords between the beats are left out
+                continue
+            voice_of = {name: voice for voice, name in s.items()}
+            names = sorted(s.values(), key=lambda n: page["pitch"](n, "equal temperament", "F4"))
+            pairs = []
+            for i, low in enumerate(names):
+                for high in names[i + 1 :]:
+                    if not {voice_of[low], voice_of[high]} & {"soprano", "bass"}:
+                        continue
+                    size = {
+                        how: 1200 * math.log2(page["pitch"](high, how, "F4") / page["pitch"](low, how, "F4"))
+                        for how in (tuning, "equal temperament")
+                    }
+                    if abs(size[tuning] - size["equal temperament"]) > 16:
+                        pairs.append(f"{low}-{high} {size[tuning] - size['equal temperament']:+.1f}")
+            if pairs:
+                far.append((beat, pairs))
+        page_rows = page["far_from_equal"](page["ICH_BINS"], tuning)
+        assert [b for b, _ in page_rows] == [b for b, _ in far], (tuning, page_rows, far)
+        print(f"{tuning}: chords with a pair more than 16 cents from its equal-tempered size: {len(far)}")
+        for beat, pairs in far:
+            print(f"  beat {beat:5}: {', '.join(pairs)}")
+    tuned_to_bass(page)
     print("ok")
+
+
+def tuned_to_bass(page):
+    """The fifth choice: the bass in equal temperament and every other note a 5-limit just
+    interval above the bass note sounding when it starts. Each note's frequency is worked out
+    again here from the semitones above the bass (a tritone spelled as a fifth, such as F#-C, is
+    64:45, one spelled as a fourth 45:32), and the colored chords are counted again."""
+    ratios = {
+        0: 1,
+        1: 16 / 15,
+        2: 9 / 8,
+        3: 6 / 5,
+        4: 5 / 4,
+        5: 4 / 3,
+        7: 3 / 2,
+        8: 8 / 5,
+        9: 5 / 3,
+        10: 9 / 5,
+        11: 15 / 8,
+    }
+    letters = "CDEFGAB"
+
+    def equal(name):
+        return page["pitch"](name, "equal temperament", "F4")
+
+    def number(name):  # letter steps from C0
+        return letters.index(name[0]) + 7 * int(name.lstrip("ABCDEFG#b"))
+
+    parts = {name: page["read_voice"](text) for name, text in page["ICH_BINS"].items()}
+    bass_line, onset = [], 0.0
+    for name, length, _ in parts["bass"]:
+        bass_line.append((onset, onset + length, name))
+        onset += length
+    notes = {}  # voice -> [(onset, end, name, frequency)]
+    for voice, part in parts.items():
+        notes[voice], onset = [], 0.0
+        for name, length, _ in part:
+            if voice == "bass":
+                frequency = equal(name)
+            else:
+                bass = next(b for start, end, b in bass_line if start <= onset + 1e-9 < end)
+                semitones = round(12 * math.log2(equal(name) / equal(bass)))
+                octaves, step = divmod(semitones, 12)
+                if step == 6:
+                    ratio = 64 / 45 if (number(name) - number(bass)) % 7 == 4 else 45 / 32
+                else:
+                    ratio = ratios[step]
+                frequency = equal(bass) * ratio * 2**octaves
+            notes[voice].append((onset, onset + length, name, frequency))
+            onset += length
+    page_frequencies = page["voice_frequencies"](parts, page["TUNED_TO_BASS"])
+    for voice in parts:
+        assert all(
+            abs(1200 * math.log2(mine[3] / theirs)) < 1e-6
+            for mine, theirs in zip(notes[voice], page_frequencies[voice], strict=True)
+        ), voice
+    cs = [
+        1200 * math.log2(f / equal(n))
+        for v in ("soprano", "alto", "tenor")
+        for _, _, n, f in notes[v]
+        if n[:-1] == "C"
+    ]
+    print(f"tuned to the bass: the upper voices' Cs from {min(cs):+.1f} to {max(cs):+.1f} cents")
+    far = []
+    for beat in sorted({start for voice in notes for start, *_ in notes[voice]}):
+        if beat % 1:
+            continue
+        sounding = {
+            v: next((n, f) for start, end, n, f in notes[v] if start <= beat + 1e-9 < end) for v in notes
+        }
+        pairs = []
+        voices = list(sounding)
+        for i, a in enumerate(voices):
+            for b in voices[i + 1 :]:
+                if not {a, b} & {"soprano", "bass"}:
+                    continue
+                (na, fa), (nb, fb) = sounding[a], sounding[b]
+                off = 1200 * math.log2(fb / fa) - 1200 * math.log2(equal(nb) / equal(na))
+                if abs(off) > 16:
+                    pairs.append(f"{a} {na}-{b} {nb} {off:+.1f}")
+        if pairs:
+            far.append((beat, pairs))
+    page_rows = page["far_from_equal"](page["ICH_BINS"], page["TUNED_TO_BASS"])
+    assert [b for b, _ in page_rows] == [b for b, _ in far], (page_rows, far)
+    print(
+        f"tuned to the bass: chords with a pair more than 16 cents from its equal-tempered size: {len(far)}"
+    )
+    for beat, pairs in far:
+        print(f"  beat {beat:5}: {', '.join(pairs)}")
 
 
 if __name__ == "__main__":
