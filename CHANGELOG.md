@@ -25,7 +25,12 @@ version (0.x.y) only fixes bugs.
   marker that follows the sound. Equal temperament is the baseline: the score colors
   the chords on a beat where the soprano or the bass and another voice, at any
   interval, are more than 16 cents wider or narrower apart than in equal temperament
-  (`tools/check_chorale_claims.py` measures them). The gallery builder has
+  (`tools/check_chorale_claims.py` measures them).
+  A fifth menu choice plays the chorale as singers can tune it: the bass in equal
+  temperament, so the key cannot drift, and every other note a 5-limit just interval
+  above the bass note sounding when it starts. The four keyboard tunings' sounds are
+  unchanged; their files are renamed with the demonstration's title, "The chorale in
+  five tunings". The gallery builder has
   this as a general demo type: a script that leaves `choices` gets one panel with a
   menu, and the score and Lissajous figure are optional parts of it.
 
