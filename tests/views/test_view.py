@@ -11,6 +11,7 @@ VIEW_NAMES = [
     "ReassignedSpectrogram",
     "SynchrosqueezedSTFT",
     "PartialTracks",
+    "HarmonicTracks",
     "PeriodMarks",
     "TemporalEnvelope",
     "ModulationSpectrum",
@@ -125,6 +126,7 @@ ROUTES_BACK = {
     "Chroma",
     "SynchrosqueezedSTFT",
     "PartialTracks",
+    "HarmonicTracks",
 }
 
 

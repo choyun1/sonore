@@ -8,6 +8,15 @@ version (0.x.y) only fixes bugs.
 
 ### Added
 
+- `so.harmonic_tracks`: one recorded note measured as harmonics of one pitch
+  contour (from `so.partial_tracks`), with the noise left over, as a
+  `HarmonicTracks` view. `HarmonicTracks.to_sound` rebuilds the note at any
+  frequency and length: "as played" with its recorded vibrato and level changes,
+  or "steady"; `keep="envelope"` holds a voice's formants in place when it moves;
+  `settled()` finds where a singer's entrance has settled. Design, and the
+  listening rounds with Cho that set its defaults:
+  docs/design/music/instrument-tones.md; checked by
+  `tools/check_instrument_tone_claims.py` (C13 to C15). No existing output changes.
 - `so.adaptive_tuning`: a frequency for every note of a score, tuned chord by
   chord the way singers and string players tune. Each chord is pulled toward
   spelled 5-limit just intervals, each voice's steps stay near their
