@@ -111,6 +111,7 @@ nav.pages > a.home, nav.pages summary { padding: 0.15rem 0.45rem; margin: -0.15r
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
 .links a { display: inline-flex; align-items: center; gap: 0.45rem; }
 .links svg { width: 1.15rem; height: 1.15rem; }
+footer .counted { margin: 1rem 0 0; }
 footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side { display: none; }
 @media (min-width: 75rem) {
@@ -211,6 +212,7 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
   width: 2px; background: var(--accent); }
 </style>
 <!-- menu style: end -->
+<script src="count.js" defer></script>
 </head>
 <body>
 <div class="layout">
@@ -459,7 +461,7 @@ tone_in_noise = noise + (tone - 5*dB)  # the tone at -5 dB SNR
 show(tone_in_noise)
 </textarea>
 <div class="controls">
-<button id="run" type="button">Run</button>
+<button id="run" type="button" data-count="run">Run</button>
 <button id="reset" class="quiet" type="button">Reset the code</button>
 <span id="status" role="status" aria-live="polite"></span>
 </div>
@@ -515,7 +517,8 @@ explains how, and how the code is checked, and the section
 explains how to cite it.</p>
 </section>
 
-<footer><a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore on GitHub</a></footer>
+<footer><a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore on GitHub</a>
+<p class="counted">This site counts visits with <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>: it keeps totals of pages viewed, sounds played and code run, sets no cookies and stores no IP addresses.</p></footer>
 </main>
 </div>
 <script>
