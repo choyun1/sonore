@@ -7,7 +7,9 @@ its intervals are from just and which chords are colored on the score. This scri
 page's code cells that define the tunings and the chorale (not its demos), then measures every
 chord again with its own interval arithmetic: for each beat on which a note starts, every pair
 of sounding notes whose size rounds to a third, fourth, fifth, or sixth (octaves folded away)
-is compared with the just interval of that size. It prints the numbers the page quotes.
+is compared with the just interval of that size. It prints the numbers the page quotes, and
+checks which chords the page colors: those with a pair of notes more than 10 cents farther from
+just than the same pair in equal temperament.
 """
 
 import math
@@ -81,8 +83,6 @@ def main():
             f"{tuning}: largest deviation {max(w[0] for w in worst):.1f} cents; "
             f"chords with an interval more than 20 cents off: {len(rough)}"
         )
-        page_rough = page["rough_chords"](page["ICH_BINS"], tuning)
-        assert len(page_rough) == len(rough), (tuning, len(page_rough), len(rough))
         if tuning == "just intonation":
             pairs = Counter()
             for _, s in all_chords:
@@ -107,6 +107,20 @@ def main():
         if tuning == "equal temperament":
             kinds = {steps: round(100 * steps - 1200 * math.log2(ratio), 1) for steps, ratio in JUST.items()}
             print(f"  equal minus just, by semitones: {kinds}")
+    # The colored notes: pairs more than 10 cents farther from just than in equal temperament.
+    for tuning in TUNINGS:
+        worse = []
+        for beat, s in all_chords:
+            here = {(low, high): dev for dev, low, high in deviations(page, s, tuning)}
+            base = {(low, high): dev for dev, low, high in deviations(page, s, "equal temperament")}
+            pairs = [pair for pair, dev in here.items() if dev - base.get(pair, dev) > 10]
+            if pairs:
+                worse.append((beat, pairs))
+        page_rows = page["worse_than_equal"](page["ICH_BINS"], tuning)
+        assert [b for b, _ in page_rows] == [b for b, _ in worse], (tuning, page_rows, worse)
+        print(f"{tuning}: chords with a pair 10+ cents farther from just than in equal: {len(worse)}")
+        for beat, pairs in worse:
+            print(f"  beat {beat:5}: {pairs}")
     print("ok")
 
 
