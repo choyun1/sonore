@@ -58,7 +58,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -370,11 +369,9 @@ talker (<a href="sourcefilter.html#h-harmonics-sample-the-envelope">Harmonics sa
 the slow rates shown here the two modulation spectra are much alike.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/mt1_a_sentence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
-    <p class="file">mt1_a_sentence_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt1_a_sentence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/mt1_a_sentence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio>
-    <p class="file">mt1_a_sentence_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt1_a_sentence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -398,11 +395,9 @@ modulation spectrum does not say which bands carry which modulation, so the rand
 the sentence's modulation into bands that were quiet, and clipping turns it into level there.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/mt2_its_modulation_spectrum_random_modulation_phase_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
-    <p class="file">mt2_its_modulation_spectrum_random_modulation_phase_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt2_its_modulation_spectrum_random_modulation_phase_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/mt2_its_modulation_spectrum_random_modulation_phase_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio>
-    <p class="file">mt2_its_modulation_spectrum_random_modulation_phase_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt2_its_modulation_spectrum_random_modulation_phase_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -462,7 +457,6 @@ slopes, since the blob spreads over a range of rates and densities and the phase
 faint patch at negative rates along the bottom is the tail of the blob's mirror image at (−4 Hz,
 −0.5 cycle/octave), which every real pattern has.</p></div>
     <audio controls preload="metadata" src="audio/mt3_a_drawn_blob_on_tones.flac"></audio>
-    <p class="file">mt3_a_drawn_blob_on_tones.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/mt3_a_drawn_blob_on_tones.png" width="1200" height="340" alt="Plots of the a drawn blob, on tones sound" loading="lazy">
@@ -483,7 +477,6 @@ a hiss whose own fluctuations fill the whole modulation spectrum. A noise passed
 gives only its fine structure. Bands of noise used as they come would bring random envelopes of
 their own on top.</p></div>
     <audio controls preload="metadata" src="audio/mt4_the_same_blob_on_noise.flac"></audio>
-    <p class="file">mt4_the_same_blob_on_noise.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/mt4_the_same_blob_on_noise.png" width="1200" height="340" alt="Plots of the the same blob, on noise sound" loading="lazy">
@@ -506,11 +499,9 @@ new envelopes. A <a href="vocoder.html#d-ci0">noise vocoder</a> makes the opposi
 envelopes and replacing the fine structure with noise.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/mt5_the_same_blob_on_the_sentence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
-    <p class="file">mt5_the_same_blob_on_the_sentence_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt5_the_same_blob_on_the_sentence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/mt5_the_same_blob_on_the_sentence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio>
-    <p class="file">mt5_the_same_blob_on_the_sentence_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt5_the_same_blob_on_the_sentence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -589,7 +580,6 @@ def show_spectrograms(env, sound):
     <h3>A random spectrogram</h3>
     <div class="desc"><p>This draw uses the paper's settings. Each draw is a new sound, and this one is seed 1.</p></div>
     <audio controls preload="metadata" src="audio/rs1_a_random_spectrogram.flac"></audio>
-    <p class="file">rs1_a_random_spectrogram.flac, 1.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/rs1_a_random_spectrogram.png" width="1000" height="520" alt="Plots of the a random spectrogram sound" loading="lazy">
@@ -605,7 +595,6 @@ fig, playhead = show_spectrograms(env, sound)</code></pre></details>
     <div class="desc"><p>This draw uses longer correlations, 500 ms in time and 20 ERB in frequency, which give slower
 and broader shapes.</p></div>
     <audio controls preload="metadata" src="audio/rs2_longer_correlations.flac"></audio>
-    <p class="file">rs2_longer_correlations.flac, 1.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/rs2_longer_correlations.png" width="1000" height="520" alt="Plots of the longer correlations sound" loading="lazy">
@@ -621,7 +610,6 @@ fig, playhead = show_spectrograms(env, sound)</code></pre></details>
     <div class="desc"><p>This draw uses shorter correlations, 40 ms and 3 ERB, which make it closer to noise with a lumpy
 spectrum.</p></div>
     <audio controls preload="metadata" src="audio/rs3_shorter_correlations.flac"></audio>
-    <p class="file">rs3_shorter_correlations.flac, 1.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/rs3_shorter_correlations.png" width="1000" height="520" alt="Plots of the shorter correlations sound" loading="lazy">
@@ -648,11 +636,9 @@ above 4 Hz, less than the sentence had but more than the edit asks for, because 
 fine structure brings fast modulation of its own back into every band.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/mt6_modulations_above_4_hz_removed_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
-    <p class="file">mt6_modulations_above_4_hz_removed_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt6_modulations_above_4_hz_removed_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/mt6_modulations_above_4_hz_removed_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio>
-    <p class="file">mt6_modulations_above_4_hz_removed_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt6_modulations_above_4_hz_removed_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -677,11 +663,9 @@ magnitudes again, and resynthesizes, which brings the sound's own spectrum close
 This is the slowest cell on the page, because each round is one analysis and one synthesis.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/mt7_the_same_edit_after_20_iterations_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
-    <p class="file">mt7_the_same_edit_after_20_iterations_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt7_the_same_edit_after_20_iterations_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/mt7_the_same_edit_after_20_iterations_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio>
-    <p class="file">mt7_the_same_edit_after_20_iterations_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt7_the_same_edit_after_20_iterations_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -700,11 +684,9 @@ fig, playhead = show_pair(sounds, targets=slow)</code></pre></details>
 survive, but the sentence's timing does not.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/mt8_the_same_edit_on_tones_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
-    <p class="file">mt8_the_same_edit_on_tones_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt8_the_same_edit_on_tones_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/mt8_the_same_edit_on_tones_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio>
-    <p class="file">mt8_the_same_edit_on_tones_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt8_the_same_edit_on_tones_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -762,11 +744,9 @@ rain_spectra = {label: measure(rain, f_lo=125) for label, rain in rains.items()}
 phase. The rain now swells and fades with the syllables.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/mt9_rain_magnitudes_sentence_timing_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
-    <p class="file">mt9_rain_magnitudes_sentence_timing_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt9_rain_magnitudes_sentence_timing_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/mt9_rain_magnitudes_sentence_timing_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio>
-    <p class="file">mt9_rain_magnitudes_sentence_timing_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt9_rain_magnitudes_sentence_timing_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -787,11 +767,9 @@ fig, playhead = show_pair(sounds, targets=rain_spectra)</code></pre></details>
 modulation phase. The voice is still there, but its events come at rain's moments.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/mt10_sentence_magnitudes_rain_timing_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio>
-    <p class="file">mt10_sentence_magnitudes_rain_timing_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt10_sentence_magnitudes_rain_timing_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.4830790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.5244999999999997}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/mt10_sentence_magnitudes_rain_timing_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio>
-    <p class="file">mt10_sentence_magnitudes_rain_timing_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/mt10_sentence_magnitudes_rain_timing_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.9880790937500001, &quot;top&quot;: 0.04055499131944429, &quot;bottom&quot;: 0.42235343560112837, &quot;t0&quot;: -0.0005, &quot;t1&quot;: 2.6345}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -845,7 +823,6 @@ def texture(name, seconds=3.5):
     <div class="desc"><p>This is 3.5 s of crickets from the <a href="textures.html">sound textures</a> page. Their modulation over
 time is on <a href="modspectrogram.html#d-x1">Modulation spectrogram</a>.</p></div>
     <audio controls preload="metadata" src="audio/mt11_crickets.flac"></audio>
-    <p class="file">mt11_crickets.flac, 3.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/mt11_crickets.png" width="800" height="340" alt="Plots of the crickets sound" loading="lazy">
@@ -863,7 +840,6 @@ fig, playhead = show(sound, f_lo=125)</code></pre></details>
 kept, so the chirps stay at the top, but some of their modulation spreads into the bands below,
 which were nearly silent.</p></div>
     <audio controls preload="metadata" src="audio/mt12_crickets_twin_on_the_plane.flac"></audio>
-    <p class="file">mt12_crickets_twin_on_the_plane.flac, 3.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/mt12_crickets_twin_on_the_plane.png" width="800" height="340" alt="Plots of the crickets, twin on the plane sound" loading="lazy">
@@ -879,7 +855,6 @@ fig, playhead = show(sound, f_lo=125)</code></pre></details>
     <div class="desc"><p>This is the crickets' twin made band by band. Each band keeps its own modulation, and the chirps
 stay at the top.</p></div>
     <audio controls preload="metadata" src="audio/mt13_crickets_twin_band_by_band.flac"></audio>
-    <p class="file">mt13_crickets_twin_band_by_band.flac, 3.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/mt13_crickets_twin_band_by_band.png" width="800" height="340" alt="Plots of the crickets, twin band by band sound" loading="lazy">
@@ -894,7 +869,6 @@ fig, playhead = show(sound, f_lo=125)</code></pre></details>
     <h3>Fire</h3>
     <div class="desc"><p>This is 3.5 s of a fire, a low roar with sharp crackles.</p></div>
     <audio controls preload="metadata" src="audio/mt14_fire.flac"></audio>
-    <p class="file">mt14_fire.flac, 3.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/mt14_fire.png" width="800" height="340" alt="Plots of the fire sound" loading="lazy">
@@ -912,7 +886,6 @@ fig, playhead = show(sound, f_lo=125)</code></pre></details>
 spectrum, but the crackles are gone. A crackle is a brief event in many bands at once, and that
 alignment across bands is held in the phase.</p></div>
     <audio controls preload="metadata" src="audio/mt15_fire_twin_band_by_band.flac"></audio>
-    <p class="file">mt15_fire_twin_band_by_band.flac, 3.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/mt15_fire_twin_band_by_band.png" width="800" height="340" alt="Plots of the fire, twin band by band sound" loading="lazy">

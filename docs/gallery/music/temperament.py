@@ -643,15 +643,19 @@ def chorale_timeline(voices):
     return rows + [(LEAD + beat_seconds(end, holds, starting=False) + BEAT * holds[end], end)]
 
 
-def far_from_equal(voices, tuning, limit=16.0):
-    """Rows (beat, voices) for each chord in which two notes are more than ``limit`` cents
-    wider or narrower apart than in equal temperament, the page's baseline: the beat on which
-    the chord starts, and the voices that sing those notes. Every interval counts, sevenths and
-    tritones too. The default, 16 cents, is a little more than a just third or sixth differs
-    from equal temperament's (15.6 cents), so only comma-sized differences are marked."""
+def far_from_equal(voices, tuning, limit=16.0, outer=("soprano", "bass")):
+    """Rows (beat, voices) for each chord on a beat in which an outer voice and another voice are
+    more than ``limit`` cents wider or narrower apart than in equal temperament, the page's
+    baseline: the beat, and the voices that sing those notes. Every interval counts, sevenths and
+    tritones too. The default, 16 cents, is a little more than a just third or sixth differs from
+    equal temperament's (15.6 cents), so only comma-sized differences are marked. Chords between
+    beats, where passing eighth notes fall, and pairs of inner voices are left out: those go by
+    without standing out."""
     parts = {name: read_voice(text) for name, text in voices.items()}
     rows = []
     for beat in chord_onsets(parts):
+        if beat != int(beat):
+            continue
         sounding = {}
         for voice, notes in parts.items():
             onset = 0.0
@@ -663,6 +667,8 @@ def far_from_equal(voices, tuning, limit=16.0):
         names = list(sounding)
         for i, low in enumerate(names):
             for high in names[i + 1 :]:
+                if low not in outer and high not in outer:
+                    continue
                 here, equal = (
                     so.ratio_to_cents(pitch(sounding[high], how, "F4") / pitch(sounding[low], how, "F4"))
                     for how in (tuning, "equal temperament")
@@ -739,11 +745,13 @@ def chorale_demo(voices, tuning):
 
 # %% [about]
 # Choose a tuning from the menu. The marker on the score follows the sound. Equal temperament is
-# the baseline, the tuning most listeners are used to. In each other tuning, the notes colored on
-# the score are pairs that lie more than 16 cents wider or narrower apart than in equal
-# temperament: a little more than a just third differs from an equal-tempered one, so only
-# comma-sized differences are colored. The lower panel of the figure shows each note's distance in
-# cents from equal temperament, and the Lissajous figure draws the bass against the soprano.
+# the baseline, the tuning most listeners are used to. In each other tuning, the colored notes
+# mark the chords on a beat where the soprano or the bass and another voice lie more than 16 cents
+# wider or narrower apart than in equal temperament. That is a little more than a just third
+# differs from an equal-tempered one, so only comma-sized differences are colored. Passing notes
+# between the beats and intervals between the inner voices are left out, because they go by
+# without standing out. The lower panel of the figure shows each note's distance in cents from
+# equal temperament, and the Lissajous figure draws the bass against the soprano.
 #
 # **Equal temperament.** Every note sits on the zero line of the lower panel, by definition. No
 # third, fourth, fifth, or sixth is more than 16 cents from just: the fifths are 2 cents narrow,
@@ -753,11 +761,10 @@ def chorale_demo(voices, tuning):
 #
 # **Just intonation.** This is 5-limit just intonation on F. The chords on F, C, and B♭ are
 # exactly just, and so are the minor chords on D and A. Chords that lean toward other keys are
-# not, and 19 of the 76 are colored. The fifth G–D is a syntonic comma (21.5 cents) narrow, as D–A
-# is on C in the section above. The minor sevenths D–C and A–G are 9:5, 18 cents wider than equal
-# temperament's, and the whole steps C–D and G–A are 10:9, 18 cents narrower. In bar 7, beat 4,
-# the chord D major with C, the soprano's C lies 31 cents farther above the bass F♯ than in equal
-# temperament, because F♯ is tuned 29 cents low.
+# not, and 9 are colored. The fifth G–D is a syntonic comma (21.5 cents) narrow, as D–A is on C in
+# the section above, and the minor sevenths D–C and A–G are 9:5, 18 cents wider than equal
+# temperament's. In bar 7, beat 4, the chord D major with C, the soprano's C lies 31 cents farther
+# above the bass F♯ than in equal temperament, because F♯ is tuned 29 cents low.
 #
 # **Pythagorean.** Every fifth is pure, so the figure stands still whenever the bass and soprano
 # are a fifth or octave apart. Every third and sixth is 21.5 cents from just, but only 8 cents
@@ -765,11 +772,10 @@ def chorale_demo(voices, tuning):
 # every chord with a third beats a little faster than in equal temperament.
 #
 # **Quarter-comma meantone.** The major thirds are just, and every fifth is 5.4 cents narrower
-# than just (3.4 narrower than equal temperament's). In F the chorale never meets the wolf. The
-# colored pairs, in 23 of the 76 chords, are half steps and tritones: meantone's half steps
-# between different letters, such as E–F and A–B♭, are 117 cents, 17 wider than equal
-# temperament's, so a seventh such as F–E is 17 cents narrow, and the tritones B♭–E and F–B are
-# 20.5 cents from equal temperament's.
+# than just (3.4 narrower than equal temperament's). In F the chorale never meets the wolf. The 8
+# colored chords have a half step or a tritone against an outer voice. Meantone's half steps
+# between different letters, such as A–B♭ and E–F, are 117 cents, 17 wider than equal
+# temperament's, and its tritones, such as E–B♭ and F♯–C, are 20.5 cents from equal temperament's.
 
 # %% [demo tt10] The chorale in four tunings
 choices = {}

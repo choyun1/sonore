@@ -58,7 +58,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -332,7 +331,6 @@ def show(snd, pattern, dmr=False):
 a continuous downward sweep, four times a second. The diagonal bands in the cochleagram show
 what you are hearing, while the waveform alone shows almost none of it.</p></div>
     <audio controls preload="metadata" src="audio/01_downward_ripple.flac"></audio>
-    <p class="file">01_downward_ripple.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/01_downward_ripple.png" width="1000" height="620" alt="Plots of the downward ripple sound" loading="lazy">
@@ -349,7 +347,6 @@ fig, playhead = show(sound, down)</code></pre></details>
     <div class="desc"><p>This is the same ripple at −4 Hz, so the sweep rises. Its peak in the modulation spectrum moves
 to a negative rate.</p></div>
     <audio controls preload="metadata" src="audio/02_upward_ripple.flac"></audio>
-    <p class="file">02_upward_ripple.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/02_upward_ripple.png" width="1000" height="620" alt="Plots of the upward ripple sound" loading="lazy">
@@ -367,7 +364,6 @@ fig, playhead = show(sound, up)</code></pre></details>
 two motions in opposite directions are superimposed. The modulation spectrum separates them into
 two clean peaks.</p></div>
     <audio controls preload="metadata" src="audio/03_two_ripples_at_once.flac"></audio>
-    <p class="file">03_two_ripples_at_once.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/03_two_ripples_at_once.png" width="1000" height="620" alt="Plots of the two ripples at once sound" loading="lazy">
@@ -389,7 +385,6 @@ where the pattern sits in the modulation spectrum.</p>
     <div class="desc"><p>This is the first ripple on harmonics of 60 Hz. The motion is the same, now over a low pitch,
 and the resolved low harmonics show as horizontal lines in the cochleagram.</p></div>
     <audio controls preload="metadata" src="audio/04_same_ripple_harmonic_carrier.flac"></audio>
-    <p class="file">04_same_ripple_harmonic_carrier.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/04_same_ripple_harmonic_carrier.png" width="1000" height="620" alt="Plots of the same ripple, harmonic carrier sound" loading="lazy">
@@ -405,7 +400,6 @@ fig, playhead = show(sound, down)</code></pre></details>
     <div class="desc"><p>This is the same pattern on narrowband noise. Noise brings its own random fluctuations in every
 band, which show as speckle in the cochleagram on top of the drawn sweep.</p></div>
     <audio controls preload="metadata" src="audio/05_same_ripple_noise_carrier.flac"></audio>
-    <p class="file">05_same_ripple_noise_carrier.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/05_same_ripple_noise_carrier.png" width="1000" height="620" alt="Plots of the same ripple, noise carrier sound" loading="lazy">
@@ -428,7 +422,6 @@ fields without choosing the ripples in advance.</p>
 frequency. Where the density passes through zero, every band pulses together, and only there
 does the waveform show the modulation.</p></div>
     <audio controls preload="metadata" src="audio/06_dynamic_moving_ripple.flac"></audio>
-    <p class="file">06_dynamic_moving_ripple.flac, 4.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/06_dynamic_moving_ripple.png" width="1000" height="620" alt="Plots of the dynamic moving ripple sound" loading="lazy">

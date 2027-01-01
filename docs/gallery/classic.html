@@ -58,7 +58,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -343,7 +342,6 @@ instead spreads over the slow rates of syllables and words. The two are side by 
 spectrogram</a> page follows a sentence into babble and then into this
 noise.</p></div>
     <audio controls preload="metadata" src="audio/k1_speech-shaped_noise.flac"></audio>
-    <p class="file">k1_speech-shaped_noise.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/k1_speech-shaped_noise.png" width="1000" height="620" alt="Plots of the speech-shaped noise sound" loading="lazy">
@@ -384,7 +382,6 @@ second, as the waveform's envelope does. The two tones are too close for the spe
 separate them. With one tone in each ear instead, neither ear receives beats, and what is heard
 is a binaural beat, which is on the <a href="binaural.html#d-b4">Binaural cues</a> page.</p></div>
     <audio controls preload="metadata" src="audio/b1_slow_beats_4_hz.flac"></audio>
-    <p class="file">b1_slow_beats_4_hz.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/b1_slow_beats_4_hz.png" width="1000" height="620" alt="Plots of the slow beats, 4 hz sound" loading="lazy">
@@ -402,7 +399,6 @@ at this scale. The 40 Hz spacing is a little over half an ERB, near the spacing 
 Levelt found most dissonant, and it is in the range usually described as roughness. The
 spectrum, computed with a 50 ms window, just separates the two tones.</p></div>
     <audio controls preload="metadata" src="audio/b2_roughness_40_hz.flac"></audio>
-    <p class="file">b2_roughness_40_hz.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/b2_roughness_40_hz.png" width="1000" height="620" alt="Plots of the roughness, 40 hz sound" loading="lazy">
@@ -420,7 +416,6 @@ which is more than an ERB, and they are heard as two smooth tones, resolved in b
 and the spectrogram. The <a href="temperament.html#d-tt1">Tuning and temperament</a> page plays just and
 equal-tempered thirds side by side.</p></div>
     <audio controls preload="metadata" src="audio/b3_two_tones_110_hz_apart.flac"></audio>
-    <p class="file">b3_two_tones_110_hz_apart.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/b3_two_tones_110_hz_apart.png" width="1000" height="620" alt="Plots of the two tones, 110 hz apart sound" loading="lazy">
@@ -440,7 +435,6 @@ either side, each with half the carrier's amplitude, so 6 dB below it:
 + \tfrac12\cos 2\pi (f_c + f_m) t</span>. A fully modulated tone is therefore the sum of three tones
 that beat with each other.</p></div>
     <audio controls preload="metadata" src="audio/a1_amplitude_modulation_4_hz.flac"></audio>
-    <p class="file">a1_amplitude_modulation_4_hz.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/a1_amplitude_modulation_4_hz.png" width="1000" height="620" alt="Plots of the amplitude modulation, 4 hz sound" loading="lazy">
@@ -473,7 +467,6 @@ def tone_sequence(freqs, tone_dur, gap_dur):
     <div class="desc"><p>This example has three concurrent streams of eight 200 ms tones, each stream with its own
 rhythm, and frequencies drawn between 200 and 4000 Hz on the ERB-number scale.</p></div>
     <audio controls preload="metadata" src="audio/s1_three_random_streams.flac"></audio>
-    <p class="file">s1_three_random_streams.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/s1_three_random_streams.png" width="1000" height="620" alt="Plots of the three random streams sound" loading="lazy">
@@ -510,7 +503,6 @@ glide_f0 = 110 * 2 ** (4 * glide_times / glide_dur)  # four octaves, equal steps
     <div class="desc"><p>This is the band-limited version, made by <code>so.sawtooth_wave</code> on the F0 contour, which is given
 as (times, values).</p></div>
     <audio controls preload="metadata" src="audio/bw1_a_band-limited_glide.flac"></audio>
-    <p class="file">bw1_a_band-limited_glide.flac, 4.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/bw1_a_band-limited_glide.png" width="1000" height="620" alt="Plots of the a band-limited glide sound" loading="lazy">
@@ -526,7 +518,6 @@ fig, playhead = show(sound, fmax=8000, win_dur=25e-3)</code></pre></details>
     <div class="desc"><p>This is the naive version, made by <code>scipy.signal.sawtooth</code> from the running phase. The aliases
 are the lines that slope down, and they are heard as a whistle falling against the rising buzz.</p></div>
     <audio controls preload="metadata" src="audio/bw2_a_naive_glide_aliased.flac"></audio>
-    <p class="file">bw2_a_naive_glide_aliased.flac, 4.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/bw2_a_naive_glide_aliased.png" width="1000" height="620" alt="Plots of the a naive glide, aliased sound" loading="lazy">

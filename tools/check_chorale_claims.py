@@ -8,8 +8,9 @@ page's code cells that define the tunings and the chorale (not its demos), then 
 chord again with its own interval arithmetic: for each beat on which a note starts, every pair
 of sounding notes whose size rounds to a third, fourth, fifth, or sixth (octaves folded away)
 is compared with the just interval of that size. It prints the numbers the page quotes, and
-checks which chords the page colors: those with a pair of notes, of any interval, more than 16
-cents wider or narrower apart than in equal temperament.
+checks which chords the page colors: chords on a beat in which the soprano or the bass and
+another voice, at any interval, are more than 16 cents wider or narrower apart than in equal
+temperament.
 """
 
 import math
@@ -107,15 +108,20 @@ def main():
         if tuning == "equal temperament":
             kinds = {steps: round(100 * steps - 1200 * math.log2(ratio), 1) for steps, ratio in JUST.items()}
             print(f"  equal minus just, by semitones: {kinds}")
-    # The colored notes: pairs of any interval more than 16 cents wider or narrower apart than
-    # in equal temperament.
+    # The colored notes: in chords on a beat, pairs of any interval with the soprano or the bass
+    # more than 16 cents wider or narrower apart than in equal temperament.
     for tuning in TUNINGS:
         far = []
         for beat, s in all_chords:
+            if beat % 1:  # chords between the beats are left out
+                continue
+            voice_of = {name: voice for voice, name in s.items()}
             names = sorted(s.values(), key=lambda n: page["pitch"](n, "equal temperament", "F4"))
             pairs = []
             for i, low in enumerate(names):
                 for high in names[i + 1 :]:
+                    if not {voice_of[low], voice_of[high]} & {"soprano", "bass"}:
+                        continue
                     size = {
                         how: 1200 * math.log2(page["pitch"](high, how, "F4") / page["pitch"](low, how, "F4"))
                         for how in (tuning, "equal temperament")

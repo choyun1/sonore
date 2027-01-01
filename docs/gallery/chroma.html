@@ -55,7 +55,7 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
 .choice .choice-head .desc { max-width: 42rem; margin: 0; }
 .choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
-.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls .choose { margin: 0; }
 .choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
 .notation { overflow-x: auto; }
 .notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
@@ -72,7 +72,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -442,7 +441,6 @@ for two seconds each. The two chords sound different and look different in the s
 their chroma is much the same, with power in C, E, and G and a little in B and D from the
 overtones.</p></div>
     <audio controls preload="metadata" src="audio/pc1_one_chord_two_voicings.flac"></audio>
-    <p class="file">pc1_one_chord_two_voicings.flac, 5.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pc1_one_chord_two_voicings.png" width="1000" height="560" alt="Plots of the one chord, two voicings sound" loading="lazy">
@@ -492,7 +490,6 @@ ax.legend(loc=&quot;upper right&quot;)</code></pre></details>
 apart, which takes the scale twice round the twelve pitch classes. Each step is a semitone up.
 The chroma climbs and starts again, and the bell in the spectrogram does not move.</p></div>
     <audio controls preload="metadata" src="audio/pc3_a_scale_that_keeps_rising.flac"></audio>
-    <p class="file">pc3_a_scale_that_keeps_rising.flac, 8.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pc3_a_scale_that_keeps_rising.png" width="1000" height="560" alt="Plots of the a scale that keeps rising sound" loading="lazy">
@@ -528,7 +525,6 @@ octaves above 1 Hz, where the center of the bell, 500 Hz, lies at
     <div class="desc"><p>This plays three pairs of Shepard tones a tritone apart, half a second each: C then F♯, D then
 G♯, and F♯ then C.</p></div>
     <audio controls preload="metadata" src="audio/pc4_two_tones_a_tritone_apart.flac"></audio>
-    <p class="file">pc4_two_tones_a_tritone_apart.flac, 5.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pc4_two_tones_a_tritone_apart.png" width="1000" height="560" alt="Plots of the two tones a tritone apart sound" loading="lazy">
@@ -558,7 +554,6 @@ throughout. Each partial follows its octave multiple of the contour exactly.</p>
 the pitch classes. In the spectrogram the partials climb and the bell stays put. In the chroma,
 one band of power climbs and wraps round.</p></div>
     <audio controls preload="metadata" src="audio/pc5_an_endless_glide_upward.flac"></audio>
-    <p class="file">pc5_an_endless_glide_upward.flac, 16.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pc5_an_endless_glide_upward.png" width="1000" height="560" alt="Plots of the an endless glide upward sound" loading="lazy">
@@ -650,17 +645,13 @@ window, so each note of the playback starts and stops over about that long, and 
 each change of note is still there, softly.</p></div>
     <div class="players">
     <div><p class="track">the tune</p>
-    <audio controls preload="metadata" src="audio/pc6_a_tune_and_its_chroma_played_back_the_tune.flac" data-regions="[{&quot;x0&quot;: 0.06330366449652779, &quot;x1&quot;: 0.4592563533458118, &quot;top&quot;: 0.027036660879629526, &quot;bottom&quot;: 0.19448562373408607, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.749977324263039}, {&quot;x0&quot;: 0.5169008303423396, &quot;x1&quot;: 0.9128535191916232, &quot;top&quot;: 0.027036660879629526, &quot;bottom&quot;: 0.19448562373408607, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.749977324263039}]"></audio>
-    <p class="file">pc6_a_tune_and_its_chroma_played_back_the_tune.flac, 6.7 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/pc6_a_tune_and_its_chroma_played_back_the_tune.flac" data-regions="[{&quot;x0&quot;: 0.06330366449652779, &quot;x1&quot;: 0.4592563533458118, &quot;top&quot;: 0.027036660879629526, &quot;bottom&quot;: 0.19448562373408607, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.749977324263039}, {&quot;x0&quot;: 0.5169008303423396, &quot;x1&quot;: 0.9128535191916232, &quot;top&quot;: 0.027036660879629526, &quot;bottom&quot;: 0.19448562373408607, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.749977324263039}]"></audio></div>
     <div><p class="track">its chroma, no height</p>
-    <audio controls preload="metadata" src="audio/pc6_a_tune_and_its_chroma_played_back_its_chroma_no_height.flac" data-regions="[{&quot;x0&quot;: 0.06330366449652779, &quot;x1&quot;: 0.4592563533458118, &quot;top&quot;: 0.2782866608796297, &quot;bottom&quot;: 0.44573562373408593, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}, {&quot;x0&quot;: 0.5169008303423396, &quot;x1&quot;: 0.9128535191916232, &quot;top&quot;: 0.2782866608796297, &quot;bottom&quot;: 0.44573562373408593, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}]"></audio>
-    <p class="file">pc6_a_tune_and_its_chroma_played_back_its_chroma_no_height.flac, 6.7 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/pc6_a_tune_and_its_chroma_played_back_its_chroma_no_height.flac" data-regions="[{&quot;x0&quot;: 0.06330366449652779, &quot;x1&quot;: 0.4592563533458118, &quot;top&quot;: 0.2782866608796297, &quot;bottom&quot;: 0.44573562373408593, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}, {&quot;x0&quot;: 0.5169008303423396, &quot;x1&quot;: 0.9128535191916232, &quot;top&quot;: 0.2782866608796297, &quot;bottom&quot;: 0.44573562373408593, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}]"></audio></div>
     <div><p class="track">its chroma, near E4</p>
-    <audio controls preload="metadata" src="audio/pc6_a_tune_and_its_chroma_played_back_its_chroma_near_e4.flac" data-regions="[{&quot;x0&quot;: 0.06330366449652779, &quot;x1&quot;: 0.4592563533458118, &quot;top&quot;: 0.5295366608796295, &quot;bottom&quot;: 0.6969856237340862, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}, {&quot;x0&quot;: 0.5169008303423396, &quot;x1&quot;: 0.9128535191916232, &quot;top&quot;: 0.5295366608796295, &quot;bottom&quot;: 0.6969856237340862, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}]"></audio>
-    <p class="file">pc6_a_tune_and_its_chroma_played_back_its_chroma_near_e4.flac, 6.7 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/pc6_a_tune_and_its_chroma_played_back_its_chroma_near_e4.flac" data-regions="[{&quot;x0&quot;: 0.06330366449652779, &quot;x1&quot;: 0.4592563533458118, &quot;top&quot;: 0.5295366608796295, &quot;bottom&quot;: 0.6969856237340862, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}, {&quot;x0&quot;: 0.5169008303423396, &quot;x1&quot;: 0.9128535191916232, &quot;top&quot;: 0.5295366608796295, &quot;bottom&quot;: 0.6969856237340862, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}]"></audio></div>
     <div><p class="track">its chroma, near E6</p>
-    <audio controls preload="metadata" src="audio/pc6_a_tune_and_its_chroma_played_back_its_chroma_near_e6.flac" data-regions="[{&quot;x0&quot;: 0.06330366449652779, &quot;x1&quot;: 0.4592563533458118, &quot;top&quot;: 0.7807866608796297, &quot;bottom&quot;: 0.9482356237340857, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}, {&quot;x0&quot;: 0.5169008303423396, &quot;x1&quot;: 0.9128535191916232, &quot;top&quot;: 0.7807866608796297, &quot;bottom&quot;: 0.9482356237340857, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}]"></audio>
-    <p class="file">pc6_a_tune_and_its_chroma_played_back_its_chroma_near_e6.flac, 6.7 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/pc6_a_tune_and_its_chroma_played_back_its_chroma_near_e6.flac" data-regions="[{&quot;x0&quot;: 0.06330366449652779, &quot;x1&quot;: 0.4592563533458118, &quot;top&quot;: 0.7807866608796297, &quot;bottom&quot;: 0.9482356237340857, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}, {&quot;x0&quot;: 0.5169008303423396, &quot;x1&quot;: 0.9128535191916232, &quot;top&quot;: 0.7807866608796297, &quot;bottom&quot;: 0.9482356237340857, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.746938775510204}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -981,7 +972,7 @@ for row, (label, snd) in zip(rows, sounds.items(), strict=True):
     // A version may have several sounds, a player each (as a pair has); each player swaps to the
     // chosen version's sound of the same place in the list.
     const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
-    const select = el.querySelector("select"), img = el.querySelector(".plate img"), files = el.querySelectorAll(".file");
+    const select = el.querySelector("select"), img = el.querySelector(".plate img");
     const notation = el.querySelector(".notation");
     if (notation) setupScore(item, notation);
     const show = (label) => {
@@ -999,7 +990,6 @@ for row, (label, snd) in zip(rows, sounds.items(), strict=True):
         }
         o.lines.forEach((l) => l.remove());
         o.regions = track.regions; o.lines = makeLines(el, track.regions);
-        files[k].textContent = track.file;
       });
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });

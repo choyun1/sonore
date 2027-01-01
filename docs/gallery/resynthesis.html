@@ -58,7 +58,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -326,7 +325,6 @@ are summed, gives back the original up to floating-point rounding.</p>
 filters, and the bands are summed back. What you hear is the reconstruction, and it differs from
 the original only at the level of floating-point rounding.</p></div>
     <audio controls preload="metadata" src="audio/26_perfect_reconstruction.flac"></audio>
-    <p class="file">26_perfect_reconstruction.flac, 2.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/26_perfect_reconstruction.png" width="1000" height="620" alt="Plots of the perfect reconstruction sound" loading="lazy">
@@ -451,11 +449,9 @@ than their spacing, and the glottal pulses where the cells are shorter than the 
 hear is the sentence synthesized back from these coefficients, the same to within rounding.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/dq1_a_decimated_constant-q_transform_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.4831404415061846, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">dq1_a_decimated_constant-q_transform_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/dq1_a_decimated_constant-q_transform_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.4831404415061846, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/dq1_a_decimated_constant-q_transform_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5733427269965279, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">dq1_a_decimated_constant-q_transform_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/dq1_a_decimated_constant-q_transform_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5733427269965279, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -498,11 +494,9 @@ set to zero, and the result is synthesized back. The difference from the sentenc
 22 dB below it for the female talker.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/dq2_the_largest_coefficients_only_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.4831404415061846, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">dq2_the_largest_coefficients_only_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/dq2_the_largest_coefficients_only_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.4831404415061846, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/dq2_the_largest_coefficients_only_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5733427269965279, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">dq2_the_largest_coefficients_only_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/dq2_the_largest_coefficients_only_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5733427269965279, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -559,7 +553,6 @@ print(f&quot;signal-to-noise ratio: {snr:.1f} dB&quot;)</code></pre></details><p
     <div class="desc"><p>This is a gliding harmonic target, standing in for a voice, in pink noise at a signal-to-noise
 ratio of -8.6 dB.</p></div>
     <audio controls preload="metadata" src="audio/24_target_in_noise.flac"></audio>
-    <p class="file">24_target_in_noise.flac, 2.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/24_target_in_noise.png" width="1000" height="620" alt="Plots of the target in noise sound" loading="lazy">
@@ -576,7 +569,6 @@ fig, playhead = show_mask(sound, target, mask)</code></pre></details>
 mask is computed from the separate target and noise, which is what makes it ideal; the
 resynthesis is the least-squares one described above.</p></div>
     <audio controls preload="metadata" src="audio/25_ideal_binary_mask.flac"></audio>
-    <p class="file">25_ideal_binary_mask.flac, 2.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/25_ideal_binary_mask.png" width="1000" height="620" alt="Plots of the ideal binary mask sound" loading="lazy">
@@ -657,14 +649,11 @@ is only 14 dB below, because the tone's energy spills past the
 band.</p></div>
     <div class="players">
     <div><p class="track">The mixture</p>
-    <audio controls preload="metadata" src="audio/sy1_one_component_from_a_sharp_picture_the_mixture.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.5130672743055555, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}, {&quot;x0&quot;: 0.5486084526909721, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}]"></audio>
-    <p class="file">sy1_one_component_from_a_sharp_picture_the_mixture.flac, 1.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sy1_one_component_from_a_sharp_picture_the_mixture.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.5130672743055555, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}, {&quot;x0&quot;: 0.5486084526909721, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}]"></audio></div>
     <div><p class="track">The tone, from the squeezed picture</p>
-    <audio controls preload="metadata" src="audio/sy1_one_component_from_a_sharp_picture_the_tone_from_the_squeezed_picture.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.5130672743055555, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}, {&quot;x0&quot;: 0.5486084526909721, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}]"></audio>
-    <p class="file">sy1_one_component_from_a_sharp_picture_the_tone_from_the_squeezed_picture.flac, 1.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sy1_one_component_from_a_sharp_picture_the_tone_from_the_squeezed_picture.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.5130672743055555, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}, {&quot;x0&quot;: 0.5486084526909721, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}]"></audio></div>
     <div><p class="track">The tone, from the plain STFT</p>
-    <audio controls preload="metadata" src="audio/sy1_one_component_from_a_sharp_picture_the_tone_from_the_plain_stft.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.5130672743055555, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}, {&quot;x0&quot;: 0.5486084526909721, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}]"></audio>
-    <p class="file">sy1_one_component_from_a_sharp_picture_the_tone_from_the_plain_stft.flac, 1.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sy1_one_component_from_a_sharp_picture_the_tone_from_the_plain_stft.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.5130672743055555, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}, {&quot;x0&quot;: 0.5486084526909721, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -3.124999999999992e-05, &quot;t1&quot;: 1.49996875}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -735,17 +724,13 @@ frequency by 1.26 raises the voice four semitones, formants included. WORLD's ro
 <a href="voice.html">Rebuilding and changing a voice</a>, moves the pitch alone.</p></div>
     <div class="players">
     <div><p class="track">The sentence</p>
-    <audio controls preload="metadata" src="audio/sy2_a_sentence_as_partials_the_sentence.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.805}]"></audio>
-    <p class="file">sy2_a_sentence_as_partials_the_sentence.flac, 2.8 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sy2_a_sentence_as_partials_the_sentence.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.805}]"></audio></div>
     <div><p class="track">Played from the partials</p>
-    <audio controls preload="metadata" src="audio/sy2_a_sentence_as_partials_played_from_the_partials.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.805}]"></audio>
-    <p class="file">sy2_a_sentence_as_partials_played_from_the_partials.flac, 2.8 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sy2_a_sentence_as_partials_played_from_the_partials.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.805}]"></audio></div>
     <div><p class="track">The residual</p>
-    <audio controls preload="metadata" src="audio/sy2_a_sentence_as_partials_the_residual.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.805}]"></audio>
-    <p class="file">sy2_a_sentence_as_partials_the_residual.flac, 2.8 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sy2_a_sentence_as_partials_the_residual.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.805}]"></audio></div>
     <div><p class="track">Four semitones higher</p>
-    <audio controls preload="metadata" src="audio/sy2_a_sentence_as_partials_four_semitones_higher.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.805}]"></audio>
-    <p class="file">sy2_a_sentence_as_partials_four_semitones_higher.flac, 2.8 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sy2_a_sentence_as_partials_four_semitones_higher.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.805}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -774,11 +759,9 @@ treats the noisy parts. The partials stretch short noise partials along with the
 why Fitz &amp; Haken add a noise model.</p></div>
     <div class="players">
     <div><p class="track">Partials, 1.5 times slower</p>
-    <audio controls preload="metadata" src="audio/sy3_slower_from_partials_and_from_the_phase_vocoder_partials_1.5_times_slower.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.815}]"></audio>
-    <p class="file">sy3_slower_from_partials_and_from_the_phase_vocoder_partials_1.5_times_slower.flac, 7.2 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sy3_slower_from_partials_and_from_the_phase_vocoder_partials_1.5_times_slower.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.815}]"></audio></div>
     <div><p class="track">Phase vocoder, 1.5 times slower</p>
-    <audio controls preload="metadata" src="audio/sy3_slower_from_partials_and_from_the_phase_vocoder_phase_vocoder_1.5_times_slower.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.815}]"></audio>
-    <p class="file">sy3_slower_from_partials_and_from_the_phase_vocoder_phase_vocoder_1.5_times_slower.flac, 7.2 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sy3_slower_from_partials_and_from_the_phase_vocoder_phase_vocoder_1.5_times_slower.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.815}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -836,11 +819,9 @@ first 20 ms into the 20 ms before the onset, against
 2e-04 for the reassigned peaks.</p></div>
     <div class="players">
     <div><p class="track">Reassigned peaks, Kaiser window</p>
-    <audio controls preload="metadata" src="audio/sy4_reading_the_peaks_at_an_onset_reassigned_peaks_kaiser_window.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.5130672743055555, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.2, &quot;t1&quot;: 1.1}]"></audio>
-    <p class="file">sy4_reading_the_peaks_at_an_onset_reassigned_peaks_kaiser_window.flac, 1.3 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sy4_reading_the_peaks_at_an_onset_reassigned_peaks_kaiser_window.flac" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.5130672743055555, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.2, &quot;t1&quot;: 1.1}]"></audio></div>
     <div><p class="track">Parabolic peaks, Hann window</p>
-    <audio controls preload="metadata" src="audio/sy4_reading_the_peaks_at_an_onset_parabolic_peaks_hann_window.flac" data-regions="[{&quot;x0&quot;: 0.5486084526909721, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.2, &quot;t1&quot;: 1.1}]"></audio>
-    <p class="file">sy4_reading_the_peaks_at_an_onset_parabolic_peaks_hann_window.flac, 1.3 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sy4_reading_the_peaks_at_an_onset_parabolic_peaks_hann_window.flac" data-regions="[{&quot;x0&quot;: 0.5486084526909721, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: 0.2, &quot;t1&quot;: 1.1}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">

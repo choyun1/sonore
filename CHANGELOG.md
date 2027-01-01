@@ -12,6 +12,9 @@ version (0.x.y) only fixes bugs.
   other that is playing. The sidebar's list of the current page's sections
   starts open, and the code a gallery page's examples share ends the page's
   opening instead of being a section of its own.
+  The gallery pages no longer print a line under each player giving the
+  sound's file name, duration, and channels; the player shows the duration,
+  and a two-channel sound still has the headphones mark beside its title.
 
 - Gallery, Tuning and temperament: a Bach chorale (St. Matthew Passion no. 10, in F
   as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on
@@ -20,8 +23,9 @@ version (0.x.y) only fixes bugs.
   The chorale is one demo with a menu of the four tunings: its score, engraved in F
   from the notes the page plays (`tools/engrave_chorale.py`), sits on top with a
   marker that follows the sound. Equal temperament is the baseline: the score colors
-  the pairs of notes, of any interval, more than 16 cents wider or narrower apart than
-  in equal temperament (`tools/check_chorale_claims.py` measures them). The gallery builder has
+  the chords on a beat where the soprano or the bass and another voice, at any
+  interval, are more than 16 cents wider or narrower apart than in equal temperament
+  (`tools/check_chorale_claims.py` measures them). The gallery builder has
   this as a general demo type: a script that leaves `choices` gets one panel with a
   menu, and the score and Lissajous figure are optional parts of it.
 

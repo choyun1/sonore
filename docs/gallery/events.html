@@ -58,7 +58,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -393,7 +392,6 @@ def events_fig(snd):
     <div class="desc"><p>The event is a 30 ms sweep from 2 to 6 kHz, exponential in frequency, under a Hann window. Here
 it repeats once a second so that it can be heard on its own.</p></div>
     <audio controls preload="metadata" src="audio/e00_the_event.flac"></audio>
-    <p class="file">e00_the_event.flac, 3.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/e00_the_event.png" width="1000" height="660" alt="Plots of the the event sound" loading="lazy">
@@ -409,7 +407,6 @@ fig, playhead = events_fig(sound)</code></pre></details>
     <div class="desc"><p>Here the events come three per second on average. With Poisson timing the gaps are irregular,
 and an event of 30 ms overlaps another about 16% of the time.</p></div>
     <audio controls preload="metadata" src="audio/e02_3_events_per_second.flac"></audio>
-    <p class="file">e02_3_events_per_second.flac, 5.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/e02_3_events_per_second.png" width="1000" height="660" alt="Plots of the 3 events per second sound" loading="lazy">
@@ -425,7 +422,6 @@ fig, playhead = events_fig(sound)</code></pre></details>
     <div class="desc"><p>At thirty events per second, about one event is sounding at any moment, and most events overlap
 another.</p></div>
     <audio controls preload="metadata" src="audio/e04_30_events_per_second.flac"></audio>
-    <p class="file">e04_30_events_per_second.flac, 5.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/e04_30_events_per_second.png" width="1000" height="660" alt="Plots of the 30 events per second sound" loading="lazy">
@@ -441,7 +437,6 @@ fig, playhead = events_fig(sound)</code></pre></details>
     <div class="desc"><p>At three hundred events per second, nine events are sounding at once on average. The sum starts
 to resemble Gaussian noise with the chirp's spectrum.</p></div>
     <audio controls preload="metadata" src="audio/e06_300_events_per_second.flac"></audio>
-    <p class="file">e06_300_events_per_second.flac, 5.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/e06_300_events_per_second.png" width="1000" height="660" alt="Plots of the 300 events per second sound" loading="lazy">
@@ -492,7 +487,6 @@ regular timing puts a steady rhythm at the rate into the envelope.</p>
     <h3>Level spread, 9 dB</h3>
     <div class="desc"><p>Here the levels are drawn from a normal distribution in dB with a standard deviation of 9 dB.</p></div>
     <audio controls preload="metadata" src="audio/e10_level_spread_9_db.flac"></audio>
-    <p class="file">e10_level_spread_9_db.flac, 5.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/e10_level_spread_9_db.png" width="1000" height="660" alt="Plots of the level spread, 9 db sound" loading="lazy">
@@ -508,7 +502,6 @@ fig, playhead = events_fig(sound)</code></pre></details>
     <div class="desc"><p>Here the pitch shifts are drawn from a normal distribution in cents with a standard deviation of
 150 cents. Each copy is resampled, so a higher copy is also a shorter one.</p></div>
     <audio controls preload="metadata" src="audio/e11_pitch_spread_150_cents.flac"></audio>
-    <p class="file">e11_pitch_spread_150_cents.flac, 5.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/e11_pitch_spread_150_cents.png" width="1000" height="660" alt="Plots of the pitch spread, 150 cents sound" loading="lazy">
@@ -524,7 +517,6 @@ fig, playhead = events_fig(sound)</code></pre></details>
     <div class="desc"><p>Here both spreads are applied at once, levels with a standard deviation of 9 dB and pitch shifts
 with a standard deviation of 150 cents, drawn independently for each copy.</p></div>
     <audio controls preload="metadata" src="audio/e13_level_and_pitch_spread_together.flac"></audio>
-    <p class="file">e13_level_and_pitch_spread_together.flac, 5.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/e13_level_and_pitch_spread_together.png" width="1000" height="660" alt="Plots of the level and pitch spread together sound" loading="lazy">
@@ -540,7 +532,6 @@ fig, playhead = events_fig(sound)</code></pre></details>
     <div class="desc"><p>Here the intervals come from a gamma distribution with shape 16. The mean rate is the same, but
 the intervals vary by only a quarter of their mean, so the events come almost evenly.</p></div>
     <audio controls preload="metadata" src="audio/e12_nearly_regular_timing.flac"></audio>
-    <p class="file">e12_nearly_regular_timing.flac, 5.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/e12_nearly_regular_timing.png" width="1000" height="660" alt="Plots of the nearly regular timing sound" loading="lazy">
@@ -557,7 +548,6 @@ fig, playhead = events_fig(sound)</code></pre></details>
 s at each. A track is interpolated linearly between its points, so each step is written as two
 points a microsecond apart.</p></div>
     <audio controls preload="metadata" src="audio/e14_steps_of_10_100_and_1000_events_per_second.flac"></audio>
-    <p class="file">e14_steps_of_10_100_and_1000_events_per_second.flac, 9.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/e14_steps_of_10_100_and_1000_events_per_second.png" width="1000" height="660" alt="Plots of the steps of 10, 100 and 1000 events per second sound" loading="lazy">
@@ -645,7 +635,6 @@ def pops_fig(snd):
     <div class="desc"><p>With an exponent of 1, most pops are small, and every few seconds one is far louder than the
 rest.</p></div>
     <audio controls preload="metadata" src="audio/tp1_pops_exponent_1.flac"></audio>
-    <p class="file">tp1_pops_exponent_1.flac, 7.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/tp1_pops_exponent_1.png" width="1000" height="340" alt="Plots of the pops, exponent 1 sound" loading="lazy">
@@ -660,7 +649,6 @@ fig, playhead = pops_fig(sound)</code></pre></details>
     <h3>Pops, exponent 2</h3>
     <div class="desc"><p>With an exponent of 2, the loudest pops stand out less.</p></div>
     <audio controls preload="metadata" src="audio/tp2_pops_exponent_2.flac"></audio>
-    <p class="file">tp2_pops_exponent_2.flac, 7.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/tp2_pops_exponent_2.png" width="1000" height="340" alt="Plots of the pops, exponent 2 sound" loading="lazy">
@@ -675,7 +663,6 @@ fig, playhead = pops_fig(sound)</code></pre></details>
     <h3>Pops, exponent 4</h3>
     <div class="desc"><p>With an exponent of 4, the pops are all of a similar size.</p></div>
     <audio controls preload="metadata" src="audio/tp3_pops_exponent_4.flac"></audio>
-    <p class="file">tp3_pops_exponent_4.flac, 7.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/tp3_pops_exponent_4.png" width="1000" height="340" alt="Plots of the pops, exponent 4 sound" loading="lazy">
@@ -774,7 +761,6 @@ fire_background = fire_background * (remove_pops(fire).rms / fire_background.rms
     <h3>Fire with its pops removed</h3>
     <div class="desc"><p>This is the fire with its pops limited away, which leaves the hiss and rumble under them.</p></div>
     <audio controls preload="metadata" src="audio/tp4_fire_with_its_pops_removed.flac"></audio>
-    <p class="file">tp4_fire_with_its_pops_removed.flac, 20.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/tp4_fire_with_its_pops_removed.png" width="1000" height="340" alt="Plots of the fire with its pops removed sound" loading="lazy">
@@ -790,7 +776,6 @@ fig, playhead = pops_fig(sound)</code></pre></details>
     <div class="desc"><p>This is 10 s of the fire's background, synthesized from its statistics alone.
 Average statistic SNR 39 dB after 28 iterations.</p></div>
     <audio controls preload="metadata" src="audio/tp5_background_synthesized.flac"></audio>
-    <p class="file">tp5_background_synthesized.flac, 10.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/tp5_background_synthesized.png" width="1000" height="340" alt="Plots of the background synthesized sound" loading="lazy">
@@ -807,7 +792,6 @@ fig, playhead = pops_fig(sound)</code></pre></details>
 power-law sizes. Compare it with <a href="textures.html#d-t04">the original and the synthesis</a> on Sound
 textures.</p></div>
     <audio controls preload="metadata" src="audio/tp6_background_plus_pops.flac"></audio>
-    <p class="file">tp6_background_plus_pops.flac, 10.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/tp6_background_plus_pops.png" width="1000" height="340" alt="Plots of the background plus pops sound" loading="lazy">
