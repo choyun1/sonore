@@ -21,7 +21,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # envelope from its source.
 #
 # Every analysis in the first sections is a frame, so synthesis gives the analyzed sound back, and
-# each figure prints the largest difference, which is at the level of floating-point rounding. A
+# the page gives the largest difference, which is at the level of floating-point rounding. A
 # decimated constant-Q transform keeps about two numbers per sample and still gives the sentence
 # back, and keeping only its largest coefficients shows how few of them carry most of the
 # sentence. Changed coefficients give the sound whose analysis is closest to them in the
@@ -144,19 +144,21 @@ frames = {
     "Morlet, 6 cycles": so.morlet_filterbank(54, 70, 7000, cycles=6),
     "gammatone": so.gammatone_filterbank(60, 70, 7000),
 }
+largest_error = 0.0  # the largest error of any frame on either recording, relative to its peak
 for label, snd in talkers.items():
     track = tracks[label]
     f0 = np.where(track.voiced[0], track.f0[0], 0)  # 0 where unvoiced
     frames["pitch-adaptive, 3 periods"] = so.TVGaborFrame.pitch_adaptive(
         track.t, f0, t_end=snd.duration + 0.02, periods=3
     )
-    for name, frame in frames.items():
+    for frame in frames.values():
         back = frame.synthesize(frame.analyze(snd))
-        error = np.max(np.abs(back.data - snd.data)) / snd.peak
-        print(f"{label}, {name}: largest error {error:.1e} of the peak")
+        largest_error = max(largest_error, np.max(np.abs(back.data - snd.data)) / snd.peak)
 
 # %% [markdown]
-# Every frame gives each recording back to within floating-point rounding. However different the
+# Every frame gives each recording back to within floating-point rounding. Over the seven frames
+# and both recordings, no sample of what comes back differs from the recording by more than
+# {{ scientific(largest_error) }} of the recording's peak. However different the
 # pictures on Seeing speech look, no analysis there loses anything. The tradeoff between
 # resolution in time and in frequency appears only once the phase is discarded and the magnitudes
 # are drawn. Two pictures on that page are not frames, the TANDEM-style power spectrum and the
@@ -185,19 +187,20 @@ for label, snd in talkers.items():
 semitones = so.cosine_filterbank(f_lo=55, f_hi=7040, scale="cents", spacing=100)
 constant_q = so.DecimatedFilterbank(semitones)
 decimated = {label: constant_q.analyze(snd) for label, snd in talkers.items()}
+numbers, errors = {}, {}  # real numbers kept per sample, and the largest error relative to the peak
 for label, snd in talkers.items():
     coefs = decimated[label]
-    numbers = 2 * sum(len(band) for band in coefs) / coefs.n_padded  # real numbers per sample
-    error = np.max(np.abs(coefs.to_sound().data - snd.data)) / snd.peak
-    print(
-        f"{label}: {semitones.n_filters} numbers per sample undecimated, {numbers:.2f} decimated; "
-        f"largest error {error:.1e} of the peak"
-    )
-hops = [1e3 * (coefs.times[k][1] - coefs.times[k][0]) for k in (1, len(coefs) - 2)]
-print(
-    f"time between coefficients: {hops[0]:.0f} ms at {semitones.cfs[1]:.0f} Hz, "
-    f"{hops[1]:.1f} ms at {semitones.cfs[-2]:.0f} Hz"
-)
+    numbers[label] = 2 * sum(len(band) for band in coefs) / coefs.n_padded
+    errors[label] = np.max(np.abs(coefs.to_sound().data - snd.data)) / snd.peak
+hops = [1e3 * (coefs.times[k][1] - coefs.times[k][0]) for k in (1, len(coefs) - 2)]  # [ms]
+
+# %% [markdown]
+# Undecimated, the bank keeps {{ semitones.n_filters }} numbers per sample of sound. Decimated, it
+# keeps {{ f"{numbers['Male talker']:.2f}" }} for the male talker's sentence and
+# {{ f"{numbers['Female talker']:.2f}" }} for the female talker's, and gives each back to within
+# {{ scientific(max(errors.values())) }} of its peak. Its coefficients are
+# {{ f"{hops[0]:.0f}" }} ms apart in the lowest band, at {{ f"{semitones.cfs[1]:.0f}" }} Hz, and
+# {{ f"{hops[1]:.1f}" }} ms apart in the highest, at {{ f"{semitones.cfs[-2]:.0f}" }} Hz.
 
 
 # %%
@@ -233,7 +236,7 @@ fig, playhead = show_decimated(decimated, "all coefficients")
 # %%
 KEEP = 0.02  # the share of coefficients kept
 weights = [1.0] + [2.0] * (len(semitones.cfs) - 2) + [1.0]  # the edge filters count once
-sparse, snrs = {}, {}
+sparse, snrs, kept_energy = {}, {}, {}
 for label, coefs in decimated.items():
     energy = np.concatenate([w * np.abs(band[:, 0]) ** 2 for w, band in zip(weights, coefs, strict=True)])
     cutoff = np.quantile(energy, 1 - KEEP)
@@ -244,15 +247,13 @@ for label, coefs in decimated.items():
     snd = talkers[label]
     difference = sparse[label].to_sound() - snd
     snrs[label] = 10 * np.log10(np.sum(snd.data**2) / np.sum(difference.data**2))
-    kept = energy[energy >= cutoff].sum() / energy.sum()
-    print(
-        f"{label}: the largest {KEEP:.0%} keep {kept:.1%} of the energy; "
-        f"the error is {snrs[label]:.1f} dB below the sentence"
-    )
+    kept_energy[label] = energy[energy >= cutoff].sum() / energy.sum()
 
 # %% [about]
 # Here only the largest {{ f"{KEEP:.0%}" }} of each talker's coefficients are kept, the rest are
-# set to zero, and the result is synthesized back. The difference from the sentence is
+# set to zero, and the result is synthesized back. They hold
+# {{ f"{kept_energy['Male talker']:.1%}" }} of the energy of the male talker's coefficients and
+# {{ f"{kept_energy['Female talker']:.1%}" }} of the female talker's. The difference from the sentence is
 # {{ f"{snrs['Male talker']:.0f}" }} dB below it for the male talker and
 # {{ f"{snrs['Female talker']:.0f}" }} dB below it for the female talker.
 
@@ -302,7 +303,6 @@ mixture = target + (masker + 5*dB)
 S_t, S_m, S_x = (so.STFT(x, win_dur=25e-3) for x in (target, masker, mixture))
 mask = so.ideal_binary_mask(S_t, S_m, lc_db=0)
 snr = 20 * np.log10(target.rms / (masker + 5*dB).rms)
-print(f"signal-to-noise ratio: {snr:.1f} dB")
 
 # %% [about]
 # This is a gliding harmonic target, standing in for a voice, in pink noise at a signal-to-noise
@@ -372,9 +372,12 @@ for label, picture in (("squeezed", squeezed), ("plain", plain)):
     inner = slice(int(0.1 * SQ_FS), -int(0.1 * SQ_FS))  # away from the ends
     difference = kept.data[inner, 0] - vibrato.data[inner, 0]
     band_snrs[label] = 10 * np.log10(np.sum(vibrato.data[inner, 0] ** 2) / np.sum(difference**2))
-    print(f"the tone from the {label} picture: {band_snrs[label]:.1f} dB above its error")
 back = squeezed.to_sound()
-print(f"all bins summed: largest error {np.max(np.abs(back.data - two_tones.data)):.1e}")
+summed_error = np.max(np.abs(back.data - two_tones.data))
+
+# %% [markdown]
+# Summed over every bin, the squeezed picture gives the two tones back to within
+# {{ scientific(summed_error) }} in every sample, where their peak is {{ f"{two_tones.peak:.2f}" }}.
 
 
 # %%
@@ -425,6 +428,7 @@ f0_track = tracks["Male talker"]
 f0 = np.interp(np.arange(n) / voices.fs, f0_track.t, np.where(f0_track.voiced[0], f0_track.f0[0], np.nan))
 voiced = np.isfinite(f0)
 frame = so.GaborFrame(0.032, 1 / voices.fs)
+voice_snrs = {}  # the male talker's level above the error of what is kept [dB], by picture
 for label, picture in (
     ("squeezed", so.synchrosqueeze(voices, frame)),
     ("plain", so.synchrosqueeze(voices, frame, threshold_db=0)),
@@ -433,9 +437,12 @@ for label, picture in (
     near = np.abs(picture.f[:, None] - harmonic * np.nan_to_num(f0)[None, :]) <= 0.15 * np.nan_to_num(f0)
     kept = (picture * ((harmonic >= 1) & near & voiced)).to_sound().data[voiced, 0]
     target = male_part.data[voiced, 0]
-    error_db = 10 * np.log10(np.sum(target**2) / np.sum((kept - target) ** 2))
-    print(f"the male talker from the {label} picture: {error_db:.1f} dB above its error")
+    voice_snrs[label] = 10 * np.log10(np.sum(target**2) / np.sum((kept - target) ** 2))
 del picture
+
+# %% [markdown]
+# The male talker comes out of the squeezed picture with the error {{ f"{voice_snrs['squeezed']:.1f}" }}
+# dB below it, and out of the plain STFT with the error {{ f"{voice_snrs['plain']:.1f}" }} dB below it.
 
 # %% [markdown]
 # Partials take the other route. A sentence by a third talker, another male voice from CMU ARCTIC
@@ -448,10 +455,6 @@ partials = so.partial_tracks(sentence)
 from_partials = partials.to_sound()
 residual = sentence - from_partials
 partial_snr = 10 * np.log10(np.sum(sentence.data**2) / np.sum(residual.data**2))
-print(
-    f"{partials.n_partials} partials, {len(partials.time)} breakpoints; "
-    f"played back, the error is {partial_snr:.1f} dB below the sentence"
-)
 
 
 # %%
@@ -464,8 +467,9 @@ def show_partials(tracks, title, fmax=5000):
 
 
 # %% [about]
-# This is the sentence as {{ f"{partials.n_partials:,}" }} partials, drawn darker where they are
-# louder. Played back with McAulay & Quatieri's cubic phase, which meets every measured phase, it
+# This is the sentence as {{ f"{partials.n_partials:,}" }} partials, with
+# {{ f"{len(partials.time):,}" }} breakpoints among them, drawn darker where they are louder.
+# Played back with McAulay & Quatieri's cubic phase, which meets every measured phase, it
 # differs from the sentence by an error {{ f"{partial_snr:.0f}" }} dB below it. The residual is
 # what the partials miss, which is breath, frication, and the clicks of stops. Multiplying every
 # frequency by 1.26 raises the voice four semitones, formants included. WORLD's route, on
@@ -521,10 +525,6 @@ early = {}
 for label, tracks in readings.items():
     before = tracks.to_sound().data[onset - int(0.02 * SQ_FS) : onset, 0]
     early[label] = np.sum(before**2) / np.sum(after**2)
-    print(
-        f"{label}: {tracks.n_partials} partials; energy in the 20 ms before the onset "
-        f"{early[label]:.1e} of the 20 ms after"
-    )
 
 
 # %%
@@ -543,9 +543,9 @@ def show_readings(readings):
 # {{ f"{readings['Reassigned peaks, Kaiser window'].n_partials}" }} partials, which start sharply.
 # Parabolic peaks with a Hann window give
 # {{ f"{readings['Parabolic peaks, Hann window'].n_partials}" }} partials, most of them from
-# sidelobes, and put {{ f"{early['Parabolic peaks, Hann window']:.0e}" }} of the energy of the
+# sidelobes, and put {{ f"{early['Parabolic peaks, Hann window']:.1%}" }} of the energy of the
 # first 20 ms into the 20 ms before the onset, against
-# {{ f"{early['Reassigned peaks, Kaiser window']:.0e}" }} for the reassigned peaks.
+# {{ f"{early['Reassigned peaks, Kaiser window']:.2%}" }} for the reassigned peaks.
 
 # %% [demo sy4] Reading the peaks at an onset
 sounds = {label: finish(tracks.to_sound()) for label, tracks in readings.items()}

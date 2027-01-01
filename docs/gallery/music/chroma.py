@@ -147,7 +147,7 @@ error = np.linalg.norm(back.data - noise.data) / np.linalg.norm(noise.data)
 # %% [markdown]
 # The bank has {{ bank.n_bands }} bands, one per semitone from {{ f"{bank.band_cfs[0]:.1f}" }} to
 # {{ f"{bank.band_cfs[-1]:.0f}" }} Hz. The noise it gives back differs from the noise that went in
-# by ${{ f"{error:.1e}".replace("e-", r" \times 10^{-") + "}" }}$ of the noise's size (the
+# by {{ scientific(error) }} of the noise's size (the
 # root-mean-square difference over the noise's root-mean-square value), about the size of the
 # rounding errors of 64-bit floating-point arithmetic.
 

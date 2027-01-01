@@ -48,7 +48,8 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
@@ -1006,7 +1007,7 @@ from different sides split into streams in the same way as sounds of different p
 
 <article class="sound" id="d-sg18" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04475033524904193, &quot;bottom&quot;: 0.4457494608327347, &quot;t0&quot;: 0.0, &quot;t1&quot;: 15.85002267573696}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5133219068037596, &quot;bottom&quot;: 0.9143210323874521, &quot;t0&quot;: 0.0, &quot;t1&quot;: 15.85002267573696}]">
   <div class="about">
-    <h3>Noise bursts that move apart <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Noise bursts that move apart <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> the gallop splitting into a fast beat on the left and a slow one on the right as
 the bursts move apart, and coming back when they return to the center.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 38. Bursts of white noise play in an ABA-
 gallop. Each burst is 50 ms long with 1 ms onsets and offsets and is followed by 50 ms of
@@ -1038,7 +1039,7 @@ fig, playhead = show(sound, fmin=100, fmax=8000)</code></pre></details>
 
 <article class="sound" id="d-sg19" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04475033524904193, &quot;bottom&quot;: 0.4457494608327347, &quot;t0&quot;: 0.0, &quot;t1&quot;: 22.000045351473922}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5133219068037596, &quot;bottom&quot;: 0.9143210323874521, &quot;t0&quot;: 0.0, &quot;t1&quot;: 22.000045351473922}]">
   <div class="about">
-    <h3>A middle burst on time or late <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>A middle burst on time or late <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> whether the middle burst is late. This should be easy to hear when everything is
 in one ear and harder when B is in the other ear.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 39. Bursts of white noise 40 ms long play as A,
 then B, then A, with 200 ms from the end of one A to the start of the next. B either sits in the
@@ -1077,7 +1078,7 @@ fig, playhead = show(sound, fmin=100, fmax=8000)</code></pre></details>
 
 <article class="sound" id="d-sg20" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9863702134558594, &quot;top&quot;: 0.04475033524904193, &quot;bottom&quot;: 0.44937766178759597, &quot;t0&quot;: 0.0, &quot;t1&quot;: 20.080997732426304}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9863702134558594, &quot;top&quot;: 0.5096937058488986, &quot;bottom&quot;: 0.9143210323874521, &quot;t0&quot;: 0.0, &quot;t1&quot;: 20.080997732426304}]">
   <div class="about">
-    <h3>The two parts moving apart <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>The two parts moving apart <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> the two parts, once in opposite ears, each heard with its own even rhythm.</p><p>This follows Bregman &amp; Ahad's Demonstration 41, using the interleaved parts of the stand-in
 above. Both parts are sent equally to both ears for two cycles. Over the next three cycles the
 first part moves to the left ear and the second to the right, and they stay apart for two more
