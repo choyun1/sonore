@@ -10,7 +10,10 @@ of sounding notes whose size rounds to a third, fourth, fifth, or sixth (octaves
 is compared with the just interval of that size. It prints the numbers the page quotes, and
 checks which chords the page colors: chords on a beat in which the soprano or the bass and
 another voice, at any interval, are more than 16 cents wider or narrower apart than in equal
-temperament. It does the same for the chorale tuned to the bass, whose notes it tunes again.
+temperament. It does the same for the chorale tuned to the bass, whose notes it tunes again,
+and for the chorale with the voices tuned together, whose notes come from so.adaptive_tuning
+(checked on its own by tools/check_adaptive_tuning_claims.py); for that tuning it also prints
+how far each colored pair is from its nearest just size.
 """
 
 import math
@@ -136,6 +139,7 @@ def main():
         for beat, pairs in far:
             print(f"  beat {beat:5}: {', '.join(pairs)}")
     tuned_to_bass(page)
+    tuned_together(page)
     print("ok")
 
 
@@ -226,6 +230,83 @@ def tuned_to_bass(page):
     )
     for beat, pairs in far:
         print(f"  beat {beat:5}: {', '.join(pairs)}")
+
+
+def tuned_together(page):
+    """The sixth choice: every note from so.adaptive_tuning. The colored chords are counted again
+    from the page's frequencies, and each colored pair is compared with its just size (the
+    5-limit ratio of its semitones, octaves folded away; 10 semitones as 9:5)."""
+    just = {3: 6 / 5, 4: 5 / 4, 5: 4 / 3, 7: 3 / 2, 8: 8 / 5, 9: 5 / 3, 10: 9 / 5}
+
+    def equal(name):
+        return page["pitch"](name, "equal temperament", "F4")
+
+    parts = {name: page["read_voice"](text) for name, text in page["ICH_BINS"].items()}
+    frequencies = page["voice_frequencies"](parts, page["TUNED_TOGETHER"])
+    notes = {}
+    for voice, part in parts.items():
+        notes[voice], onset = [], 0.0
+        for (name, length, _), frequency in zip(part, frequencies[voice], strict=True):
+            notes[voice].append((onset, onset + length, name, frequency))
+            onset += length
+    cs = [
+        1200 * math.log2(f / equal(n))
+        for v in ("soprano", "alto", "tenor")
+        for _, _, n, f in notes[v]
+        if n[:-1] == "C"
+    ]
+    print(f"tuned together: the upper voices' Cs from {min(cs):+.1f} to {max(cs):+.1f} cents")
+    far = []
+    for beat in sorted({start for voice in notes for start, *_ in notes[voice]}):
+        if beat % 1:
+            continue
+        sounding = {
+            v: next((n, f) for start, end, n, f in notes[v] if start <= beat + 1e-9 < end) for v in notes
+        }
+        pairs = []
+        voices = list(sounding)
+        for i, a in enumerate(voices):
+            for b in voices[i + 1 :]:
+                if not {a, b} & {"soprano", "bass"}:
+                    continue
+                (na, fa), (nb, fb) = sounding[a], sounding[b]
+                size = 1200 * math.log2(fb / fa)
+                off = size - 1200 * math.log2(equal(nb) / equal(na))
+                if abs(off) > 16:
+                    step = round(abs(size) / 100) % 12
+                    from_just = abs(size) % 1200 - 1200 * math.log2(just[step])
+                    pairs.append(f"{a} {na}-{b} {nb} {off:+.1f} (from just {from_just:+.1f})")
+        if pairs:
+            far.append((beat, pairs))
+    page_rows = page["far_from_equal"](page["ICH_BINS"], page["TUNED_TOGETHER"])
+    assert [b for b, _ in page_rows] == [b for b, _ in far], (page_rows, far)
+    print(f"tuned together: chords with a pair more than 16 cents from its equal-tempered size: {len(far)}")
+    for beat, pairs in far:
+        print(f"  beat {beat:5}: {', '.join(pairs)}")
+    # Chords on a beat with any pair, of any two voices, more than 10 cents from its just size
+    # (tritones as 45:32 or 64:45, whichever is nearer; sevenths as 9:5 or 16:9).
+    sizes = {**just, 1: 16 / 15, 2: 9 / 8, 6: 45 / 32, 11: 15 / 8, 0: 1}
+    alternatives = {2: [9 / 8, 10 / 9], 6: [45 / 32, 64 / 45], 10: [9 / 5, 16 / 9]}
+    rough = []
+    for beat in sorted({start for voice in notes for start, *_ in notes[voice]}):
+        if beat % 1:
+            continue
+        sounding = [
+            next((n, f) for start, end, n, f in notes[v] if start <= beat + 1e-9 < end) for v in notes
+        ]
+        worst = 0.0
+        for i, (_, fa) in enumerate(sounding):
+            for _, fb in sounding[i + 1 :]:
+                size = abs(1200 * math.log2(fb / fa))
+                octaves, step = divmod(round(size / 100), 12)
+                size -= 1200 * octaves
+                candidates = alternatives.get(step, [sizes[step]])
+                worst = max(worst, min(abs(size - 1200 * math.log2(r)) for r in candidates))
+        if worst > 10:
+            rough.append((beat, sorted(n for n, _ in sounding)))
+    print(f"tuned together: chords on a beat with a pair more than 10 cents from just: {len(rough)}")
+    for beat, names in rough:
+        print(f"  beat {beat:5}: {' '.join(names)}")
 
 
 if __name__ == "__main__":

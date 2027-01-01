@@ -1,7 +1,7 @@
 # Adaptive tuning: tuning a score chord by chord without drifting
 
-Status: **D1 to D9 accepted by Cho on 2027-01-01, as recommended below; D1 to D7 built the
-same day (`so.adaptive_tuning`), D8 waits for PR #397.** The same day Cho listened to thirteen
+Status: **D1 to D9 accepted by Cho on 2027-01-01, as recommended below; D1 to D8 built the
+same day (`so.adaptive_tuning`, and the Tuning page's sixth choice).** The same day Cho listened to thirteen
 takes and called take 12 "acceptable" (see "What listening changed"); the settings below are
 take 13's, which adds one fix to take 12. The measurement script
 `tools/measure_adaptive_tuning.py` prints every number in the tables; the library is checked
@@ -424,7 +424,11 @@ does not help choose one. Not recommended now.
   chorale, "just, with the voices tuned together" or a name Cho prefers, in a separate PR with
   the page's usual colored chords and "Listen for" text. Before that, Cho listens to the
   samples in this note's pull request and answers D3.
-  *What came of it (2027-01-01):* not built yet; it waits for PR #397 to merge.
+  *What came of it (2027-01-01):* built after PR #397 merged, as "just, with the voices tuned
+  together", in a pull request after this one. The page's rule colors 4 of its chords, each
+  with a pair within 1 cent of just that lies just past the 16-cent line from equal
+  temperament; `tools/check_chorale_claims.py` prints them, and the five chords on a beat with
+  a pair more than 10 cents from just.
 - **D9. Out of scope for now.** Real-time or MIDI use; the paper's continuous drift
   compensation and its recognition time τ_R (section 4.1), which only matter for notes that
   change pitch while sounding; weighting springs by loudness; the paper's memory (D2); Sethares's

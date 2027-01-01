@@ -683,6 +683,7 @@ def chorale_events(parts, frequencies, beats=None):
 
 # %%
 TUNED_TO_BASS = "just, tuned to the bass"
+TUNED_TOGETHER = "just, with the voices tuned together"
 LETTERS = "CDEFGAB"
 # Just ratios of the intervals in the chorale, by (letter steps, semitones) within an octave:
 # 5-limit, the ratios of the just keyboard above. The spelling tells a diminished fifth (64:45)
@@ -711,7 +712,12 @@ def voice_frequencies(parts, tuning, keynote="F4", a4=440.0):
     keyboard in one of TUNINGS a note has one frequency wherever it falls. Tuned to the bass, as
     singers and string players can, the bass keeps to equal temperament, so the key cannot drift,
     and every other note is tuned just above the bass note sounding when it starts. A note held
-    while the bass moves keeps its tuning."""
+    while the bass moves keeps its tuning. Tuned together, so.adaptive_tuning tunes each chord as
+    it comes, pulling every pair of voices toward just while each voice's steps stay near
+    equal temperament and the bass holds the key."""
+    if tuning == TUNED_TOGETHER:
+        plain = {voice: [(name, length) for name, length, _ in notes] for voice, notes in parts.items()}
+        return {voice: list(values) for voice, values in so.adaptive_tuning(plain, a4=a4).items()}
     if tuning != TUNED_TO_BASS:
         return {
             voice: [pitch(note[0], tuning, keynote, a4) for note in part] for voice, part in parts.items()
@@ -855,11 +861,28 @@ def chorale_demo(voices, tuning):
 # while the bass moves to F, and the alto's D, a sixth above that F, lies a third below the
 # soprano that is 31 cents wider than equal temperament's. Singers and string players settle such
 # clashes among themselves as they go, which a rule that listens only to the bass cannot do.
+#
+# **Just, with the voices tuned together.** Each note's frequency comes from
+# `so.adaptive_tuning`, which tunes each chord as it starts by weighted least squares, after
+# Stange, Wick & Hinrichsen (2018). It pulls every pair of voices sounding together toward its
+# just size, pulls each voice's steps toward their equal-tempered sizes (leaps, and half steps
+# between two letters such as A–B♭, toward their just sizes), and holds the bass near equal
+# temperament so the key does not drift. A note held while others move keeps its tuning. The
+# strength of each pull was chosen by ear on this chorale. The same written note still moves from
+# chord to chord: the upper voices' Cs range from 1 to 18.5 cents above equal temperament. 4
+# chords are colored, and in each the colored pair is within 1 cent of just: a minor third,
+# which is 15.6 cents narrower than equal temperament's when just, comes out 0.7 cents wider than
+# just in bar 3, beat 3, and bar 8, beat 2, and the 9:5 seventh A–G comes out about 1 cent
+# narrower than just in bar 7, beat 2, and bar 11, beat 2. The coloring measures distance from
+# equal temperament, so it does not show the chords that cannot be just in every pair at once.
+# In four dominant seventh chords (bar 2, beat 2; bar 4, beat 4; bar 7, beat 4; bar 9, beat 3)
+# and in the diminished chord B–D–F of bar 4, beat 2, some pair stays more than 10 cents from
+# just.
 
-# %% [demo tt10] The chorale in five tunings
+# %% [demo tt10] The chorale in six tunings
 choices = {}
 KEYBOARDS = ("equal temperament", "just intonation", "Pythagorean", "quarter-comma meantone")
-for tuning in (*KEYBOARDS, TUNED_TO_BASS):
+for tuning in (*KEYBOARDS, TUNED_TO_BASS, TUNED_TOGETHER):
     sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, tuning)
     marked = far_from_equal(ICH_BINS, tuning)
     choices[tuning] = {"sound": sound, "fig": fig, "playhead": playhead, "lissajous": lissajous,
@@ -925,6 +948,10 @@ fig, playhead = show(sound, events)
 # - Houtsma, Rossing & Wagenaars (1987). *Auditory Demonstrations* (compact disc and booklet).
 #   Institute for Perception Research (IPO), Eindhoven, and the Acoustical Society of America.
 #   [Booklet](https://research.tue.nl/en/publications/auditory-demonstrations).
+# - Stange, Wick & Hinrichsen (2018). Playing music in just intonation: A dynamically adaptive
+#   tuning scheme. *Computer Music Journal* 42(3), 47–62.
+#   [doi:10.1162/comj_a_00478](https://doi.org/10.1162/comj_a_00478).
+#   [`tuning.adaptive_tuning`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/tuning.py#L138)
 # - ISO 16:1975. Acoustics — Standard tuning frequency (standard musical pitch).
 #   [ISO](https://www.iso.org/standard/3601.html).
 #   [`utils.note_to_freq`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/utils.py#L155)

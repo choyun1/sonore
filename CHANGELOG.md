@@ -22,6 +22,10 @@ version (0.x.y) only fixes bugs.
   `tools/check_adaptive_tuning_claims.py`, which minimizes the same sum with a
   general-purpose minimizer and agrees on every note of the chorale within
   0.00001 cents.
+  The Tuning and temperament page plays the chorale with it as a sixth menu
+  choice, "just, with the voices tuned together"; the other five choices' sounds
+  and figures are unchanged, and their files are renamed with the demonstration's
+  new title, "The chorale in six tunings".
 
 - On the gallery pages and the front page, starting a sound pauses any
   other that is playing. The sidebar's list of the current page's sections
