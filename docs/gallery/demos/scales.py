@@ -561,8 +561,6 @@ for ax, (title, partial_octave, scale_octave) in zip(axes, cases, strict=True):
 # %% [about]
 # Choose a version from the menu. The marker on the score follows the sound. The lower panel of
 # the figure shows each note's distance in cents from the same written note in equal temperament.
-# The Lissajous figure is left out of this section, because the ratio of two fundamentals no
-# longer tells whether the partials meet.
 #
 # **Neither stretched.** **Listen for** how the chords sound and how many voices you hear, to
 # compare with the three other versions. The tones are harmonic and the scale is the ordinary
