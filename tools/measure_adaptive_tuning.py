@@ -184,6 +184,7 @@ def least_squares(
     outer=1.0,
     on_beat=1.0,
     leaps="equal",
+    octaves=1.0,
 ):
     """Tune every note by a weighted least-squares solve at each beat on which a note starts.
 
@@ -239,8 +240,12 @@ def least_squares(
 
         def pair_weight(low, high, beat):
             """The vertical weight, times ``outer`` for a pair with the soprano or the bass and
-            times ``on_beat`` on a whole beat: the pairs Cho hears as standing out (PR #397)."""
+            times ``on_beat`` on a whole beat: the pairs Cho hears as standing out (PR #397).
+            Times ``octaves`` for a unison or octave, where any mistuning is heard as a slow
+            shimmer."""
             weight = vertical * (on_beat if beat == int(beat) else 1.0)
+            if (high["midi"] - low["midi"]) % 12 == 0:
+                weight *= octaves
             return weight * (outer if {"soprano", "bass"} & {low["voice"], high["voice"]} else 1.0)
 
         best = None
@@ -339,6 +344,61 @@ def measures(notes, tuned):
         key_last=float(np.mean([tuned[id(note)] for note in sounding_at(notes, last_beat)])),
         spread=max(max(v) - min(v) for v in by_name.values()),
     )
+
+
+# The settings of takes 6 to 13 on Cho's listening page, in order; each changes one thing.
+BASS_FIXED = dict(anchor=0.0, bass_anchor=1e6)
+LISTENING_TAKES = [
+    ("6: melodic 4, bass fixed", dict(melodic=4.0, **BASS_FIXED)),
+    ("7: + beat chords x4", dict(melodic=4.0, on_beat=4.0, **BASS_FIXED)),
+    (
+        "9: + bass on a spring of 4, weak pull 0.1 on every note",
+        dict(melodic=4.0, on_beat=4.0, anchor=0.1, bass_anchor=4.0),
+    ),
+    (
+        "11: + leaps pulled toward just",
+        dict(melodic=4.0, on_beat=4.0, anchor=0.1, bass_anchor=4.0, leaps="just"),
+    ),
+    (
+        "12: + half steps between letters toward 16:15",
+        dict(melodic=4.0, on_beat=4.0, anchor=0.1, bass_anchor=4.0, leaps="just+semitones"),
+    ),
+    (
+        "13: + unisons and octaves x100",
+        dict(melodic=4.0, on_beat=4.0, anchor=0.1, bass_anchor=4.0, leaps="just+semitones", octaves=100.0),
+    ),
+]
+
+
+def beat_chord_checks(notes, tuned):
+    """How many whole beats have some pair more than 10 cents from its nearest just size, and
+    the largest distance of any unison or octave from pure, at any moment (cents)."""
+    rough_beats, octave_worst = 0, 0.0
+    for beat in sorted({note["onset"] for note in notes}):
+        worst = 0.0
+        for a, b in itertools.combinations(sounding_at(notes, beat), 2):
+            options, (low, high) = just_options(a, b)
+            size = tuned[id(high)] - tuned[id(low)]
+            distance = min(abs(size - option) for option in options)
+            worst = max(worst, distance)
+            if (high["midi"] - low["midi"]) % 12 == 0:
+                octave_worst = max(octave_worst, distance)
+        rough_beats += beat == int(beat) and worst > 10
+    return rough_beats, octave_worst
+
+
+def step_sizes(notes, tuned):
+    """Root-mean-square and largest distance (cents) of every step of one or two semitones in
+    any voice from its equal-tempered size."""
+    steps = []
+    by_voice = {}
+    for note in notes:
+        by_voice.setdefault(note["voice"], []).append(note)
+    for voice_notes in by_voice.values():
+        for before, after in zip(voice_notes, voice_notes[1:], strict=False):
+            if abs(after["midi"] - before["midi"]) < 3:
+                steps.append(tuned[id(after)] - tuned[id(before)])
+    return float(np.sqrt(np.mean(np.square(steps)))), float(np.max(np.abs(steps)))
 
 
 def print_table(rows):
@@ -468,6 +528,18 @@ def main():
     )
     print_table([(label, measures(notes, tuned)) for label, tuned in rows])
     print(f"least-squares solves for the vertical-only run: {solves}, {1e3 * elapsed:.0f} ms in all")
+
+    print("\n1b. The takes Cho listened to on 2027-01-01, each adding one change to the one before")
+    print(f"{'take':58s} {'vert':>5s} {'>10':>4s} {'oct':>5s} {'steps':>6s} {'s.max':>6s} {'F max':>6s}")
+    for label, settings in LISTENING_TAKES:
+        tuned = least_squares(notes, **settings)[0]
+        m = measures(notes, tuned)
+        rough_beats, octave_worst = beat_chord_checks(notes, tuned)
+        steps_rms, steps_max = step_sizes(notes, tuned)
+        print(
+            f"{label:58s} {m['vertical']:5.1f} {rough_beats:4d} {octave_worst:5.1f} {steps_rms:6.1f}"
+            f" {steps_max:6.1f} {m['key_max']:6.1f}"
+        )
 
     tones = {
         "page tone, v1 v2": {},

@@ -1,10 +1,12 @@
 # Adaptive tuning: tuning a score chord by chord without drifting
 
-Status: **proposed 2027-01-01, waiting for Cho's answers to D1 to D9.** No library code yet;
+Status: **proposed 2027-01-01, waiting for Cho's answers to D1 to D9.** The same day Cho
+listened to thirteen takes and called take 12 "acceptable" (see "What listening changed"); the
+recommended settings below are take 13's, which adds one fix to take 12. No library code yet;
 this note adds only a measurement script, `tools/measure_adaptive_tuning.py`, whose printout
 gives every number below. Ticket: [#401](https://github.com/choyun1/sonore/issues/401).
 AI-assisted (Claude), written to the rule in philosophy.md, "Writing: every claim says what it
-means". Nothing here has been heard by Cho yet, and no number here comes from a listening test.
+means". Which takes sounded better is Cho's judgment by ear on 2027-01-01, not a listening test.
 
 ## In short
 
@@ -22,10 +24,13 @@ are up to 33 cents away from their equal-tempered size (table 1).
 and returns a frequency for every note, offline. At each moment a note starts, it solves one
 small weighted least-squares problem, the method of Stange, Wick & Hinrichsen (2018), with
 three kinds of spring: every pair of sounding notes toward its just size, each voice's new note
-toward an equal-tempered step from its previous note, and the bass toward equal temperament so
-the key cannot drift. The second and third are this note's additions to the paper, taken from
-Cho's description. The weight of the melodic springs decides how the compromise sounds, and
-table 1 shows that it trades chord purity for melodic evenness smoothly. The other published
+toward a natural step from its previous note, and the bass toward equal temperament so the key
+cannot drift. The second and third are this note's additions to the paper, taken from Cho's
+description. Table 1 shows that the weight of the melodic springs trades chord purity for
+melodic evenness smoothly. Cho's listening then set the details: melodic springs of weight 4,
+chords on the beat weighted 4 times, the bass on a spring rather than fixed, leaps and half
+steps between letters pulled toward their just sizes while other steps keep equal-tempered
+sizes, and unisons and octaves weighted 100 times (table 1b). The other published
 method, Sethares's descent on a roughness measure, is not recommended. Its result depends on
 the tone the roughness is computed for: with the page's own tone its roughness has no low point
 at a just third and the descent widens the thirds, and with the unit-amplitude tone Sethares's
@@ -230,6 +235,60 @@ tone is then played. On the other 12 beats it stops at another low point, and th
 8.5 cents from just in RMS, against 2.2 for the paper's least squares. Whether a difference of
 a few percent in this measure can be heard was not tested.
 
+## What listening changed (2027-01-01)
+
+Cho listened to the takes on a private page (linked from the pull request), each rendered with
+PR #397's page code, with only the frequencies changed. Each take after 6 changed one thing in
+answer to what Cho heard. Table 1b gives each take's numbers [measured, section 1b of the
+printout]. *vert* is as in table 1. *>10* is the number of whole beats where some pair is more
+than 10 cents from just. *oct* is the largest distance of any unison or octave from pure, at
+any moment. *steps* and *s.max* are the root-mean-square and largest distances of steps of one
+or two semitones from their equal-tempered size. *F max* is as in table 1.
+
+**Table 1b. The takes Cho heard, in order.**
+
+| Take | vert | >10 | oct | steps | s.max | F max |
+|---|---|---|---|---|---|---|
+| 6: melodic 4, bass fixed | 7.5 | 29 | 8.3 | 3.5 | 9.7 | 9.8 |
+| 7: + beat chords ×4 | 4.7 | 9 | 10.8 | 6.4 | 18.6 | 14.4 |
+| 9: + bass on a spring of 4, weak pull 0.1 on every note | 3.7 | 5 | 10.8 | 6.2 | 16.5 | 12.4 |
+| 11: + leaps pulled toward just | 3.7 | 5 | 11.0 | 6.3 | 16.5 | 14.5 |
+| 12: + half steps between letters toward 16:15 | 3.2 | 5 | 11.4 | 8.1 | 20.8 | 15.5 |
+| 13: + unisons and octaves ×100 | 3.0 | 5 | 0.8 | 8.5 | 20.9 | 15.1 |
+
+What Cho heard, and what each change answered:
+
+- **Take 6** "sounds pretty good, except some chords notable beat, like the second one". In
+  chord 2 (B♭ major) the D–F third was 14.7 cents narrow: the melodic springs of the soprano
+  and alto, coming from chord 1, outweighed the chord. Take 7 makes intervals sounding on a
+  whole beat pull 4 times as hard as those between beats, following Cho's earlier finding
+  (PR #397) that clashes on the beat stand out and passing notes do not. The D–F third fell to
+  5.9 cents narrow.
+- **Take 7** "seems better, though there are some beating ones, like at 30 s". In bar 10 the
+  upper voices had drifted about 10 cents sharp of the bass, which was fixed to equal
+  temperament, so F major had a third 9 cents wide and A major over C♯ a clash of 16 cents. In
+  take 9 the bass is pulled toward equal temperament by a spring of weight 4, and every note by
+  one of 0.1, so all four voices can settle together (D2, option c).
+- **Takes 9 and 10: "chord 2 is still problematic".** The soprano's leap A–F into chord 2
+  must be a just major third, 16 cents narrower than equal temperament's, for both chords to be
+  just. The melodic spring pulled it toward 400 cents. In take 11, leaps of three semitones or
+  more are pulled toward their just size, since a leap of a third, fourth, or fifth is itself a
+  consonant interval. Chord 2 came within 0.8 cents of just in every pair.
+- **Take 11: "chord at 22 sec is bad".** The tenor's half step A–B♭ on a half beat, under a
+  held D and F, needs to be 16:15 (112 cents) for B♭ major to be just. In take 12, a half step
+  between two letters is pulled toward 16:15, while a half step on one letter (C–C♯) and whole
+  steps still pull toward equal temperament. That chord came within 1.1 cents of just. Steps
+  became less even (largest 20.8 cents from equal-tempered, against 16.5).
+- **Take 12: "ok it's acceptable so we move on- 34 s one shimmers too".** Just after the fermata at
+  34 s the soprano and alto share middle C, 5.8 cents apart, about one beat per second. In take
+  13, unisons and octaves pull 100 times as hard as other intervals; the paper advises "a high
+  weight factor to intervals with simple fractional ratios" (section 3.2). Every unison and
+  octave is now within 0.8 cents of pure, and little else moved. Cho has not yet heard take 13.
+
+Limits: these settings were tuned by ear on one chorale, in one tone, by one listener. The 5
+beats still more than 10 cents from just are four seventh chords and one diminished chord,
+which no 5-limit tuning can make just in every pair.
+
 ## Options
 
 **O1. Least squares, chord by chord** (recommended). One linear solve per moment, with springs
@@ -264,14 +323,20 @@ does not help choose one. Not recommended now.
   (b) All pairs, a melodic spring per voice toward the equal-tempered step, and the bass fixed
   to equal temperament (rows 7 to 11), as Cho described singers and string players working.
   (c) As (b), with the bass held by a strong spring instead of fixed and a weak spring on
-  every note, so the bass can bend a little (row 12). Recommended: (b), with the anchored voice
-  an argument, the lowest voice by default, so a piece can be anchored on the voice that holds
-  the tonic instead, as Cho mentioned. (c) is a weight away from (b) and can be offered later.
+  every note, so the bass can bend a little (row 12). Recommended, changed after listening: (c),
+  with the bass spring's weight 4 and the pull on every note 0.1, as in takes 9 to 13. Fixing
+  the bass let the upper voices drift against it in bar 10 (take 7). The anchored voice is an
+  argument, the lowest voice by default, so a piece can be anchored on the voice that holds the
+  tonic instead, as Cho mentioned.
   The paper's memory is left out because its melodic pull is toward just steps, the opposite of
   what Cho asked for, and (b) holds the key without it.
-- **D3. Default melodic weight.** Recommended: 1, the middle of table 1's trade, with the weight
-  an argument. This is a guess until Cho has listened to weights 1 and 4 against the bass-only
-  rule (samples in the pull request). Cho's ear, not a number here, should set it.
+- **D3. Weights and melodic targets.** Recommended, from listening (take 13): melodic springs
+  of weight 4, pair springs on a whole beat weighted 4 times those between beats, unisons and
+  octaves weighted 100 times, and melodic targets as follows: steps of one or two semitones and
+  half steps on one letter pull toward equal-tempered sizes, and leaps of a third or more and
+  half steps between two letters pull toward just sizes. Each weight is an argument. The first
+  recommendation, melodic weight 1 with no other weighting, is replaced: Cho preferred weight 4
+  (take 6 over take 5), and the other settings each answered a chord Cho heard.
 - **D4. Notes held while others move.** Recommended: a held note keeps its pitch, and only new
   notes are solved, as PR #397's rule does. Re-solving held notes made every measure in table 1
   but the last chord's mean worse and makes held notes glide, the "wavy" sound Sethares reports.
@@ -286,14 +351,20 @@ does not help choose one. Not recommended now.
   with the paper's weak spring, returns two major thirds of 386.36 cents, 0.05 cents wider than
   5:4: the weak spring on every note pulls each λ slightly toward zero, so every interval moves
   a little toward its equal-tempered size, in the paper's formulation as here. With the bass
-  fixed instead (D2 b), no spring pulls against a chord that can be just.
+  fixed instead (D2 b), no spring pulls against a chord that can be just. With the
+  recommended settings (D2 c, D3), a C major chord C3–E4–G4 on a beat comes out 0.20 cents wide
+  in its third and 0.07 in its fifth (checked by hand in the prototype), because the pull of 0.1
+  on every note acts as the paper's weak spring does.
 - **D6. Where it lives and what it looks like.** Recommended: a function in a new module
   `src/sonore/core/tuning.py`, beside the note helpers of `core/utils.py`, exported as
-  `so.adaptive_tuning(parts, *, a4=440.0, anchor="bass", melodic=1.0, ratios=None)`. `parts`
+  `so.adaptive_tuning(parts, *, a4=440.0, anchor="bass", anchor_weight=4.0, melodic=4.0,
+  beat_weight=4.0, octave_weight=100.0, ratios=None)`. `parts`
   maps a voice name to a list of (note name, length in beats), the shape the page's
   `read_voice` produces without its fermata flag; the result maps each voice to a NumPy array
   of frequencies in Hz, one per note. It needs no tempo, because without the paper's memory
-  only the order of onsets matters. A `Score` class is not proposed: one function with plain
+  only the order of onsets matters. "On the beat" means a whole number of beats from the first
+  note, which fits the chorale's one-beat pickup; a piece that starts on a part of a beat would
+  need an offset argument. A `Score` class is not proposed: one function with plain
   inputs serves the page, and a class can come if a second use needs one.
 - **D7. Tests and checker.** Recommended tests: a major triad comes out exactly just; the bass
   stays exactly on equal temperament; with a very large melodic weight every melodic step is
