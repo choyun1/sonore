@@ -262,10 +262,14 @@ def least_squares(
 
 def melodic_target(before, after, leaps):
     """Where the melodic spring from ``before`` to ``after`` in one voice pulls, as cents away
-    from the equal-tempered step: 0 for a step of one or two semitones, and for a leap of three or
-    more either 0 too (leaps="equal") or the leap's just size (leaps="just"), since a leap of a
-    third, fourth, or fifth is itself a consonant interval."""
-    if leaps == "equal" or abs(after["midi"] - before["midi"]) < 3:
+    from the equal-tempered step. leaps="equal": always 0. leaps="just": a leap of three or more
+    semitones pulls toward its just size, since a leap of a third, fourth, or fifth is itself a
+    consonant interval, and steps pull toward 0. leaps="just+semitones": also a half step between
+    two letters (A to B-flat, 16:15) pulls toward its just size; a half step on one letter (C to
+    C-sharp) and a whole step still pull toward 0."""
+    semitones = abs(after["midi"] - before["midi"])
+    diatonic_half_step = semitones == 1 and after["diatonic"] != before["diatonic"]
+    if leaps == "equal" or (semitones < 3 and not (leaps == "just+semitones" and diatonic_half_step)):
         return 0.0
     options, (low, high) = just_options(before, after)
     return options[0] if high is after else -options[0]
