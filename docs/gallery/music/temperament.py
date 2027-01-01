@@ -738,8 +738,9 @@ sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "quarter-comma meantone
 # demonstration is about where the upper partials fall. The reproduction departs from the disc in
 # three ways. The disc played Bach's chorale "Als der gütige Gott"; this page plays the St.
 # Matthew Passion chorale of the section above, with the same tempo and phrasing. The booklet does
-# not give how fast a note dies away; here its amplitude falls by a factor of $e$ every 0.5 s,
-# about 17 dB a second, a value chosen for the page. The booklet also does not say which note a
+# not give how fast a note dies away; here its amplitude falls by a factor of $e$ every 1.5 s,
+# about 6 dB a second, slowly enough that the long chords at the ends of lines still sound. It is
+# a value chosen for the page. The booklet also does not say which note a
 # stretched scale keeps in place; here it is F3, the F below middle C, which lies near the middle
 # of the chorale's range, so the soprano rises by up to 134 cents and the bass falls by up to 84.
 #
@@ -753,7 +754,7 @@ sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "quarter-comma meantone
 OCTAVE_STRETCHED = 2.1  # the stretched "octave": frequency ratio of the second partial, and of 12 scale steps
 STRETCH_CENTER = so.note_to_freq("F3")  # the one note a stretched scale keeps in place [Hz]
 BOOKLET_PARTIALS = np.arange(1, 10)
-DECAY = 0.5  # time for a note's amplitude to fall by a factor of e [s], the page's own choice
+DECAY = 1.5  # time for a note's amplitude to fall by a factor of e [s], the page's own choice
 
 
 def partial_frequencies(f0, octave):

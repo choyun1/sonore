@@ -889,7 +889,7 @@ report(
     0.5,
 )
 report("tt15 ninth partial 1/n against 1/n^1.5 [dB]", 20 * np.log10(9**0.5), 9.5, 0.05)
-report("tt15 decay by e every 0.5 s [dB/s]", 20 * np.log10(np.e) / 0.5, 17, 0.5)
+report("tt15 decay by e every 1.5 s [dB/s]", 20 * np.log10(np.e) / 1.5, 6, 0.5)
 
 print()
 print(f"{len(failures)} failed" + (": " + ", ".join(failures) if failures else ""))
