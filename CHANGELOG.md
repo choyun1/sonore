@@ -17,6 +17,12 @@ version (0.x.y) only fixes bugs.
   as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on
   the page now uses a rounder tone, harmonics falling as 1/n^1.5 instead of 1/n, so
   the 5th harmonic is 21 dB below the fundamental instead of 14 dB.
+  The chorale is one demo with a menu of the four tunings: its score, engraved in F
+  from the notes the page plays (`tools/engrave_chorale.py`), sits on top with a
+  marker that follows the sound, and the chords to listen to in each tuning are
+  colored (`tools/check_chorale_claims.py` measures them). The gallery builder has
+  this as a general demo type: a script that leaves `choices` gets one panel with a
+  menu, and the score and Lissajous figure are optional parts of it.
 
 - `snd.ramp(onset, offset)` fades the two ends by different amounts, for
   example a 5 ms onset with a 200 ms decay, and either may be 0 to fade one
@@ -56,6 +62,10 @@ version (0.x.y) only fixes bugs.
   through PsychoPy into a virtual sound card and reads back what arrived.
 
 ### Fixed
+
+- Gallery, Tuning and temperament: the Twinkle at 440 Hz then 432 Hz example
+  played at the chorale's tempo (8.9 s had become 15.3 s), because the two shared
+  one name for the beat. Twinkle has its own again.
 
 - `pitch_adaptive_envelope` and `band_aperiodicity` set their power floor
   at 1e-12 times each channel's mean power instead of an absolute 1e-12
