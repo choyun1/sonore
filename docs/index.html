@@ -73,7 +73,8 @@ pre.snippet, pre.model-code { font-family: var(--mono); font-size: 0.82rem; line
   border: 1px solid var(--rule); border-radius: 3px; padding: 0.6rem 0.8rem; overflow-x: auto; margin: 0 0 0.5rem; }
 ul.rules, ul.groups, ul.uses { padding-left: 1.2rem; max-width: 44rem; } ul.rules li, ul.groups li, ul.uses li { margin: 0 0 0.6rem; }
 ul.groups .pages { font-family: var(--sans); font-size: 0.9rem; }
-.headphones { font-size: 0.9em; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 footer { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; }
 /* The gallery's menus come after this style (docs/landing/build.py). On a phone, the row of group
    menus wraps to four lines above the logo and pushes the introduction down; this page already links
@@ -340,14 +341,14 @@ vowel.normalize(rms=0.05)</code></pre>
 <button type="button" class="quiet to-cell" data-example="vowel">Copy to the code cell</button>
 </article>
 <article class="example" id="itd">
-<h3>An interaural time difference <span class="headphones" title="Headphones required for binaural sounds">🎧</span></h3>
+<h3>An interaural time difference <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
 <p>The same noise burst is played three times, with interaural time differences of −500, 0, and +500 µs. A negative value means that the left ear receives the sound first. The level is the same in both ears.</p>
 <pre class="snippet"><code>burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25*dB
 gap = so.silence(0.2, fs, n_channels=2)
 placed = [so.apply_itd_ild(burst, itd=itd) for itd in (-500e-6, 0, 500e-6)]
 so.concat([placed[0], gap, placed[1], gap, placed[2]])</code></pre>
 <audio controls preload="none" src="landing/itd.flac"></audio>
-<p class="listen"><b>Listen for</b> where the burst seems to be each time. This example needs headphones.</p>
+<p class="listen"><b>Listen for</b> where the burst seems to be each time.</p>
 <img src="landing/itd.png" alt="Interaural time difference over time: three steps, from left-leading to right-leading" loading="lazy">
 <button type="button" class="quiet to-cell" data-example="itd">Copy to the code cell</button>
 </article>

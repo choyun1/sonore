@@ -15,6 +15,8 @@ version (0.x.y) only fixes bugs.
   The gallery pages no longer print a line under each player giving the
   sound's file name, duration, and channels; the player shows the duration,
   and a two-channel sound still has the headphones mark beside its title.
+  That mark now carries the words "Use headphones", on the gallery pages and
+  the front page, since its tooltip never shows on a touch screen.
 
 - Gallery, Tuning and temperament: a Bach chorale (St. Matthew Passion no. 10, in F
   as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on
