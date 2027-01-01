@@ -52,6 +52,20 @@ h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
@@ -70,6 +84,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
@@ -284,8 +304,10 @@ def finish(snd):
 written note, 4′ an octave higher and 16′ an octave lower, and a rank at <span class="tex">8/n</span> feet sounds
 harmonic <span class="tex">n</span> of the 8′ stop, so 2⅔′ sounds the twelfth (harmonic 3) and 1⅗′ the tierce (harmonic
 5). The lengths are nominal. An ideal open pipe of 8 feet sounds about 70 Hz, while low C, which
-the name stands for, is 65.4 Hz. The cell prints the footages and the harmonic each reinforces.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">for footage, name in [
+the name stands for, is 65.4 Hz. The cell works out which harmonic of the 8′ stop each footage
+sounds, and its frequency when middle C is played.</p>
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">footage_rows = []  # stop, the harmonic of the 8′ stop it sounds, its frequency on middle C [Hz]
+for footage, name in [
     (16, &quot;16′&quot;),
     (8, &quot;8′&quot;),
     (4, &quot;4′&quot;),
@@ -296,14 +318,8 @@ the name stands for, is 65.4 Hz. The cell prints the footages and the harmonic e
     (1, &quot;1′&quot;),
 ]:
     harmonic = 8 / footage
-    print(f&quot;{name:&gt;4s}: harmonic {harmonic:g} of the 8′ stop, {harmonic * C4:7.1f} Hz on middle C&quot;)</code></pre></details><pre class="out"> 16′: harmonic 0.5 of the 8′ stop,   130.8 Hz on middle C
-  8′: harmonic 1 of the 8′ stop,   261.6 Hz on middle C
-  4′: harmonic 2 of the 8′ stop,   523.3 Hz on middle C
- 2⅔′: harmonic 3 of the 8′ stop,   784.9 Hz on middle C
-  2′: harmonic 4 of the 8′ stop,  1046.5 Hz on middle C
- 1⅗′: harmonic 5 of the 8′ stop,  1308.1 Hz on middle C
- 1⅓′: harmonic 6 of the 8′ stop,  1569.8 Hz on middle C
-  1′: harmonic 8 of the 8′ stop,  2093.0 Hz on middle C</pre></div>
+    footage_rows.append([name, harmonic, harmonic * C4])</code></pre></details></div>
+<div class="table"><table><thead><tr><th class="left">Stop</th><th class="right">Harmonic of the 8′ stop</th><th class="right">Frequency on middle C [Hz]</th></tr></thead><tbody><tr><td class="left">16′</td><td class="right">0.5</td><td class="right">130.8</td></tr><tr><td class="left">8′</td><td class="right">1</td><td class="right">261.6</td></tr><tr><td class="left">4′</td><td class="right">2</td><td class="right">523.3</td></tr><tr><td class="left">2⅔′</td><td class="right">3</td><td class="right">784.9</td></tr><tr><td class="left">2′</td><td class="right">4</td><td class="right">1046.5</td></tr><tr><td class="left">1⅗′</td><td class="right">5</td><td class="right">1308.1</td></tr><tr><td class="left">1⅓′</td><td class="right">6</td><td class="right">1569.8</td></tr><tr><td class="left">1′</td><td class="right">8</td><td class="right">2093.0</td></tr></tbody></table></div>
 </section>
 <section aria-labelledby="h-the-sound-of-one-stop">
 <h2 id="h-the-sound-of-one-stop">The sound of one stop</h2>
@@ -324,22 +340,21 @@ say so, rather than claim a perceptual result.</p>
 <h2 id="h-mutation-stops-are-tuned-pure">Mutation stops are tuned pure</h2>
 <p>Mutation stops, and the fifths and thirds of mixtures, are tuned pure to the harmonic they
 reinforce, not to the tempered notes of the keyboard. Tuned in equal temperament instead, as on
-a tonewheel organ, a mutation would beat with the 8′ stop's own harmonic. The cell prints how
+a tonewheel organ, a mutation would beat with the 8′ stop's own harmonic. The cell works out how
 far the two lie apart on middle C and how fast they beat. The sounds will play a pure and a
 tempered tierce.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">for name, harmonic, semitones in [
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">mutation_rows = []  # stop, harmonic, tempered note&#x27;s distance from it [cents], beat rate on middle C [Hz]
+for name, harmonic, semitones in [
     (&quot;twelfth 2⅔′&quot;, 3, 19),
     (&quot;tierce 1⅗′&quot;, 5, 28),
     (&quot;larigot 1⅓′&quot;, 6, 31),
 ]:
     tempered = C4 * 2 ** (semitones / 12)
     pure = harmonic * C4
-    print(
-        f&quot;{name:12s}: tempered {so.ratio_to_cents(tempered / pure):+6.2f} cents from harmonic {harmonic}, &quot;
-        f&quot;beating at {abs(tempered - pure):5.2f} Hz&quot;
-    )</code></pre></details><pre class="out">twelfth 2⅔′ : tempered  -1.96 cents from harmonic 3, beating at  0.89 Hz
-tierce 1⅗′  : tempered +13.69 cents from harmonic 5, beating at 10.38 Hz
-larigot 1⅓′ : tempered  -1.96 cents from harmonic 6, beating at  1.77 Hz</pre></div>
+    mutation_rows.append([name, harmonic, so.ratio_to_cents(tempered / pure), abs(tempered - pure)])</code></pre></details></div>
+<p>Tuned to the tempered note, the twelfth and the larigot lie about 2 cents flat of their harmonics and
+beat slowly, while the tierce lies far sharp of its harmonic and beats many times a second.</p>
+<div class="table"><table><thead><tr><th class="left">Stop</th><th class="right">Harmonic</th><th class="right">Tempered note minus harmonic [cents]</th><th class="right">Beat rate on middle C [Hz]</th></tr></thead><tbody><tr><td class="left">twelfth 2⅔′</td><td class="right">3</td><td class="right">-1.96</td><td class="right">0.89</td></tr><tr><td class="left">tierce 1⅗′</td><td class="right">5</td><td class="right">13.69</td><td class="right">10.38</td></tr><tr><td class="left">larigot 1⅓′</td><td class="right">6</td><td class="right">-1.96</td><td class="right">1.77</td></tr></tbody></table></div>
 </section>
 <section aria-labelledby="h-celeste-and-tremulant">
 <h2 id="h-celeste-and-tremulant">Celeste and tremulant</h2>
@@ -368,10 +383,10 @@ the partials seems to matter more than the transient itself (Siedenburg, 2019; s
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -379,6 +394,10 @@ the partials seems to matter more than the transient itself (Siedenburg, 2019; s
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -522,10 +541,97 @@ the partials seems to matter more than the transient itself (Siedenburg, 2019; s
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -561,6 +667,41 @@ the partials seems to matter more than the transient itself (Siedenburg, 2019; s
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img"), files = el.querySelectorAll(".file");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label];
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+        files[k].textContent = track.file;
+      });
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      if (item.score) markScore(item.score, c.marked);
+      own.forEach(draw);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).

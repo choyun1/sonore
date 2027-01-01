@@ -238,16 +238,22 @@ def table_html(lines: list[str]) -> str:
     return f'<div class="table"><table>{head}<tbody>{"".join(row(r, "td") for r in body)}</tbody></table></div>'
 
 
-def markdown_table(header: list[str], rows: list[list], digits: int = 1) -> str:
+def markdown_table(header: list[str], rows: list[list], digits: int | list[int | None] = 1) -> str:
     """Rows of values as a Markdown pipe table, for prose to fill in with {{ markdown_table(...) }}
     so the numbers on the page are the ones the code above computed. Numbers are rounded to
-    ``digits`` places, and a column whose body is all numbers is right-aligned."""
-    def text(value):
-        return value if isinstance(value, str) else f"{value:.{digits}f}"
+    ``digits`` places, one count for every column or a list with one per column, where None
+    writes a number as short as it goes (0.5, 2), and a column whose body is all numbers is
+    right-aligned."""
+    places = digits if isinstance(digits, list) else [digits] * len(header)
+
+    def text(value, column):
+        if isinstance(value, str):
+            return value
+        return f"{value:g}" if places[column] is None else f"{value:.{places[column]}f}"
 
     numeric = [all(not isinstance(r[i], str) for r in rows) for i in range(len(header))]
     lines = ["| " + " | ".join(header) + " |", "|" + "|".join("--:" if n else ":--" for n in numeric) + "|"]
-    lines += ["| " + " | ".join(text(value) for value in r) + " |" for r in rows]
+    lines += ["| " + " | ".join(text(value, i) for i, value in enumerate(r)) + " |" for r in rows]
     return "\n".join(lines)
 
 
