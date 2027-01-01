@@ -8,6 +8,11 @@ version (0.x.y) only fixes bugs.
 
 ### Added
 
+- Gallery, Tuning and temperament: a Bach chorale (St. Matthew Passion no. 10, in F
+  as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on
+  the page now uses a rounder tone, harmonics falling as 1/n^1.5 instead of 1/n, so
+  the 5th harmonic is 21 dB below the fundamental instead of 14 dB.
+
 - `snd.ramp(onset, offset)` fades the two ends by different amounts, for
   example a 5 ms onset with a 200 ms decay, and either may be 0 to fade one
   end only. With one duration it fades both ends alike, and its output is
