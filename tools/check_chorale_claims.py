@@ -278,35 +278,52 @@ def tuned_together(page):
                     pairs.append(f"{a} {na}-{b} {nb} {off:+.1f} (from just {from_just:+.1f})")
         if pairs:
             far.append((beat, pairs))
-    page_rows = page["far_from_equal"](page["ICH_BINS"], page["TUNED_TOGETHER"])
-    assert [b for b, _ in page_rows] == [b for b, _ in far], (page_rows, far)
     print(f"tuned together: chords with a pair more than 16 cents from its equal-tempered size: {len(far)}")
     for beat, pairs in far:
         print(f"  beat {beat:5}: {', '.join(pairs)}")
-    # Chords on a beat with any pair, of any two voices, more than 10 cents from its just size
-    # (tritones as 45:32 or 64:45, whichever is nearer; sevenths as 9:5 or 16:9).
+    # The page colors this choice's chords by distance from just instead: chords on a beat with
+    # a pair, of an outer voice and another, more than 10 cents from its just size (tritones as
+    # 45:32 or 64:45, whichever is nearer; sevenths as 9:5 or 16:9). Also printed: the largest
+    # such distance in the chords it leaves uncolored, and the same count over all pairs.
     sizes = {**just, 1: 16 / 15, 2: 9 / 8, 6: 45 / 32, 11: 15 / 8, 0: 1}
     alternatives = {2: [9 / 8, 10 / 9], 6: [45 / 32, 64 / 45], 10: [9 / 5, 16 / 9]}
-    rough = []
+    rough, rough_any, calm_worst = [], 0, 0.0
     for beat in sorted({start for voice in notes for start, *_ in notes[voice]}):
         if beat % 1:
             continue
-        sounding = [
-            next((n, f) for start, end, n, f in notes[v] if start <= beat + 1e-9 < end) for v in notes
-        ]
-        worst = 0.0
-        for i, (_, fa) in enumerate(sounding):
-            for _, fb in sounding[i + 1 :]:
-                size = abs(1200 * math.log2(fb / fa))
+        sounding = {
+            v: next((n, f) for start, end, n, f in notes[v] if start <= beat + 1e-9 < end) for v in notes
+        }
+        worst_outer, worst_any, far_voices = 0.0, 0.0, set()
+        voices = list(sounding)
+        for i, a in enumerate(voices):
+            for b in voices[i + 1 :]:
+                size = abs(1200 * math.log2(sounding[b][1] / sounding[a][1]))
                 octaves, step = divmod(round(size / 100), 12)
                 size -= 1200 * octaves
                 candidates = alternatives.get(step, [sizes[step]])
-                worst = max(worst, min(abs(size - 1200 * math.log2(r)) for r in candidates))
-        if worst > 10:
-            rough.append((beat, sorted(n for n, _ in sounding)))
-    print(f"tuned together: chords on a beat with a pair more than 10 cents from just: {len(rough)}")
-    for beat, names in rough:
-        print(f"  beat {beat:5}: {' '.join(names)}")
+                distance = min(abs(size - 1200 * math.log2(r)) for r in candidates)
+                worst_any = max(worst_any, distance)
+                if {a, b} & {"soprano", "bass"}:
+                    worst_outer = max(worst_outer, distance)
+                    if distance > 10:
+                        far_voices |= {a, b}
+        rough_any += worst_any > 10
+        if far_voices:
+            rough.append((beat, sorted(far_voices), sorted(n for n, _ in sounding.values()), worst_outer))
+        else:
+            calm_worst = max(calm_worst, worst_outer)
+    page_rows = page["far_from_just"](page["ICH_BINS"], page["TUNED_TOGETHER"])
+    assert page_rows == [(beat, voices) for beat, voices, _, _ in rough], (page_rows, rough)
+    print(f"tuned together, colored: chords on a beat with an outer pair >10 cents from just: {len(rough)}")
+    for beat, _, names, worst in rough:
+        print(
+            f"  beat {beat:5} (bar {int(beat - 1) // 4 + 1}, beat {int(beat - 1) % 4 + 1}): "
+            f"{' '.join(names)}, {worst:.1f}"
+        )
+    print(
+        f"  the same over all pairs: {rough_any}; the worst outer pair in the other chords: {calm_worst:.1f}"
+    )
 
 
 if __name__ == "__main__":

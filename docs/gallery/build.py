@@ -237,10 +237,16 @@ def table_html(lines: list[str]) -> str:
     align = ["right" if cell.endswith(":") else "left" for cell in rule]
 
     def row(cells, tag):
-        return "<tr>" + "".join(f'<{tag} class="{a}">{inline(c)}</{tag}>' for c, a in zip(cells, align, strict=True)) + "</tr>"
+        return (
+            "<tr>"
+            + "".join(f'<{tag} class="{a}">{inline(c)}</{tag}>' for c, a in zip(cells, align, strict=True))
+            + "</tr>"
+        )
 
     head = f"<thead>{row(header, 'th')}</thead>"
-    return f'<div class="table"><table>{head}<tbody>{"".join(row(r, "td") for r in body)}</tbody></table></div>'
+    return (
+        f'<div class="table"><table>{head}<tbody>{"".join(row(r, "td") for r in body)}</tbody></table></div>'
+    )
 
 
 def markdown_table(header: list[str], rows: list[list], digits: int | list[int | None] = 1) -> str:
@@ -415,7 +421,12 @@ def choice_part(ns: dict, about: str) -> dict:
         m = re.match(r"<p><strong>(.+?)\.</strong>", block)
         label = next((k for k in choices if m and m.group(1).lower() == k.lower()), None)
         (own[label] if label else shared).append(block)
-    part = {"about": "".join(shared), "choices": choices, "menu": ns.pop("menu", "Version"), "choice_about": {k: "".join(v) for k, v in own.items()}}
+    part = {
+        "about": "".join(shared),
+        "choices": choices,
+        "menu": ns.pop("menu", "Version"),
+        "choice_about": {k: "".join(v) for k, v in own.items()},
+    }
     if "score" in ns:
         score = ns.pop("score")
         svg = (ROOT / score["svg"]).read_text()
@@ -1359,7 +1370,10 @@ def nav(current: str | None, base: str = "") -> str:
         return f'<a href="{at(base, href)}"{here}>{TITLES[href]}</a>'
 
     here = ' aria-current="page"' if current == "index.html" else ""
-    parts = [site_home(base), f'<a class="home" href="{at(base, "index.html")}"{here}>{TITLES["index.html"]}</a>']
+    parts = [
+        site_home(base),
+        f'<a class="home" href="{at(base, "index.html")}"{here}>{TITLES["index.html"]}</a>',
+    ]
     for group, pages in TOPICS:
         hrefs = [href for href, _ in pages]
         here = ' class="here"' if current in hrefs else ""
@@ -1704,9 +1718,18 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
             tracks = [track(srcs[label][0][t], c["regions"][t]) for t in c["sound"]]
         else:
             tracks = [track(srcs[label][0], c["regions"])]
-        data[label] = {"img": srcs[label][1], "size": c["size"], "lissajous": c["lissajous"], "marked": c["marked"], "tracks": tracks}
+        data[label] = {
+            "img": srcs[label][1],
+            "size": c["size"],
+            "lissajous": c["lissajous"],
+            "marked": c["marked"],
+            "tracks": tracks,
+        }
     pair = isinstance(choices[first]["sound"], dict)
-    options = "".join(f'<option value="{html.escape(label)}">{html.escape(label[0].upper() + label[1:])}</option>' for label in choices)
+    options = "".join(
+        f'<option value="{html.escape(label)}">{html.escape(label[0].upper() + label[1:])}</option>'
+        for label in choices
+    )
     descs = "".join(
         f'<div class="choice-desc" data-choice="{html.escape(label)}"{"" if label == first else " hidden"}>{part["choice_about"][label]}</div>'
         for label in choices
@@ -1736,7 +1759,7 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     <audio controls preload="metadata" src="{tr["audio"]}" data-regions="{html.escape(json.dumps(tr["regions"]))}"></audio></div>'''
             for t, tr in zip(labels, first_tracks, strict=True)
         )
-        controls = f'''
+        controls = f"""
   <div class="controls">
     {menu}
   </div>
@@ -1744,7 +1767,7 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     <div class="desc">{descs}</div>
     <div class="players">{players}
     </div>
-  </div>'''
+  </div>"""
     else:
         controls = f'''
   <div class="controls">
@@ -1869,8 +1892,9 @@ def build_example_page(site: Site, name: str) -> list[str]:
                 for label, c in part["choices"].items()
             }
             rendered[id(part)] = [
-                choice_article(key, title, part, {label: m[v] for label, m in media.items()}) if any(
-                    m[v] for m in media.values()) else ""
+                choice_article(key, title, part, {label: m[v] for label, m in media.items()})
+                if any(m[v] for m in media.values())
+                else ""
                 for v in (0, 1)
             ]
             print(f"  {name}: {file_name(key, title)}")
@@ -2016,6 +2040,8 @@ MOVED = {
         "d-tt14": "scales.html#d-sc4",
         "d-tt15": "scales.html#d-sc5",
         "h-stretched-partials-and-a-stretched-scale": "scales.html#h-stretched-partials-and-a-stretched-scale",
+        # The chorale's section was renamed when it gained a sixth tuning (2027-01-01).
+        "h-a-bach-chorale-in-four-tunings": "#h-tuning-a-bach-chorale",
     },
     "voice": {
         "d-vc13": "voice.html#d-vc1",

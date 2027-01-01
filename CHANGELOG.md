@@ -25,7 +25,11 @@ version (0.x.y) only fixes bugs.
   The Tuning and temperament page plays the chorale with it as a sixth menu
   choice, "just, with the voices tuned together"; the other five choices' sounds
   and figures are unchanged, and their files are renamed with the demonstration's
-  new title, "The chorale in six tunings".
+  new title, "The chorale in six tunings". For the new choice the score colors the
+  chords on a beat where an outer voice and another voice are more than 10 cents
+  from just, since distance from equal temperament would mark chords that are
+  within a cent of just. The section is renamed "Tuning a Bach chorale"; links to
+  its old anchor forward to it.
 
 - On the gallery pages and the front page, starting a sound pauses any
   other that is playing. The sidebar's list of the current page's sections
