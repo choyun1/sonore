@@ -1,6 +1,6 @@
 # Instrument tones rebuilt from recorded notes
 
-Status: **proposed; waiting on Cho's answers to D1 to D11.** Ticket:
+Status: **D1 to D11 accepted by Cho on 2027-01-01, as recommended.** Ticket:
 [#388](https://github.com/choyun1/sonore/issues/388). No library or gallery code has changed yet.
 A prototype (about 250 lines of NumPy on top of `so.partial_tracks`, `so.f0_track`,
 `so.synth_ir` and `so.Sound`, kept in the project's notes, not in this repository) made four
@@ -89,7 +89,7 @@ credit only.
 ## Claims
 
 Every number here is printed by `tools/check_instrument_tone_claims.py` (run 2027-01-01,
-about 30 s), with the data folders named in its docstring. "The prototype" is the script
+about 1 minute), with the data folders named in its docstring. "The prototype" is the script
 that made the listening rounds; the checker measures its saved output, so a claim about
 rebuilt notes says what those files measure, not what a future library function will.
 
@@ -189,6 +189,27 @@ in a rebuilt ET chord, since the organ's harmonics are exact (C2).
 **C12. Recorded takes differ in level.** The four solo VocalSet takes differ in RMS level by
 16.3 dB between the loudest and the quietest. *What it means:* mixed at their recorded
 levels, the bass disappeared under the tenor (Cho in round 4); D9 matches them.
+
+**C13. The library rebuilds notes at the frequency asked for, with their levels.**
+`so.harmonic_tracks` and `HarmonicTracks.to_sound` on the eight TinySOL notes: rebuilt at ET,
+each note's spectral peak lies within 0.77 cents of where the recording's lies relative to its
+own median pitch (a note with vibrato has its peak slightly off its median); rebuilt at the
+recorded pitch, harmonics 1 to 8 differ from the recording by a mean of at most 0.11 dB,
+the same as the prototype (C6).
+
+**C14. Voices moved with `keep="envelope"` keep their envelope.** The four solo voices,
+moved by −5, +4, +3 and −3 semitones from their settled point: the heterodyne levels of the
+moved note's harmonics (those within 40 dB of the loudest, up to harmonic 12) follow the
+recording's harmonic levels read at k times the new frequency, linear in dB between them,
+within a mean of 0.16 dB in the worst voice. *What it means:* the formula of D6 is carried
+out as written. Whether a voice moved that far still sounds like the singer is a listening
+question (D6).
+
+**C15. Longer and shorter notes add no level steps to speak of.** The largest change in the
+10 ms RMS level of the cello between neighboring blocks, past the attack and before the
+ending, is 2.40 dB in the recording, 2.58 dB rebuilt at its own length, 2.47 dB made 2 s
+long, and 2.76 dB made 14 s long (the recording is 7.35 s), so the crossfades in the
+measurements add at most about 0.2 dB to the steps the rebuild already has.
 
 ## What listening changed
 
@@ -308,6 +329,17 @@ change after every listening round without a release, and commits sonore to noth
 middle way is to keep it in the gallery until the Tuning page's tones are accepted (D11) and
 then move it into the library with its checker. The measured notes themselves (D3) stay out
 of the library either way.
+
+  *What came of it (2027-01-01):* built as (b) in `views/harmonics.py`:
+  `so.harmonic_tracks(sound, f_lo=, f_hi=, n_harmonics=40, hop_dur=0.005, smooth_hz=20.0)`
+  returns `HarmonicTracks`, whose `to_sound(frequency, mode=, keep=, duration=, skip=,
+  fade_in=, release=, crossfade=, noise=, seed=)` does D5 to D8 and D11's lengths, and whose
+  `settled()` gives D7's skip. A sound with several channels is measured on all of them (each
+  harmonic's amplitude is the RMS over channels, as the prototype did for the organ's two
+  microphones). `smooth_hz=None` fills gaps without low-passing, for D8's open question. The
+  rebuilt sound differs from the prototype's by up to 2% of its peak on the cello, because
+  the library interpolates the pitch contour in log frequency so crossfades stay in tune;
+  C13 to C15 check the library.
 
 **D5. How a note is rebuilt.** (a) "As played": the recorded contour and levels over time.
 (b) "Steady": the recorded attack, then median levels and a fixed pitch. Recommended: (a) by

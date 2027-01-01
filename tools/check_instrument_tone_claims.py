@@ -1,15 +1,16 @@
-"""Numerical checks for the claims in docs/design/music/instrument-tones.md (C1-C12).
+"""Numerical checks for the claims in docs/design/music/instrument-tones.md (C1-C16).
 
-The claims are about three sets of recorded notes and about the notes the
-prototype rebuilt from them. Every number is measured here by heterodyne
-analysis (Moorer, 1977; the method of Grey's 1977 timbre studies): each
-harmonic k of a note with fundamental f0 is shifted to 0 Hz by multiplying
-the signal by exp(-2 pi i k f0 t), and a moving average over four periods
-keeps it alone; twice the magnitude is the harmonic's amplitude, and the
-phase's slope is its frequency offset. The prototype measures with sonore's
-partial tracker instead, so the two share no analysis code. The room
-reverberation (C11) is measured on sonore's own so.synth_ir, the only
-place sonore is imported.
+C1-C12 are about three sets of recorded notes and about the notes the
+prototype rebuilt from them; C13-C16 are about the library's
+so.harmonic_tracks and HarmonicTracks.to_sound, run on the same recorded
+notes. Every number is measured here by heterodyne analysis (Moorer, 1977;
+the method of Grey's 1977 timbre studies): each harmonic k of a note with
+fundamental f0 is shifted to 0 Hz by multiplying the signal by
+exp(-2 pi i k f0 t), and a moving average over four periods keeps it alone;
+twice the magnitude is the harmonic's amplitude, and the phase's slope is its
+frequency offset. The prototype and the library measure with sonore's partial
+tracker instead, so the checker shares no analysis code with either. sonore
+is imported only for so.synth_ir (C11) and for the library under test.
 
 Data (not in the repository; see the design document, "Sources"):
 
@@ -352,6 +353,106 @@ def check_vocalset(root, rebuilt):
     )
 
 
+# ------------------------------------------------------------------ the library
+
+
+def check_library(rebuilt):
+    """so.harmonic_tracks and HarmonicTracks.to_sound, measured by heterodyne like the rest.
+
+    The inputs are the recorded segments the prototype rebuilt (the TinySOL notes and
+    the four solo voices), so the library is checked on the notes Cho heard."""
+    import sonore as so
+
+    fidelity, pitch_error = [], []
+    for name, (_, midi) in TINYSOL.items():
+        x, fs = read_mono(rebuilt / f"{name}_recorded.wav")
+        tracks = so.harmonic_tracks(so.Sound(x, fs))
+        target = et(midi)
+        y = tracks.to_sound(target).data[:, 0]
+        mid = slice(int(0.3 * len(y)), int(0.7 * len(y)))
+        same = tracks.to_sound().data[:, 0]
+        f0 = peak_frequency(x[mid], fs, tracks.f0, 80)
+        # A note with vibrato has its spectral peak a little off its median pitch; the
+        # rebuilt note should be off its target by the same cents as the recording.
+        pitch_error.append(abs(cents(peak_frequency(y[mid], fs, target, 80), target) - cents(f0, tracks.f0)))
+        span = (0.3 * len(same) / fs, 0.7 * len(same) / fs)
+        recorded, rebuilt_levels = harmonic_levels(x, fs, f0, 8, span), harmonic_levels(same, fs, f0, 8, span)
+        fidelity.append(np.mean(np.abs(recorded - rebuilt_levels)))
+    report(
+        "C13",
+        "library, 8 TinySOL notes rebuilt at ET: largest |cents off target - recording's cents off its f0|",
+        f"{max(pitch_error):.2f}",
+    )
+    report(
+        "C13",
+        "library, same notes at recorded pitch: mean |level diff| h1-8 [dB], worst",
+        f"{max(fidelity):.2f}",
+    )
+
+    # Voices moved with keep="envelope": harmonic k of the moved note should have the level
+    # the recording's harmonics have at k times the new frequency (linear in dB between them).
+    worst = 0.0
+    for part, shift in (("tenor", -5), ("alto", 4), ("bass", 3), ("soprano", -3)):
+        x, fs = read_mono(rebuilt / "voices_a" / f"{part}_recorded.wav")
+        tracks = so.harmonic_tracks(so.Sound(x, fs))
+        skip = tracks.settled()
+        new = tracks.f0 * 2 ** (shift / 12)
+        y = tracks.to_sound(new, keep="envelope", skip=skip).data[:, 0]
+        span_x = (skip + 0.3 * len(y) / fs, skip + 0.7 * len(y) / fs)
+        span_y = (0.3 * len(y) / fs, 0.7 * len(y) / fs)
+        f0 = peak_frequency(x[int(span_x[0] * fs) : int(span_x[1] * fs)], fs, tracks.f0, 80)
+        n_recorded = min(40, int(0.45 * fs / f0))
+        recorded = harmonic_levels(x, fs, f0, n_recorded, span_x)
+        k = np.arange(1, 13)
+        k = k[k * new < n_recorded * f0]
+        expected = np.interp(k * new, np.arange(1, n_recorded + 1) * f0, recorded)
+        moved = harmonic_levels(y, fs, new, int(k[-1]), span_y)
+        # Both are in dB re their own loudest; compare the shapes over the strong harmonics.
+        strong = expected > -40
+        offset = np.median((moved - expected)[strong])
+        worst = max(worst, np.mean(np.abs(moved - expected - offset)[strong]))
+    report(
+        "C14",
+        "library, 4 voices moved 3-5 semitones, keep=envelope: mean |level - envelope| [dB], worst",
+        f"{worst:.2f}",
+    )
+
+    # Harmonic numbering: a harmonic within 40 dB of the loudest that jumps by more than
+    # 6 dB in one 5 ms hop of its raw (unsmoothed) track, inside the steady part, was the
+    # mark of a higher harmonic given the wrong number, heard as a click on the cello.
+    jumps = {}
+    for name in TINYSOL:
+        x, fs = read_mono(rebuilt / f"{name}_recorded.wav")
+        raw = so.harmonic_tracks(so.Sound(x, fs), smooth_hz=None)
+        inside = raw._steady_hops()
+        level = 20 * np.log10(raw.amp[:, inside] + 1e-12)
+        strong = np.median(level, axis=1) > np.median(level, axis=1).max() - 40
+        steps = np.abs(np.diff(level[strong], axis=1))
+        jumps[name] = int(np.sum(steps > 6))
+    report(
+        "C16",
+        "library, raw tracks: hops where a strong harmonic jumps > 6 dB, per note",
+        " ".join(f"{name} {count}" for name, count in jumps.items()),
+    )
+
+    # Notes made longer and shorter: no level step larger than the recording's own.
+    x, fs = read_mono(rebuilt / "cello_recorded.wav")
+    tracks = so.harmonic_tracks(so.Sound(x, fs))
+
+    def largest_step(z):
+        block = int(0.01 * fs)
+        level = np.array([np.sqrt(np.mean(z[i : i + block] ** 2)) for i in range(0, len(z) - block, block)])
+        inside = 20 * np.log10(level[30:-40] + 1e-12)  # past the attack, before the ending
+        return np.max(np.abs(np.diff(inside)))
+
+    steps = [largest_step(tracks.to_sound(duration=d).data[:, 0]) for d in (None, 2.0, 14.0)]
+    report(
+        "C15",
+        "library, cello largest 10 ms level step [dB]: recorded / rebuilt 7.35 s / 2 s / 14 s",
+        f"{largest_step(x):.2f} / {steps[0]:.2f} / {steps[1]:.2f} / {steps[2]:.2f}",
+    )
+
+
 # ------------------------------------------------------------------ rest
 def check_iowa(root):
     x, fs = read_mono(root / "Cello.arco.mf.sulC.C3C4.mono.aif")
@@ -399,4 +500,6 @@ if __name__ == "__main__":
         check_vocalset(args.vocalset, args.rebuilt)
     if args.iowa:
         check_iowa(args.iowa)
+    if args.rebuilt:
+        check_library(args.rebuilt)
     check_room()
