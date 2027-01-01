@@ -128,13 +128,15 @@ version (0.x.y) only fixes bugs.
   now differs from the whole-track pass on 3 of the 12,505 time windows
   of `tools/check_streaming_claims.py`, where it differed on none; at
   100 ms it still differs on none.
-- `period_marks` looks for the first mark of a stretch no earlier than
-  half a period into the sound, where the window centered on it fits
-  (#367). Before, a stretch voiced from the sound's first sample lost all
-  its marks whenever the first period's peak fell in its first half, so
-  `jitter` and `shimmer` were NaN for half of the 0.3 s cuts of a voiced
-  ARCTIC stretch tried, and for `harmonic_complex(1, 16000, 120)`.
-  Stretches that start later are unchanged.
+- `period_marks` keeps a stretch voiced from the sound's first sample
+  (#367). Before, the stretch lost all its marks whenever the first
+  period's peak fell in its first half, where the window centered on it
+  does not fit, so `jitter` and `shimmer` were NaN for half of the 0.3 s
+  cuts of a voiced ARCTIC stretch tried, and for
+  `harmonic_complex(1, 16000, 120)`. Such a first mark now moves to the
+  same peak one cycle later. Stretches that start later are
+  unchanged.
+
 - `pure_tone`, `linear_chirp` and `exponential_chirp` refuse a frequency
   at or above Nyquist, which they used to return aliased (#368).
   `harmonic_complex` refuses a fixed F0 that leaves no harmonic below

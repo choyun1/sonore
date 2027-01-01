@@ -97,6 +97,19 @@ def test_a_sound_voiced_from_its_first_sample_is_marked(cut):
     assert marks.jitter()[0] < 1e-3
 
 
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_jitter_is_read_at_the_same_point_of_each_cycle_from_the_first_sample(seed):
+    # Voiced from the first sample and fading in, so the largest sample half
+    # a period in is part of the louder second cycle, not its strongest peak.
+    # The first mark goes to the first cycle's peak one period on instead:
+    # marks elsewhere in the cycle read this jitter low by about a quarter.
+    rng = np.random.default_rng(seed)
+    periods = (1 + 0.005 * rng.standard_normal(110)) / 110.0
+    sound, closure_periods = sustained_vowel(periods, lead=0.0)
+    measured = marks_of(sound.ramp(0.02)).jitter()[0]
+    assert measured == pytest.approx(local_jitter(closure_periods), rel=0.05)
+
+
 def test_shimmer_is_exact_where_a_periods_amplitude_is():
     rng = np.random.default_rng(3)
     gains = 1 + 0.05 * rng.standard_normal(200)
