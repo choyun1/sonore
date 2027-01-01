@@ -120,23 +120,24 @@ def spectrogram(ax, snd, fmin, fmax):
 # German drinking song, "In München steht ein Hofbräuhaus", written in 1935 and perhaps still
 # under copyright. This page plays instead the first half of "O du lieber Augustin", a Viennese
 # folk song first printed around 1800, which has the same kind of accompaniment: a bass that
-# alternates between the keynote and the fifth. The melody is in C, from G5 to A6 (784 to 1760 Hz),
+# alternates between the keynote and the fifth. The melody is in C, from G4 to A5 (392 to 880 Hz),
 # in 3/4 time at 0.4 s a beat. The bass plays one note a bar, C3 (131 Hz) under the tonic chord and
-# G3 (196 Hz) under the dominant, two to three octaves below the melody. A bass an octave lower,
-# on C2 (65 Hz), was hard to hear on laptop speakers. The cell writes the tune down as rows of
+# G3 (196 Hz) under the dominant, one and a half to two and a half octaves below the melody. A
+# bass an octave lower, on C2 (65 Hz), was hard to hear on laptop speakers, and a melody an octave
+# higher sounded shrill. The cell writes the tune down as rows of
 # (note, beats).
 
 # %%
 BEAT = 0.4  # one quarter note [s]
 AUGUSTIN = [  # the first half of the tune, eight bars of 3/4
-    ("G6", 0.75), ("A6", 0.25), ("G6", 1), ("F6", 1),
-    ("E6", 1), ("C6", 1), ("C6", 1),
-    ("D6", 1), ("G5", 1), ("G5", 1),
-    ("E6", 1), ("C6", 1), ("C6", 1),
-    ("G6", 0.75), ("A6", 0.25), ("G6", 1), ("F6", 1),
-    ("E6", 1), ("C6", 1), ("C6", 1),
-    ("D6", 1), ("G5", 1), ("G5", 1),
-    ("C6", 3),
+    ("G5", 0.75), ("A5", 0.25), ("G5", 1), ("F5", 1),
+    ("E5", 1), ("C5", 1), ("C5", 1),
+    ("D5", 1), ("G4", 1), ("G4", 1),
+    ("E5", 1), ("C5", 1), ("C5", 1),
+    ("G5", 0.75), ("A5", 0.25), ("G5", 1), ("F5", 1),
+    ("E5", 1), ("C5", 1), ("C5", 1),
+    ("D5", 1), ("G4", 1), ("G4", 1),
+    ("C5", 3),
 ]
 BASS = ["C3", "C3", "G3", "C3", "C3", "C3", "G3", "C3"]  # one note a bar: keynote or fifth
 LEGATO = 0.1  # how long a melody note runs on into the next [s]
@@ -169,7 +170,7 @@ for label, shift in (("first", -1), ("second", 1), ("third", 0)):
     events, total = melody_and_bass(shift)
     sound = finish(play(events, total + 0.2))
     fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
-    spectrogram(ax, sound, 100, 8000)
+    spectrogram(ax, sound, 100, 5000)
     ax.set(xlabel="Time [s]", xlim=(0, sound.duration))
     choices[label] = {"sound": sound, "fig": fig, "playhead": [ax]}
 menu = "Version"
@@ -193,7 +194,7 @@ for ax, shift, title in zip(axes, (-1, 1, 0), titles, strict=True):
         ax.plot([start, start + duration - LEGATO], [f0, f0], color="0.75", lw=4, solid_capstyle="butt")
     for start, duration, f0, *_ in melody_and_bass(shift)[0]:
         ax.plot([start, start + duration - LEGATO], [f0, f0], color="C0", lw=2, solid_capstyle="butt")
-    ax.set(title=title, xlabel="Time [s]", ylim=(100, 2400))
+    ax.set(title=title, xlabel="Time [s]", ylim=(100, 1200))
     so.plotting.log_frequency_axis(ax)
 axes[0].set_ylabel("Fundamental [Hz]")
 reveal = "Show the answer"  # the gallery folds this figure away under that label

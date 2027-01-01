@@ -901,17 +901,17 @@ report("tt15 decay by e every 1.5 s [dB/s]", 20 * np.log10(np.e) / 1.5, 6, 0.5)
 
 # Houtsma, Rossing & Wagenaars, Demonstration 16, on the Scales and tuning page (sc1): the bass
 # stays in C while the melody is a semitone lower, a semitone higher, or in C. The last bar holds
-# C3 in the bass (130.81 Hz) under the melody's last note, C6 (1046.50 Hz) as written, from 8.9 to
+# C3 in the bass (130.81 Hz) under the melody's last note, C5 (523.25 Hz) as written, from 8.9 to
 # 10.1 s (0.5 s of silence, then 21 beats of 0.4 s). The tune and its registers are the page's.
-C3, C6 = 440 * 2 ** (-21 / 12), 440 * 2 ** (15 / 12)
+C3, C5 = 440 * 2 ** (-21 / 12), 440 * 2 ** (3 / 12)
 for version, shift in (("first", -1), ("second", 1), ("third", 0)):
     (path,) = AUDIO.glob(f"sc1_*_{version}.flac")
     data, fs = sf.read(path, always_2d=True)
     last = data[round(9.0 * fs) : round(10.0 * fs), 0]
     report(
         f"sc1 {version} version, last note and bass [Hz]",
-        [peak_in_band(last, fs, 900, 1200), peak_in_band(last, fs, 110, 160)],
-        [round(C6 * 2 ** (shift / 12), 2), round(C3, 2)],
+        [peak_in_band(last, fs, 450, 600), peak_in_band(last, fs, 110, 160)],
+        [round(C5 * 2 ** (shift / 12), 2), round(C3, 2)],
         0.5,
     )
 

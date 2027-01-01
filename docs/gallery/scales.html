@@ -360,21 +360,22 @@ bass's key and still be accepted by many listeners, while a melody a semitone fl
 German drinking song, "In München steht ein Hofbräuhaus", written in 1935 and perhaps still
 under copyright. This page plays instead the first half of "O du lieber Augustin", a Viennese
 folk song first printed around 1800, which has the same kind of accompaniment: a bass that
-alternates between the keynote and the fifth. The melody is in C, from G5 to A6 (784 to 1760 Hz),
+alternates between the keynote and the fifth. The melody is in C, from G4 to A5 (392 to 880 Hz),
 in 3/4 time at 0.4 s a beat. The bass plays one note a bar, C3 (131 Hz) under the tonic chord and
-G3 (196 Hz) under the dominant, two to three octaves below the melody. A bass an octave lower,
-on C2 (65 Hz), was hard to hear on laptop speakers. The cell writes the tune down as rows of
+G3 (196 Hz) under the dominant, one and a half to two and a half octaves below the melody. A
+bass an octave lower, on C2 (65 Hz), was hard to hear on laptop speakers, and a melody an octave
+higher sounded shrill. The cell writes the tune down as rows of
 (note, beats).</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">BEAT = 0.4  # one quarter note [s]
 AUGUSTIN = [  # the first half of the tune, eight bars of 3/4
-    (&quot;G6&quot;, 0.75), (&quot;A6&quot;, 0.25), (&quot;G6&quot;, 1), (&quot;F6&quot;, 1),
-    (&quot;E6&quot;, 1), (&quot;C6&quot;, 1), (&quot;C6&quot;, 1),
-    (&quot;D6&quot;, 1), (&quot;G5&quot;, 1), (&quot;G5&quot;, 1),
-    (&quot;E6&quot;, 1), (&quot;C6&quot;, 1), (&quot;C6&quot;, 1),
-    (&quot;G6&quot;, 0.75), (&quot;A6&quot;, 0.25), (&quot;G6&quot;, 1), (&quot;F6&quot;, 1),
-    (&quot;E6&quot;, 1), (&quot;C6&quot;, 1), (&quot;C6&quot;, 1),
-    (&quot;D6&quot;, 1), (&quot;G5&quot;, 1), (&quot;G5&quot;, 1),
-    (&quot;C6&quot;, 3),
+    (&quot;G5&quot;, 0.75), (&quot;A5&quot;, 0.25), (&quot;G5&quot;, 1), (&quot;F5&quot;, 1),
+    (&quot;E5&quot;, 1), (&quot;C5&quot;, 1), (&quot;C5&quot;, 1),
+    (&quot;D5&quot;, 1), (&quot;G4&quot;, 1), (&quot;G4&quot;, 1),
+    (&quot;E5&quot;, 1), (&quot;C5&quot;, 1), (&quot;C5&quot;, 1),
+    (&quot;G5&quot;, 0.75), (&quot;A5&quot;, 0.25), (&quot;G5&quot;, 1), (&quot;F5&quot;, 1),
+    (&quot;E5&quot;, 1), (&quot;C5&quot;, 1), (&quot;C5&quot;, 1),
+    (&quot;D5&quot;, 1), (&quot;G4&quot;, 1), (&quot;G4&quot;, 1),
+    (&quot;C5&quot;, 3),
 ]
 BASS = [&quot;C3&quot;, &quot;C3&quot;, &quot;G3&quot;, &quot;C3&quot;, &quot;C3&quot;, &quot;C3&quot;, &quot;G3&quot;, &quot;C3&quot;]  # one note a bar: keynote or fifth
 LEGATO = 0.1  # how long a melody note runs on into the next [s]
@@ -416,7 +417,7 @@ for label, shift in ((&quot;first&quot;, -1), (&quot;second&quot;, 1), (&quot;th
     events, total = melody_and_bass(shift)
     sound = finish(play(events, total + 0.2))
     fig, ax = plt.subplots(figsize=(10, 3.2), layout=&quot;constrained&quot;)
-    spectrogram(ax, sound, 100, 8000)
+    spectrogram(ax, sound, 100, 5000)
     ax.set(xlabel=&quot;Time [s]&quot;, xlim=(0, sound.duration))
     choices[label] = {&quot;sound&quot;: sound, &quot;fig&quot;: fig, &quot;playhead&quot;: [ax]}
 menu = &quot;Version&quot;</code></pre></details>
@@ -445,7 +446,7 @@ for ax, shift, title in zip(axes, (-1, 1, 0), titles, strict=True):
         ax.plot([start, start + duration - LEGATO], [f0, f0], color=&quot;0.75&quot;, lw=4, solid_capstyle=&quot;butt&quot;)
     for start, duration, f0, *_ in melody_and_bass(shift)[0]:
         ax.plot([start, start + duration - LEGATO], [f0, f0], color=&quot;C0&quot;, lw=2, solid_capstyle=&quot;butt&quot;)
-    ax.set(title=title, xlabel=&quot;Time [s]&quot;, ylim=(100, 2400))
+    ax.set(title=title, xlabel=&quot;Time [s]&quot;, ylim=(100, 1200))
     so.plotting.log_frequency_axis(ax)
 axes[0].set_ylabel(&quot;Fundamental [Hz]&quot;)
 reveal = &quot;Show the answer&quot;  # the gallery folds this figure away under that label</code></pre></details>
