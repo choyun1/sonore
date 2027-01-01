@@ -21,6 +21,8 @@ version (0.x.y) only fixes bugs.
   down the screen, and stays there as the page scrolls, open or folded; the
   sidebar's scroll bar is thin, in the page's colors, with rounded ends. The
   button is opaque, drawn in the page's ink with a shadow.
+  The live microphone page now has the gallery's menus too, written by
+  `docs/landing/build.py --menu` with the front page's.
 
 - Gallery, Tuning and temperament: a Bach chorale (St. Matthew Passion no. 10, in F
   as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on

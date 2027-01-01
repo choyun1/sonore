@@ -236,3 +236,12 @@ add a choice for it. Instead the page explains what the tracker expects
 and how it fails: above the range, below it, in noise, and with two
 pitches at once. `tools/check_live_f0_limits.py` measures every example the
 page quotes.
+
+*What came of it (2027-01-01):* the page carries the gallery's menus, the
+sidebar and the top menus, with itself marked as the page being read; it
+had only a line of links back to the front page and the gallery (Cho found
+no menu there). `docs/landing/build.py --menu` writes them between markers,
+as it does for the front page, so a change to the gallery's menus reaches
+this page too, and `tests/test_landing_page.py` fails when they drift.
+`node tools/live_page/check.js` still reports the page's F0s equal to
+`f0_track` on the samples it received.
