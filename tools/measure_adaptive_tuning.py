@@ -173,7 +173,16 @@ def tuned_to_bass(notes):
 
 
 def least_squares(
-    notes, vertical=1.0, melodic=0.0, memory=0.0, memory_time=3.0, anchor=0.01, bass_anchor=0.0, hold=None
+    notes,
+    vertical=1.0,
+    melodic=0.0,
+    memory=0.0,
+    memory_time=3.0,
+    anchor=0.01,
+    bass_anchor=0.0,
+    hold=None,
+    outer=1.0,
+    on_beat=1.0,
 ):
     """Tune every note by a weighted least-squares solve at each beat on which a note starts.
 
@@ -226,10 +235,17 @@ def least_squares(
                             springs.append((weight, [(note, sign), (old, -sign)], options[0]))
         pairs = [(a, b) for a, b in itertools.combinations(sounding, 2) if a in free or b in free]
         choices = [just_options(a, b) for a, b in pairs]
+
+        def pair_weight(low, high, beat):
+            """The vertical weight, times ``outer`` for a pair with the soprano or the bass and
+            times ``on_beat`` on a whole beat: the pairs Cho hears as standing out (PR #397)."""
+            weight = vertical * (on_beat if beat == int(beat) else 1.0)
+            return weight * (outer if {"soprano", "bass"} & {low["voice"], high["voice"]} else 1.0)
+
         best = None
         for pick in itertools.product(*[range(len(options)) for options, _ in choices]):
             chord_springs = [
-                (vertical, [(high, 1), (low, -1)], options[k])
+                (pair_weight(low, high, beat), [(high, 1), (low, -1)], options[k])
                 for (options, (low, high)), k in zip(choices, pick, strict=True)
             ]
             matrix, vector = assemble(springs + chord_springs, free, tuned)
