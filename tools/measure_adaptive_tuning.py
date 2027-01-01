@@ -367,33 +367,33 @@ def dyad_curve(low_name, around, width=40.0, **tone):
     return sweep[np.argmin(values)], [float(sweep[k]) for k in interior], at(equal_size), at(around)
 
 
-def descend(notes_here, start, fixed_voice="bass", **tone):
-    """Lower the chord's roughness from ``start`` (cents from equal temperament), keeping
-    ``fixed_voice`` where it is, within +-50 cents (L-BFGS-B with numerical gradients on the
-    roughness divided by its starting value, an offline stand-in for Sethares's step-by-step
-    descent, which also stops at the nearest low point)."""
-    free = [k for k, note in enumerate(notes_here) if note["voice"] != fixed_voice]
+def descend(notes_here, fixed_voice="bass", method="Powell", **tone):
+    """Lower the chord's roughness from equal temperament, with every note of one pitch class
+    moved together (doubled notes stay in unison or octaves, as any tuning of a chord would keep
+    them) and the pitch class of ``fixed_voice`` held, each free pitch class within +-50 cents.
+    Without the tie, exactly coinciding partials of doubled notes make a corner in the roughness
+    at the start, where a gradient method stops at once. ``method`` is a SciPy minimizer:
+    Powell needs no gradient; L-BFGS-B uses numerical ones. Both stop at a nearby low point, as
+    Sethares's step-by-step descent does. Returns (cents from equal temperament for each note,
+    whether the minimizer reported success)."""
+    held = next(n["midi"] % 12 for n in notes_here if n["voice"] == fixed_voice)
+    classes = sorted({n["midi"] % 12 for n in notes_here} - {held})
+
+    def pitches(x):
+        return [0.0 if n["midi"] % 12 == held else x[classes.index(n["midi"] % 12)] for n in notes_here]
+
+    scale = roughness([frequency(n, 0.0) for n in notes_here], **tone)
 
     def cost(x):
-        lam = list(start)
-        for k, value in zip(free, x, strict=True):
-            lam[k] = value
-        return roughness([frequency(n, l) for n, l in zip(notes_here, lam, strict=True)], **tone) / scale
+        return (
+            roughness([frequency(n, v) for n, v in zip(notes_here, pitches(x), strict=True)], **tone) / scale
+        )
 
-    scale = 1.0
-    scale = cost(np.array([start[k] for k in free]))
-    x0 = np.array([start[k] for k in free])
+    options = dict(ftol=1e-14, gtol=1e-10) if method == "L-BFGS-B" else dict(xtol=1e-3, ftol=1e-12)
     result = minimize(
-        cost,
-        x0,
-        method="L-BFGS-B",
-        bounds=[(v - 50, v + 50) for v in x0],
-        options=dict(ftol=1e-14, gtol=1e-10),
+        cost, np.zeros(len(classes)), method=method, bounds=[(-50, 50)] * len(classes), options=options
     )
-    lam = list(start)
-    for k, value in zip(free, result.x, strict=True):
-        lam[k] = float(value)
-    return lam
+    return pitches(result.x), bool(result.success)
 
 
 def main():
@@ -421,7 +421,7 @@ def main():
             least_squares(notes, memory=1.0, hold=1.0)[0],
         )
     )
-    for melodic in (0.0, 0.25, 1.0, 4.0):
+    for melodic in (0.0, 0.25, 1.0, 4.0, 1e4):
         rows.append(
             (
                 f"LS vertical + melodic {melodic} + bass fixed",
@@ -440,7 +440,7 @@ def main():
     tones = {
         "page tone, v1 v2": {},
         "page tone, min(v1, v2)": dict(pair="min"),
-        "8 equal harmonics, min(v1, v2)": dict(amplitudes=np.ones(8), pair="min"),
+        "8 equal harmonics (Adaptun's unit amplitudes)": dict(amplitudes=np.ones(8), pair="min"),
     }
     print("\n2. Roughness of two notes, the upper swept +-40 c around just (lower note F3, then A4)")
     for tone_label, tone in tones.items():
@@ -460,41 +460,53 @@ def main():
                 )
 
     print("\n3. Roughness of each chord on a beat, relative to equal temperament, and a descent from")
-    print("   equal temperament with the bass held")
+    print("   equal temperament with the bass's pitch class held")
     tunings = {label: tuned for label, tuned in rows[:4]}
     tunings["LS melodic 1, bass fixed"] = rows[8][1]
     last_beat = int(max(n["onset"] for n in notes))
+    rms = lambda values: float(np.sqrt(np.mean(np.square(values))))  # noqa: E731
     for tone_label, tone in tones.items():
         ratios = {label: [] for label in tunings}
-        moved, before, after, drop = [], [], [], []
+        methods = ("Powell", "L-BFGS-B")
+        descents = {method: dict(moved=[], after=[], drop=[], near=0, failed=0) for method in methods}
+        before = []
         for beat in range(last_beat + 1):
             here = sounding_at(notes, beat)
-            if len(here) < 2:
+            if len({n["midi"] % 12 for n in here}) < 2:
                 continue
             base = roughness([frequency(n, 0.0) for n in here], **tone)
             for label, tuned in tunings.items():
                 ratios[label].append(roughness([frequency(n, tuned[id(n)]) for n in here], **tone) / base)
-            lam = descend(here, [0.0] * len(here), **tone)
-            drop.append(roughness([frequency(n, v) for n, v in zip(here, lam, strict=True)], **tone) / base)
-            moved += [abs(v) for n, v in zip(here, lam, strict=True) if n["voice"] != "bass"]
             for a, b in itertools.combinations(range(len(here)), 2):
-                options, (low, high) = just_options(here[a], here[b])
-                k_low, k_high = (a, b) if low is here[a] else (b, a)
+                options, _ = just_options(here[a], here[b])
                 before.append(min(abs(option) for option in options))
-                after.append(min(abs(lam[k_high] - lam[k_low] - option) for option in options))
+            for method, record in descents.items():
+                lam, success = descend(here, method=method, **tone)
+                record["failed"] += not success
+                tuned_here = [frequency(n, v) for n, v in zip(here, lam, strict=True)]
+                record["drop"].append(roughness(tuned_here, **tone) / base)
+                record["moved"] += [abs(v) for v in lam if v != 0.0]
+                chord_after = []
+                for a, b in itertools.combinations(range(len(here)), 2):
+                    options, (low, high) = just_options(here[a], here[b])
+                    k_low, k_high = (a, b) if low is here[a] else (b, a)
+                    chord_after.append(min(abs(lam[k_high] - lam[k_low] - option) for option in options))
+                record["after"] += chord_after
+                record["near"] += rms(chord_after) < 1.0
         print(f"  {tone_label}")
         for label, values in ratios.items():
             print(
                 f"    {label:48s} median {np.median(values):.3f},"
                 f" range {min(values):.3f} to {max(values):.3f}"
             )
-        print(
-            f"    descent: roughness median {np.median(drop):.3f} of ET; notes moved median"
-            f" {np.median(moved):.1f} c, largest {max(moved):.1f} c, {sum(m > 49.9 for m in moved)}"
-            f" of {len(moved)} at the 50 c limit; pairs' distance from just, RMS"
-            f" {np.sqrt(np.mean(np.square(before))):.1f} c before,"
-            f" {np.sqrt(np.mean(np.square(after))):.1f} c after"
-        )
+        for method, record in descents.items():
+            print(
+                f"    descent ({method}): roughness median {np.median(record['drop']):.3f} of ET;"
+                f" notes moved median {np.median(record['moved'] or [0]):.1f} c; pairs from just, RMS"
+                f" {rms(before):.1f} c before, {rms(record['after']):.1f} c after; {record['near']} of"
+                f" {len(record['drop'])} beats within 1 c RMS of just;"
+                f" {record['failed']} stops not reported as converged"
+            )
 
 
 if __name__ == "__main__":

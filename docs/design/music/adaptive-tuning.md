@@ -26,9 +26,11 @@ toward an equal-tempered step from its previous note, and the bass toward equal 
 the key cannot drift. The second and third are this note's additions to the paper, taken from
 Cho's description. The weight of the melodic springs decides how the compromise sounds, and
 table 1 shows that it trades chord purity for melodic evenness smoothly. The other published
-method, Sethares's descent on a roughness measure, is not recommended: with the page's tone its
-roughness does not have a low point at the just major or minor third, and a descent from equal
-temperament on the chorale's chords moves most notes by 2 cents or less (table 3).
+method, Sethares's descent on a roughness measure, is not recommended. Its result depends on
+the tone the roughness is computed for: with the page's own tone its roughness has no low point
+at a just third and the descent widens the thirds, and with the unit-amplitude tone Sethares's
+program uses it reaches just on 36 of the chorale's 48 beats but lands elsewhere on the rest
+(table 3). It also has no direct way to keep melodic steps even or to hold the key.
 
 ## Terms
 
@@ -80,7 +82,10 @@ and 4, with a = 3.5, b = 5.75, d* = 0.24, s1 = 0.021, s2 = 19), and the fundamen
 its gradient until it is flat (equations 5 and 6). The real-time program Adaptun replaces the
 gradient with a random-perturbation estimate (SPSA) and keeps pitches from wandering with an
 unheard "context", a fixed set of partials such as every octave of C that also enters the sum
-(section 4 and Example 3). Sethares reports that, without it, a held note re-adapts each time
+(section 4 and Example 3). For speed, Adaptun sets every partial's amplitude to one and computes
+the curve's width at a nominal 500 Hz for every pair (section 3.3: "the amplitude parameters
+v1 and v2 are set to unity"). The prototype here keeps the curve's width at each pair's real
+frequency, so it does not model the nominal 500 Hz. Sethares reports that, without it, a held note re-adapts each time
 the others change and "its pitch slowly and noticeably wanders", which gives "an unpleasant
 'wavy' or 'slimy' sound" (section 5.2).
 
@@ -89,10 +94,14 @@ by his account. His own description (Mohrlok, "The Hermode Tuning system", a 16-
 Sethares's site) gives its main rule: tune each recognized chord just, then shift it so that
 the deviations of its notes from equal temperament sum to about zero. It describes the chord
 structures it recognizes and its modes in prose and examples, not as a complete algorithm, so
-it is not an option here. Its centering rule is, however, what the paper's weak spring does:
-with the same weak weight on every note of a chord that starts together, the pair springs
-cancel in the sum of the gradient, and the chord's mean λ is exactly zero (the "last" column of
-table 1 is 0.0 for that run).
+it is not an option here. Its centering rule is close to what the paper's weak spring does,
+but not the same. With the same weak weight on every note of a chord whose notes all start
+together, the pair springs cancel in the sum of the gradient and the mean λ over the notes is
+exactly zero (the "last" column of table 1 is 0.0 for that run). Hermode centers the pitch
+classes instead, one value per class in Mohrlok's diagram 01, so a doubled note counts once:
+the chorale's last chord comes out F +2.93 (twice), C +4.88, and A −10.73 cents, a mean of −0.97
+per pitch class, where Hermode's rule would give about F +3.9, C +5.9, A −9.8. And only 41 of
+the 76 moments have every note new; where notes are held, nothing centers the chord.
 
 ## How the numbers were made
 
@@ -125,7 +134,7 @@ at the line ends. Every figure in the tables is in cents.
 
 ## What the measurements say
 
-**Table 1. The chorale in eleven tunings** [measured, section 1 of the printout].
+**Table 1. The chorale in twelve tunings** [measured, section 1 of the printout].
 
 | Tuning | vert | outer | melod | m.max | F max | last | spread |
 |---|---|---|---|---|---|---|---|
@@ -133,12 +142,13 @@ at the line ends. Every figure in the tables is in cents.
 | Just keyboard on F | 5.5 | 5.7 | 11.6 | 33.2 | 0.0 | −2.9 | 0.0 |
 | Just, tuned to the bass (PR #397) | 4.2 | 3.5 | 13.5 | 33.2 | 15.6 | −2.9 | 31.3 |
 | Paper: pairs only, weak spring 0.01 on every note | 2.2 | 2.2 | 10.4 | 24.8 | 11.2 | 0.0 | 23.4 |
-| Paper: pairs, memory 1 over 3 s, weak spring 0.01 | 3.9 | 3.9 | 9.1 | 24.9 | 5.1 | −1.4 | 7.1 |
+| Paper's form: pairs, memory weight 1 over 3 s, weak spring 0.01 | 3.9 | 3.9 | 9.1 | 24.9 | 5.1 | −1.4 | 7.1 |
 | The same, held notes solved again (spring 1 to where they were) | 4.3 | 4.3 | 9.7 | 25.9 | 8.8 | −1.4 | 14.7 |
 | Pairs, melodic 0, bass fixed to ET | 2.7 | 2.8 | 12.6 | 37.8 | 15.6 | −2.9 | 33.2 |
 | Pairs, melodic 0.25, bass fixed | 3.1 | 3.2 | 10.1 | 30.0 | 16.1 | −2.8 | 31.9 |
 | Pairs, melodic 1, bass fixed | 4.7 | 4.9 | 7.1 | 19.0 | 14.5 | −2.3 | 28.6 |
 | Pairs, melodic 4, bass fixed | 7.5 | 7.6 | 3.5 | 9.7 | 9.8 | 0.3 | 23.7 |
+| Pairs, melodic 10⁴, bass fixed | 15.8 | 16.6 | 0.0 | 0.0 | 13.7 | −2.9 | 15.6 |
 | Pairs, melodic 1, bass spring 4, weak spring 0.01 | 4.1 | 4.1 | 6.9 | 17.3 | 13.7 | −0.7 | 28.2 |
 
 What it shows, and its limits:
@@ -153,15 +163,21 @@ What it shows, and its limits:
 - **The melodic weight is a smooth trade.** Raising it from 0 to 4 moves the chords from 2.7 to
   7.5 cents from just and the melodic steps from 12.6 to 3.5 cents from equal-tempered,
   largest step 37.8 to 9.7. At weight 1 both are about halfway: chords 4.7, steps 7.1, largest
-  step 19.0. Which point sounds right is a question for listening (D3); equal temperament itself
-  is the end of this line, chords 10.8 and steps 0.
+  step 19.0. Which point sounds right is a question for listening (D3). The end of this line is
+  not equal temperament: each voice's first note has no melodic spring and is tuned just to the
+  bass, so with a very large weight every voice keeps its first note's offset for the whole
+  piece, and the chords end up farther from just than in equal temperament (weight 10⁴: chords
+  15.8, steps 0.0, table 1's row 11; the adversarial review found this).
 - **The paper's memory holds written notes together.** With it, the largest spread of one
   written note falls from 23.4 to 7.1 cents, at a cost of 1.7 cents on the chords. Its melodic
   steps stay 9.1 cents from equal-tempered, because the memory pulls melodic intervals toward
-  just sizes, not toward equal-tempered ones. Re-solving held notes makes every measure worse
-  here (row 6 against row 5) and adds glides, which Sethares heard as "wavy" (above).
+  just sizes, not toward equal-tempered ones. The paper gives no value for the memory weight,
+  and its equations weight pair springs by 1/4 and memory springs by 1/2 (equations 9 and 17),
+  so "memory weight 1" is this script's choice, and its memory springs use only the first just
+  size of an interval. Re-solving held notes makes every measure but *last* worse here (row 6
+  against row 5) and adds glides, which Sethares heard as "wavy" (above).
 - **Cost.** The paper's pairs-only run made 129 solves, counting every choice of second and
-  seventh sizes, in 9 ms in all [measured once, the cloud container]. Cost is not a concern for
+  seventh sizes, in 7 to 22 ms in all over three runs [measured once, the cloud container]. Cost is not a concern for
   a chorale.
 
 **Table 2. Roughness of two notes of the page's tone** [measured, section 2]. The upper note is
@@ -175,54 +191,64 @@ equal-tempered size divided by that at the just size.
 | page, v1 v2 | minor third | 355.6 (none inside) | 1.036 | 355.6 (none inside) | 1.126 |
 | page, v1 v2 | fifth | 702.0 | 1.019 | 702.0 | 1.261 |
 | page, min(v1, v2) | major third | 426.3, local low at 386.3 | 1.005 | 386.3 | 1.086 |
-| 8 equal harmonics, min(v1, v2) | major third | 386.3 | 1.067 | 386.3 | 1.177 |
+| 8 equal harmonics (Adaptun's unit amplitudes) | major third | 386.3 | 1.067 | 386.3 | 1.177 |
 
 With the page's tone and the pair weight v1 v2 that Sethares (2002) writes, the roughness of a
 major or minor third keeps falling as the interval widens toward the next consonance: there is
 no low point at 5:4 or 6:5 to descend into, and at the major third the equal-tempered size is
 less rough than the just one (ratio below 1). The harmonics that would coincide at a just third
 (the fifth of the lower note and the fourth of the upper) have amplitudes 0.089 and 0.125, too
-weak against the two fundamentals a third apart. The strongest form of the method found here
-uses min(v1, v2), the weighting in Sethares's later writing, which lets weak partials count
-more, and a brighter tone: then every interval has its low point at the just size. The fifth
-and sixth have low points at just in every case. (Sethares's later book was not read for this
-note; the min form is taken from how the measure is commonly stated, so it is an assumption.)
+weak against the two fundamentals a third apart. Adaptun's own setting, every amplitude one
+(Sethares 2002, section 3.3), is the strongest form found here: then every interval has its
+low point at the just size, and v1 v2 and min(v1, v2) are the same. The min(v1, v2) rows use a
+weighting often given for Sethares's measure, which lets weak partials count more; its source
+in Sethares's writing was not checked for this note. The fifth and sixth have low points at
+just in every case.
 
 **Table 3. Roughness of the chorale's chords** [measured, section 3]. For each beat, each
 tuning's roughness divided by equal temperament's (median, then range), and a descent from
-equal temperament with the bass held (L-BFGS-B on the roughness, each note free within ±50
-cents; an offline stand-in for Sethares's step-by-step descent, which also stops at the nearest
-low point).
+equal temperament. In the descent every note of one pitch class moves together, so doubled
+notes stay in unison or octaves, the bass's pitch class is held, and each other class may move
+±50 cents. Without that tie, exactly coinciding partials of doubled notes make a corner in the
+roughness at the start, where a gradient method stops at once; the first version of the
+script had that fault, and the adversarial review found it. Both minimizers (Powell, which needs no
+gradient, and L-BFGS-B) stop at a nearby low point, as Sethares's step-by-step descent does;
+the table gives Powell's, and L-BFGS-B's differ by at most 2 cents RMS and 3 beats.
 
-| Tone, pair weight | Just keyboard | Tuned to bass | Paper, pairs only | Descent: notes moved (median) | Descent: pairs from just, before → after |
+| Tone, pair weight | Just keyboard | Tuned to bass | Paper, pairs only | Descent: pairs from just, before → after | Descent: beats within 1 cent of just |
 |---|---|---|---|---|---|
-| page, v1 v2 | 0.990 (0.951–1.090) | 0.981 (0.953–1.030) | 0.986 (0.951–1.009) | 0.0; 28 of 144 ran to ±50 | 10.8 → 26.3 |
-| page, min(v1, v2) | 0.972 (0.924–1.131) | 0.963 (0.924–1.041) | 0.964 (0.922–0.999) | 2.0; 14 of 144 ran to ±50 | 10.8 → 15.9 |
-| 8 equal harmonics, min | 0.948 (0.892–1.087) | 0.936 (0.885–1.072) | 0.936 (0.884–0.999) | 1.9; 2 of 144 ran to ±50 | 10.8 → 10.6 |
+| page, v1 v2 | 0.990 (0.951–1.090) | 0.981 (0.953–1.030) | 0.986 (0.951–1.009) | 10.8 → 34.3 | 10 of 48 |
+| page, min(v1, v2) | 0.972 (0.924–1.131) | 0.963 (0.924–1.041) | 0.964 (0.922–0.999) | 10.8 → 14.5 | 30 of 48 |
+| 8 equal harmonics (Adaptun) | 0.948 (0.892–1.087) | 0.936 (0.885–1.072) | 0.936 (0.884–0.999) | 10.8 → 8.5 | 36 of 48 |
 
-This confirms the chorale thread's finding: with the page's tone, the tunings differ in this
-roughness by a few percent per chord, and some just chords score rougher than equal temperament.
-A descent from equal temperament leaves most notes where they are, sends some a long way (the
-widening thirds above), and does not bring the chords nearer to just in any of the three forms.
-Whether a difference of a few percent in this measure can be heard was not tested. It rules out
-Sethares's method as the way to reach what Cho described, not as a measure of roughness.
+This confirms the chorale thread's finding for the page's tone: the tunings differ in this
+roughness by a few percent per chord, some just chords score rougher than equal temperament,
+and the descent moves the thirds away from just (34.3 cents RMS after, the widening thirds of
+table 2). With Adaptun's unit amplitudes the descent does find just on 36 of the 48 beats, so
+the method works as Sethares describes when its roughness is computed for that tone, whatever
+tone is then played. On the other 12 beats it stops at another low point, and the chords end
+8.5 cents from just in RMS, against 2.2 for the paper's least squares. Whether a difference of
+a few percent in this measure can be heard was not tested.
 
 ## Options
 
 **O1. Least squares, chord by chord** (recommended). One linear solve per moment, with springs
 chosen to match what Cho described. Its behavior is predictable: each spring has a target in
-cents that a reader can check, and when the targets agree (a major triad) the solve returns
-them exactly. It needs note spelling for the just sizes. Its limits: squared error spreads a
+cents that a reader can check, and when the targets agree (a major triad) and the key is held
+by fixing the bass rather than by a weak spring on every note, the solve returns them
+exactly. It needs note spelling for the just sizes. Its limits: squared error spreads a
 conflict over every interval instead of letting one give way, and the weights are a choice,
 not a measurement.
 
-**O2. Roughness descent** (Sethares). Its best form is that it needs no table of just sizes
-and works for inharmonic tones, where just ratios do not apply (Sethares 2002, section 6). For
-the page's harmonic tone, tables 2 and 3 show that its low points are not at the just thirds,
-and that a descent from equal temperament does not move the chords toward just. It also has
-local minima, so the answer depends on the start, and it costs a numerical optimization per
-chord: the whole printout, most of it these descents, takes about 8 s on the cloud container,
-against 9 ms for O1's solves (timed once with the shell's `time`).
+**O2. Roughness descent** (Sethares). Its best form: roughness computed with unit amplitudes,
+as Adaptun does, with doubled notes tied. It needs no table of just sizes, and it works for
+inharmonic tones, where just ratios do not apply (Sethares 2002, section 6). Table 3 shows it
+reaching just on 36 of 48 beats in that form. Against it: computed for the page's own tone it
+moves the thirds away from just; on a quarter of the beats it stops at another low point, so
+the answer depends on the start; it has no term for melodic steps, and holds the key only
+through an unheard context; and it costs a numerical optimization per chord: the whole
+printout, most of it these descents, takes about 8 s on the cloud container,
+against tens of milliseconds for O1's solves (timed once with the shell's `time`).
 
 **O3. Both**: least squares to tune, roughness as a measure reported beside it. Table 3 shows
 that the measure barely separates the tunings for this tone, so it would add a number that
@@ -236,19 +262,19 @@ does not help choose one. Not recommended now.
 - **D2. Which springs, and how the key is held.** (a) The paper's: all pairs, a memory of past
   notes over 3 s, and a weak spring on every note toward equal temperament (table 1, row 5).
   (b) All pairs, a melodic spring per voice toward the equal-tempered step, and the bass fixed
-  to equal temperament (rows 7 to 10), as Cho described singers and string players working.
+  to equal temperament (rows 7 to 11), as Cho described singers and string players working.
   (c) As (b), with the bass held by a strong spring instead of fixed and a weak spring on
-  every note, so the bass can bend a little (row 11). Recommended: (b), with the anchored voice
+  every note, so the bass can bend a little (row 12). Recommended: (b), with the anchored voice
   an argument, the lowest voice by default, so a piece can be anchored on the voice that holds
   the tonic instead, as Cho mentioned. (c) is a weight away from (b) and can be offered later.
   The paper's memory is left out because its melodic pull is toward just steps, the opposite of
   what Cho asked for, and (b) holds the key without it.
 - **D3. Default melodic weight.** Recommended: 1, the middle of table 1's trade, with the weight
-  an argument. This is a guess until Cho has listened to weights 0, 1, and 4 (samples in the
-  pull request). Cho's ear, not a number here, should set it.
+  an argument. This is a guess until Cho has listened to weights 1 and 4 against the bass-only
+  rule (samples in the pull request). Cho's ear, not a number here, should set it.
 - **D4. Notes held while others move.** Recommended: a held note keeps its pitch, and only new
   notes are solved, as PR #397's rule does. Re-solving held notes made every measure in table 1
-  worse and makes held notes glide, the "wavy" sound Sethares reports.
+  but the last chord's mean worse and makes held notes glide, the "wavy" sound Sethares reports.
 - **D5. Just sizes.** Recommended: spelled 5-limit intervals, the table PR #397 uses, with the
   two alternatives of the paper's Table 3 that the chorale needs (major second 9:8 or 10:9,
   minor seventh 9:5 or 16:9) chosen per moment by the lowest total, and a `ratios=` argument to
@@ -257,10 +283,10 @@ does not help choose one. Not recommended now.
   semitone: C–C♯ is 25:24 and C–D♭ 16:15 because the letters say which. The paper's example of
   a chord that cannot be just, C–E–G♯ (section 3.1, using 8:5 for 8 semitones), is exactly just
   when spelled, because C–G♯ is then 25:16 = (5:4)². The prototype, run by hand on that chord
-  with the paper's weak spring, returns two major thirds of 386.36 cents, within 0.05 cents of
-  5:4: the weak spring on every note pulls each λ slightly toward zero and so narrows every
-  interval a little, in the paper's formulation as here. With the bass fixed instead (D2 b),
-  no spring pulls against a chord that can be just.
+  with the paper's weak spring, returns two major thirds of 386.36 cents, 0.05 cents wider than
+  5:4: the weak spring on every note pulls each λ slightly toward zero, so every interval moves
+  a little toward its equal-tempered size, in the paper's formulation as here. With the bass
+  fixed instead (D2 b), no spring pulls against a chord that can be just.
 - **D6. Where it lives and what it looks like.** Recommended: a function in a new module
   `src/sonore/core/tuning.py`, beside the note helpers of `core/utils.py`, exported as
   `so.adaptive_tuning(parts, *, a4=440.0, anchor="bass", melodic=1.0, ratios=None)`. `parts`
@@ -270,7 +296,9 @@ does not help choose one. Not recommended now.
   only the order of onsets matters. A `Score` class is not proposed: one function with plain
   inputs serves the page, and a class can come if a second use needs one.
 - **D7. Tests and checker.** Recommended tests: a major triad comes out exactly just; the bass
-  stays exactly on equal temperament; a very large melodic weight returns equal temperament;
+  stays exactly on equal temperament; with a very large melodic weight every melodic step is
+  equal-tempered (not equal temperament overall, since each voice keeps its first note's
+  offset);
   a minor seventh takes 16:9 or 9:5 as the lower total says. Recommended checker:
   `tools/check_adaptive_tuning_claims.py`, which minimizes the same sum of springs with a
   general-purpose minimizer instead of the linear solve, shares no code with the library, and
