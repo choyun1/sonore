@@ -24,8 +24,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # Lissajous figure, which stands still when the ratio is exact and turns when it is not.
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every note is a harmonic complex tone of eight partials with amplitudes falling as $1/n^{1.5}$, a
 # round tone whose partials are still strong enough for two notes' partials to meet and beat. It
 # fades in over 60 ms and out over 120 ms, so notes start and stop softly. The sounds are at 22.05

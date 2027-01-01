@@ -67,8 +67,6 @@ def finish(snd):
 
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Tones are placed at their onset times, as on the [Streams](streams.html) page. Like every sonore
 # generator, `so.pure_tone` and `so.harmonic_complex` scale their output to RMS 1, so a pure tone
 # here has RMS 1, and `partials` gives each partial of a complex tone RMS 1 as well. The booklet's

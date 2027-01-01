@@ -23,8 +23,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # at two chosen octaves.
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every note of an ordinary tone here is a harmonic complex of ten partials with amplitudes
 # falling as $1/n$. Every Shepard tone has partials an octave apart, from below 8 Hz up to
 # Nyquist, under a bell over log frequency centered at 500 Hz with a standard deviation of one

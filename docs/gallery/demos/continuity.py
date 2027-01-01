@@ -69,8 +69,6 @@ def finish(snd):
 
 
 # %% [markdown]
-# ## Code the examples share
-#
 # The tones are placed at their onset times, as on the [Streams](streams.html) page. Tones and
 # noises that switch on and off during a longer sound are multiplied by `on`, a level that is 1
 # inside given stretches of time and 0 outside them. Like every sonore generator, `so.pure_tone`,

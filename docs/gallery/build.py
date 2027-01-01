@@ -978,9 +978,22 @@ NAV_JS = """(() => { const menus = [...document.querySelectorAll("nav.pages deta
 })();"""
 
 
+# One sound at a time, on every page of the site: starting any <audio> or <video> pauses the
+# others, where they are, so two sounds never play over each other by accident. "play" events do
+# not bubble, so the listener catches them on the way down; it also covers players added later,
+# such as the front page's live cell output. The gallery's own player script also pauses the
+# other sounds of its figures; this rule covers every other player. It runs in <head>, before
+# any sound can start. The front page (docs/index.html) carries it too, written there by
+# docs/landing/build.py.
+ONE_SOUND_JS = (
+    'document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => '
+    "{ if (other !== event.target && !other.paused) other.pause(); }); }, true);"
+)
+
 # The sidebar folds to a narrow strip, with a short slide and fade either way, and each of
-# its groups slides shut on its own, as does the list of the current page's sections (folded at
-# first); all three are remembered in the browser between pages. The group holding the page being read always
+# its groups slides shut on its own, as does the list of the current page's sections, which starts
+# open so the page's contents show at a glance (Cho 2027-01-01, reversing the folded start of 2026-10-11).
+# Only the sidebar's folding is remembered in the browser between pages. The group holding the page being read always
 # starts open. While the sidebar is folded, the menus at the top of the page come back.
 # SIDE_HEAD_JS runs in <head>, so a folded sidebar does not flash open as the page loads.
 SIDE_HEAD_JS = (
@@ -1002,15 +1015,15 @@ SIDE_JS = """(() => { const root = document.documentElement, side = document.cur
     if (closed) { root.classList.add("side-closing");
       after(150, () => { root.classList.remove("side-closing"); show(true); }); }
     else { show(false); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
-  // The page's own sections fold under its title, folded on every page load.
+  // The page's own sections fold under its title, open on every page load.
   const sectionsToggle = side.querySelector(".sections-toggle"), sections = side.querySelector(".sections");
   if (sectionsToggle) { const showSections = (open) => { sections.classList.toggle("open", open);
       sectionsToggle.setAttribute("aria-expanded", String(open));
       const label = open ? "Hide this page's sections" : "Show this page's sections";
       sectionsToggle.setAttribute("aria-label", label); sectionsToggle.title = label; };
-    showSections(false);
-    // Going back to a page can restore it as it was left; fold its sections then too.
-    addEventListener("pageshow", (event) => { if (event.persisted) showSections(false); });
+    showSections(true);
+    // Going back to a page can restore it as it was left; open its sections then too.
+    addEventListener("pageshow", (event) => { if (event.persisted) showSections(true); });
     sectionsToggle.addEventListener("click", () => showSections(!sections.classList.contains("open"))); }
   // Only the group of the page being read starts open; groups opened on another page do not stay open.
   addEventListener("pageshow", (event) => { if (event.persisted)
@@ -1094,9 +1107,9 @@ def sidebar(current: str | None, sections_html: str, base: str = "") -> str:
             sections = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', sections_html)
             if sections:
                 item += (
-                    '<button class="sections-toggle" type="button" aria-expanded="false" '
-                    'aria-label="Show this page\'s sections" title="Show this page\'s sections"></button>'
-                    '<div class="sections"><div><ul>'
+                    '<button class="sections-toggle" type="button" aria-expanded="true" '
+                    'aria-label="Hide this page\'s sections" title="Hide this page\'s sections"></button>'
+                    '<div class="sections open"><div><ul>'
                     + "".join(f'<li><a href="#{slug}">{title}</a></li>' for slug, title in sections)
                     + "</ul></div></div>"
                 )
@@ -1169,6 +1182,7 @@ def page(title: str, current: str, header: str, sections_html: str, head: str = 
 {fonts}
 {head}
 <script>{SIDE_HEAD_JS}</script>
+<script>{ONE_SOUND_JS}</script>
 <style>{CSS}</style>
 </head>
 <body>
@@ -1562,7 +1576,7 @@ def _merged(anchors: str, others: dict[str, str], default: str) -> dict[str, str
     return {
         "": f"{SF}#{default}",
         **{a: f"{SF}#{a}" for a in anchors.split()},
-        **{a: f"{SF}#{b}" for a, b in others.items()},
+        **{a: f"{SF}#{b}" if b else SF for a, b in others.items()},  # no anchor: the page's top
     }
 
 
@@ -1633,7 +1647,7 @@ MOVED = {
             "d-ft2": "d-ft1",
             "d-ft3": "d-ft1",
             "h-finding-the-formants-again": "h-linear-prediction",
-            "h-code-the-examples-share": "h-the-sentence-and-code-the-examples-share",
+            "h-code-the-examples-share": "",  # the shared code ends the page's opening now
         },
         "h-synthesis-by-rule",
     )
@@ -1649,7 +1663,7 @@ MOVED = {
         {
             "d-ft2": "d-ft1",
             "d-ft3": "d-ft1",
-            "h-code-the-examples-share": "h-the-sentence-and-code-the-examples-share",
+            "h-code-the-examples-share": "",  # the shared code ends the page's opening now
         },
         "h-measuring-the-filter-formants",
     ),
@@ -1677,7 +1691,7 @@ MOVED = {
         },
         "h-what-world-reports": f"{RICHER}#h-what-d4c-reports",
         "h-listening": f"{RICHER}#h-putting-it-back",
-        "h-the-vowel-and-code-the-examples-share": f"{RICHER}#h-the-sentence-the-vowel-and-code-the-examples-share",
+        "h-the-vowel-and-code-the-examples-share": RICHER,  # the shared code ends the page's opening now
         "h-a-higher-voice": WHAT,
     },
     "pv": {"d-p4": "pv.html#d-p1", "d-p5": "pv.html#d-p3", "h-a-higher-voice": "pv.html#d-p3"},

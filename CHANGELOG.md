@@ -8,6 +8,11 @@ version (0.x.y) only fixes bugs.
 
 ### Added
 
+- On the gallery pages and the front page, starting a sound pauses any
+  other that is playing. The sidebar's list of the current page's sections
+  starts open, and the code a gallery page's examples share ends the page's
+  opening instead of being a section of its own.
+
 - Gallery, Tuning and temperament: a Bach chorale (St. Matthew Passion no. 10, in F
   as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on
   the page now uses a rounder tone, harmonics falling as 1/n^1.5 instead of 1/n, so

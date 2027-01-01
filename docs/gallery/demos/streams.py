@@ -69,8 +69,6 @@ def finish(snd):
 
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every sound on the page is a list of events, each a tone or a noise burst placed at its onset
 # time. The booklets give each level relative to the other sounds in the same demonstration, and
 # `finish` keeps those relations because it scales only the whole sound. The sample rate is

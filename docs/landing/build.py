@@ -199,7 +199,8 @@ def menus() -> dict[str, str]:
     No gallery page is current here, and every link starts from this page's folder."""
     gallery = gallery_build()
     return {
-        "menu style": f"<script>{gallery.SIDE_HEAD_JS}</script>\n<style>{gallery.MENU_CSS}</style>",
+        "menu style": f"<script>{gallery.SIDE_HEAD_JS}</script>\n<script>{gallery.ONE_SOUND_JS}</script>\n"
+        f"<style>{gallery.MENU_CSS}</style>",
         # The GitHub link opens in a new tab, as it does in the gallery (gallery build.py, outside_links).
         "sidebar": gallery.outside_links(gallery.sidebar(None, "", base=GALLERY)),
         "top menu": gallery.nav(None, base=GALLERY),

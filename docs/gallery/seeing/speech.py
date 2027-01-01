@@ -66,8 +66,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # what each analysis in sonore does about it.
 
 # %% [markdown]
-# ## The sentence, and code the examples share
-#
 # Every example below is the code shown with it, run after these cells. The cells load the two
 # recordings, set the level the gallery plays sounds at, and define the plotting conventions that
 # all images share. Each talker has two pitch tracks. One is `tracks`, from sonore's

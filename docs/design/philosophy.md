@@ -238,6 +238,10 @@ meant to be readable without them.
   Descriptions are full sentences, not fragments, and notes on when a
   checker last ran belong in the design documents. Every gallery page was
   rewritten this way on 2026-12-30, starting with Streams.
+  The code a page's examples share (imports, helpers, the recordings they
+  load) ends the opening rather than getting a section of its own, so the
+  sidebar lists only sections with sounds or figures in them (Cho
+  2027-01-01).
 
 ## Verification and records
 
