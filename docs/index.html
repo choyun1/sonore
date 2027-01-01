@@ -83,6 +83,7 @@ footer { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); bord
 </style>
 <!-- menu style: begin (docs/landing/build.py) -->
 <script>try { if (localStorage.getItem("sonore-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
+<script>document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => { if (other !== event.target && !other.paused) other.pause(); }); }, true);</script>
 <style>
 main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
 nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
@@ -201,15 +202,15 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
     if (closed) { root.classList.add("side-closing");
       after(150, () => { root.classList.remove("side-closing"); show(true); }); }
     else { show(false); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
-  // The page's own sections fold under its title, folded on every page load.
+  // The page's own sections fold under its title, open on every page load.
   const sectionsToggle = side.querySelector(".sections-toggle"), sections = side.querySelector(".sections");
   if (sectionsToggle) { const showSections = (open) => { sections.classList.toggle("open", open);
       sectionsToggle.setAttribute("aria-expanded", String(open));
       const label = open ? "Hide this page's sections" : "Show this page's sections";
       sectionsToggle.setAttribute("aria-label", label); sectionsToggle.title = label; };
-    showSections(false);
-    // Going back to a page can restore it as it was left; fold its sections then too.
-    addEventListener("pageshow", (event) => { if (event.persisted) showSections(false); });
+    showSections(true);
+    // Going back to a page can restore it as it was left; open its sections then too.
+    addEventListener("pageshow", (event) => { if (event.persisted) showSections(true); });
     sectionsToggle.addEventListener("click", () => showSections(!sections.classList.contains("open"))); }
   // Only the group of the page being read starts open; groups opened on another page do not stay open.
   addEventListener("pageshow", (event) => { if (event.persisted)

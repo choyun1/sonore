@@ -32,8 +32,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # The page measures what each change did and does not say how the results sound.
 
 # %% [markdown]
-# ## The sentence, and code the examples share
-#
 # The examples use the two recordings and their `so.f0_track` pitch tracks, as on [What is a
 # voice](whatisavoice.html#d-tk1). Every rebuild and change on this page follows those tracks,
 # except where the last section swaps in other trackers.
@@ -109,6 +107,9 @@ def show_pair(sounds, title, contours=None, fmax=5000):
 medians = {label: np.median(track.f0[0][track.voiced[0]]) for label, track in tracks.items()}
 for label, median in medians.items():
     print(f"{label}: median voiced F0 {median:.0f} Hz")
+
+# %% [markdown]
+# ## The sentence
 
 # %% [about]
 # Here each talker reads the sentence, with `so.f0_track`'s contour drawn on the spectrogram.

@@ -72,8 +72,6 @@ def finish(snd):
 
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every sound here has two channels, with the left ear first. Levels are in dB relative to a pure
 # tone at RMS 1, which is how `so.pure_tone` makes it, and `so.gaussian_noise` also makes its
 # noise at RMS 1. The examples of one demonstration are scaled together by `finish_together`, so

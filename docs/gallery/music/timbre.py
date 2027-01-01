@@ -28,8 +28,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # listeners rated is reported from the cited studies.
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every tone is at E♭4 (311 Hz), the pitch of Grey (1977) and McAdams et al. (1995), and is a
 # harmonic complex of 20 partials with amplitudes $n^{-s}$ for harmonic $n$. The larger the slope
 # $s$, the faster the partials fall and the duller the tone. Each partial rises linearly over its

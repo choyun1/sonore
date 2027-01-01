@@ -25,8 +25,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # statistics, and the last one quilts each frequency band in its own order.
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every example below is the code shown with it, run after these cells. The cells set the level
 # the gallery plays sounds at and define how a recording and its quilts are played together.
 

@@ -54,8 +54,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   (Fu et al., 2004).
 
 # %% [markdown]
-# ## The sentence, and code the examples share
-#
 # Both talkers read the same sentence, recorded at 16 kHz. The vocoder splits each recording with
 # half-cosine filters equally spaced on the ERB scale, with neighbors overlapping by half, that
 # together cover 80 Hz to 7.6 kHz. What lies below 80 Hz, and between 7.6 kHz and the 8 kHz

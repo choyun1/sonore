@@ -25,8 +25,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # beside it.
 
 # %% [markdown]
-# ## The sentence, the vowel, and code the examples share
-#
 # The examples use the sentence both talkers read ([What is a voice](whatisavoice.html)), with
 # `so.f0_track`'s pitch track and the track WORLD's Harvest (Morise, 2017) measured on each
 # recording, stored with it.

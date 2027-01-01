@@ -41,8 +41,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # both. The synthesizers below separate them only by assuming what the source is like.
 
 # %% [markdown]
-# ## The sentence, and code the examples share
-#
 # Everything is at 16 kHz. The recordings are one sentence, "Providence had delivered him through
 # the maelstrom," read by a male talker and a female talker from the CMU ARCTIC corpus (Kominek
 # and Black, 2004), each with the pitch track that `so.f0_track` measures and, as a second

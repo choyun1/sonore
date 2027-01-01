@@ -69,8 +69,6 @@ def finish(snd):
 
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Most sounds on this page are made by one call to `so.harmonic_complex`. Its `amplitudes`
 # argument can be a function of time, frequency, and harmonic number, and its F0 can be a contour.
 # The other sounds are tones placed at their onset times, as on the [Streams](streams.html) page.
