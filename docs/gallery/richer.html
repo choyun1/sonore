@@ -55,7 +55,7 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
 .choice .choice-head .desc { max-width: 42rem; margin: 0; }
 .choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
-.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls .choose { margin: 0; }
 .choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
 .notation { overflow-x: auto; }
 .notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
@@ -72,7 +72,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -865,7 +864,6 @@ two sounds are at the male talker's pitch.</p>
     <div class="desc"><p>This is the buzz alone, harmonics through the formants, with <span class="tex">A = 0</span> everywhere. Every frequency
 is periodic, and the spectrogram shows harmonics all the way up, with nothing between them.</p></div>
     <audio controls preload="metadata" src="audio/ap1_the_buzz_alone.flac"></audio>
-    <p class="file">ap1_the_buzz_alone.flac, 1.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/ap1_the_buzz_alone.png" width="1000" height="420" alt="Plots of the the buzz alone sound" loading="lazy">
@@ -881,7 +879,6 @@ fig, playhead = show(sound, &quot;harmonics through the formants (A = 0)&quot;)<
     <div class="desc"><p>This is the hiss alone, white noise through the same formants, with <span class="tex">A = 1</span> everywhere. The
 vowel is still there, whispered, because the formants are.</p></div>
     <audio controls preload="metadata" src="audio/ap2_the_hiss_alone.flac"></audio>
-    <p class="file">ap2_the_hiss_alone.flac, 1.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/ap2_the_hiss_alone.png" width="1000" height="420" alt="Plots of the the hiss alone sound" loading="lazy">
@@ -903,11 +900,9 @@ envelope</a>). <a href="sourcefilter.html#d-fn3">The source-filter
 model</a> makes a breathy vowel with Klatt's aspiration noise.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ap3_a_breathy_vowel_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4827080000000001, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.0}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4827080000000001, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.0}]"></audio>
-    <p class="file">ap3_a_breathy_vowel_male_talker.flac, 1.0 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap3_a_breathy_vowel_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4827080000000001, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.0}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4827080000000001, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.0}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ap3_a_breathy_vowel_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.9877080000000001, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.0}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.9877080000000001, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.0}]"></audio>
-    <p class="file">ap3_a_breathy_vowel_female_talker.flac, 1.0 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap3_a_breathy_vowel_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.9877080000000001, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.0}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.9877080000000001, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.0}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -1236,11 +1231,9 @@ for column, label in zip(columns, talkers, strict=True):
     <div class="desc"><p>In cosine phase the harmonics make a pulse train that follows each talker's intonation.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/hf1_cosine_phase_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">hf1_cosine_phase_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/hf1_cosine_phase_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/hf1_cosine_phase_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">hf1_cosine_phase_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/hf1_cosine_phase_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -1257,11 +1250,9 @@ fig, playhead = show_pair(sounds, titled(&quot;equal harmonics, cosine phase&quo
     <div class="desc"><p>In Schroeder phase the same harmonics have no instant in the period that carries all the energy.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/hf2_schroeder_phase_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">hf2_schroeder_phase_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/hf2_schroeder_phase_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/hf2_schroeder_phase_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">hf2_schroeder_phase_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/hf2_schroeder_phase_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -1278,11 +1269,9 @@ fig, playhead = show_pair(sounds, titled(&quot;equal harmonics, Schroeder phase&
     <div class="desc"><p>With random phase, here one draw, the crest factor falls between the two.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/hf3_random_phase_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06923335199652779, &quot;x1&quot;: 0.48563153526482883, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.06923335199652779, &quot;x1&quot;: 0.48563153526482883, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">hf3_random_phase_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/hf3_random_phase_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06923335199652779, &quot;x1&quot;: 0.48563153526482883, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.06923335199652779, &quot;x1&quot;: 0.48563153526482883, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/hf3_random_phase_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5742333519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5742333519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">hf3_random_phase_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/hf3_random_phase_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5742333519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5742333519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -1319,11 +1308,9 @@ aperiodicities. Time windows the track calls unvoiced are always noise.</p>
     <div class="desc"><p>Here is the sentence, for reference.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ap9_the_sentence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">ap9_the_sentence_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap9_the_sentence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ap9_the_sentence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">ap9_the_sentence_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap9_the_sentence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -1340,11 +1327,9 @@ fig, playhead = show_pair(sounds, titled(&quot;the sentence&quot;), fmax=8000)</
     <div class="desc"><p>This is the resynthesis with D4C's aperiodicity.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ap10_resynthesis_with_d4c_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}]"></audio>
-    <p class="file">ap10_resynthesis_with_d4c_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap10_resynthesis_with_d4c_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ap10_resynthesis_with_d4c_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">ap10_resynthesis_with_d4c_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap10_resynthesis_with_d4c_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -1367,11 +1352,9 @@ fig, playhead = show_pair(sounds, titled(&quot;with so.band_aperiodicity&quot;),
 voice into noise, mostly at high frequencies.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ap11_with_the_harmonic_residual_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.28957405945671433, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.3746484734172477, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}]"></audio>
-    <p class="file">ap11_with_the_harmonic_residual_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap11_with_the_harmonic_residual_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.28957405945671433, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.3746484734172477, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ap11_with_the_harmonic_residual_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">ap11_with_the_harmonic_residual_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap11_with_the_harmonic_residual_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -1394,11 +1377,9 @@ fig, playhead = show_pair(sounds, titled(&quot;with so.harmonic_aperiodicity&quo
 switch of the first-order picture. The voiced parts are harmonics all the way up.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ap12_no_noise_in_the_voice_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}]"></audio>
-    <p class="file">ap12_no_noise_in_the_voice_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap12_no_noise_in_the_voice_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ap12_no_noise_in_the_voice_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">ap12_no_noise_in_the_voice_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap12_no_noise_in_the_voice_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -1422,11 +1403,9 @@ gone and the sentence is whispered. It is still intelligible, because the envelo
 words.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ap13_nothing_but_noise_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}]"></audio>
-    <p class="file">ap13_nothing_but_noise_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap13_nothing_but_noise_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ap13_nothing_but_noise_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">ap13_nothing_but_noise_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap13_nothing_but_noise_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -1537,11 +1516,9 @@ voices sound.</p>
 the rebuilds above.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ap14_the_simple_rebuild_for_comparison_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.28839441648348496, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3772699022466458, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">ap14_the_simple_rebuild_for_comparison_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap14_the_simple_rebuild_for_comparison_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.28839441648348496, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3772699022466458, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ap14_the_simple_rebuild_for_comparison_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">ap14_the_simple_rebuild_for_comparison_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap14_the_simple_rebuild_for_comparison_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -1558,11 +1535,9 @@ fig, playhead = show_pair(sounds, titled(&quot;liftered envelope, no aperiodicit
     <div class="desc"><p>This uses CheapTrick's envelope and D4C's aperiodicity on the same tracks.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ap15_cheaptrick_and_d4c_on_the_same_tracks_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">ap15_cheaptrick_and_d4c_on_the_same_tracks_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap15_cheaptrick_and_d4c_on_the_same_tracks_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/ap15_cheaptrick_and_d4c_on_the_same_tracks_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">ap15_cheaptrick_and_d4c_on_the_same_tracks_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/ap15_cheaptrick_and_d4c_on_the_same_tracks_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -1893,7 +1868,7 @@ they are not separate arrays.</p>
   // Lissajous notes, description and colored chords, and keeps the place in the music.
   document.querySelectorAll(".sound.choice").forEach((el) => {
     const item = items.find((o) => o.el === el), choices = JSON.parse(el.dataset.choices);
-    const select = el.querySelector("select"), img = el.querySelector(".plate img"), file = el.querySelector(".file");
+    const select = el.querySelector("select"), img = el.querySelector(".plate img");
     const notation = el.querySelector(".notation");
     if (notation) setupScore(item, notation);
     const show = (label) => {
@@ -1911,7 +1886,6 @@ they are not separate arrays.</p>
       item.regions = c.regions; item.lines = makeLines(el, c.regions);
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
-      file.textContent = c.file + ", mono";
       if (item.score) markScore(item.score, c.marked);
       draw(item);
     };

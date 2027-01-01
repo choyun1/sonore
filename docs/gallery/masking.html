@@ -58,7 +58,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -389,7 +388,6 @@ decibel_sounds = [snd.gain_db(-10) for snd in finish_together([decibel_steps(3, 
     <h3>Noise in steps of 3 dB</h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/lm1_noise_in_steps_of_3_db.flac"></audio>
-    <p class="file">lm1_noise_in_steps_of_3_db.flac, 7.6 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm1_noise_in_steps_of_3_db.png" width="1000" height="320" alt="Plots of the noise in steps of 3 db sound" loading="lazy">
@@ -407,7 +405,6 @@ heard.</p><p>This is also from Houtsma, Rossing &amp; Wagenaars's Demonstration 
 in steps of 1 dB. The booklet has 20 steps, and this reproduction has 13. The other choices are
 as before, and the first burst is at the same level as in the 3 dB steps.</p></div>
     <audio controls preload="metadata" src="audio/lm1b_noise_in_steps_of_1_db.flac"></audio>
-    <p class="file">lm1b_noise_in_steps_of_1_db.flac, 7.6 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm1b_noise_in_steps_of_1_db.png" width="1000" height="320" alt="Plots of the noise in steps of 1 db sound" loading="lazy">
@@ -428,7 +425,6 @@ recorded sentence by a male talker from the CMU ARCTIC recordings, scaled by the
 law with <code>so.distance_gain_db</code> by 0, -6, and -12 dB, which changes the level and nothing else.
 Using three of the four distances and 0.6 s between the sentences are our choices.</p></div>
     <audio controls preload="metadata" src="audio/lm1c_a_voice_at_three_distances.flac"></audio>
-    <p class="file">lm1c_a_voice_at_three_distances.flac, 9.6 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm1c_a_voice_at_three_distances.png" width="1000" height="320" alt="Plots of the a voice at three distances sound" loading="lazy">
@@ -469,7 +465,6 @@ filter_sounds = finish_together(
     <h3>Noise through low-pass filters</h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/lm2_noise_through_low-pass_filters.flac"></audio>
-    <p class="file">lm2_noise_through_low-pass_filters.flac, 7.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm2_noise_through_low-pass_filters.png" width="1000" height="320" alt="Plots of the noise through low-pass filters sound" loading="lazy">
@@ -487,7 +482,6 @@ cutoffs at 0.5, 1, 2, 4, and 10 kHz leave less and less of the top of the spectr
 our choices as before. At this page's sample rate the noise stops at 11 kHz, so the last band
 runs from 10 to 11 kHz.</p></div>
     <audio controls preload="metadata" src="audio/lm2b_noise_through_high-pass_filters.flac"></audio>
-    <p class="file">lm2b_noise_through_high-pass_filters.flac, 7.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm2b_noise_through_high-pass_filters.png" width="1000" height="320" alt="Plots of the noise through high-pass filters sound" loading="lazy">
@@ -504,7 +498,6 @@ fig, playhead = show(sound)</code></pre></details>
 1, 2, 4, and 8 kHz, each higher in pitch than the one before.</p><p>This is also from Houtsma, Rossing &amp; Wagenaars's Demonstration 5, with the booklet's center
 frequencies and our choices as before. Each band spans 2^(-1/6) to 2^(1/6) times its center.</p></div>
     <audio controls preload="metadata" src="audio/lm2c_third-octave_bands_of_noise.flac"></audio>
-    <p class="file">lm2c_third-octave_bands_of_noise.flac, 7.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm2c_third-octave_bands_of_noise.png" width="1000" height="320" alt="Plots of the third-octave bands of noise sound" loading="lazy">
@@ -527,7 +520,6 @@ for comparison. All three are made only in that band, the pink and brown noise b
 <code>so.gaussian_noise(tilt=-3)</code> and <code>tilt=-6</code>, and each plays for 1.5 s with 0.5 s between them.
 These choices are ours.</p></div>
     <audio controls preload="metadata" src="audio/lm2d_white_pink_and_brown_noise.flac"></audio>
-    <p class="file">lm2d_white_pink_and_brown_noise.flac, 5.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm2d_white_pink_and_brown_noise.png" width="1000" height="320" alt="Plots of the white, pink and brown noise sound" loading="lazy">
@@ -568,7 +560,6 @@ critical_sounds = finish_together(
     <h3>A tone staircase alone</h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/lm3_a_tone_staircase_alone.flac"></audio>
-    <p class="file">lm3_a_tone_staircase_alone.flac, 5.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm3_a_tone_staircase_alone.png" width="1000" height="320" alt="Plots of the a tone staircase alone sound" loading="lazy">
@@ -587,7 +578,6 @@ not give the levels. Here the noise runs from 20 Hz to 10 kHz at a spectrum leve
 the first step of the tone, so that the last step is 5 dB above the noise's spectrum level.
 These values are ours.</p></div>
     <audio controls preload="metadata" src="audio/lm3b_the_staircase_in_broadband_noise.flac"></audio>
-    <p class="file">lm3b_the_staircase_in_broadband_noise.flac, 5.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm3b_the_staircase_in_broadband_noise.png" width="1000" height="320" alt="Plots of the the staircase in broadband noise sound" loading="lazy">
@@ -604,7 +594,6 @@ fig, playhead = show(sound, fmin=500, fmax=8000)</code></pre></details>
 much quieter, since it has the same spectrum level over a narrower band.</p><p>This is Houtsma, Rossing &amp; Wagenaars's Demonstration 2 with noise 1000 Hz wide at the same
 spectrum level, as in the booklet. The band, from 1500 to 2500 Hz, is our choice.</p></div>
     <audio controls preload="metadata" src="audio/lm3c_the_staircase_in_noise_1000_hz_wide.flac"></audio>
-    <p class="file">lm3c_the_staircase_in_noise_1000_hz_wide.flac, 5.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm3c_the_staircase_in_noise_1000_hz_wide.png" width="1000" height="320" alt="Plots of the the staircase in noise 1000 hz wide sound" loading="lazy">
@@ -622,7 +611,6 @@ fig, playhead = show(sound, fmin=500, fmax=8000)</code></pre></details>
 that.</p><p>This is Houtsma, Rossing &amp; Wagenaars's Demonstration 2 with a bandwidth of 250 Hz. The band,
 from 1875 to 2125 Hz, is our choice.</p></div>
     <audio controls preload="metadata" src="audio/lm3d_the_staircase_in_noise_250_hz_wide.flac"></audio>
-    <p class="file">lm3d_the_staircase_in_noise_250_hz_wide.flac, 5.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm3d_the_staircase_in_noise_250_hz_wide.png" width="1000" height="320" alt="Plots of the the staircase in noise 250 hz wide sound" loading="lazy">
@@ -639,7 +627,6 @@ fig, playhead = show(sound, fmin=500, fmax=8000)</code></pre></details>
 its own.</p><p>This is Houtsma, Rossing &amp; Wagenaars's Demonstration 2 with a bandwidth of 10 Hz. The band, from
 1995 to 2005 Hz, is our choice.</p></div>
     <audio controls preload="metadata" src="audio/lm3e_the_staircase_in_noise_10_hz_wide.flac"></audio>
-    <p class="file">lm3e_the_staircase_in_noise_10_hz_wide.flac, 5.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm3e_the_staircase_in_noise_10_hz_wide.png" width="1000" height="320" alt="Plots of the the staircase in noise 10 hz wide sound" loading="lazy">
@@ -663,7 +650,6 @@ reference, and all have the same RMS. Each band lasts 0.5 s with 10 ms ramps. Th
 between the two bands of a pair and 0.6 s between pairs, and the series plays once where the
 disc plays it twice.</p></div>
     <audio controls preload="metadata" src="audio/lm4_noise_bands_of_growing_width_at_one_power.flac"></audio>
-    <p class="file">lm4_noise_bands_of_growing_width_at_one_power.flac, 14.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm4_noise_bands_of_growing_width_at_one_power.png" width="1000" height="320" alt="Plots of the noise bands of growing width at one power sound" loading="lazy">
@@ -718,7 +704,6 @@ integration_sounds = finish_together([burst_staircase(burst) for burst in DURATI
     <h3>Noise bursts of 300 ms in noise</h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/lm5_noise_bursts_of_300_ms_in_noise.flac"></audio>
-    <p class="file">lm5_noise_bursts_of_300_ms_in_noise.flac, 5.6 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm5_noise_bursts_of_300_ms_in_noise.png" width="1000" height="320" alt="Plots of the noise bursts of 300 ms in noise sound" loading="lazy">
@@ -736,7 +721,6 @@ over about 200 ms, so bursts shorter than that sound softer at the same level, a
 are heard.</p><p>This is Houtsma, Rossing &amp; Wagenaars's Demonstration 8 with bursts of 30 ms, and our other
 choices as before.</p></div>
     <audio controls preload="metadata" src="audio/lm5b_bursts_of_30_ms.flac"></audio>
-    <p class="file">lm5b_bursts_of_30_ms.flac, 4.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm5b_bursts_of_30_ms.png" width="1000" height="320" alt="Plots of the bursts of 30 ms sound" loading="lazy">
@@ -752,7 +736,6 @@ fig, playhead = show(sound)</code></pre></details>
     <div class="desc"><p><strong>Listen for</strong> bursts of 3 ms, short enough to sound like clicks.</p><p>This is Houtsma, Rossing &amp; Wagenaars's Demonstration 8 with bursts of 3 ms, and our other
 choices as before.</p></div>
     <audio controls preload="metadata" src="audio/lm5c_bursts_of_3_ms.flac"></audio>
-    <p class="file">lm5c_bursts_of_3_ms.flac, 4.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm5c_bursts_of_3_ms.png" width="1000" height="320" alt="Plots of the bursts of 3 ms sound" loading="lazy">
@@ -803,7 +786,6 @@ temporal_sounds = finish_together(
     <h3>A brief tone staircase alone</h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/lm6_a_brief_tone_staircase_alone.flac"></audio>
-    <p class="file">lm6_a_brief_tone_staircase_alone.flac, 6.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm6_a_brief_tone_staircase_alone.png" width="1000" height="320" alt="Plots of the a brief tone staircase alone sound" loading="lazy">
@@ -826,7 +808,6 @@ plays the noise alone between steps. This reproduction keeps three of the six ga
 out the noise alone, to keep the page shorter. Our other choices are a step every 0.6 s and one
 pass where the disc plays two.</p></div>
     <audio controls preload="metadata" src="audio/lm6b_noise_20_ms_after_the_tone.flac"></audio>
-    <p class="file">lm6b_noise_20_ms_after_the_tone.flac, 6.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm6b_noise_20_ms_after_the_tone.png" width="1000" height="320" alt="Plots of the noise 20 ms after the tone sound" loading="lazy">
@@ -844,7 +825,6 @@ which you hear the tone after the noise, and compare the count with the one just
 of 20 ms. The booklet reports forward masking up to about 20 or 30 ms after the masker ends. Our
 choices are as before.</p></div>
     <audio controls preload="metadata" src="audio/lm6c_the_tone_20_ms_after_the_noise.flac"></audio>
-    <p class="file">lm6c_the_tone_20_ms_after_the_noise.flac, 6.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm6c_the_tone_20_ms_after_the_noise.png" width="1000" height="320" alt="Plots of the the tone 20 ms after the noise sound" loading="lazy">
@@ -860,7 +840,6 @@ fig, playhead = show(sound, fmin=200, fmax=8000, win=5e-3)</code></pre></details
     <div class="desc"><p><strong>Listen for</strong> the tone 100 ms after the noise, which is beyond the reach of forward masking.</p><p>This is the forward masking part of Houtsma, Rossing &amp; Wagenaars's Demonstration 10, with a gap
 of 100 ms, and our choices as before.</p></div>
     <audio controls preload="metadata" src="audio/lm6d_the_tone_100_ms_after_the_noise.flac"></audio>
-    <p class="file">lm6d_the_tone_100_ms_after_the_noise.flac, 6.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm6d_the_tone_100_ms_after_the_noise.png" width="1000" height="320" alt="Plots of the the tone 100 ms after the noise sound" loading="lazy">
@@ -893,7 +872,6 @@ asymmetry_sounds = finish_together([pulsed(1200, 2000), pulsed(2000, 1200)])</co
     <h3>A low tone masking a high one</h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/lm7_a_low_tone_masking_a_high_one.flac"></audio>
-    <p class="file">lm7_a_low_tone_masking_a_high_one.flac, 5.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm7_a_low_tone_masking_a_high_one.png" width="1000" height="320" alt="Plots of the a low tone masking a high one sound" loading="lazy">
@@ -910,7 +888,6 @@ fig, playhead = show(sound, fmin=500, fmax=5000)</code></pre></details>
 tone joining every other pulse. Compare the count with the last example.</p><p>This is Houtsma, Rossing &amp; Wagenaars's Demonstration 9 with the 2000 Hz masker and the 1200 Hz
 test tone, and our choices as before.</p></div>
     <audio controls preload="metadata" src="audio/lm7b_a_high_tone_masking_a_low_one.flac"></audio>
-    <p class="file">lm7b_a_high_tone_masking_a_low_one.flac, 5.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm7b_a_high_tone_masking_a_low_one.png" width="1000" height="320" alt="Plots of the a high tone masking a low one sound" loading="lazy">
@@ -933,7 +910,6 @@ or timing. Here the noise runs from 20 to 900 Hz at an RMS 20 dB above the tone,
 before the tone to 0.1 s after it. The tones are 0.4 s apart with 20 ms ramps. These values are
 ours.</p></div>
     <audio controls preload="metadata" src="audio/lm8_pitch_in_a_noise_below_the_tone.flac"></audio>
-    <p class="file">lm8_pitch_in_a_noise_below_the_tone.flac, 8.7 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm8_pitch_in_a_noise_below_the_tone.png" width="1000" height="320" alt="Plots of the pitch in a noise below the tone sound" loading="lazy">
@@ -964,7 +940,6 @@ so here the calibration tone is only a reference, 5 dB below the quieter tones. 
 plays six pairs. Our choices are one pair at each of its five frequencies, 0.3 s between the
 tones of a pair, 2 s from one pair to the next, and 20 ms ramps.</p></div>
     <audio controls preload="metadata" src="audio/lm9_pitch_at_two_levels.flac"></audio>
-    <p class="file">lm9_pitch_at_two_levels.flac, 10.8 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm9_pitch_at_two_levels.png" width="1000" height="320" alt="Plots of the pitch at two levels sound" loading="lazy">
@@ -1022,7 +997,6 @@ def with_pointer(distorted, pointer_freq):
     <h3>A tone through a compressor</h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/lm10_a_tone_through_a_compressor.flac"></audio>
-    <p class="file">lm10_a_tone_through_a_compressor.flac, 4.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm10_a_tone_through_a_compressor.png" width="1000" height="320" alt="Plots of the a tone through a compressor sound" loading="lazy">
@@ -1041,7 +1015,6 @@ symmetric, and the booklet says it adds strong even harmonics.</p><p>This is als
 tone passes through a half-wave rectifier and alternates with its second harmonic. Our choices
 are as before.</p></div>
     <audio controls preload="metadata" src="audio/lm10b_a_tone_through_a_rectifier.flac"></audio>
-    <p class="file">lm10b_a_tone_through_a_rectifier.flac, 4.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm10b_a_tone_through_a_rectifier.png" width="1000" height="320" alt="Plots of the a tone through a rectifier sound" loading="lazy">
@@ -1061,7 +1034,6 @@ distorted pair.</p><p>This is also from Houtsma, Rossing &amp; Wagenaars's Demon
 choices are as before, with the two tones at equal amplitudes and their sum scaled to a peak of
 1 before the compressor.</p></div>
     <audio controls preload="metadata" src="audio/lm10c_two_tones_through_a_compressor.flac"></audio>
-    <p class="file">lm10c_two_tones_through_a_compressor.flac, 4.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm10c_two_tones_through_a_compressor.png" width="1000" height="320" alt="Plots of the two tones through a compressor sound" loading="lazy">
@@ -1084,7 +1056,6 @@ sweep = phase_sweep()</code></pre></details></div>
     <h3>The phase of a harmonic moving</h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/lm10d_the_phase_of_a_harmonic_moving.flac"></audio>
-    <p class="file">lm10d_the_phase_of_a_harmonic_moving.flac, 5.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm10d_the_phase_of_a_harmonic_moving.png" width="1000" height="320" alt="Plots of the the phase of a harmonic moving sound" loading="lazy">
@@ -1103,7 +1074,6 @@ the quality of the tone changes as the phase moves. The distortion adds a compon
 through a square-law device, as in the booklet. The booklet does not describe the device. Ours
 is y = x + x^2 / 2 for the sum x of the two sines, with its mean removed.</p></div>
     <audio controls preload="metadata" src="audio/lm10e_the_phase_moving_through_a_square_law.flac"></audio>
-    <p class="file">lm10e_the_phase_moving_through_a_square_law.flac, 5.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/lm10e_the_phase_moving_through_a_square_law.png" width="1000" height="320" alt="Plots of the the phase moving through a square law sound" loading="lazy">

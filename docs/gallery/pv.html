@@ -55,7 +55,7 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
 .choice .choice-head .desc { max-width: 42rem; margin: 0; }
 .choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
-.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls .choose { margin: 0; }
 .choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
 .notation { overflow-x: auto; }
 .notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
@@ -72,7 +72,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -422,7 +421,6 @@ from the peak.</p>
     <h3>Reference</h3>
     <div class="desc"><p>This is a 220 Hz harmonic complex with a 5 Hz, ±3% vibrato.</p></div>
     <audio controls preload="metadata" src="audio/11_reference.flac"></audio>
-    <p class="file">11_reference.flac, 2.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/11_reference.png" width="1000" height="620" alt="Plots of the reference sound" loading="lazy">
@@ -438,7 +436,6 @@ fig, playhead = show(sound)</code></pre></details>
     <div class="desc"><p>This version has the same pitch and twice the duration. The vibrato also slows to 2.5 Hz,
 because time stretching stretches every feature in time.</p></div>
     <audio controls preload="metadata" src="audio/12_twice_as_long.flac"></audio>
-    <p class="file">12_twice_as_long.flac, 4.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/12_twice_as_long.png" width="1000" height="620" alt="Plots of the twice as long sound" loading="lazy">
@@ -457,11 +454,9 @@ harmonics keep their frequencies, and every syllable and every pitch movement ta
 time.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/p1_the_sentence_twice_as_long_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.05}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.05}]"></audio>
-    <p class="file">p1_the_sentence_twice_as_long_male_talker.flac, 5.0 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/p1_the_sentence_twice_as_long_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.05}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.05}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/p1_the_sentence_twice_as_long_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.270125}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.270125}]"></audio>
-    <p class="file">p1_the_sentence_twice_as_long_female_talker.flac, 5.3 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/p1_the_sentence_twice_as_long_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.270125}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.270125}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -479,11 +474,9 @@ fig, playhead = show_pair(sounds, &quot;twice as long&quot;)</code></pre></detai
 smeared, reverberant quality that Laroche &amp; Dolson (1999) call phasiness.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/p2_twice_as_long_phases_not_locked_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.05}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.05}]"></audio>
-    <p class="file">p2_twice_as_long_phases_not_locked_male_talker.flac, 5.0 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/p2_twice_as_long_phases_not_locked_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.05}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.05}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/p2_twice_as_long_phases_not_locked_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.27262072109497115, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.270125}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3529804356621934, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.270125}]"></audio>
-    <p class="file">p2_twice_as_long_phases_not_locked_female_talker.flac, 5.3 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/p2_twice_as_long_phases_not_locked_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.27262072109497115, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.270125}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3529804356621934, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.270125}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -506,7 +499,6 @@ moves together, including the formants of a voice.</p>
     <h3>Up a fifth</h3>
     <div class="desc"><p>This version is seven semitones higher, with the same duration and the same 5 Hz vibrato.</p></div>
     <audio controls preload="metadata" src="audio/13_up_a_fifth.flac"></audio>
-    <p class="file">13_up_a_fifth.flac, 2.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/13_up_a_fifth.png" width="1000" height="620" alt="Plots of the up a fifth sound" loading="lazy">
@@ -547,11 +539,9 @@ pitch</a> on Rebuilding and changing a voice moves the pitch alone and leaves th
 formants where they were.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/p3_the_two_talkers_trade_pitches_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">p3_the_two_talkers_trade_pitches_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/p3_the_two_talkers_trade_pitches_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/p3_the_two_talkers_trade_pitches_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">p3_the_two_talkers_trade_pitches_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/p3_the_two_talkers_trade_pitches_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -580,7 +570,6 @@ below.</p>
 so on. The partials are still 220 Hz apart but no longer harmonics of anything nearby, so the
 tone sounds metallic and its pitch is less certain.</p></div>
     <audio controls preload="metadata" src="audio/14_partials_shifted_up_70_hz.flac"></audio>
-    <p class="file">14_partials_shifted_up_70_hz.flac, 2.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/14_partials_shifted_up_70_hz.png" width="1000" height="620" alt="Plots of the partials shifted up 70 hz sound" loading="lazy">
@@ -597,7 +586,6 @@ fig, playhead = show(sound)</code></pre></details>
 exactly the odd harmonics of 110 Hz. The result is harmonic again, a hollow tone with odd
 harmonics only, an octave below the reference.</p></div>
     <audio controls preload="metadata" src="audio/14b_partials_shifted_up_110_hz.flac"></audio>
-    <p class="file">14b_partials_shifted_up_110_hz.flac, 2.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/14b_partials_shifted_up_110_hz.png" width="1000" height="620" alt="Plots of the partials shifted up 110 hz sound" loading="lazy">
@@ -907,7 +895,7 @@ fig, playhead = show(sound)</code></pre></details>
   // Lissajous notes, description and colored chords, and keeps the place in the music.
   document.querySelectorAll(".sound.choice").forEach((el) => {
     const item = items.find((o) => o.el === el), choices = JSON.parse(el.dataset.choices);
-    const select = el.querySelector("select"), img = el.querySelector(".plate img"), file = el.querySelector(".file");
+    const select = el.querySelector("select"), img = el.querySelector(".plate img");
     const notation = el.querySelector(".notation");
     if (notation) setupScore(item, notation);
     const show = (label) => {
@@ -925,7 +913,6 @@ fig, playhead = show(sound)</code></pre></details>
       item.regions = c.regions; item.lines = makeLines(el, c.regions);
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
-      file.textContent = c.file + ", mono";
       if (item.score) markScore(item.score, c.marked);
       draw(item);
     };

@@ -58,7 +58,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -316,7 +315,6 @@ rate, since the ripple does not move. The <a href="ripples.html#h-ripples-and-ri
 ripples</a> page explains how this ripple differs from a
 <a href="ripples.html#d-01">moving ripple</a>, and why only this one has a pitch.</p></div>
     <audio controls preload="metadata" src="audio/09_iterated_rippled_noise.flac"></audio>
-    <p class="file">09_iterated_rippled_noise.flac, 2.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/09_iterated_rippled_noise.png" width="1000" height="620" alt="Plots of the iterated rippled noise sound" loading="lazy">
@@ -339,7 +337,6 @@ weaker pitch.</p>
 ripple, <span class="tex">|1 + e^{-i 2\pi f d}|^2 = 2 + 2\cos 2\pi f d</span>, whose dips go to zero but whose peaks
 are broad.</p></div>
     <audio controls preload="metadata" src="audio/i1_one_iteration.flac"></audio>
-    <p class="file">i1_one_iteration.flac, 2.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/i1_one_iteration.png" width="1000" height="620" alt="Plots of the one iteration sound" loading="lazy">
@@ -355,7 +352,6 @@ fig, playhead = show(sound)</code></pre></details>
     <div class="desc"><p>With four iterations, the peaks are at the same multiples of 125 Hz but sharper, because the
 comb filter is raised to the fourth power.</p></div>
     <audio controls preload="metadata" src="audio/i4_four_iterations.flac"></audio>
-    <p class="file">i4_four_iterations.flac, 2.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/i4_four_iterations.png" width="1000" height="620" alt="Plots of the four iterations sound" loading="lazy">
@@ -398,7 +394,6 @@ autocorrelation at 8 ms turns negative, with the first positive peak at 16 ms. Y
 reports that its pitch is ambiguous, and that listeners match it neither simply to 125 Hz nor to
 an octave below.</p></div>
     <audio controls preload="metadata" src="audio/in_negative_gain.flac"></audio>
-    <p class="file">in_negative_gain.flac, 2.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/in_negative_gain.png" width="1000" height="620" alt="Plots of the negative gain sound" loading="lazy">

@@ -58,7 +58,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -423,7 +422,6 @@ phase_sounds = finish_together([phase_bursts(500), phase_bursts(2000)])</code></
     <h3>A 500 Hz tone with its phase ahead in one ear <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/te1_a_500_hz_tone_with_its_phase_ahead_in_one_ear.flac"></audio>
-    <p class="file">te1_a_500_hz_tone_with_its_phase_ahead_in_one_ear.flac, 4.9 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te1_a_500_hz_tone_with_its_phase_ahead_in_one_ear.png" width="1000" height="660" alt="Plots of the a 500 hz tone with its phase ahead in one ear sound" loading="lazy">
@@ -442,7 +440,6 @@ phases of +45 and -45 degrees, which is a time difference of 0.0625 ms. Our choi
 before. The measured ITD is searched within a quarter of the tone's period, where the
 cross-correlation has one peak.</p></div>
     <audio controls preload="metadata" src="audio/te1b_a_2000_hz_tone_with_its_phase_ahead_in_one_ear.flac"></audio>
-    <p class="file">te1b_a_2000_hz_tone_with_its_phase_ahead_in_one_ear.flac, 4.9 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te1b_a_2000_hz_tone_with_its_phase_ahead_in_one_ear.png" width="1000" height="660" alt="Plots of the a 2000 hz tone with its phase ahead in one ear sound" loading="lazy">
@@ -465,7 +462,6 @@ a click every 0.1 s, with the time difference moving in straight lines from the 
 first to the right ear 0.5 ms first and back, every 2 s, for 6 s. Each click's fractional delay
 is applied by <code>so.apply_itd_ild</code>.</p></div>
     <audio controls preload="metadata" src="audio/te2_a_click_moving_between_the_ears.flac"></audio>
-    <p class="file">te2_a_click_moving_between_the_ears.flac, 6.1 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te2_a_click_moving_between_the_ears.png" width="1000" height="440" alt="Plots of the a click moving between the ears sound" loading="lazy">
@@ -497,7 +493,6 @@ level_sounds = finish_together([level_sweep(250), level_sweep(4000)])</code></pr
     <h3>A 250 Hz tone moved by level <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/te3_a_250_hz_tone_moved_by_level.flac"></audio>
-    <p class="file">te3_a_250_hz_tone_moved_by_level.flac, 5.0 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te3_a_250_hz_tone_moved_by_level.png" width="1000" height="660" alt="Plots of the a 250 hz tone moved by level sound" loading="lazy">
@@ -514,7 +509,6 @@ fig, playhead = show_cues(sound, win=20e-3, show=&quot;ild&quot;)</code></pre></
 in both examples.</p><p>This is also from Houtsma, Rossing &amp; Wagenaars's Demonstration 37, a 4000 Hz tone with the same
 level sweep and our choices as before.</p></div>
     <audio controls preload="metadata" src="audio/te3b_a_4000_hz_tone_moved_by_level.flac"></audio>
-    <p class="file">te3b_a_4000_hz_tone_moved_by_level.flac, 5.0 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te3b_a_4000_hz_tone_moved_by_level.png" width="1000" height="660" alt="Plots of the a 4000 hz tone moved by level sound" loading="lazy">
@@ -564,7 +558,6 @@ mld_sounds = finish_together(
     <h3>The staircase in the left ear <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/te4_the_staircase_in_the_left_ear.flac"></audio>
-    <p class="file">te4_the_staircase_in_the_left_ear.flac, 5.2 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te4_the_staircase_in_the_left_ear.png" width="1000" height="540" alt="Plots of the the staircase in the left ear sound" loading="lazy">
@@ -581,7 +574,6 @@ fig, playhead = show_ears(sound, fmin=100, fmax=5000)</code></pre></details>
 hides the quieter ones.</p><p>This is the second example of Houtsma, Rossing &amp; Wagenaars's Demonstration 38, with signal and
 noise in the left ear and our choices as before.</p></div>
     <audio controls preload="metadata" src="audio/te4b_signal_and_noise_in_the_left_ear.flac"></audio>
-    <p class="file">te4b_signal_and_noise_in_the_left_ear.flac, 5.2 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te4b_signal_and_noise_in_the_left_ear.png" width="1000" height="540" alt="Plots of the signal and noise in the left ear sound" loading="lazy">
@@ -599,7 +591,6 @@ booklet says the noise now seems to come from a different place in the head than
 that the tone is much easier to hear.</p><p>This is the third example of Houtsma, Rossing &amp; Wagenaars's Demonstration 38, with the signal in
 the left ear, the same noise in both ears, and our choices as before.</p></div>
     <audio controls preload="metadata" src="audio/te4c_noise_in_both_ears_signal_in_the_left.flac"></audio>
-    <p class="file">te4c_noise_in_both_ears_signal_in_the_left.flac, 5.2 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te4c_noise_in_both_ears_signal_in_the_left.png" width="1000" height="540" alt="Plots of the noise in both ears, signal in the left sound" loading="lazy">
@@ -617,7 +608,6 @@ The booklet says tone and noise again seem to come from the same place, and the 
 hard to hear.</p><p>This is the fourth example of Houtsma, Rossing &amp; Wagenaars's Demonstration 38, with signal and
 noise the same in both ears and our choices as before.</p></div>
     <audio controls preload="metadata" src="audio/te4d_signal_and_noise_in_both_ears.flac"></audio>
-    <p class="file">te4d_signal_and_noise_in_both_ears.flac, 5.2 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te4d_signal_and_noise_in_both_ears.png" width="1000" height="540" alt="Plots of the signal and noise in both ears sound" loading="lazy">
@@ -638,7 +628,6 @@ in both ears, and the signal is in both but inverted in the right ear. Our choic
 before. The booklet notes that the Harvard tapes repeat the demonstration at 2000 Hz, where the
 effect is smaller, and this reproduction does not.</p></div>
     <audio controls preload="metadata" src="audio/te4e_signal_inverted_in_the_right_ear.flac"></audio>
-    <p class="file">te4e_signal_inverted_in_the_right_ear.flac, 5.2 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te4e_signal_inverted_in_the_right_ear.png" width="1000" height="540" alt="Plots of the signal inverted in the right ear sound" loading="lazy">
@@ -664,7 +653,6 @@ As in the booklet, tones of 400 and 800 Hz alternate in the two ears in opposite
 booklet does not give the tone durations. Ours are 250 ms each, as in Deutsch's paper, with no
 gaps and 10 ms ramps, which gives 24 tones in 6 s.</p></div>
     <audio controls preload="metadata" src="audio/te5_two_tones_an_octave_apart_swapping_ears.flac"></audio>
-    <p class="file">te5_two_tones_an_octave_apart_swapping_ears.flac, 6.0 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te5_two_tones_an_octave_apart_swapping_ears.png" width="1000" height="540" alt="Plots of the two tones an octave apart, swapping ears sound" loading="lazy">
@@ -712,7 +700,6 @@ fusion_sounds = finish_together([place([(0, mono), (2.5, stereo)]), joined(True)
     <h3>The same noise in both ears, then different noises <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/te6_the_same_noise_in_both_ears_then_different_noises.flac"></audio>
-    <p class="file">te6_the_same_noise_in_both_ears_then_different_noises.flac, 4.5 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te6_the_same_noise_in_both_ears_then_different_noises.png" width="1000" height="440" alt="Plots of the the same noise in both ears, then different noises sound" loading="lazy">
@@ -732,7 +719,6 @@ channel is on for 4 s and is joined after 2 s by the right, both with a 10 ms ri
 and here the two are identical ("mono"). This version plays once, where the disc alternates it
 with the next example twice.</p></div>
     <audio controls preload="metadata" src="audio/te6b_left_noise_joined_by_the_same_noise_on_the_right.flac"></audio>
-    <p class="file">te6b_left_noise_joined_by_the_same_noise_on_the_right.flac, 4.0 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te6b_left_noise_joined_by_the_same_noise_on_the_right.png" width="1000" height="440" alt="Plots of the left noise joined by the same noise on the right sound" loading="lazy">
@@ -751,7 +737,6 @@ separate noise on the right. Its explanation is that the noise that started firs
 ear has captured what follows in that ear.</p><p>This is the second part of Bregman &amp; Ahad's Demonstration 40 with independent noises ("stereo"),
 and our choices as before.</p></div>
     <audio controls preload="metadata" src="audio/te6c_left_noise_joined_by_a_different_noise_on_the_right.flac"></audio>
-    <p class="file">te6c_left_noise_joined_by_a_different_noise_on_the_right.flac, 4.0 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/te6c_left_noise_joined_by_a_different_noise_on_the_right.png" width="1000" height="440" alt="Plots of the left noise joined by a different noise on the right sound" loading="lazy">

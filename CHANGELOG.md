@@ -12,6 +12,9 @@ version (0.x.y) only fixes bugs.
   other that is playing. The sidebar's list of the current page's sections
   starts open, and the code a gallery page's examples share ends the page's
   opening instead of being a section of its own.
+  The gallery pages no longer print a line under each player giving the
+  sound's file name, duration, and channels; the player shows the duration,
+  and a two-channel sound still has the headphones mark beside its title.
 
 - Gallery, Tuning and temperament: a Bach chorale (St. Matthew Passion no. 10, in F
   as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on

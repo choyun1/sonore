@@ -55,7 +55,7 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
 .choice .choice-head .desc { max-width: 42rem; margin: 0; }
 .choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
-.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls .choose { margin: 0; }
 .choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
 .notation { overflow-x: auto; }
 .notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
@@ -72,7 +72,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -393,7 +392,6 @@ neither the harmonics' levels nor the timing. Here the harmonics are equal in am
 each harmonic gets 1 s with every harmonic on, followed by two cycles of 0.5 s off and 0.5 s on,
 with 10 ms ramps.</p></div>
     <audio controls preload="metadata" src="audio/fu1_a_harmonic_switched_off_and_on.flac"></audio>
-    <p class="file">fu1_a_harmonic_switched_off_and_on.flac, 30.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu1_a_harmonic_switched_off_and_on.png" width="1000" height="320" alt="Plots of the a harmonic switched off and on sound" loading="lazy">
@@ -431,7 +429,6 @@ is held still while the frame moves so that a changing frequency does not draw a
 The booklet's text does not give the fundamental, so the 200 Hz used here, which puts the target
 at 600 Hz, is ours.</p></div>
     <audio controls preload="metadata" src="audio/fu2_one_harmonic_mistuned.flac"></audio>
-    <p class="file">fu2_one_harmonic_mistuned.flac, 44.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu2_one_harmonic_mistuned.png" width="1000" height="320" alt="Plots of the one harmonic mistuned sound" loading="lazy">
@@ -478,7 +475,6 @@ The booklet reports that the two sets are heard as separate sounds while they mo
 one tone again when they come back together. The booklet plays the pattern twice, and here it
 plays once.</p></div>
     <audio controls preload="metadata" src="audio/fu3_some_harmonics_rising_and_falling.flac"></audio>
-    <p class="file">fu3_some_harmonics_rising_and_falling.flac, 6.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu3_some_harmonics_rising_and_falling.png" width="1000" height="320" alt="Plots of the some harmonics rising and falling sound" loading="lazy">
@@ -512,7 +508,6 @@ swapped, so that set 1 moves fast and set 2 slowly. The booklet's text describes
 as pure and the fast one as rich, which matches the fourth sound here, while its technical
 details describe the third. The 0.5 s pauses between sounds are ours.</p></div>
     <audio controls preload="metadata" src="audio/fu4_two_sets_moving_at_two_rates.flac"></audio>
-    <p class="file">fu4_two_sets_moving_at_two_rates.flac, 11.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu4_two_sets_moving_at_two_rates.png" width="1000" height="320" alt="Plots of the two sets moving at two rates sound" loading="lazy">
@@ -558,7 +553,6 @@ vibrato has a rate of 5 to 6 Hz and a depth of ±2 %, and the random micromodula
 below 8 Hz. The booklet's timing is 5 s of pure tone, 5 s of steady spectrum and 10 s of
 modulation, and here it is 3, 3, and 6 s.</p></div>
     <audio controls preload="metadata" src="audio/fu5_a_voice_emerging_from_a_400_hz_tone.flac"></audio>
-    <p class="file">fu5_a_voice_emerging_from_a_400_hz_tone.flac, 12.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu5_a_voice_emerging_from_a_400_hz_tone.png" width="1000" height="320" alt="Plots of the a voice emerging from a 400 hz tone sound" loading="lazy">
@@ -620,7 +614,6 @@ fig, playhead = show(sound, fmin=300, fmax=5000)</code></pre></details>
 then a voice. This one is "ah" on 500 Hz.</p><p>This is the second example of Bregman &amp; Ahad's Demonstration 24, built in the same way as the
 first.</p></div>
     <audio controls preload="metadata" src="audio/fu5b_a_voice_emerging_from_a_500_hz_tone.flac"></audio>
-    <p class="file">fu5b_a_voice_emerging_from_a_500_hz_tone.flac, 12.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu5b_a_voice_emerging_from_a_500_hz_tone.png" width="1000" height="320" alt="Plots of the a voice emerging from a 500 hz tone sound" loading="lazy">
@@ -636,7 +629,6 @@ fig, playhead = show(sound, fmin=300, fmax=5000)</code></pre></details>
     <div class="desc"><p><strong>Listen for</strong> the same three stages again, now "e" (as in bed) on 600 Hz.</p><p>This is the third example of Bregman &amp; Ahad's Demonstration 24, built in the same way as the
 first.</p></div>
     <audio controls preload="metadata" src="audio/fu5c_a_voice_emerging_from_a_600_hz_tone.flac"></audio>
-    <p class="file">fu5c_a_voice_emerging_from_a_600_hz_tone.flac, 12.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu5c_a_voice_emerging_from_a_600_hz_tone.png" width="1000" height="320" alt="Plots of the a voice emerging from a 600 hz tone sound" loading="lazy">
@@ -655,7 +647,6 @@ least two of the vowels apart.</p><p>This is the fourth part of Bregman &amp; Ah
 play at the same time, each with its own pattern of vibrato and micromodulation, as in the
 booklet. Here the voices sing for 4 s rather than 6 s.</p></div>
     <audio controls preload="metadata" src="audio/fu6_three_voices_at_once.flac"></audio>
-    <p class="file">fu6_three_voices_at_once.flac, 10.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu6_three_voices_at_once.png" width="1000" height="320" alt="Plots of the three voices at once sound" loading="lazy">
@@ -689,7 +680,6 @@ tone's, as in the booklet. The first tone's rise is 250, 125, 50, and 10 ms in s
 The choice of which pairs are the same is ours, and so are the silences, 0.5 s within a pair and
 1.5 s between pairs.</p></div>
     <audio controls preload="metadata" src="audio/fu7_clusters_with_faster_and_faster_onsets.flac"></audio>
-    <p class="file">fu7_clusters_with_faster_and_faster_onsets.flac, 14.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu7_clusters_with_faster_and_faster_onsets.png" width="1000" height="320" alt="Plots of the clusters with faster and faster onsets sound" loading="lazy">
@@ -742,7 +732,6 @@ There is one masker in each gap between targets, at a random time (seed 22), and
 30 to 60 ms long, the range the booklet gives for the flankers. The flankers are delayed by 30
 ms at onset and offset. Each part plays once, where the booklet plays the middle two twice.</p></div>
     <audio controls preload="metadata" src="audio/fu8_a_rhythm_hidden_and_released.flac"></audio>
-    <p class="file">fu8_a_rhythm_hidden_and_released.flac, 23.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu8_a_rhythm_hidden_and_released.png" width="1000" height="320" alt="Plots of the a rhythm hidden and released sound" loading="lazy">
@@ -785,7 +774,6 @@ plays alone. In the second part, four more bands at 500, 700, 1400, and 2000 Hz 
 with the same envelope, which is what comodulated means. In the third part the same four bands
 each have an envelope of their own.</p></div>
     <audio controls preload="metadata" src="audio/fu9_a_tone_in_fluctuating_noise.flac"></audio>
-    <p class="file">fu9_a_tone_in_fluctuating_noise.flac, 26.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu9_a_tone_in_fluctuating_noise.png" width="1000" height="320" alt="Plots of the a tone in fluctuating noise sound" loading="lazy">
@@ -842,7 +830,6 @@ and these levels are ours. The tones are switched off where <code>so.f0_track</c
 formant track has a gap. The booklet's examples put steady tones in noisy stretches such as "s"
 instead, so this version has gaps there.</p></div>
     <audio controls preload="metadata" src="audio/fu10_a_sentence_as_three_whistles.flac"></audio>
-    <p class="file">fu10_a_sentence_as_three_whistles.flac, 2.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu10_a_sentence_as_three_whistles.png" width="1000" height="320" alt="Plots of the a sentence as three whistles sound" loading="lazy">
@@ -875,7 +862,6 @@ fig, playhead = show(sound, fmin=100, fmax=5000, log=False)</code></pre></detail
     <div class="desc"><p><strong>Listen for</strong> the recorded sentence that the whistles were made from, "Providence had delivered
 him through the maelstrom," read by the male talker. Then try the whistles again.</p></div>
     <audio controls preload="metadata" src="audio/fu11_the_sentence_as_recorded.flac"></audio>
-    <p class="file">fu11_the_sentence_as_recorded.flac, 2.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/fu11_the_sentence_as_recorded.png" width="1000" height="320" alt="Plots of the the sentence as recorded sound" loading="lazy">
@@ -1188,7 +1174,7 @@ from the booklets, and those marked as ours are choices made for this page.</p>
   // Lissajous notes, description and colored chords, and keeps the place in the music.
   document.querySelectorAll(".sound.choice").forEach((el) => {
     const item = items.find((o) => o.el === el), choices = JSON.parse(el.dataset.choices);
-    const select = el.querySelector("select"), img = el.querySelector(".plate img"), file = el.querySelector(".file");
+    const select = el.querySelector("select"), img = el.querySelector(".plate img");
     const notation = el.querySelector(".notation");
     if (notation) setupScore(item, notation);
     const show = (label) => {
@@ -1206,7 +1192,6 @@ from the booklets, and those marked as ours are choices made for this page.</p>
       item.regions = c.regions; item.lines = makeLines(el, c.regions);
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
-      file.textContent = c.file + ", mono";
       if (item.score) markScore(item.score, c.marked);
       draw(item);
     };

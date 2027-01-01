@@ -58,7 +58,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -321,7 +320,6 @@ one ear has started or stopped and the other has not yet, so the sideways shift 
 timing. The zero-lag correlation is near 0, because broadband noise is uncorrelated with itself
 500 µs later. The coherence is 1, because the two ears hold the same noise 500 µs apart.</p></div>
     <audio controls preload="metadata" src="audio/10_timing_alone.flac"></audio>
-    <p class="file">10_timing_alone.flac, 1.9 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/10_timing_alone.png" width="1000" height="660" alt="Plots of the timing alone sound" loading="lazy">
@@ -364,7 +362,6 @@ two tones are added in one sound, they beat in loudness instead. <a href="classi
 noises</a> plays 440 and 444 Hz added together, and <a href="classic.html#d-b2">440 and 480
 Hz</a> plays a pair whose 40 Hz beat is heard as roughness.</p></div>
     <audio controls preload="metadata" src="audio/b4_binaural_beats_4_hz.flac"></audio>
-    <p class="file">b4_binaural_beats_4_hz.flac, 3.0 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/b4_binaural_beats_4_hz.png" width="1000" height="660" alt="Plots of the binaural beats, 4 hz sound" loading="lazy">
@@ -392,7 +389,6 @@ phase is only ever 0 or 180°, so there is no ITD that moves.</p>
 second, so the zero-lag correlation follows a 2 Hz cosine. Siveke et al. describe it as a noise
 that rotates around the head.</p></div>
     <audio controls preload="metadata" src="audio/08_phasewarp.flac"></audio>
-    <p class="file">08_phasewarp.flac, 4.0 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/08_phasewarp.png" width="1000" height="660" alt="Plots of the phasewarp sound" loading="lazy">
@@ -409,7 +405,6 @@ fig, playhead = show(sound)</code></pre></details>
 image alternates between focused and diffuse rather than moving. Each ear alone hears plain
 noise, and only the correlation panel shows what changes.</p></div>
     <audio controls preload="metadata" src="audio/07_oscor.flac"></audio>
-    <p class="file">07_oscor.flac, 4.0 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/07_oscor.png" width="1000" height="660" alt="Plots of the oscor sound" loading="lazy">
@@ -446,7 +441,6 @@ is the same noise filtered by the HRIRs measured at that height. In the left ear
 (right panel), the clearest differences are the dips above about 5 kHz, which sit at a different
 frequency at each height. The spectrogram shows them as dark bands in each burst.</p></div>
     <audio controls preload="metadata" src="audio/u1_four_heights_in_front.flac"></audio>
-    <p class="file">u1_four_heights_in_front.flac, 3.2 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/u1_four_heights_in_front.png" width="1000" height="380" alt="Plots of the four heights in front sound" loading="lazy">
@@ -482,7 +476,6 @@ down behind the head. The spectrogram's dark bands slide as the source moves. Th
 panel is drawn to the scale of a source at the right (±800 µs, ±16 dB), and on it the two cues
 barely leave zero.</p></div>
     <audio controls preload="metadata" src="audio/u2_over_the_head.flac"></audio>
-    <p class="file">u2_over_the_head.flac, 6.0 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/u2_over_the_head.png" width="1000" height="700" alt="Plots of the over the head sound" loading="lazy">
