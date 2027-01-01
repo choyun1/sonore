@@ -153,6 +153,23 @@ version (0.x.y) only fixes bugs.
   `Sound.envelope`, `Filterbank.analyze` and `partial_tracks`. The STFT's
   existing check now uses the same helper; its message is unchanged.
 
+- The gallery's voice pages (What is a voice, The source-filter model, A
+  richer source-filter model, Rebuilding and changing a voice) and the
+  Phase vocoder and Fusion pages are rebuilt on the current library. The
+  `f0_track` fix above (#366) voices one more time window of the male
+  talker's sentence (at 0.12 s, 137.4 Hz, where Harvest also reads it
+  voiced at 138.2 Hz), and every sound rebuilt from that track moves: 32
+  sound files, almost all of the male talker. Their samples differ
+  throughout, because pulse times and noise draws shift, but their band
+  levels differ by a median of 0.0 to 0.4 dB; Fusion's sentence as three
+  whistles differs only in its first 0.2 s. The pages' printed numbers
+  for the male talker move a little: its median F0 reads 120 Hz instead of
+  119 Hz, and on A richer source-filter model its unvoiced stretches sit
+  at −15.4 dB re the voiced ones instead of −14.9 dB, so CheapTrick's
+  rebuild now lands 0.3 dB from the recording there instead of 0.5 dB. The
+  page text that cites these numbers is updated. The female talker's
+  sounds do not change.
+
 - `source_filter_synthesize` reads the envelope once for every voiced time
   window together, instead of once per window. Each read takes the logarithm
   of the whole envelope, so the time grew with the square of the duration:
