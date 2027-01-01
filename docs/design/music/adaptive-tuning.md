@@ -283,7 +283,14 @@ What Cho heard, and what each change answered:
   34 s the soprano and alto share middle C, 5.8 cents apart, about one beat per second. In take
   13, unisons and octaves pull 100 times as hard as other intervals; the paper advises "a high
   weight factor to intervals with simple fractional ratios" (section 3.2). Every unison and
-  octave is now within 0.8 cents of pure, and little else moved. Cho has not yet heard take 13.
+  octave is now within 0.8 cents of pure, and little else moved. Cho: "ok that's fixed, how
+  about chord at 30 s".
+- **Take 13, 30 s.** The chord is G, B, and D over a held F (bar 10, beat 3), a dominant
+  seventh, whose six intervals cannot all be 5-limit just; three pairs stay 7 to 11 cents off.
+  A trial with the 4:5:6:7 sizes of the harmonic seventh for dominant sevenths did not reach
+  them (still 11.2 cents off), because the seventh is the held bass, which would have to fall
+  about 30 cents against the bass and melodic springs; it was not kept. Cho accepted leaving
+  it ("alright fine, let's move on"), so take 13's settings stand.
 
 Limits: these settings were tuned by ear on one chorale, in one tone, by one listener. The 5
 beats still more than 10 cents from just are four seventh chords and one diminished chord,
