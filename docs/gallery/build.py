@@ -2000,9 +2000,12 @@ MOVED = {
         "h-binaural-beats": "binaural.html#d-b4",
     },
     "reverb": {
-        "d-r3": "reverb.html#d-r1",
-        # The unnatural rooms became two panels with a menu of rooms (2027-01-01): one for the
-        # starter pistol (d-18), one for the sentence (d-r4).
+        "d-r3": "reverb.html#d-r2",
+        # The rooms became panels with a menu (2027-01-01): the pistol dry and in the natural room
+        # (d-16), the sentence nearby and farther (d-r2), and the unnatural rooms, one panel for
+        # the starter pistol (d-18) and one for the sentence (d-r4).
+        "d-17": "reverb.html#d-16",
+        "d-r1": "reverb.html#d-r2",
         **{f"d-{n}": "reverb.html#d-18" for n in range(19, 24)},
         **{f"d-r{n}": "reverb.html#d-r4" for n in range(5, 10)},
     },

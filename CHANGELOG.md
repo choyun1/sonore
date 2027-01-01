@@ -181,10 +181,12 @@ version (0.x.y) only fixes bugs.
 
 ### Changed
 
-- Gallery, Rooms: the six unnatural rooms are two panels with a menu of rooms,
-  one playing the starter pistol and one the sentence by both talkers, and each
-  menu starts with the natural room for comparison. The sounds are the same files
-  byte for byte under new names; links to the old anchors (#d-19 to #d-23,
+- Gallery, Rooms: every example is now in a panel with a menu. The starter pistol
+  is heard dry and in the natural room in one panel, the sentence nearby and four
+  times farther in another, and the six unnatural rooms in two more, one playing
+  the starter pistol and one the sentence by both talkers, each menu starting with
+  the natural room for comparison. The sounds are the same files byte for byte
+  under new names; links to the old anchors (#d-17, #d-r1, #d-19 to #d-23,
   #d-r5 to #d-r9) land on the panels. The gallery builder's menu panel now takes
   several sounds per version (`sounds`, a player each against one figure), as a
   pair of talkers has.

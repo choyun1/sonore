@@ -236,33 +236,25 @@ print(f"longest: {natural_rt60s.max():.2f} s at {bands[natural_rt60s.argmax()]:.
 
 # %% [about]
 # The room examples start with a starter pistol, a sharp, broadband crack lasting a fraction of a
-# millisecond. Its cochleagram shows the filterbank's own response to a click. The filters are
-# zero-phase, so they ring symmetrically before and after it (visible at this 60 dB range),
-# whereas a real cochlea rings only afterwards.
+# millisecond. The menu plays it dry and in a natural room.
+#
+# **Dry.** This is the shot with no room. Its cochleagram shows the filterbank's own response to
+# a click. The filters are zero-phase, so they ring symmetrically before and after it (visible at
+# this 60 dB range), whereas a real cochlea rings only afterwards.
+#
+# **Natural room.** This is a synthetic room with an RT60 of 1 s whose decay follows the
+# statistics of the 271 real rooms. The decay is exponential, and mid frequencies ring longest. In
+# Traer & McDermott's experiments, listeners could not tell IRs synthesized this way from real
+# ones.
 
-# %% [demo 16] Starter pistol, dry
-sound = finish(pistol)
-fig, playhead = show(sound, None)
-
-# %% [about]
-# This is a synthetic room with an RT60 of 1 s whose decay follows the statistics of the 271 real
-# rooms. The decay is exponential, and mid frequencies ring longest. In Traer & McDermott's
-# experiments, listeners could not tell IRs synthesized this way from real ones.
-
-# %% [demo 17] In a natural room
-ir = ir_natural = room()
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir)
-
-# %% [about]
-# Here the sentence from [Seeing speech](speech.html) is read by each of the [two
-# talkers](whatisavoice.html#h-the-two-talkers) in the same room. The reverberation fills the gaps
-# between words and smears each syllable into the next. The impulse response belongs to the room,
-# not to the talker, so the panels at the bottom are the same for both voices.
-
-# %% [demo r1] A sentence in the same room
-sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir)
+# %% [demo 16] The starter pistol, dry and in a natural room
+ir_natural = room()
+choices = {}
+for label, ir in (("dry", None), ("natural room", ir_natural)):
+    sound = finish(pistol if ir is None else pistol.convolve(ir))
+    fig, playhead = show(sound, ir)
+    choices[label] = {"sound": sound, "fig": fig, "playhead": playhead}
+menu = "Room"
 
 # %% [markdown]
 # ## A talker four times farther away
@@ -328,17 +320,28 @@ def show_distance(ax_level, ax_drr, ir, kw=None):
 
 
 # %% [about]
-# Here each talker reads the same sentence in the same room, with the direct sound
-# {{ f"{-far_gain:.0f}" }} dB weaker, so the direct-to-reverberant ratio drops from
-# {{ f"{drr_db(ir_natural):.0f}" }} to {{ f"{drr_db(ir_far):.0f}" }} dB. Every sound on this page
-# is played at the same RMS, so what changes is not the loudness but how much of the sentence is
-# room. Compare [the sentence nearby](#d-r1), and the walk in a room on the Moving talkers page
-# ([Walking in, in a room](moving.html#d-m6)), where the same balance shifts the other way as the
-# talker comes close.
+# Here the sentence from [Seeing speech](speech.html) is read by each of the [two
+# talkers](whatisavoice.html#h-the-two-talkers) in the natural room, first nearby and then four
+# times farther away. Every sound on this page is played at the same RMS, so what changes between
+# the two is not the loudness but how much of the sentence is room. Compare the walk in a room on
+# the Moving talkers page ([Walking in, in a room](moving.html#d-m6)), where the same balance
+# shifts the other way as the talker comes close.
+#
+# **Nearby.** The reverberation fills the gaps between words and smears each syllable into the
+# next. The impulse response belongs to the room, not to the talker, so the panels at the bottom
+# are the same for both voices.
+#
+# **Four times farther.** The direct sound is {{ f"{-far_gain:.0f}" }} dB weaker, so the
+# direct-to-reverberant ratio drops from {{ f"{drr_db(ir_natural):.0f}" }} to
+# {{ f"{drr_db(ir_far):.0f}" }} dB.
 
-# %% [demo r2] The same sentence, four times farther
-sounds = {label: finish(snd.convolve(ir_far)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir_far, panels=show_distance)
+# %% [demo r2] The sentence nearby and four times farther
+choices = {}
+for label, ir, panels in (("nearby", ir_natural, show_room), ("four times farther", ir_far, show_distance)):
+    sounds = {talker: finish(snd.convolve(ir)) for talker, snd in sentences.items()}
+    fig, playhead = show_pair(sounds, ir, panels=panels)
+    choices[label] = {"sounds": sounds, "fig": fig, "playhead": playhead}
+menu = "Distance"
 
 # %% [markdown]
 # ## Rooms that break the regularities of real rooms
@@ -369,7 +372,7 @@ ROOMS = {
 irs = {label: room(**kw) for label, kw in ROOMS.items()}
 
 # %% [about]
-# **Natural room.** This is [the natural room](#d-17) from the first section, for comparison.
+# **Natural room.** This is [the natural room](#d-16) from the first section, for comparison.
 #
 # **Time-reversed decay.** This is the natural decay run backwards, so the reverberation swells up
 # to the shot instead of dying away after it. In the paper, listeners readily heard this decay,
@@ -405,7 +408,7 @@ for label, kw in ROOMS.items():
 menu = "Room"
 
 # %% [about]
-# **Natural room.** This is [the sentence in the natural room](#d-r1) again, for comparison.
+# **Natural room.** This is [the sentence nearby](#d-r2) again, for comparison.
 #
 # **Time-reversed decay.** Here the sentence is played in the time-reversed room. Each sound's
 # reverberation now grows after it rather than fading, cresting

@@ -10,7 +10,7 @@
 <script>function renderTex() { document.querySelectorAll(".tex").forEach((el) => katex.render(el.textContent, el,
   { displayMode: el.classList.contains("display"), throwOnError: false })); }</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="renderTex()"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-r3": "reverb.html#d-r1", "d-19": "reverb.html#d-18", "d-20": "reverb.html#d-18", "d-21": "reverb.html#d-18", "d-22": "reverb.html#d-18", "d-23": "reverb.html#d-18", "d-r5": "reverb.html#d-r4", "d-r6": "reverb.html#d-r4", "d-r7": "reverb.html#d-r4", "d-r8": "reverb.html#d-r4", "d-r9": "reverb.html#d-r4"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-r3": "reverb.html#d-r2", "d-17": "reverb.html#d-16", "d-r1": "reverb.html#d-r2", "d-19": "reverb.html#d-18", "d-20": "reverb.html#d-18", "d-21": "reverb.html#d-18", "d-22": "reverb.html#d-18", "d-23": "reverb.html#d-18", "d-r5": "reverb.html#d-r4", "d-r6": "reverb.html#d-r4", "d-r7": "reverb.html#d-r4", "d-r8": "reverb.html#d-r4", "d-r9": "reverb.html#d-r4"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
 <script>try { if (localStorage.getItem("sonore-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
 <script>document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => { if (other !== event.target && !other.paused) other.pause(); }); }, true);</script>
 <style>
@@ -467,64 +467,36 @@ longest: 1.23 s at 654 Hz</pre></div>
 <section aria-labelledby="h-a-room-that-follows-the-statistics-of-real-rooms">
 <h2 id="h-a-room-that-follows-the-statistics-of-real-rooms">A room that follows the statistics of real rooms</h2>
 
-<article class="sound" id="d-16" data-regions="[{&quot;x0&quot;: 0.040951722222222216, &quot;x1&quot;: 0.4825544976128472, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}, {&quot;x0&quot;: 0.5542302246093749, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}]">
-  <div class="about">
-    <h3>Starter pistol, dry</h3>
+<article class="sound choice" id="d-16" data-regions="[{&quot;x0&quot;: 0.040951722222222216, &quot;x1&quot;: 0.4825544976128472, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}, {&quot;x0&quot;: 0.5542302246093749, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}]" data-choices="{&quot;dry&quot;: {&quot;img&quot;: &quot;img/16_the_starter_pistol_dry_and_in_a_natural_room_dry.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/16_the_starter_pistol_dry_and_in_a_natural_room_dry.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.040951722222222216, &quot;x1&quot;: 0.4825544976128472, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}, {&quot;x0&quot;: 0.5542302246093749, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4741349945396506, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.13}], &quot;file&quot;: &quot;16_the_starter_pistol_dry_and_in_a_natural_room_dry.flac, 0.1 s, mono&quot;}]}, &quot;natural room&quot;: {&quot;img&quot;: &quot;img/16_the_starter_pistol_dry_and_in_a_natural_room_natural_room.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/16_the_starter_pistol_dry_and_in_a_natural_room_natural_room.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}], &quot;file&quot;: &quot;16_the_starter_pistol_dry_and_in_a_natural_room_natural_room.flac, 1.4 s, mono&quot;}]}}">
+  <div class="choice-head">
+    <h3>The starter pistol, dry and in a natural room</h3>
     <div class="desc"><p>The room examples start with a starter pistol, a sharp, broadband crack lasting a fraction of a
-millisecond. Its cochleagram shows the filterbank's own response to a click. The filters are
-zero-phase, so they ring symmetrically before and after it (visible at this 60 dB range),
-whereas a real cochlea rings only afterwards.</p></div>
-    <audio controls preload="metadata" src="audio/16_starter_pistol_dry.flac"></audio>
-    <p class="file">16_starter_pistol_dry.flac, 0.1 s, mono</p>
+millisecond. The menu plays it dry and in a natural room.</p></div>
   </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/16_starter_pistol_dry.png" width="1000" height="620" alt="Plots of the starter pistol, dry sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound = finish(pistol)
-fig, playhead = show(sound, None)</code></pre></details>
-</article>
-
-<article class="sound" id="d-17" data-regions="[{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}]">
+  <div class="controls">
+    <p class="choose"><label for="menu-16">Room</label> <select id="menu-16"><option value="dry">Dry</option><option value="natural room">Natural room</option></select></p>
+    <audio controls preload="metadata" src="audio/16_the_starter_pistol_dry_and_in_a_natural_room_dry.flac"></audio>
+    <p class="file">16_the_starter_pistol_dry_and_in_a_natural_room_dry.flac, 0.1 s, mono</p>
+  </div>
   <div class="about">
-    <h3>In a natural room</h3>
-    <div class="desc"><p>This is a synthetic room with an RT60 of 1 s whose decay follows the statistics of the 271 real
-rooms. The decay is exponential, and mid frequencies ring longest. In Traer &amp; McDermott's
-experiments, listeners could not tell IRs synthesized this way from real ones.</p></div>
-    <audio controls preload="metadata" src="audio/17_in_a_natural_room.flac"></audio>
-    <p class="file">17_in_a_natural_room.flac, 1.4 s, mono</p>
+    <div class="desc"><div class="choice-desc" data-choice="dry"><p><strong>Dry.</strong> This is the shot with no room. Its cochleagram shows the filterbank's own response to
+a click. The filters are zero-phase, so they ring symmetrically before and after it (visible at
+this 60 dB range), whereas a real cochlea rings only afterwards.</p></div><div class="choice-desc" data-choice="natural room" hidden><p><strong>Natural room.</strong> This is a synthetic room with an RT60 of 1 s whose decay follows the
+statistics of the 271 real rooms. The decay is exponential, and mid frequencies ring longest. In
+Traer &amp; McDermott's experiments, listeners could not tell IRs synthesized this way from real
+ones.</p></div></div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/17_in_a_natural_room.png" width="1000" height="620" alt="Plots of the in a natural room sound" loading="lazy">
+    <img src="img/16_the_starter_pistol_dry_and_in_a_natural_room_dry.png" width="1000" height="620" alt="Plots of the the starter pistol, dry and in a natural room sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">ir = ir_natural = room()
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-r1">
-  <div class="about">
-    <h3>A sentence in the same room</h3>
-    <div class="desc"><p>Here the sentence from <a href="speech.html">Seeing speech</a> is read by each of the <a href="whatisavoice.html#h-the-two-talkers">two
-talkers</a> in the same room. The reverberation fills the gaps
-between words and smears each syllable into the next. The impulse response belongs to the room,
-not to the talker, so the panels at the bottom are the same for both voices.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/r1_a_sentence_in_the_same_room_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]"></audio>
-    <p class="file">r1_a_sentence_in_the_same_room_male_talker.flac, 3.8 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/r1_a_sentence_in_the_same_room_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]"></audio>
-    <p class="file">r1_a_sentence_in_the_same_room_female_talker.flac, 3.9 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/r1_a_sentence_in_the_same_room.png" width="1000" height="840" alt="Plots of the a sentence in the same room sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir)</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">ir_natural = room()
+choices = {}
+for label, ir in ((&quot;dry&quot;, None), (&quot;natural room&quot;, ir_natural)):
+    sound = finish(pistol if ir is None else pistol.convolve(ir))
+    fig, playhead = show(sound, ir)
+    choices[label] = {&quot;sound&quot;: sound, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Room&quot;</code></pre></details>
 </article>
 </section>
 <section aria-labelledby="h-a-talker-four-times-farther-away">
@@ -589,31 +561,44 @@ def show_distance(ax_level, ax_drr, ir, kw=None):
 direct-to-reverberant ratio, near: -3.1 dB
 direct-to-reverberant ratio, four times farther: -15.3 dB</pre></div>
 
-<article class="sound pair" id="d-r2">
+<article class="sound choice pair" id="d-r2" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]" data-choices="{&quot;nearby&quot;: {&quot;img&quot;: &quot;img/r2_the_sentence_nearby_and_four_times_farther_nearby.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_nearby_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}], &quot;file&quot;: &quot;r2_the_sentence_nearby_and_four_times_farther_nearby_male_talker.flac, 3.8 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_nearby_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}], &quot;file&quot;: &quot;r2_the_sentence_nearby_and_four_times_farther_nearby_female_talker.flac, 3.9 s, mono&quot;}]}, &quot;four times farther&quot;: {&quot;img&quot;: &quot;img/r2_the_sentence_nearby_and_four_times_farther_four_times_farther.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_four_times_farther_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}], &quot;file&quot;: &quot;r2_the_sentence_nearby_and_four_times_farther_four_times_farther_male_talker.flac, 3.8 s, mono&quot;}, {&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_four_times_farther_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}], &quot;file&quot;: &quot;r2_the_sentence_nearby_and_four_times_farther_four_times_farther_female_talker.flac, 3.9 s, mono&quot;}]}}">
+  <div class="choice-head">
+    <h3>The sentence nearby and four times farther</h3>
+    <div class="desc"><p>Here the sentence from <a href="speech.html">Seeing speech</a> is read by each of the <a href="whatisavoice.html#h-the-two-talkers">two
+talkers</a> in the natural room, first nearby and then four
+times farther away. Every sound on this page is played at the same RMS, so what changes between
+the two is not the loudness but how much of the sentence is room. Compare the walk in a room on
+the Moving talkers page (<a href="moving.html#d-m6">Walking in, in a room</a>), where the same balance
+shifts the other way as the talker comes close.</p></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-r2">Distance</label> <select id="menu-r2"><option value="nearby">Nearby</option><option value="four times farther">Four times farther</option></select></p>
+  </div>
   <div class="about">
-    <h3>The same sentence, four times farther</h3>
-    <div class="desc"><p>Here each talker reads the same sentence in the same room, with the direct sound
-12 dB weaker, so the direct-to-reverberant ratio drops from
--3 to -15 dB. Every sound on this page
-is played at the same RMS, so what changes is not the loudness but how much of the sentence is
-room. Compare <a href="#d-r1">the sentence nearby</a>, and the walk in a room on the Moving talkers page
-(<a href="moving.html#d-m6">Walking in, in a room</a>), where the same balance shifts the other way as the
-talker comes close.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="nearby"><p><strong>Nearby.</strong> The reverberation fills the gaps between words and smears each syllable into the
+next. The impulse response belongs to the room, not to the talker, so the panels at the bottom
+are the same for both voices.</p></div><div class="choice-desc" data-choice="four times farther" hidden><p><strong>Four times farther.</strong> The direct sound is 12 dB weaker, so the
+direct-to-reverberant ratio drops from -3 to
+-15 dB.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/r2_the_same_sentence_four_times_farther_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]"></audio>
-    <p class="file">r2_the_same_sentence_four_times_farther_male_talker.flac, 3.8 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/r2_the_sentence_nearby_and_four_times_farther_nearby_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]"></audio>
+    <p class="file">r2_the_sentence_nearby_and_four_times_farther_nearby_male_talker.flac, 3.8 s, mono</p></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/r2_the_same_sentence_four_times_farther_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]"></audio>
-    <p class="file">r2_the_same_sentence_four_times_farther_female_talker.flac, 3.9 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/r2_the_sentence_nearby_and_four_times_farther_nearby_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]"></audio>
+    <p class="file">r2_the_sentence_nearby_and_four_times_farther_nearby_female_talker.flac, 3.9 s, mono</p></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/r2_the_same_sentence_four_times_farther.png" width="1000" height="840" alt="Plots of the the same sentence, four times farther sounds" loading="lazy">
+    <img src="img/r2_the_sentence_nearby_and_four_times_farther_nearby.png" width="1000" height="840" alt="Plots of the the sentence nearby and four times farther sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd.convolve(ir_far)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir_far, panels=show_distance)</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">choices = {}
+for label, ir, panels in ((&quot;nearby&quot;, ir_natural, show_room), (&quot;four times farther&quot;, ir_far, show_distance)):
+    sounds = {talker: finish(snd.convolve(ir)) for talker, snd in sentences.items()}
+    fig, playhead = show_pair(sounds, ir, panels=panels)
+    choices[label] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Distance&quot;</code></pre></details>
 </article>
 </section>
 <section aria-labelledby="h-rooms-that-break-the-regularities-of-real-rooms">
@@ -655,7 +640,7 @@ reduced      median RT60 1.00 s</pre></div>
     <p class="file">18_the_starter_pistol_in_each_room_natural_room.flac, 1.4 s, mono</p>
   </div>
   <div class="about">
-    <div class="desc"><div class="choice-desc" data-choice="natural room"><p><strong>Natural room.</strong> This is <a href="#d-17">the natural room</a> from the first section, for comparison.</p></div><div class="choice-desc" data-choice="time-reversed decay" hidden><p><strong>Time-reversed decay.</strong> This is the natural decay run backwards, so the reverberation swells up
+    <div class="desc"><div class="choice-desc" data-choice="natural room"><p><strong>Natural room.</strong> This is <a href="#d-16">the natural room</a> from the first section, for comparison.</p></div><div class="choice-desc" data-choice="time-reversed decay" hidden><p><strong>Time-reversed decay.</strong> This is the natural decay run backwards, so the reverberation swells up
 to the shot instead of dying away after it. In the paper, listeners readily heard this decay,
 and the two linear ones after it, as synthetic, with impulses, speech, and noise alike.</p></div><div class="choice-desc" data-choice="linear decay, matched start" hidden><p><strong>Linear decay, matched start.</strong> This decay starts at the natural level but falls linearly (in
 amplitude) rather than exponentially, with the same energy in each band, and it has to end
@@ -691,7 +676,7 @@ menu = &quot;Room&quot;</code></pre></details>
     <p class="choose"><label for="menu-r4">Room</label> <select id="menu-r4"><option value="natural room">Natural room</option><option value="time-reversed decay">Time-reversed decay</option><option value="linear decay, matched start">Linear decay, matched start</option><option value="linear decay, matched end">Linear decay, matched end</option><option value="inverted frequency dependence">Inverted frequency dependence</option><option value="exaggerated frequency dependence">Exaggerated frequency dependence</option><option value="reduced frequency dependence">Reduced frequency dependence</option></select></p>
   </div>
   <div class="about">
-    <div class="desc"><div class="choice-desc" data-choice="natural room"><p><strong>Natural room.</strong> This is <a href="#d-r1">the sentence in the natural room</a> again, for comparison.</p></div><div class="choice-desc" data-choice="time-reversed decay" hidden><p><strong>Time-reversed decay.</strong> Here the sentence is played in the time-reversed room. Each sound's
+    <div class="desc"><div class="choice-desc" data-choice="natural room"><p><strong>Natural room.</strong> This is <a href="#d-r2">the sentence nearby</a> again, for comparison.</p></div><div class="choice-desc" data-choice="time-reversed decay" hidden><p><strong>Time-reversed decay.</strong> Here the sentence is played in the time-reversed room. Each sound's
 reverberation now grows after it rather than fading, cresting
 1.2 s later, so every syllable is followed by a
 swell of itself and the swells pile up across the sentence.</p></div><div class="choice-desc" data-choice="linear decay, matched start" hidden><p><strong>Linear decay, matched start.</strong> Here the sentence is played in the room whose decay falls
