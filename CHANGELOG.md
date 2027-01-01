@@ -8,6 +8,12 @@ version (0.x.y) only fixes bugs.
 
 ### Added
 
+- `snd.ramp(onset, offset)` fades the two ends by different amounts, for
+  example a 5 ms onset with a 200 ms decay, and either may be 0 to fade one
+  end only. With one duration it fades both ends alike, and its output is
+  unchanged. The first parameter is now called `onset` (it was `duration`),
+  so a call that named it, `ramp(duration=...)`, needs the new name. A
+  negative duration is now an error.
 - `so.quilt(..., reuse=True)` makes a quilt longer than its sound by
   reusing segments, with sonore's own rule (a random pick among the three
   closest matches, and half the sound's segments before one returns),
