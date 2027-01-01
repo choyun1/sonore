@@ -1977,6 +1977,12 @@ MOVED = {
         "h-harmonics-sample-the-envelope": f"{SF}#h-harmonics-sample-the-envelope",
     },
     "sourcefilter": {"d-fq3": f"{WHAT}#d-fq3"},
+    # Demonstration 31 (stretched partials) moved to the Scales and tuning page (2027-01-01).
+    "temperament": {
+        "d-tt14": "scales.html#d-sc4",
+        "d-tt15": "scales.html#d-sc5",
+        "h-stretched-partials-and-a-stretched-scale": "scales.html#h-stretched-partials-and-a-stretched-scale",
+    },
     "voice": {
         "d-vc13": "voice.html#d-vc1",
         # Each comparison became one panel with a menu (2027-01-01).

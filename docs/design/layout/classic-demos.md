@@ -272,6 +272,13 @@ of ASA 2.
   page has ASA 16 (demo sc1, with the answer folded under figure sc2) and ASA 18 (demo sc3); ASA
   31 moves there from the Tuning page in a later change. ASA 28 and 29 stay planned for the
   Timbre page and wait for better instrument tones (issue #388).
+
+  *What came of it (2027-01-01, after PR #397):* ASA 31 moved from the Tuning page to Scales and
+  tuning (figure sc4, demo sc5; old links forward through `MOVED["temperament"]` in `build.py`).
+  Its sounds are unchanged apart from the sample rate, 44.1 kHz on the new page, and the checker
+  passes on the moved files. The chorale's notes and phrasing are now one code cell copied in
+  full on both pages, so that each page shows all its code; `tests/test_docs.py` fails if the two
+  copies differ.
 - **D3. Staircases.** Keep the level staircases where the masker is in the same sound (ASA 2, 8,
   9, 10, 38), since the step that disappears depends on the signal-to-masker ratio rather than
   on the reader's volume knob. Drop those against absolute threshold (ASA 6). Shorten each to one

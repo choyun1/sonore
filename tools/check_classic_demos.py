@@ -827,7 +827,7 @@ for key, expected in (("te6b", 1), ("te6c", 0)):
     )
     report(f"{key} correlation after 2 s", correlation(*segment(data, fs, 2.1, 3.9).T), expected, 0.02)
 
-# Houtsma, Rossing & Wagenaars, Demonstration 31, on the Tuning and temperament page (tt15, one
+# Houtsma, Rossing & Wagenaars, Demonstration 31, on the Scales and tuning page (sc5, one
 # sound per version in its menu):
 # nine partials with amplitudes 1/n, partial n at f0 * n**log2(s); a scale whose 12 steps make
 # s; s = 2.1 where stretched. The booklet does not say which note a stretched scale keeps in
@@ -868,8 +868,8 @@ versions = {
     "only_the_partials_stretched": (2.0, 2.1),
 }
 for version, (scale_octave, partial_octave) in versions.items():
-    key = f"tt15 {version.replace('_', ' ')}"
-    (path,) = AUDIO.glob(f"tt15_*_{version}.flac")
+    key = f"sc5 {version.replace('_', ' ')}"
+    (path,) = AUDIO.glob(f"sc5_*_{version}.flac")
     data, fs = sf.read(path, always_2d=True)
     chord = segment(data, fs, 0.52, 1.3)[:, 0]
     report(
@@ -885,19 +885,19 @@ for version, (scale_octave, partial_octave) in versions.items():
     ]
     report(f"{key} the other three recipes: smallest of their largest misses [Hz]", min(others), 4, 1)
 stretched_ninth = 9 ** np.log2(2.1)
-report("tt15 ninth partial stretched to 2.1 [times f0]", stretched_ninth, 10.5, 0.01)
-report("tt15 fourth partial [times f0]", 4 ** np.log2(2.1), 4.41, 1e-9)
-report("tt15 soprano's C5 above equal temperament [cents]", 1200 * np.log2((2.1 / 2) ** (19 / 12)), 134, 0.5)
-report("tt15 bass's F2 below equal temperament [cents]", 1200 * np.log2((2.1 / 2) ** (-12 / 12)), -84, 0.5)
+report("sc5 ninth partial stretched to 2.1 [times f0]", stretched_ninth, 10.5, 0.01)
+report("sc5 fourth partial [times f0]", 4 ** np.log2(2.1), 4.41, 1e-9)
+report("sc5 soprano's C5 above equal temperament [cents]", 1200 * np.log2((2.1 / 2) ** (19 / 12)), 134, 0.5)
+report("sc5 bass's F2 below equal temperament [cents]", 1200 * np.log2((2.1 / 2) ** (-12 / 12)), -84, 0.5)
 f4_on_stretched_scale = F3 * 2.1
 report(
-    "tt14 harmonic F4 on the stretched scale: nearest miss of F3's partials [Hz]",
+    "sc4 harmonic F4 on the stretched scale: nearest miss of F3's partials [Hz]",
     min(abs(f4_on_stretched_scale * n - F3 * 2 * n) for n in range(1, 5)),
     17,
     0.5,
 )
-report("tt15 ninth partial 1/n against 1/n^1.5 [dB]", 20 * np.log10(9**0.5), 9.5, 0.05)
-report("tt15 decay by e every 1.5 s [dB/s]", 20 * np.log10(np.e) / 1.5, 6, 0.5)
+report("sc5 ninth partial 1/n against 1/n^1.5 [dB]", 20 * np.log10(9**0.5), 9.5, 0.05)
+report("sc5 decay by e every 1.5 s [dB/s]", 20 * np.log10(np.e) / 1.5, 6, 0.5)
 
 # Houtsma, Rossing & Wagenaars, Demonstration 16, on the Scales and tuning page (sc1): the bass
 # stays in C while the melody is a semitone lower, a semitone higher, or in C. The last bar holds
