@@ -250,27 +250,51 @@ report(
     "",
 )
 
-# The page's sounds: a real sound shifted up 100 Hz (through its analytic signal) and delayed 5 ms,
-# in both orders. 100 Hz * 5 ms = 1/2 cycle, so the two results are negatives of each other.
+# The page's example, run as the page runs it: the recording padded with 50 ms of silence, shifted
+# up 100 Hz through its analytic signal, and delayed 5 ms by a circular shift, in both orders.
+# 100 Hz * 5 ms = 1/2 cycle, so the two results are negatives of each other.
 from scipy.signal import hilbert  # noqa: E402
 
-voice = so.harmonic_complex(0.5, FS, 150).ramp(0.02).pad(after=0.05)
-time_axis = np.arange(len(voice)) / FS
-delay_samples = int(0.005 * FS)
+recording = so.load("docs/speech/slt_arctic_a0131.flac")
+period = round(recording.fs / 100)  # one period of the 100 Hz shift, so the shift repeats with the sound
+recording = recording.pad_to(period * int(np.ceil((len(recording) + round(0.05 * recording.fs)) / period)))
+time_axis = np.arange(len(recording)) / recording.fs
+delay_samples = round(0.005 * recording.fs)
 
 
 def shift_up(data, hz):
     return np.real(hilbert(data) * np.exp(2j * np.pi * hz * time_axis))
 
 
-shift_then_delay = np.roll(shift_up(voice.data[:, 0], 100), delay_samples)
-delay_then_shift = shift_up(np.roll(voice.data[:, 0], delay_samples), 100)
+shift_then_delay = np.roll(shift_up(recording.data[:, 0], 100), delay_samples)
+delay_then_shift = shift_up(np.roll(recording.data[:, 0], delay_samples), 100)
 close(
     "shift 100 Hz then delay 5 ms = -(delay 5 ms then shift 100 Hz)",
     shift_then_delay,
     -delay_then_shift,
     1e-12,
 )
+# For a real sound the phase multiplies the analytic signal: with f * tau = 1/4 (phase -i) the two
+# real results are not multiples of each other; one is the Hilbert transform of the other.
+quarter = round(0.0025 * recording.fs)
+first_order = np.roll(shift_up(recording.data[:, 0], 100), quarter)
+second_order = shift_up(np.roll(recording.data[:, 0], quarter), 100)
+best_scale = float(first_order @ second_order / (second_order @ second_order))
+report(
+    "with a phase of -i the real results are not multiples of each other",
+    relative_difference(first_order, best_scale * second_order) > 0.5,
+    f"best scale factor {best_scale:.1e}",
+)
+
+# ---- What the algebra leaves out
+square_spectrum = np.abs(np.fft.rfft((so.pure_tone(1.0, FS, 1000) * so.pure_tone(1.0, FS, 1000)).data[:, 0]))
+square_peaks = sorted(float(bin_index * FS / FS) for bin_index in np.argsort(square_spectrum)[-2:])
+report(
+    "a 1000 Hz tone squared has its components at 0 and 2000 Hz",
+    square_peaks == [0.0, 2000.0],
+    f"{square_peaks} Hz",
+)
+report("the gain of -7000 dB rounds to 0", ((-7000) * dB).gain == 0.0, f"gain {((-7000) * dB).gain}")
 
 # ---- The STFT of a delayed sound is the STFT delayed, with a phase: magnitudes just move over
 hop = 80

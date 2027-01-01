@@ -1,8 +1,8 @@
 """The algebra of sounds: which rules of arithmetic sonore's operations on sounds follow.
 
-This script is a draft gallery page, algebra.html. docs/gallery/build.py runs it cell by cell
-from the repository root and shows each cell's code beside what it made. Run it yourself from
-the repository root,
+This script is the gallery page https://choyun1.github.io/sonore/gallery/algebra.html:
+docs/gallery/build.py runs it cell by cell from the repository root and shows each cell's code
+beside what it made. Run it yourself from the repository root,
 
     python docs/gallery/seeing/algebra.py
 
@@ -20,7 +20,7 @@ page are checked by tools/check_sound_algebra.py.
 # whether a step can be undone. Mathematicians have names for the sets of rules that come up,
 # such as *vector space*, *ring*, and *group*, and the page gives these names where they apply.
 # None of this mathematics is new; it is the standard mathematics of signal processing, as in
-# Oppenheim & Schafer's *Discrete-Time Signal Processing* and Gröchenig's *Foundations of
+# Oppenheim & Schafer's *Discrete-Time Signal Processing* (2010) and Gröchenig's *Foundations of
 # Time-Frequency Analysis* (2001). The page shows how it looks in sonore, with sounds to hear.
 #
 # The page also separates three sources of the rules. Some come from sound itself: pressure
@@ -28,10 +28,12 @@ page are checked by tools/check_sound_algebra.py.
 # representing a sound by a finite list of samples. The rest are choices sonore made about how
 # to write an operation and what to refuse. The last section sorts the rules by source.
 #
-# Every rule stated on this page is checked numerically by `tools/check_sound_algebra.py`. It
+# The rules stated on this page are checked numerically by `tools/check_sound_algebra.py`. It
 # checks what sonore does by calling sonore, and checks the Fourier and time-frequency facts with
-# NumPy alone. The page is about mono sounds. Nothing on it measures what a listener hears: the
-# "Listen for" lines say what the arithmetic predicts.
+# NumPy alone. Two general facts, that the product of two tones has only the sum and difference
+# frequencies and that two nonzero sounds never convolve to silence, follow from the mathematics
+# and are only illustrated there, on one example each. The page is about mono sounds. Nothing on
+# it measures what a listener hears: the "Listen for" lines say what the arithmetic predicts.
 
 # %% [setup]
 import os
@@ -136,23 +138,24 @@ def spectrograms(sounds, fmax=5000):
 
 # %% [about]
 # **Listen for** whether you can tell the first two sounds apart (their magnitude spectra are
-# identical), for the third being silent, and for the fourth sounding thin, with little
-# low-frequency energy.
+# identical), for the third being silent, and for what the fourth has lost: its gain is 0 at
+# 0 Hz and at every multiple of 1000 Hz, and falls toward 0 below a few hundred hertz.
 #
 # The first sound is a sentence from the CMU ARCTIC recordings (talker slt; sources in
 # docs/speech/SOURCES.md), and the second is its
 # negative, `-speech`. The third is their sum, which is silence in every sample. The fourth
 # subtracts from the sentence a copy of itself delayed by 1 ms. That removes 0 Hz, 1000 Hz, 2000
-# Hz, and every further multiple of 1000 Hz, and its gain at low frequencies is small: at 100 Hz
-# the sound keeps {{ f"{abs(1 - np.exp(-2j * np.pi * 100 * 0.001)):.2f}" }} of its amplitude.
+# Hz, and every further multiple of 1000 Hz. At 100 Hz the sound keeps
+# {{ f"{abs(1 - np.exp(-2j * np.pi * 100 * 0.001)):.2f}" }} of its amplitude, and at 50 Hz
+# {{ f"{abs(1 - np.exp(-2j * np.pi * 50 * 0.001)):.2f}" }}.
 
 # %% [demo al1] A sound and its negative
 delayed = speech.delay(0.001)
 sounds = same_scale({
-    "speech": speech,
-    "-speech": -speech,
-    "speech + (-speech)": speech + (-speech),
-    "speech minus itself 1 ms later": speech.pad(after=0.001) - delayed,
+    "The sentence": speech,
+    "Its negative": -speech,
+    "The two added": speech + (-speech),
+    "Minus itself 1 ms later": speech.pad(after=0.001) - delayed,
 })
 fig, playhead = waveforms(sounds)
 
@@ -170,25 +173,27 @@ fig, playhead = waveforms(sounds)
 # The levels in decibels form a group under addition: $6\,\text{dB} + 3\,\text{dB} =
 # 9\,\text{dB}$, $0\,\text{dB}$ changes nothing, and $-6\,\text{dB}$ undoes $6\,\text{dB}$. Each
 # level acts on a sound by multiplying it by the gain $10^{x/20}$, and adding two levels multiplies
-# their gains. The gain is always positive, so no level in decibels inverts a sound, and no finite
-# level silences one. Those two changes, multiplying by $-1$ and by $0$, are written `-a` and
+# their gains. The gain is always positive, so no level in decibels inverts a sound, and in exact
+# arithmetic no finite level silences one (in the computer, the gain of a level of
+# $-7000$ dB rounds to 0). Those two changes, multiplying by $-1$ and by $0$, are written `-a` and
 # `0 * a`.
 
 # %% [about]
-# **Listen for** the sentence standing clearly above the noise in the first sound. In the second,
-# the sentence and the noise are about equally loud, and both are louder than in the first.
+# **Listen for** how much more of the sentence stands out from the noise in the first sound. In
+# the first the sentence is 6 dB above the noise in RMS; in the second the two have equal RMS,
+# and the whole mixture is 6 dB higher.
 #
-# The sentence and a white noise start at the same RMS level. The first sound is
-# `(speech + 6*dB) + noise`, a signal-to-noise ratio of 6 dB. The second is
-# `(speech + noise) + 6*dB`, a signal-to-noise ratio of 0 dB, made 6 dB louder. Both were divided
+# The sentence and a white noise start at the same RMS level. The first sound, "Raised, then
+# mixed", is `(speech + 6*dB) + noise`, a signal-to-noise ratio of 6 dB. The second, "Mixed, then
+# raised", is `(speech + noise) + 6*dB`, a signal-to-noise ratio of 0 dB, made 6 dB louder. Both were divided
 # by the same factor to stay below full scale. The difference between the two sounds is the noise
 # scaled by $10^{6/20} - 1$, which is within 0.1 dB of the noise itself.
 
 # %% [demo al2] The order of a level change and a mix
 noise = finish(so.gaussian_noise(speech.duration, fs, rng=1))
 sounds = same_scale({
-    "(speech + 6*dB) + noise": (speech + 6 * dB) + noise,
-    "(speech + noise) + 6*dB": (speech + noise) + 6 * dB,
+    "Raised, then mixed": (speech + 6 * dB) + noise,
+    "Mixed, then raised": (speech + noise) + 6 * dB,
 })
 fig, playhead = spectrograms(sounds)
 
@@ -223,7 +228,7 @@ low = finish(so.pure_tone(1.0, fs, 300))
 sounds = same_scale({
     "1000 Hz tone": high,
     "300 Hz tone": low,
-    "their product": (high * low).normalize(rms=0.1),
+    "Their product": (high * low).normalize(rms=0.1),
 })
 fig, playhead = spectrograms(sounds, fmax=2000)
 
@@ -250,25 +255,30 @@ fig, playhead = spectrograms(sounds, fmax=2000)
 # by $j$ whole samples is convolving with a click at sample $j$; `a.delay(25 / fs)` and
 # `a.convolve` with such a click agree within rounding.
 #
-# Polynomials give a compact way to state these rules. Read the sound $a[0], a[1], \ldots, a[n-1]$ as the
-# polynomial $a[0] + a[1] z + \cdots + a[n-1] z^{n-1}$, where $z$ stands for a delay of one
-# sample. Convolving two sounds is then multiplying their polynomials, and adding two sounds is
-# adding polynomials, after padding the shorter with silence at the end. Sounds of any length, with
-# these two operations, behave as polynomials do (the *ring* of polynomials). Two consequences
-# follow that differ from the product sample by sample. First, two sounds that are not silent
-# never convolve to silence, because the product of two nonzero polynomials is nonzero. Second,
-# a finite sound has a finite convolution inverse only if it is a single scaled and delayed click.
-# The sound $1, -0.9$ (a click followed by a weaker, inverted one) has the inverse
-# $1, 0.9, 0.81, 0.729, \ldots$, which never ends, and cutting it off after $K$ samples leaves an
-# error of $0.9^K$. This is why undoing a room's effect exactly with a finite filter is not
-# possible, and inverse filters are approximations.
+# Polynomials give a compact way to state these rules. Read the sound $a[0], a[1], \ldots, a[n-1]$
+# as the polynomial $a[0] + a[1] z + \cdots + a[n-1] z^{n-1}$, where $z$ stands for a delay of one
+# sample. (Signal-processing texts, Oppenheim & Schafer's among them, write the delay as $z^{-1}$
+# instead, in the $z$-transform $\sum_n a[n] z^{-n}$; the algebra is the same.) Convolving two
+# sounds is then multiplying their polynomials, and adding two sounds is adding polynomials, after
+# padding the shorter with silence at the end. Sounds of any length, with these two operations,
+# behave as polynomials do (the *ring* of polynomials), once sounds that differ only by silence at
+# the end are counted as the same. sonore does not count them as the same: a sound with one more
+# sample of silence at the end has a different length, and `+` refuses to add sounds of different
+# lengths. Two consequences follow that differ from the product sample by sample. First, two
+# sounds that are not silent never convolve to silence, because the product of two nonzero
+# polynomials is nonzero. Second, a finite sound has a finite convolution inverse only if it is a
+# single scaled click at sample 0. A delayed click cannot be undone either, because undoing a
+# delay needs an advance, which would start before time 0. The sound $1, -0.9$ (a click followed
+# by a weaker, inverted one) has the inverse $1, 0.9, 0.81, 0.729, \ldots$, which never ends, and
+# cutting it off after $K$ samples leaves an error of $0.9^K$. This is why undoing a room's effect
+# exactly with a finite filter is not possible, and inverse filters are approximations.
 
 # %%
 room = so.synth_ir(0.8, fs, rng=2)
 
 # %% [about]
-# **Listen for** the third sound as the sentence heard through the simulated room. The second sound,
-# the room's impulse response, is how a single click sounds in that room.
+# **Listen for** the room's reverberation added to the sentence in the third sound. The second
+# sound, the room's impulse response, is what the simulated room does to a single click.
 #
 # The impulse response is made by `so.synth_ir` with a reverberation time (RT60) of 0.8 s. The
 # third sound is `speech.convolve(room)`; `room.convolve(speech)` gives the same samples within
@@ -276,11 +286,11 @@ room = so.synth_ir(0.8, fs, rng=2)
 
 # %% [demo al4] A sentence convolved with a room
 sounds = same_scale({
-    "speech": speech,
-    "room impulse response": room.normalize(peak=0.9),
-    "speech convolved with the room": speech.convolve(room).normalize(rms=0.1),
+    "The sentence": speech,
+    "Room impulse response": room.normalize(peak=0.9),
+    "Sentence convolved with the room": speech.convolve(room).normalize(rms=0.1),
 })
-longest = sounds["speech convolved with the room"].duration
+longest = sounds["Sentence convolved with the room"].duration
 sounds = {label: snd.pad(after=longest - snd.duration) for label, snd in sounds.items()}
 fig, playhead = spectrograms(sounds)
 
@@ -328,11 +338,17 @@ fig, playhead = spectrograms(sounds)
 # component, so a harmonic sound becomes inharmonic. sonore has no function for it, so the page
 # defines `shift_up` below.
 #
-# The two shifts almost commute. Delaying and then shifting gives $e^{i 2\pi f t} a(t - \tau)$,
-# and shifting and then delaying gives $e^{i 2\pi f (t - \tau)} a(t - \tau)$. The two differ only
-# by the constant phase $e^{-i 2\pi f \tau}$:
+# The two shifts almost commute. For a complex signal $a$, such as an analytic signal, delaying
+# and then shifting gives $e^{i 2\pi f t} a(t - \tau)$, and shifting and then delaying gives
+# $e^{i 2\pi f (t - \tau)} a(t - \tau)$. The two differ only by the constant phase
+# $e^{-i 2\pi f \tau}$:
 #
 # $$T_\tau M_f = e^{-i 2\pi f \tau}\, M_f T_\tau .$$
+#
+# For a real sound, the phase multiplies the analytic signal, not the sound. The real parts of the
+# two orders are then simple multiples of each other only when the phase is $1$ or $-1$; for a
+# phase of $-i$, for example, one is the Hilbert transform of the other. The example below picks
+# $f\tau = 1/2$, where the phase is $-1$.
 #
 # All the operators of the form $c\, T_\tau M_f$, with $|c| = 1$, form a group under composition,
 # the *Heisenberg group* (Gröchenig, 2001). The short-time Fourier
@@ -347,14 +363,18 @@ fig, playhead = spectrograms(sounds)
 
 # %% [about]
 # **Listen for** whether you can tell the first two sounds apart, and for their sum being silent.
-# Both should sound like the sentence with its harmonics pushed off their harmonic positions.
+# In both, every component of the sentence is 100 Hz higher, so its harmonics are no longer at
+# whole multiples of one fundamental.
 #
 # The first sound is the sentence shifted up by 100 Hz and then delayed by 5 ms. The second is the
 # sentence delayed by 5 ms and then shifted up by 100 Hz. The phase between the two orders is
 # $e^{-i 2\pi \cdot 100 \cdot 0.005} = e^{-i\pi} = -1$, so the second sound is the first with its
 # polarity inverted, and the third sound, their sum, is silence to within rounding. The lower
-# panel shows 10 ms of the first two sounds. The sentence is padded with 50 ms of silence first,
-# so that the delayed sentence still fits.
+# panel shows 10 ms of the first two sounds. The sentence is padded with at least 50 ms of
+# silence first, so that almost nothing of it comes back at the start when it is delayed (only the
+# small part of the analytic signal that the Hilbert transform spreads into the padding). The
+# padded length is a whole number of 10 ms periods of the 100 Hz shift, so that the shift repeats
+# with the sound, as the Hilbert transform and the delay assume.
 
 # %% [demo al5] A time shift and a frequency shift in both orders
 def shift_up(snd, hz):
@@ -364,16 +384,20 @@ def shift_up(snd, hz):
 
 
 def delay(snd, seconds):
-    """Delayed by `seconds`, keeping the length (the end of `snd` must be silence)."""
-    return snd.delay(seconds)[: snd.duration]
+    """Delayed by a whole number of samples, keeping the length: what passes the end comes back at
+    the start. The Hilbert transform in `shift_up` treats the sound as repeating in the same way,
+    so the two operations follow the rule above exactly, to rounding."""
+    return so.Sound(np.roll(snd.data, round(seconds * snd.fs), axis=0), snd.fs)
 
 
-padded = speech.pad(after=0.05)
+# At least 50 ms of silence after the sentence, to a whole number of 10 ms periods of the shift.
+period = round(fs / 100)
+padded = speech.pad_to(period * int(np.ceil((len(speech) + round(0.05 * fs)) / period)))
 sounds = same_scale({
-    "shifted, then delayed": delay(shift_up(padded, 100), 0.005),
-    "delayed, then shifted": shift_up(delay(padded, 0.005), 100),
+    "Shifted, then delayed": delay(shift_up(padded, 100), 0.005),
+    "Delayed, then shifted": shift_up(delay(padded, 0.005), 100),
 })
-sounds["their sum"] = sounds["shifted, then delayed"] + sounds["delayed, then shifted"]
+sounds["Their sum"] = sounds["Shifted, then delayed"] + sounds["Delayed, then shifted"]
 
 fig, axes = plt.subplots(2, 1, figsize=(10, 4.2), layout="constrained", height_ratios=[1, 1])
 for label, snd in list(sounds.items())[:2]:
@@ -401,7 +425,9 @@ playhead = {label: [axes[0]] for label in sounds}
 # sources add, so the mixture of two sounds is their sum, and turning a source up multiplies its
 # pressure. Inverting a sound's polarity is a physical change. A room, to a good approximation,
 # responds to a sum of sounds with the sum of its responses and responds the same way at any time,
-# and every such system acts by convolution with its impulse response. A distance is a delay. The
+# and every such system acts by convolution with its impulse response. A distance from a source
+# is a delay and, for a small source, a lower level (6 dB per doubling of distance) and some loss
+# of high frequencies in air. The
 # rule relating a time shift and a frequency shift holds for any signal, continuous or sampled,
 # because it is a property of the Fourier transform.
 #
@@ -429,7 +455,22 @@ playhead = {label: [axes[0]] for label in sounds}
 # meant. It writes levels with `dB` because levels are usually thought of in decibels, and it
 # refuses a bare number so that `a + 0.5` cannot be read two ways.
 #
-# The algebra also leaves things out. None of the operations above is nonlinear, while clipping at
-# full scale, compression, and distortion are. A sound that exceeds full scale is a valid member of
-# the vector space but cannot be played or saved without clipping (`save` warns when the peak
+# The algebra also leaves things out. Each operation above is linear in each sound taken
+# separately: doubling one input doubles the result. A product of two sounds is not linear in the
+# pair, so `a * a` squares a sound, and squaring a 1000 Hz tone gives components at 0 and 2000 Hz.
+# Clipping at full scale, compression, and distortion are not linear in any of these senses. A
+# sound that exceeds full scale is a valid member of the vector space but cannot be played, or
+# saved in an integer format such as 16-bit WAV, without clipping (`save` warns when the peak
 # exceeds 1). And the rules say nothing about how a sum, a product, or a convolution is heard.
+#
+# ## References
+#
+# - Gröchenig (2001). *Foundations of Time-Frequency Analysis*. Birkhäuser.
+#   [doi:10.1007/978-1-4612-0003-1](https://doi.org/10.1007/978-1-4612-0003-1). The Heisenberg
+#   group and the short-time Fourier transform.
+# - Kominek & Black (2004). The CMU Arctic speech databases. *Proc. 5th ISCA Speech Synthesis
+#   Workshop*, 223–224. [ISCA Archive](https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html).
+#   The sentence, by speaker slt.
+# - Oppenheim & Schafer (2010). *Discrete-Time Signal Processing*, 3rd ed. Pearson.
+#   [Pearson](https://www.pearson.com/en-us/subject-catalog/p/Oppenheim-Discrete-Time-Signal-Processing-3rd-Edition/P200000003226).
+#   Convolution, the discrete Fourier transform, and the $z$-transform.
