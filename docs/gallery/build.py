@@ -243,7 +243,7 @@ def markdown_table(header: list[str], rows: list[list], digits: int | list[int |
     so the numbers on the page are the ones the code above computed. Numbers are rounded to
     ``digits`` places, one count for every column or a list with one per column, where None
     writes a number as short as it goes (0.5, 2), a NaN is written as a dash, and a column whose
-    body is all numbers is right-aligned."""
+    body is all numbers, or text that starts with a number, is right-aligned."""
     places = digits if isinstance(digits, list) else [digits] * len(header)
 
     def text(value, column):
@@ -251,9 +251,13 @@ def markdown_table(header: list[str], rows: list[list], digits: int | list[int |
             return value
         if value != value:  # NaN: no value for this row
             return "–"
-        return f"{value:g}" if places[column] is None else f"{value:.{places[column]}f}"
+        written = f"{value:g}" if places[column] is None else f"{value:.{places[column]}f}"
+        return written.removeprefix("-") if float(written) == 0 else written  # no "-0.0"
 
-    numeric = [all(not isinstance(r[i], str) for r in rows) for i in range(len(header))]
+    def is_number(value):  # a number, or text that starts with one, such as "95 to 144"
+        return not isinstance(value, str) or bool(re.match(r"[-−]?\d", value))
+
+    numeric = [all(is_number(r[i]) for r in rows) for i in range(len(header))]
     lines = ["| " + " | ".join(header) + " |", "|" + "|".join("--:" if n else ":--" for n in numeric) + "|"]
     lines += ["| " + " | ".join(text(value, i) for i, value in enumerate(r)) + " |" for r in rows]
     return "\n".join(lines)

@@ -84,6 +84,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
@@ -448,21 +454,14 @@ def show_pair(sounds, ir, kw=None, panels=show_room):
 
 
 pistol = starter_pistol()</code></pre></details></div>
-<p>The cell below prints the RT60s that the natural room asks for in a few of <code>so.synth_ir</code>'s
+<p>The cell below looks up the RT60s that the natural room asks for in a few of <code>so.synth_ir</code>'s
 bands, and the band that rings longest.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">bands = so.cosine_filterbank(32, 20, 16000).cfs
 natural_rt60s = so.band_rt60s(1.0, bands)
-for f in (125, 250, 500, 1000, 2000, 4000, 8000):
-    k = int(np.argmin(np.abs(bands - f)))
-    print(f&quot;{bands[k]:6.0f} Hz: RT60 {natural_rt60s[k]:.2f} s&quot;)
-print(f&quot;longest: {natural_rt60s.max():.2f} s at {bands[natural_rt60s.argmax()]:.0f} Hz&quot;)</code></pre></details><pre class="out">   135 Hz: RT60 1.03 s
-   240 Hz: RT60 1.15 s
-   456 Hz: RT60 1.22 s
-  1061 Hz: RT60 1.19 s
-  1912 Hz: RT60 1.08 s
-  3803 Hz: RT60 0.86 s
-  8389 Hz: RT60 0.31 s
-longest: 1.23 s at 654 Hz</pre></div>
+shown_bands = [int(np.argmin(np.abs(bands - f))) for f in (125, 250, 500, 1000, 2000, 4000, 8000)]</code></pre></details></div>
+<p>Mid frequencies ring longest. The RT60 is longest, 1.23 s, in the
+band at 654 Hz, and falls off most at high frequencies.</p>
+<div class="table"><table><thead><tr><th class="left">Band center [Hz]</th><th class="right">135</th><th class="right">240</th><th class="right">456</th><th class="right">1061</th><th class="right">1912</th><th class="right">3803</th><th class="right">8389</th></tr></thead><tbody><tr><td class="left">RT60 [s]</td><td class="right">1.03</td><td class="right">1.15</td><td class="right">1.22</td><td class="right">1.19</td><td class="right">1.08</td><td class="right">0.86</td><td class="right">0.31</td></tr></tbody></table></div>
 </section>
 <section aria-labelledby="h-a-room-that-follows-the-statistics-of-real-rooms">
 <h2 id="h-a-room-that-follows-the-statistics-of-real-rooms">A room that follows the statistics of real rooms</h2>
@@ -506,16 +505,11 @@ is 6 dB for every doubling (<code>so.distance_gain_db</code>). The reverberant t
 reflections off every wall, and on this page it is held at the same level wherever the talker
 stands, as in the simplest model of a room. So moving a talker away lowers the
 direct-to-reverberant ratio by exactly as much as it lowers the direct sound. The cell below
-prints the direct sound's change at two and four times the distance, then builds the room with
-the talker four times farther and measures the ratio in both IRs. For a talker walking up to the
-listener, without and with a room, see <a href="moving.html#h-coming-closer">Coming closer</a> on the
-Moving talkers page.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">for distance_ratio in [2, 4]:
-    print(f&quot;{distance_ratio} times farther: {so.distance_gain_db(distance_ratio):.1f} dB&quot;)
-far_gain = so.distance_gain_db(4)
+builds the room with the talker four times farther and measures the ratio in both IRs. For a
+talker walking up to the listener, without and with a room, see
+<a href="moving.html#h-coming-closer">Coming closer</a> on the Moving talkers page.</p>
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">far_gain = so.distance_gain_db(4)
 ir_far = so.synth_ir(1.0, FS, drr_db=-3 + far_gain, rng=5)
-print(f&quot;direct-to-reverberant ratio, near: {drr_db(ir_natural):.1f} dB&quot;)
-print(f&quot;direct-to-reverberant ratio, four times farther: {drr_db(ir_far):.1f} dB&quot;)
 
 
 def show_distance(ax_level, ax_drr, ir, kw=None):
@@ -555,10 +549,11 @@ def show_distance(ax_level, ax_drr, ir, kw=None):
     ax_drr.set_xticks([0.5, 1, 2, 4, 8], [&quot;0.5&quot;, &quot;1&quot;, &quot;2&quot;, &quot;4&quot;, &quot;8&quot;])
     ax_drr.set_xticks([], minor=True)
     ax_drr.legend(fontsize=8, loc=&quot;upper right&quot;)
-    ax_drr.grid(ls=&quot;:&quot;)</code></pre></details><pre class="out">2 times farther: -6.0 dB
-4 times farther: -12.0 dB
-direct-to-reverberant ratio, near: -3.1 dB
-direct-to-reverberant ratio, four times farther: -15.3 dB</pre></div>
+    ax_drr.grid(ls=&quot;:&quot;)</code></pre></details></div>
+<p>Twice as far away, the direct sound is 6.0 dB lower, and four
+times as far 12.0 dB lower. The direct-to-reverberant ratio is
+-3.1 dB for the near talker and -15.3 dB
+for the one four times farther.</p>
 
 <article class="sound choice pair" id="d-r2" data-regions="[{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]" data-choices="{&quot;nearby&quot;: {&quot;img&quot;: &quot;img/r2_the_sentence_nearby_and_four_times_farther_nearby.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_nearby_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]}, {&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_nearby_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]}]}, &quot;four times farther&quot;: {&quot;img&quot;: &quot;img/r2_the_sentence_nearby_and_four_times_farther_four_times_farther.png&quot;, &quot;size&quot;: [1000, 840], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_four_times_farther_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}, {&quot;x0&quot;: 0.06584272699652781, &quot;x1&quot;: 0.49083299999999996, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.759047619047619}]}, {&quot;audio&quot;: &quot;audio/r2_the_sentence_nearby_and_four_times_farther_four_times_farther_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.03089904100529095, &quot;bottom&quot;: 0.16069030902920312, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}, {&quot;x0&quot;: 0.5708427269965276, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.20241567278581662, &quot;bottom&quot;: 0.4908407128389546, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.8691156462585035}]}]}}">
   <div class="choice-head">
@@ -606,10 +601,12 @@ the starter pistol in each room, which lays the room bare, and the second plays 
 Each menu starts with the natural room, so a room can be compared with it while the sound plays.
 Where the decay is no longer exponential, an RT60 no longer describes it, so the last panel
 shows only what natural rooms would do. The three profiles that change how decay time depends on
-frequency do not all keep the natural room's median RT60; the cell prints the median of each
+frequency do not all keep the natural room's median RT60. The cell finds the median of each
 over <code>so.synth_ir</code>'s bands, and then builds the rooms.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">for profile in (&quot;ecological&quot;, &quot;inverted&quot;, &quot;exaggerated&quot;, &quot;reduced&quot;):
-    print(f&quot;{profile:12s} median RT60 {np.median(so.band_rt60s(1.0, bands, profile=profile)):.2f} s&quot;)
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">median_rt60s = {
+    profile: np.median(so.band_rt60s(1.0, bands, profile=profile))
+    for profile in (&quot;ecological&quot;, &quot;inverted&quot;, &quot;exaggerated&quot;, &quot;reduced&quot;)
+}
 
 # Each room by its name in the menus, with the arguments to synth_ir that make it.
 ROOMS = {
@@ -621,10 +618,11 @@ ROOMS = {
     &quot;exaggerated frequency dependence&quot;: {&quot;rt60_profile&quot;: &quot;exaggerated&quot;},
     &quot;reduced frequency dependence&quot;: {&quot;rt60_profile&quot;: &quot;reduced&quot;},
 }
-irs = {label: room(**kw) for label, kw in ROOMS.items()}</code></pre></details><pre class="out">ecological   median RT60 0.98 s
-inverted     median RT60 0.37 s
-exaggerated  median RT60 0.96 s
-reduced      median RT60 1.00 s</pre></div>
+irs = {label: room(**kw) for label, kw in ROOMS.items()}</code></pre></details></div>
+<p>The median RT60 over the bands is 0.98 s for the natural
+room, 0.37 s with the frequency dependence inverted,
+0.96 s with it exaggerated, and
+1.00 s with it reduced.</p>
 
 <article class="sound choice" id="d-18" data-regions="[{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}]" data-choices="{&quot;natural room&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_natural_room.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_natural_room.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}]}]}, &quot;time-reversed decay&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_time-reversed_decay.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_time-reversed_decay.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}]}]}, &quot;linear decay, matched start&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_linear_decay_matched_start.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_linear_decay_matched_start.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.3979591836734694}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 0.3979591836734694}]}]}, &quot;linear decay, matched end&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_linear_decay_matched_end.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_linear_decay_matched_end.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}]}]}, &quot;inverted frequency dependence&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_inverted_frequency_dependence.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_inverted_frequency_dependence.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.4914804687499999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}, {&quot;x0&quot;: 0.5631561957465278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.3640362811791382}]}]}, &quot;exaggerated frequency dependence&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_exaggerated_frequency_dependence.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_exaggerated_frequency_dependence.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.48800352074632675, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.4688662131519274}, {&quot;x0&quot;: 0.5666331437502004, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.4688662131519274}]}]}, &quot;reduced frequency dependence&quot;: {&quot;img&quot;: &quot;img/18_the_starter_pistol_in_each_room_reduced_frequency_dependence.png&quot;, &quot;size&quot;: [1000, 620], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/18_the_starter_pistol_in_each_room_reduced_frequency_dependence.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.05880366449652778, &quot;x1&quot;: 0.48849876490252125, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.2797732426303854}, {&quot;x0&quot;: 0.5661378995940062, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.041863216845878015, &quot;bottom&quot;: 0.4198487077172939, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.2797732426303854}]}]}}">
   <div class="choice-head">
