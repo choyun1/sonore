@@ -51,6 +51,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [setup]
 import os
 import urllib.request
+from fractions import Fraction
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -79,35 +80,49 @@ def finish(snd):
 from sonore.plotting import plot_lissajous
 
 FS = 22050
-C4 = so.note_to_freq("C4")
 LEAD = 0.5  # silence before every sound [s]
 PARTIALS = np.arange(1, 9)
 
-# The seven notes of C major as frequency ratios to C, in four tunings. Quarter-comma meantone
-# narrows every fifth by a quarter of the syntonic comma, so that four fifths make a just
-# major third: its fifth is the fourth root of 5.
+# A keyboard's twelve notes as frequency ratios to its keynote, indexed by semitones above it, in
+# four tunings. Pythagorean tuning and quarter-comma meantone build every note from a chain of
+# fifths running from three fifths below the keynote to eight above (on C: E-flat, B-flat, F, C,
+# G, ... G-sharp), which gives the black keys of a meantone keyboard. Quarter-comma meantone
+# narrows every fifth by a quarter of the syntonic comma, so that four fifths make a just major
+# third: its fifth is the fourth root of 5. 5-limit just intonation takes the major triads on the
+# keynote, its fifth and its fourth just, tunes each sharp as the just major third of the chord
+# it leads into (on C: F-sharp over D, G-sharp over E, C-sharp over A), and each flat as a just
+# minor third (E-flat over C, B-flat over G).
 MEANTONE_FIFTH = 5**0.25
+
+
+def chain_of_fifths(fifth):
+    """Ratios to the keynote, by semitone, of a keyboard tuned as fifths of size ``fifth``."""
+    table = [0.0] * 12
+    for steps in range(-3, 9):
+        ratio = fifth**steps
+        table[(7 * steps) % 12] = ratio / 2 ** np.floor(np.log2(ratio))  # into the octave above
+    return table
+
+
 TUNINGS = {
-    "equal temperament": {
-        name: 2 ** (steps / 12) for name, steps in zip("CDEFGAB", (0, 2, 4, 5, 7, 9, 11), strict=True)
-    },
-    "just intonation": {"C": 1, "D": 9 / 8, "E": 5 / 4, "F": 4 / 3, "G": 3 / 2, "A": 5 / 3, "B": 15 / 8},
-    "Pythagorean": {"C": 1, "D": 9 / 8, "E": 81 / 64, "F": 4 / 3, "G": 3 / 2, "A": 27 / 16, "B": 243 / 128},
-    "quarter-comma meantone": {
-        "C": 1,
-        "D": MEANTONE_FIFTH**2 / 2,
-        "E": 5 / 4,
-        "F": 2 / MEANTONE_FIFTH,
-        "G": MEANTONE_FIFTH,
-        "A": MEANTONE_FIFTH**3 / 2,
-        "B": MEANTONE_FIFTH**5 / 4,
-    },
+    "equal temperament": [2 ** (steps / 12) for steps in range(12)],
+    "just intonation": [
+        *(1, 25 / 24, 9 / 8, 6 / 5, 5 / 4, 4 / 3),  # C, C#, D, Eb, E, F on C
+        *(45 / 32, 3 / 2, 25 / 16, 5 / 3, 9 / 5, 15 / 8),  # F#, G, G#, A, Bb, B
+    ],
+    "Pythagorean": chain_of_fifths(3 / 2),
+    "quarter-comma meantone": chain_of_fifths(MEANTONE_FIFTH),
 }
+STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}  # white keys above C
 
 
-def pitch(note, tuning, c4=C4):
-    """Frequency of a note name such as "G4" in one of TUNINGS, with C4 at ``c4``."""
-    return c4 * TUNINGS[tuning][note[0]] * 2.0 ** (int(note[1:]) - 4)
+def pitch(note, tuning, keynote="C4", a4=440.0):
+    """Frequency of a note name such as "G4" or "F#3" on a keyboard in one of TUNINGS. The
+    keynote sits where equal temperament with A4 at ``a4`` puts it, and the other notes are
+    placed from it by the tuning's ratios."""
+    semitones = round(12 * np.log2(so.note_to_freq(note) / so.note_to_freq(keynote)))
+    octaves, step = divmod(semitones, 12)
+    return so.note_to_freq(keynote, a4=a4) * TUNINGS[tuning][step] * 2.0**octaves
 
 
 def tone(f0, duration, attack=60e-3, release=120e-3):
@@ -259,7 +274,8 @@ lissajous = {
 intervals = [("C", "G"), ("F", "C"), ("G", "D"), ("D", "A"), ("C", "E"), ("F", "A"), ("G", "B"), ("D", "F")]
 print(f"{'cents':24s}" + "".join(f"{low + '-' + high:>6s}" for low, high in intervals))
 for tuning, table in TUNINGS.items():
-    ratios = [table[high] / table[low] * (2 if table[high] < table[low] else 1) for low, high in intervals]
+    ratios = [table[STEPS[high]] / table[STEPS[low]] for low, high in intervals]
+    ratios = [ratio * 2 if ratio < 1 else ratio for ratio in ratios]  # upward, within the octave
     sizes = so.ratio_to_cents(ratios)
     print(f"{tuning:24s}" + "".join(f"{size:6.1f}" for size in sizes))
 just_sizes = so.ratio_to_cents([3 / 2] * 4 + [5 / 4] * 3 + [6 / 5])
@@ -285,18 +301,9 @@ print(f"{'just intervals':24s}" + "".join(f"{size:6.1f}" for size in just_sizes)
 # partials beat, over G♯3 and over C4.
 
 # %%
-# Each note's distance from C in fifths, flats being fifths down, on a meantone keyboard.
-FIFTHS_FROM_C = {
-    **{name: steps for steps, name in enumerate(["C", "G", "D", "A", "E", "B", "F#", "C#", "G#"])},
-    **{"F": -1, "Bb": -2, "Eb": -3},
-}
-
-
-def meantone(note, c4=C4):
-    """Frequency of a note name such as "G#3" or "Eb4" on a quarter-comma meantone keyboard."""
-    ratio = MEANTONE_FIFTH ** FIFTHS_FROM_C[note[:-1]]
-    ratio /= 2 ** np.floor(np.log2(ratio))  # brought into the octave above C
-    return c4 * ratio * 2.0 ** (int(note[-1]) - 4)
+def meantone(note):
+    """Frequency of a note name such as "G#3" or "Eb4" on a quarter-comma meantone keyboard on C."""
+    return pitch(note, "quarter-comma meantone")
 
 
 for low, high in [("C4", "G4"), ("G#3", "Eb4")]:
@@ -364,50 +371,129 @@ lissajous = {
 }
 
 # %% [markdown]
-# ## One tune in four tunings
+# ## A Bach chorale in four tunings
 #
-# The examples play the first line of Twinkle, Twinkle, Little Star in four parts, with the tune
-# in the soprano range (the fifth octave) and, below it, three-note chords in open position (C
-# major, F major, G major) changing every two beats. The tune only uses those three chords, which
-# just intonation on C keeps exactly just, so this is just intonation at its best. The next
-# section shows where it fails.
+# The examples play a four-part chorale from Bach's St. Matthew Passion (1727), no. 10, "Ich
+# bin's, ich sollte büßen", on the tune "O Welt, ich muss dich lassen" (also called Innsbruck).
+# Bach wrote it in A♭ major. It is played here in F major, as The Hymnal 1982 prints the same
+# setting (no. 309, "O Food to pilgrims given"). In F it needs only F major's seven notes and
+# three sharps, F♯, C♯, and B♮, all of which a meantone keyboard has, so it never meets the wolf
+# that A♭ major would. Each keyboard is tuned from F, which sits where equal temperament with A4 =
+# 440 Hz puts it. A quarter note lasts {{ f"{BEAT:.2f}" }} s, and each fermata, the pause that
+# ends a line of the hymn, holds one beat longer.
 
 # %%
-BEAT = 0.45
-MELODY = ["C5", "C5", "G5", "G5", "A5", "A5", "G5", None, "F5", "F5", "E5", "E5", "D5", "D5", "C5", None]
-CHORDS = {"I": ["C3", "G3", "E4"], "IV": ["F3", "C4", "A4"], "V": ["G2", "D4", "B4"]}  # open voicing
-HARMONY = ["I", "I", "IV", "I", "IV", "I", "V", "I"]  # one chord per two beats
+BEAT = 0.6  # one quarter note [s]
+FERMATA = 1  # extra beats held at each fermata
+
+# Bach, St. Matthew Passion BWV 244, no. 10, transposed from A-flat to F major. Each voice is a
+# list of notes, each a name, then its length in quarter notes after a colon when it is not one
+# (A4:1/2 is an eighth note), and "!" for a fermata. Bars are marked "|" for reading; the
+# chorale starts on a one-beat pickup.
+ICH_BINS = {
+    "soprano": """A4 | F4 G4 A4:1/2 Bb4:1/2 C5 | Bb4:2 A4! A4:1/2 Bb4:1/2 | C5 C5 G4 A4 | F4:2 E4! C4
+        | F4 G4 A4 A4 | G4:3! A4 | F4 G4 A4:1/2 Bb4:1/2 C5 | Bb4:2 A4! A4:1/2 Bb4:1/2 | C5 C5 G4 A4
+        | F4:2 E4! C4 | F4 G4 A4 Bb4 | A4 G4 F4!""",
+    "alto": """F4 | D4 E4 F4:1/2 G4:1/2 A4 | A4 G4 F4 F4 | F4:1/2 E4:1/2 F4:1/2 D4:1/2 E4:1/2 D4:1/2 C4
+        | C4 B3 C4 G3 | C4 Bb3 A3:1/2 Bb3:1/2 C4 | C4:3 E4 | D4 C4 C4 D4
+        | D4:1/2 C4:1/2 D4:1/2 E4:1/2 F#4 F4 | G4 F4:1/2 E4:1/2 D4 E4 | E4 D4 C#4 C4
+        | C4:1/2 D4:1/2 C4:1/2 Bb3:1/2 A3:1/2 C4:1/2 D4:1/2 E4:1/2 | F4 E4 C4""",
+    "tenor": """C4 | Bb3 Bb3 C4:1/2 Bb3:1/2 A3:1/2 G3:1/2 | F3 C4 C4 D4 | C4 C4 C4 E3
+        | F3:1/2 E3:1/2 F3 G3 E3:1/2 D3:1/2 | C3 D3:1/2 E3:1/2 F3 F3 | E3:3 A3
+        | A3:1/2 Bb3:1/2 A3:1/2 G3:1/2 F3:1/2 G3:1/2 A3 | G3:1/2 A3:1/2 Bb3:1/2 C4:1/2 D4 D4
+        | C4:1/2 Bb3:1/2 A3 B3 E3 | A3:2 A3 A3 | A3:1/2 Bb3:1/2 A3:1/2 G3:1/2 F3 F3
+        | D4 G3:1/2 A3:1/4 Bb3:1/4 A3""",
+    "bass": """F3 | Bb3:1/2 A3:1/2 G3 F3:3/2 E3:1/2 | D3 E3 F3 D3
+        | A2:1/2 G2:1/2 A2:1/2 Bb2:1/2 C3:1/2 Bb2:1/2 A2 | D3:2 C3 Bb2
+        | A2 G2 F2:1/2 G2:1/2 A2:1/2 Bb2:1/2 | C3:3 C#3 | D3 E3 F3 F#3 | G3 G2 D3 D3
+        | E3 F3 F3:1/2 E3:1/2 D3:1/2 C#3:1/2 | D3:1/2 E3:1/2 F3:1/2 G3:1/2 A3 A2
+        | D3 E3 F3:1/2 E3:1/2 D3:1/2 C3:1/2 | Bb2 C3 F2""",
+}
+
+# The same tune in the same Passion, no. 37, "Wer hat dich so geschlagen", in Bach's own key of F
+# major, with its fermatas in every voice.
+WER_HAT = {
+    "soprano": """A4 | F4 G4 A4:1/2 Bb4:1/2 C5 | Bb4:2 A4! A4:1/2 Bb4:1/2 | C5 C5 G4 A4:1/2 G4:1/2
+        | F4:2 E4! C4 | F4 G4 A4:1/2 Bb4:1/4 C5:1/4 Bb4:1/2 A4:1/2 | G4:3! A4 | F4 G4 A4:1/2 Bb4:1/2 C5
+        | Bb4:2 A4! A4:1/2 Bb4:1/2 | C5 C5 G4 A4:1/2 G4:1/2 | F4:2 E4! C4 | F4 G4 A4 G4:1/2 A4:1/4 Bb4:1/4
+        | A4 G4 F4!""",
+    "alto": """F4 | D4 E4 F4:1/2 G4:1/2 A4 | A4 G4 F4! F4 | F4:1/2 E4:1/2 F4:1/2 G4:1/2 E4:1/2 D4:1/2 C4
+        | C4 B3 C4! E4 | D4 C4 C4 D4 | E4:3! E4 | D4 C4 C4 D4 | D4 G4 F#4! F4 | F4 F4 E4:1/2 D4:1/2 C4
+        | C4 B3 C4! G3 | C4 Bb3 A3:1/2 C4:1/2 F4 | F4 E4 C4!""",
+    "tenor": """C4 | D4 C4:1/2 Bb3:1/2 A3:3/2 G3:1/2 | F3 C4 C4! C4 | C4 C4 C4 C4:1/2 B3:1/2
+        | A3:1/2 G3:1/2 F3 G3! Bb3 | A3 G3 F3 F3 | C4:3! A3 | A3 G3 F3:1/2 G3:1/2 A3
+        | G3:1/2 A3:1/2 Bb3:1/2 C4:1/2 D4! D4 | C4:1/2 Bb3:1/2 C4:1/2 D4:1/2 E4 F4
+        | F3:1/2 A3:1/2 G3:1/2 F3:1/2 G3! E3 | F3:1/2 C4:1/2 D4:1/2 E4:1/2 F4:1/2 C4:1/2 Bb3:1/2 F3:1/2
+        | C4:3/2 Bb3:1/2 A3""",
+    "bass": """F3 | Bb3 A3:1/2 G3:1/2 F3:3/2 E3:1/2 | D3 E3 F3! F3:1/2 G3:1/2 | A3 A2:1/2 Bb2:1/2 C3 A2
+        | D3:2 C3! C3 | D3 E3 F3 Bb2 | C3:3! C#3 | D3 E3 F3 F#3 | G3 G2 D3! D4
+        | A3:1/2 G3:1/2 A3:1/2 Bb3:1/2 C4 F3:1/2 E3:1/2 | D3:1/2 C3:1/2 D3 C3! Bb2 | A2 G2 F2 D3
+        | C3:1/2 Bb2:1/2 C3 F2!""",
+}
 
 
-def twinkle(tuning, c4=C4, beats=16):
-    """Events and Lissajous rows for the first ``beats`` beats of the tune in one tuning."""
-    events, chords = [], []
-    for beat in range(0, beats, 2):
-        chord = [pitch(note, tuning, c4) for note in CHORDS[HARMONY[beat // 2]]]
-        events += [(beat * BEAT, 2 * BEAT, f) for f in chord]
-    for beat, note in enumerate(MELODY[:beats]):
-        if note is None:  # the note before holds for two beats
-            continue
-        length = 2 if beat + 1 < beats and MELODY[beat + 1] is None else 1
-        melody = pitch(note, tuning, c4)
-        events.append((beat * BEAT, length * BEAT, melody))
-        bass = pitch(CHORDS[HARMONY[beat // 2]][0], tuning, c4)
-        chords.append((beat * BEAT, length * BEAT, (bass, melody)))
+def read_voice(text):
+    """The notes of one voice as (name, length in beats, fermata) from the notation above."""
+    notes = []
+    for token in text.replace("|", " ").split():
+        name, _, length = token.rstrip("!").partition(":")
+        notes.append((name, float(Fraction(length or 1)), token.endswith("!")))
+    return notes
+
+
+def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
+    """Events (start [s], duration [s], frequency [Hz]) of a chorale on a keyboard in one
+    tuning, and Lissajous rows for its bass against its soprano. Each fermata holds FERMATA
+    beats longer, and everything after it moves later by as much. ``beats`` keeps only the notes
+    that start in the first ``beats`` beats."""
+    parts = {name: read_voice(text) for name, text in voices.items()}
+    fermata_ends = set()  # beats at which a fermata ends, in any voice
+    for notes in parts.values():
+        onset = 0.0
+        for _, length, fermata in notes:
+            onset += length
+            if fermata:
+                fermata_ends.add(onset)
+
+    def seconds(beat):
+        return BEAT * (beat + FERMATA * sum(end <= beat + 1e-9 for end in fermata_ends))
+
+    events, lines = [], {}
+    for name, notes in parts.items():
+        onset, line = 0.0, []
+        for note, length, _ in notes:
+            if beats is None or onset < beats - 1e-9:
+                start, end = seconds(onset), seconds(onset + length)
+                frequency = pitch(note, tuning, keynote, a4)
+                events.append((start, end - start, frequency))
+                line.append((start, end, frequency))
+            onset += length
+        lines[name] = line
+    # The figure's notes change whenever the bass or the soprano moves.
+    changes = sorted({start for name in ("bass", "soprano") for start, _, _ in lines[name]})
+    ends = changes[1:] + [max(end for _, end, _ in lines["soprano"])]
+    chords = []
+    for start, end in zip(changes, ends, strict=True):
+        sounding = [
+            next(f for t0, t1, f in lines[name] if t0 <= start + 1e-9 < t1) for name in ("bass", "soprano")
+        ]
+        chords.append((start, end - start, sounding))
     return events, figure_notes(chords)
 
 
-def twinkle_demo(tuning):
-    """The tune in one tuning: sound, figure, playhead and Lissajous data."""
-    events, notes = twinkle(tuning)
-    sound = finish(play(events, len(MELODY) * BEAT + 0.3))
+def chorale_demo(voices, tuning):
+    """A chorale in one tuning: sound, figure, playhead and Lissajous data."""
+    events, notes = chorale(voices, tuning)
+    total = max(start + duration for start, duration, _ in events)
+    sound = finish(play(events, total + 0.3))
     fig, playhead = show(sound, events)
     lissajous = {
         "notes": notes,
         "window": 0.016,
         "xlabel": "bass",
-        "ylabel": "tune",
-        "title": "Bass against tune",
-        "start": LEAD + 2.5,
+        "ylabel": "soprano",
+        "title": "Bass against soprano",
+        "start": LEAD + 3.0,
     }
     return sound, fig, playhead, lissajous
 
@@ -415,42 +501,41 @@ def twinkle_demo(tuning):
 # %% [about]
 # This is equal temperament. Every note sits on the zero line of the lower panel, by definition.
 # The fifths beat slowly and the thirds more than ten times faster, and the figure turns through
-# each chord. It stands still only on octaves (C over C, F over F), which every tuning here keeps
-# pure.
+# each chord. It stands still only on octaves, which every tuning here keeps pure.
 
-# %% [demo tt2] Twinkle in equal temperament
-sound, fig, playhead, lissajous = twinkle_demo("equal temperament")
-
-# %% [about]
-# This is 5-limit just intonation on C. E is 13.7 cents and A 15.6 cents below equal temperament,
-# and B 11.7 cents below. The chords are smooth, and the figure stands still on every note of the
-# tune, since each melody note is a just interval above its bass.
-
-# %% [demo tt3] Twinkle in just intonation
-sound, fig, playhead, lissajous = twinkle_demo("just intonation")
+# %% [demo tt2] The chorale in equal temperament
+sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "equal temperament")
 
 # %% [about]
-# This is Pythagorean tuning. Every fifth is pure, so the figure stands still on C over C, G over
-# C, and D over G. The major thirds are 408 cents, and the chords beat faster than in equal
-# temperament.
+# This is 5-limit just intonation on F. The chords on F, C, and B♭ are exactly just, and so are
+# the minor chords on D and A. The chord on G, the ii chord, is not: its fifth G–D is a syntonic
+# comma narrow, as D–A is on C in the next section, and it beats where its neighbors are still.
 
-# %% [demo tt4] Twinkle in Pythagorean tuning
-sound, fig, playhead, lissajous = twinkle_demo("Pythagorean")
+# %% [demo tt3] The chorale in just intonation
+sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "just intonation")
 
 # %% [about]
-# This is quarter-comma meantone. The thirds are just, as in just intonation, and every fifth is
-# 5.4 cents narrower than just (3.4 narrower than equal temperament's), so the fifths beat a
-# little faster than in equal temperament while the thirds are calm.
+# This is Pythagorean tuning. Every fifth is pure, so the figure stands still whenever the bass
+# and soprano are a fifth or octave apart. The major thirds are 408 cents, and the chords beat
+# faster than in equal temperament.
 
-# %% [demo tt5] Twinkle in quarter-comma meantone
-sound, fig, playhead, lissajous = twinkle_demo("quarter-comma meantone")
+# %% [demo tt4] The chorale in Pythagorean tuning
+sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "Pythagorean")
+
+# %% [about]
+# This is quarter-comma meantone. The major thirds are just, and every fifth is 5.4 cents
+# narrower than just (3.4 narrower than equal temperament's), so the fifths beat a little faster
+# than in equal temperament while the thirds are calm.
+
+# %% [demo tt5] The chorale in quarter-comma meantone
+sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "quarter-comma meantone")
 
 # %% [markdown]
 # ## A chord that just intonation on C cannot tune
 #
 # Just intonation fixed on C has one bad chord among the white notes: D minor, the ii chord, whose
 # fifth D–A is a syntonic comma narrow,
-# {{ f"{so.ratio_to_cents(TUNINGS['just intonation']['A'] / TUNINGS['just intonation']['D']):.1f}" }}
+# {{ f"{so.ratio_to_cents(pitch('A4', 'just intonation') / pitch('D4', 'just intonation')):.1f}" }}
 # cents, and whose minor third D–F is a Pythagorean 294.1 cents instead of 315.6. The example
 # plays four chords, C major, D minor, G major, and C major, with the top voice rising G, A, B, C,
 # in just intonation and then in equal temperament. In the just version the figure stands still on
@@ -511,15 +596,15 @@ lissajous = {
 # (p = 0.05). That is one pilot result, not evidence that the tuning affects health.
 
 # %% [about]
-# This plays the first half of the tune in equal temperament, at A4 = 440 Hz and then at A4 = 432
+# This plays the chorale's first line in equal temperament, at A4 = 440 Hz and then at A4 = 432
 # Hz. In the lower panel every note of the second half is 31.8 cents below the zero line, and on
 # the spectrogram's logarithmic axis the whole picture moves down by the same distance.
 
-# %% [demo tt7] Twinkle at 440 Hz, then at 432 Hz
-half = 8
-first, _ = twinkle("equal temperament", beats=half)
-second, _ = twinkle("equal temperament", c4=so.note_to_freq("C4", a4=432.0), beats=half)
-gap = half * BEAT + 0.6
+# %% [demo tt7] The chorale's first line at 440 Hz, then at 432 Hz
+first_line = 8  # beats, up to the first fermata
+first, _ = chorale(ICH_BINS, "equal temperament", beats=first_line)
+second, _ = chorale(ICH_BINS, "equal temperament", a4=432.0, beats=first_line)
+gap = max(start + duration for start, duration, _ in first) + 0.6
 events = first + [(start + gap, duration, f) for start, duration, f in second]
 sound = finish(play(events, 2 * gap))
 fig, playhead = show(sound, events)
