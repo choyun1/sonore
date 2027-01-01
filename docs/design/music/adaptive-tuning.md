@@ -1,10 +1,11 @@
 # Adaptive tuning: tuning a score chord by chord without drifting
 
-Status: **proposed 2027-01-01, waiting for Cho's answers to D1 to D9.** The same day Cho
-listened to thirteen takes and called take 12 "acceptable" (see "What listening changed"); the
-recommended settings below are take 13's, which adds one fix to take 12. No library code yet;
-this note adds only a measurement script, `tools/measure_adaptive_tuning.py`, whose printout
-gives every number below. Ticket: [#401](https://github.com/choyun1/sonore/issues/401).
+Status: **D1 to D9 accepted by Cho on 2027-01-01, as recommended below; D1 to D7 built the
+same day (`so.adaptive_tuning`), D8 waits for PR #397.** The same day Cho listened to thirteen
+takes and called take 12 "acceptable" (see "What listening changed"); the settings below are
+take 13's, which adds one fix to take 12. The measurement script
+`tools/measure_adaptive_tuning.py` prints every number in the tables; the library is checked
+by `tools/check_adaptive_tuning_claims.py`. Ticket: [#401](https://github.com/choyun1/sonore/issues/401).
 AI-assisted (Claude), written to the rule in philosophy.md, "Writing: every claim says what it
 means". Which takes sounded better is Cho's judgment by ear on 2027-01-01, not a listening test.
 
@@ -322,9 +323,11 @@ does not help choose one. Not recommended now.
 
 ## Decisions
 
-- **D1. Method.** Recommended: O1, least squares chord by chord, written from Stange, Wick &
+- **D1. Method.** Accepted 2027-01-01: O1, least squares chord by chord, written from Stange, Wick &
   Hinrichsen (2018). O2 is not built, for the reasons under O2; a roughness measure can be a
   separate proposal if it is wanted on its own.
+  *What came of it (2027-01-01):* built as recommended: the least squares is written from
+  the paper in `src/sonore/core/tuning.py`, and no roughness code was added.
 - **D2. Which springs, and how the key is held.** (a) The paper's: all pairs, a memory of past
   notes over 3 s, and a weak spring on every note toward equal temperament (table 1, row 5).
   (b) All pairs, a melodic spring per voice toward the equal-tempered step, and the bass fixed
@@ -337,6 +340,10 @@ does not help choose one. Not recommended now.
   tonic instead, as Cho mentioned.
   The paper's memory is left out because its melodic pull is toward just steps, the opposite of
   what Cho asked for, and (b) holds the key without it.
+  *What came of it (2027-01-01):* built as (c): `anchor_weight=4.0` on the anchored voice
+  and a fixed pull of 0.1 on every new note, which is not an argument (D6 lists none for it).
+  The anchored voice defaults to the one whose notes are lowest on average rather than to a
+  voice named "bass", so parts with other names work without an argument.
 - **D3. Weights and melodic targets.** Recommended, from listening (take 13): melodic springs
   of weight 4, pair springs on a whole beat weighted 4 times those between beats, unisons and
   octaves weighted 100 times, and melodic targets as follows: steps of one or two semitones and
@@ -344,9 +351,12 @@ does not help choose one. Not recommended now.
   half steps between two letters pull toward just sizes. Each weight is an argument. The first
   recommendation, melodic weight 1 with no other weighting, is replaced: Cho preferred weight 4
   (take 6 over take 5), and the other settings each answered a chord Cho heard.
+  *What came of it (2027-01-01):* built as recommended (`melodic=4.0`, `beat_weight=4.0`,
+  `octave_weight=100.0`); the rule for melodic targets is fixed, not an argument.
 - **D4. Notes held while others move.** Recommended: a held note keeps its pitch, and only new
   notes are solved, as PR #397's rule does. Re-solving held notes made every measure in table 1
   but the last chord's mean worse and makes held notes glide, the "wavy" sound Sethares reports.
+  *What came of it (2027-01-01):* built as recommended.
 - **D5. Just sizes.** Recommended: spelled 5-limit intervals, the table PR #397 uses, with the
   two alternatives of the paper's Table 3 that the chorale needs (major second 9:8 or 10:9,
   minor seventh 9:5 or 16:9) chosen per moment by the lowest total, and a `ratios=` argument to
@@ -362,6 +372,8 @@ does not help choose one. Not recommended now.
   recommended settings (D2 c, D3), a C major chord C3–E4–G4 on a beat comes out 0.20 cents wide
   in its third and 0.07 in its fifth (checked by hand in the prototype), because the pull of 0.1
   on every note acts as the paper's weak spring does.
+  *What came of it (2027-01-01):* built as recommended; the table is public as
+  `so.JUST_RATIOS`, and `ratios=` takes one ratio or a sequence of alternatives per key.
 - **D6. Where it lives and what it looks like.** Recommended: a function in a new module
   `src/sonore/core/tuning.py`, beside the note helpers of `core/utils.py`, exported as
   `so.adaptive_tuning(parts, *, a4=440.0, anchor="bass", anchor_weight=4.0, melodic=4.0,
@@ -373,6 +385,8 @@ does not help choose one. Not recommended now.
   note, which fits the chorale's one-beat pickup; a piece that starts on a part of a beat would
   need an offset argument. A `Score` class is not proposed: one function with plain
   inputs serves the page, and a class can come if a second use needs one.
+  *What came of it (2027-01-01):* built, except that the anchor defaults to the lowest voice
+  (D2). Onsets are added as fractions, so "on the beat" is exact for lengths such as 1/3.
 - **D7. Tests and checker.** Recommended tests: a major triad comes out exactly just; the bass
   stays exactly on equal temperament; with a very large melodic weight every melodic step is
   equal-tempered (not equal temperament overall, since each voice keeps its first note's
@@ -381,10 +395,18 @@ does not help choose one. Not recommended now.
   `tools/check_adaptive_tuning_claims.py`, which minimizes the same sum of springs with a
   general-purpose minimizer instead of the linear solve, shares no code with the library, and
   compares every note's frequency on the chorale; it also reprints table 1's recommended row.
+  *What came of it (2027-01-01):* `tests/core/test_tuning.py` and the checker are built.
+  The major triad is tested to within 0.25 cents of just, not exactly, because of the pull of
+  0.1 on every note (D5). Because the bass is on a spring (D2 c), the test that it stays on equal temperament
+  uses a very large `anchor_weight`; the test of the minor seventh checks that the result
+  equals the result with one of its two sizes alone. The checker agrees with the library on
+  all 221 notes of the chorale within 2e-6 cents, reprints the C major chord's 0.20 and 0.07
+  cents (D5), and reprints table 1b's row for take 13 from the library's frequencies.
 - **D8. On the Tuning page.** Recommended: after PR #397 merges, a sixth menu choice for the
   chorale, "just, with the voices tuned together" or a name Cho prefers, in a separate PR with
   the page's usual colored chords and "Listen for" text. Before that, Cho listens to the
   samples in this note's pull request and answers D3.
+  *What came of it (2027-01-01):* not built yet; it waits for PR #397 to merge.
 - **D9. Out of scope for now.** Real-time or MIDI use; the paper's continuous drift
   compensation and its recognition time τ_R (section 4.1), which only matter for notes that
   change pitch while sounding; weighting springs by loudness; the paper's memory (D2); Sethares's

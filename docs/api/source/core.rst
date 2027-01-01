@@ -147,6 +147,23 @@ frequencies equally on one.
    print(so.note_to_freq("A4"))     # 440.0 Hz
    print(so.ratio_to_cents(3 / 2))  # about 702 cents, a just fifth
 
+``so.adaptive_tuning`` tunes a score the way singers and string players tune
+a chord as it comes. Each voice is a list of (note name, length in beats), and
+the result gives every note a frequency: each chord is pulled toward just
+intervals, each voice's steps stay near their equal-tempered sizes, and the
+lowest voice holds the key near equal temperament. The weights of these pulls
+are arguments; the design note
+`adaptive-tuning.md <https://github.com/choyun1/sonore/blob/main/docs/design/music/adaptive-tuning.md>`_
+says what each one changes on a Bach chorale.
+
+.. code-block:: python
+
+   tuned = so.adaptive_tuning({
+       "soprano": [("E4", 1), ("F4", 1), ("E4", 2)],
+       "bass": [("C3", 1), ("D3", 1), ("C3", 2)],
+   })
+   print(tuned["soprano"])  # about 327, 350 and 328 Hz; equal temperament has 330, 349, 330
+
 A few helpers are not in ``so`` and are imported from their module, such as
 ``sonore.core.utils.erb_bandwidth``, the equivalent rectangular bandwidth of
 the auditory filter at a given frequency.
@@ -207,6 +224,11 @@ Reference by module
 ~~~~~~~~~~~~~~~~~~~~~
 
 .. automodule:: sonore.core.utils
+
+``sonore.core.tuning``
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. automodule:: sonore.core.tuning
 
 ``sonore.core.units``
 ~~~~~~~~~~~~~~~~~~~~~

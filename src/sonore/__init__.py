@@ -31,6 +31,7 @@ from sonore.core.processing import (
 )
 from sonore.core.sound import Sound, load
 from sonore.core.stream import SlidingWindowStream, Streamable, WindowState, blocks, stream
+from sonore.core.tuning import JUST_RATIOS, adaptive_tuning
 from sonore.core.units import Decibels, dB
 from sonore.core.utils import (
     FrequencyScale,
@@ -177,6 +178,8 @@ __all__ = [
     "ratio_to_cents",
     "cents_to_ratio",
     "note_to_freq",
+    "adaptive_tuning",
+    "JUST_RATIOS",
     "Filterbank",
     "FilterbankState",
     "DecimatedFilterbank",

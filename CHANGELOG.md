@@ -8,6 +8,19 @@ version (0.x.y) only fixes bugs.
 
 ### Added
 
+- `so.adaptive_tuning`: a frequency for every note of a score, tuned chord by
+  chord the way singers and string players tune. Each chord is pulled toward
+  spelled 5-limit just intervals, each voice's steps stay near their
+  equal-tempered sizes (leaps and half steps between two letters lean just),
+  and one voice, the lowest by default, holds the key near equal
+  temperament. It is the weighted least squares of Stange, Wick & Hinrichsen
+  (2018) with springs added for the melody and the key; the defaults are the
+  ones Cho chose by listening to a Bach chorale. `so.JUST_RATIOS` is its table
+  of just sizes. Design: docs/design/music/adaptive-tuning.md; checked by
+  `tools/check_adaptive_tuning_claims.py`, which minimizes the same sum with a
+  general-purpose minimizer and agrees on every note of the chorale within
+  0.00001 cents.
+
 - On the gallery pages and the front page, starting a sound pauses any
   other that is playing. The sidebar's list of the current page's sections
   starts open, and the code a gallery page's examples share ends the page's
