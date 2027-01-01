@@ -360,7 +360,6 @@ CSS_PAGE = """
 *, *::before, *::after { box-sizing: inherit; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; }
-main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
 header { max-width: 44rem; margin-bottom: 3.5rem; }
 h1 { font-weight: 500; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 1.25rem; }
 header p { margin: 0 0 0.9rem; }
@@ -417,9 +416,11 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 @media (max-width: 54rem) { .sound, .still { grid-template-columns: minmax(0, 1fr); gap: 1rem; } audio { max-width: none; } }
 """
 
-# The menus: the dropdowns at the top of the page and the sidebar of a wide screen. The front page
-# (docs/index.html) uses them too, written there by docs/landing/build.py, so the two menus stay one.
+# The menus: the dropdowns at the top of the page and the sidebar of a wide screen, with the page's
+# main column, whose width decides where the top menu sits. The front page (docs/index.html) uses
+# them too, written there by docs/landing/build.py, so the menus stay in the same place from page to page.
 MENU_CSS = """
+main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
 nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
 nav.pages a { color: var(--accent); }
 nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
@@ -876,7 +877,7 @@ TOPICS = [
         ],
     ),
     (
-        "Textures",
+        "Sound textures",
         [
             ("textures.html", "recordings and their syntheses from statistics."),
             ("events.html", "one event copied into a texture, and the power law of a fire's pops."),

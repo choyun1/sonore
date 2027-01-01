@@ -389,6 +389,22 @@ foot and the narrow-screen footer also carry a link named "sonore home page"
 (`test_gallery_pages_link_to_the_front_page`). The API reference's sidebar lists the
 same link under "Elsewhere".
 
+*What came of it (2027-01-01, third):* after Cho's review. The page's main column now
+has the gallery's width and padding (they moved into `MENU_CSS`), so the top menu no
+longer shifts between the front page and a gallery page; the page's own text keeps its
+52rem measure inside it. Python starts loading once the page has finished loading
+(`load`, then an idle moment), not when the reader nears the cell; Save-Data and 2G
+still wait for a click or Run. Measured in headless Chromium on the cloud container
+with the real CDN and PyPI (`tools/measure_landing_load.py`): every visitor now downloads
+34.5 MB from outside the site, against 0.3 MB for the page alone, and sonore was ready
+11 to 12 s after the page loaded. Scrolling the page continuously through those first
+12 s drew about 720 frames at 17 ms, with at most one frame over 50 ms in a run (67 ms
+twice at normal speed; 117 ms once and none once with the page's thread slowed 4 times)
+and no long tasks on the page's thread. With Save-Data no frame went over 17 ms. A
+laptop or phone may differ. The "What is in the gallery" list moved below the live
+cell, its group names link to their sections of the gallery index, the group Textures
+is now called Sound textures, and the sound-model paragraph lost its bar and indent.
+
 **R7. The page does not repeat the README's lists.** The README keeps the
 full feature list, conventions and module tour; the page links to them. The
 README's own opening is a separate step after this page, as agreed in the

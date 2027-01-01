@@ -22,6 +22,12 @@ version (0.x.y) only fixes bugs.
 - Gallery pages lead back to the front page: sonore's logo links there, and
   the sidebar's foot (the footer on narrow screens) has a "sonore home page"
   link. The API reference's sidebar has the same link.
+- The front page's missing fundamental example fades each tone in and out
+  over 10 ms; it started and stopped at about a quarter of full scale, which
+  clicked. Its sound file changed; the other three examples already began and
+  ended at zero. The front page also starts loading Python once it has
+  loaded (about 35 MB), has the gallery's width, and calls the texture group
+  "Sound textures", as the gallery's menus now do.
 
 - `docs/examples/psychopy_ripple_detection.py`: a complete PsychoPy
   experiment (ripple detection with a 2-down 1-up staircase) whose stimuli
