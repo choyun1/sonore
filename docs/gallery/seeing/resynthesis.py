@@ -278,6 +278,11 @@ fig, playhead = show_decimated(sparse, f"largest {KEEP:.0%}")
 # the rest. It is called ideal because computing it needs the target and the noise separately,
 # which a listener never has, so what a listener hears through it shows how much a perfect
 # separation would leave.
+#
+# The [Erase spectrogram](https://choyun1.github.io/sonore-sketch/#tab=erase-spectrogram) tab of
+# sonore-sketch, a separate browser app built on sonore, masks a spectrogram by hand: erase a
+# band, a moment or a harmonic with a mouse and hear the least-squares resynthesis of what is
+# left.
 
 
 # %%

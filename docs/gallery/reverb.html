@@ -660,6 +660,10 @@ Where the decay is no longer exponential, an RT60 no longer describes it, so the
 shows only what natural rooms would do. The three profiles that change how decay time depends on
 frequency do not all keep the natural room's median RT60. The cell finds the median of each
 over <code>so.synth_ir</code>'s bands, and then builds the rooms.</p>
+<p>The <a href="https://choyun1.github.io/sonore-sketch/#tab=draw-a-room">Draw a room</a> tab of
+sonore-sketch, a separate browser app built on sonore, draws how RT60 depends on frequency with
+a mouse, a natural profile or any other, and plays a sound in the room <code>so.synth_ir</code> makes of
+it.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">median_rt60s = {
     profile: np.median(so.band_rt60s(1.0, bands, profile=profile))
     for profile in (&quot;ecological&quot;, &quot;inverted&quot;, &quot;exaggerated&quot;, &quot;reduced&quot;)

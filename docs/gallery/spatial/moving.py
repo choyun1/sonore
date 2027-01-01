@@ -478,6 +478,11 @@ sound = finish(rendered)
 # The buzz stops at 5 kHz (`f_max`), so that a shift of several semitones up still keeps every
 # harmonic below 8 kHz, half the sampling rate (see [A path no source could
 # take](#h-a-path-no-source-could-take)).
+#
+# The [Draw path](https://choyun1.github.io/sonore-sketch/#tab=draw-path) tab of sonore-sketch, a
+# separate browser app built on sonore, draws a path with a mouse, seen from above, and plays a
+# sound moving along it through `so.move_sound`, with the head measurements of MIT's KEMAR
+# mannequin rather than this page's.
 
 # %%
 TOWARD_30 = np.array([np.sin(np.radians(30)), np.cos(np.radians(30))])  # 30° to the right

@@ -581,6 +581,10 @@ speech from noise. It keeps every cell where the target is louder than the noise
 the rest. It is called ideal because computing it needs the target and the noise separately,
 which a listener never has, so what a listener hears through it shows how much a perfect
 separation would leave.</p>
+<p>The <a href="https://choyun1.github.io/sonore-sketch/#tab=erase-spectrogram">Erase spectrogram</a> tab of
+sonore-sketch, a separate browser app built on sonore, masks a spectrogram by hand: erase a
+band, a moment or a harmonic with a mouse and hear the least-squares resynthesis of what is
+left.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">def gliding_target(dur=2.0):
     &quot;&quot;&quot;A harmonic complex gliding 150 -&gt; 250 Hz with a 3 Hz level fluctuation: a stand-in for speech.&quot;&quot;&quot;
     t = np.arange(int(dur * FS)) / FS

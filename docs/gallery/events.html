@@ -443,6 +443,9 @@ drawn from a distribution, here exponential, which makes the onsets a Poisson pr
 long-term spectrum is the event's own at every rate. What the rate changes is how many events
 overlap, and with it the statistics beyond the spectrum. The design notes measure both
 (<a href="https://github.com/choyun1/sonore/blob/main/docs/design/sources/event-texture.md" target="_blank" rel="noopener">event-texture.md</a>).</p>
+<p>The <a href="https://choyun1.github.io/sonore-sketch/#tab=scatter-events">Scatter events</a> tab of
+sonore-sketch, a separate browser app built on sonore, draws the rate over time with a mouse and
+plays the event train <code>so.event_train</code> makes of a chirp, a tone pip, a noise burst or an impact.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">from scipy import stats
 
 chirp = so.exponential_chirp(0.03, FS, 2000, 6000)
