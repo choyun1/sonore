@@ -26,9 +26,9 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # ## Code the examples share
 #
-# Except in the chorale, every note is a harmonic complex tone of eight partials with amplitudes
-# falling as $1/n$, so that the partials of two notes can meet and beat. It fades in over 60 ms
-# and out over 120 ms, so notes start and stop softly. The sounds are at 22.05 kHz. An interval is measured in cents, 1200
+# Every note is a harmonic complex tone of eight partials with amplitudes falling as $1/n$, so
+# that the partials of two notes can meet and beat. It fades in over 60 ms and out over 120 ms, so
+# notes start and stop softly. The sounds are at 22.05 kHz. An interval is measured in cents, 1200
 # to the octave: $1200 \log_2 r$ for a frequency ratio $r$ (`so.ratio_to_cents`). A tuning here is
 # a keyboard: a table of its twelve notes as ratios to its keynote. Every tuning keeps the keynote
 # where equal temperament with A4 = 440 Hz puts it (`so.note_to_freq`), so that the tunings differ
@@ -125,11 +125,10 @@ def pitch(note, tuning, keynote="C4", a4=440.0):
     return so.note_to_freq(keynote, a4=a4) * TUNINGS[tuning][step] * 2.0**octaves
 
 
-def tone(f0, duration, attack=60e-3, release=120e-3, harmonics=PARTIALS):
-    """One note: ``harmonics`` (by default the first eight) with amplitudes falling as 1/n,
-    fading in over ``attack`` and out over ``release`` seconds (raised-cosine ramps), so that
-    notes start and stop softly."""
-    note = so.harmonic_complex(duration, FS, f0, harmonics=harmonics, amplitudes=1 / harmonics, ramp=0)
+def tone(f0, duration, attack=60e-3, release=120e-3):
+    """One note: eight harmonics falling as 1/n, fading in over ``attack`` and out over
+    ``release`` seconds (raised-cosine ramps), so that notes start and stop softly."""
+    note = so.harmonic_complex(duration, FS, f0, harmonics=PARTIALS, amplitudes=1 / PARTIALS, ramp=0)
     n_attack, n_release = int(attack * FS), int(release * FS)
     envelope = np.ones(note.n_samples)
     envelope[:n_attack] = 0.5 - 0.5 * np.cos(np.pi * np.arange(n_attack) / n_attack)
@@ -137,12 +136,13 @@ def tone(f0, duration, attack=60e-3, release=120e-3, harmonics=PARTIALS):
     return note * envelope[:, None]
 
 
-def play(events, total, voice=tone):
+def play(events, total):
     """Mix ``events``, rows of (start [s], duration [s], frequency [Hz]), into one sound,
-    after LEAD seconds of silence. ``voice(f0, duration)`` makes each note."""
+    after LEAD seconds of silence. A row may end with a function ``note(f0, duration)`` that
+    makes its note in place of ``tone``."""
     data = np.zeros(int(round((LEAD + total) * FS)))
-    for start, duration, f0 in events:
-        note = voice(f0, duration).data[:, 0]
+    for start, duration, f0, *how in events:
+        note = (how[0] if how else tone)(f0, duration).data[:, 0]
         first = int(round((LEAD + start) * FS))
         data[first : first + len(note)] += note
     return so.Sound(data, FS)
@@ -171,7 +171,7 @@ def show(snd, events, fmin=80, fmax=3000, reference=440.0):
     ax_s.pcolormesh(stft.t, stft.f[keep], level, vmin=level.max() - 70, vmax=level.max(), cmap="magma")
     so.plotting.log_frequency_axis(ax_s)
     ax_s.set(ylabel="Frequency [Hz]", title="Spectrogram (Hann 80 ms)")
-    for start, duration, f0 in events:
+    for start, duration, f0, *_ in events:
         steps = 12 * np.log2(f0 / reference) + 69  # MIDI note number, equal temperament at A4 = 440
         offset = 100 * (steps - np.round(steps))
         span = [LEAD + start, LEAD + start + duration]
@@ -383,22 +383,29 @@ lissajous = {
 # wolf chord of the A♭ example above. Each keyboard is tuned from F, which sits where equal
 # temperament with A4 = 440 Hz puts it.
 #
-# The four voices are played with one bowed-string-like tone, every harmonic up to 5 kHz falling
-# as $1/n$, without vibrato. A quarter note lasts 0.85 s. Within a line of the hymn the notes are
-# joined, each fading out over 80 ms as the next swells in. A fermata marks the end of a line, and
-# there the last note is cut short by three eighths of a beat, a breath between lines.
+# A quarter note lasts 0.85 s. Within a line of the hymn the notes are joined, each running on
+# into the next as it fades out. A fermata marks the end of a line. There the chord is held a
+# fifth longer than written and dies away over 0.4 s, as a sound dies away in a room, and the
+# next line starts 0.6 beat after the held chord's written end, so each line break stretches the
+# time a little. The last chord is held for 2.25 beats.
 
 # %%
 BEAT = 0.85  # one quarter note [s]
-BREATH = 3 / 8  # beats of silence taken from the last note of each line
-BOW = 80e-3  # how long each note takes to swell in, and to fade out into the next [s]
+LINE_END_HOLD = 1.2  # the last note of a line lasts this many times its written length
+BREAK = 0.6  # beats between the written end of that note and the next line, in which it dies away
+FINAL_HOLD = 2.25  # beats the last chord is held
+LEGATO = 120e-3  # how long a note within a line runs on into the next [s], the tone's fade-out
+SIGH = 0.4  # how long the last note of a line takes to die away [s]
 
 
-def bowed(f0, duration):
-    """One note of the chorale: every harmonic up to 5 kHz, falling as 1/n as in the sawtooth
-    motion of a bowed string, swelling in and fading out over BOW seconds. It has no vibrato, so
-    that the beats between notes stay easy to hear."""
-    return tone(f0, duration, attack=BOW, release=BOW, harmonics=np.arange(1, 5000 // f0 + 1))
+def sigh(f0, duration):
+    """The last note of a line: the page's tone, dying away over its last SIGH seconds as a
+    sound dies away in a room, exponentially, to 40 dB below where it started."""
+    note = tone(f0, duration, release=10e-3)
+    n_tail = int(SIGH * FS)
+    envelope = np.ones(note.n_samples)
+    envelope[note.n_samples - n_tail :] = 10 ** (-2 * np.arange(n_tail) / n_tail)  # 40 dB down
+    return note * envelope[:, None]
 
 
 # Bach, St. Matthew Passion BWV 244, no. 10, transposed from A-flat to F major. The notes are
@@ -438,20 +445,28 @@ def read_voice(text):
 
 
 def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
-    """Events (start [s], duration [s], frequency [Hz]) of a chorale on a keyboard in one
-    tuning, and Lissajous rows for its bass against its soprano. Within a line every note runs
-    on for BOW seconds, fading out as the next note swells in, so the line is joined (legato).
-    A line ends at a fermata, and each note that ends there is cut short by BREATH beats, a
-    breath between lines that takes no extra time. ``beats`` keeps only the notes that start in
-    the first ``beats`` beats."""
+    """Events (start [s], duration [s], frequency [Hz], note maker) of a chorale on a keyboard
+    in one tuning, and Lissajous rows for its bass against its soprano. Within a line every note
+    runs on for LEGATO seconds into the next, so the line is joined. A line ends at a fermata:
+    the notes that end there are held LINE_END_HOLD times the soprano's last note (the last chord
+    FINAL_HOLD beats) and then die away (``sigh``), and the next line starts BREAK beats after
+    the held chord's written end, so each line break stretches time a little. ``beats`` keeps
+    only the notes that start in the first ``beats`` beats."""
     parts = {name: read_voice(text) for name, text in voices.items()}
-    line_ends = set()  # beats at which a fermata ends, in any voice
-    for notes in parts.values():
-        onset = 0.0
-        for _, length, fermata in notes:
-            onset += length
-            if fermata:
-                line_ends.add(onset)
+    holds = {}  # beat at which a line ends: beats its last chord is held beyond its written end
+    onset = 0.0
+    for _, length, fermata in parts["soprano"]:
+        onset += length
+        if fermata:
+            holds[onset] = (LINE_END_HOLD - 1) * length
+    last_end = max(holds)
+    holds[last_end] = FINAL_HOLD - length
+
+    def seconds(beat, starting=True):
+        """Where a written beat falls, after the stretches of the line ends before it: a note
+        that starts on a line end starts after that line's stretch, one that ends there before."""
+        margin = 1e-9 if starting else -1e-9
+        return BEAT * (beat + sum(hold + BREAK for end, hold in holds.items() if end < beat + margin))
 
     events, lines = [], {}
     for name, notes in parts.items():
@@ -460,12 +475,15 @@ def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
             end = onset + length
             if beats is None or onset < beats - 1e-9:
                 frequency = pitch(note, tuning, keynote, a4)
-                if any(abs(end - line_end) < 1e-9 for line_end in line_ends):
-                    duration = (length - BREATH) * BEAT
+                start = seconds(onset)
+                line_end = next((line_end for line_end in holds if abs(end - line_end) < 1e-9), None)
+                if line_end is None:
+                    stop = seconds(end, starting=False)
+                    events.append((start, stop - start + LEGATO, frequency))
                 else:
-                    duration = length * BEAT + BOW
-                events.append((onset * BEAT, duration, frequency))
-                line.append((onset * BEAT, end * BEAT, frequency))
+                    stop = seconds(end, starting=False) + BEAT * holds[line_end]
+                    events.append((start, stop - start + SIGH, frequency, sigh))
+                line.append((start, stop, frequency))
             onset = end
         lines[name] = line
     # The figure's notes change whenever the bass or the soprano moves.
@@ -483,8 +501,8 @@ def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
 def chorale_demo(voices, tuning):
     """A chorale in one tuning: sound, figure, playhead and Lissajous data."""
     events, notes = chorale(voices, tuning)
-    total = max(start + duration for start, duration, _ in events)
-    sound = finish(play(events, total + 0.3, voice=bowed))
+    total = max(start + duration for start, duration, *_ in events)
+    sound = finish(play(events, total + 0.3))
     fig, playhead = show(sound, events)
     lissajous = {
         "notes": notes,
@@ -569,7 +587,7 @@ def progression(tuning):
 just_events, just_notes = progression("just intonation")
 equal_events, equal_notes = progression("equal temperament")
 gap = len(PROGRESSION) * HOLD + 0.6
-events = just_events + [(start + gap, duration, f) for start, duration, f in equal_events]
+events = just_events + [(start + gap, *rest) for start, *rest in equal_events]
 sound = finish(play(events, 2 * gap))
 fig, playhead = show(sound, events)
 lissajous = {
@@ -603,9 +621,9 @@ lissajous = {
 first_line = 8  # beats, up to the first fermata
 first, _ = chorale(ICH_BINS, "equal temperament", beats=first_line)
 second, _ = chorale(ICH_BINS, "equal temperament", a4=432.0, beats=first_line)
-gap = max(start + duration for start, duration, _ in first) + 0.6
-events = first + [(start + gap, duration, f) for start, duration, f in second]
-sound = finish(play(events, 2 * gap, voice=bowed))
+gap = max(start + duration for start, duration, *_ in first) + 0.6
+events = first + [(start + gap, *rest) for start, *rest in second]
+sound = finish(play(events, 2 * gap))
 fig, playhead = show(sound, events)
 
 # %% [markdown]
