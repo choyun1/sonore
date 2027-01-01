@@ -118,3 +118,25 @@ def test_bad_input_is_refused_with_a_reason():
         so.adaptive_tuning({"v": [("C4", 1)]}, melodic=-1)
     with pytest.raises(ValueError, match="no just size"):
         so.adaptive_tuning({"top": [("Cb4", 1)], "bass": [("B#3", 1)]})
+
+
+def test_keynote_pulls_every_note_of_its_pitch_class_toward_equal_temperament():
+    # A just D minor chord with D held to equal temperament puts its F 15.6 cents above equal
+    # temperament; the keynote spring brings the F down, in whichever voice and octave it is.
+    chord = {"soprano": [("F4", 1)], "alto": [("D4", 1)], "tenor": [("A3", 1)], "bass": [("D3", 1)]}
+    plain = so.adaptive_tuning(chord)
+    with_key = so.adaptive_tuning(chord, keynote="F")
+    heavy = so.adaptive_tuning(chord, keynote="F", keynote_weight=1e9)
+
+    def f_offset(tuned):
+        return 1200 * math.log2(tuned["soprano"][0] / so.note_to_freq("F4"))
+
+    assert f_offset(plain) > 14
+    assert 0 < f_offset(with_key) < f_offset(plain)
+    assert f_offset(heavy) == pytest.approx(0, abs=1e-6)
+    assert np.array_equal(so.adaptive_tuning(chord, keynote="E#")["soprano"], with_key["soprano"])
+
+
+def test_a_bad_keynote_is_refused():
+    with pytest.raises(ValueError, match="keynote must be"):
+        so.adaptive_tuning({"v": [("C4", 1)]}, keynote="H")

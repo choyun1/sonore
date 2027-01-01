@@ -6,7 +6,7 @@ source, writes out the sum of squared spring lengths the design describes, and m
 each moment with a general-purpose minimizer (scipy's BFGS, started from equal temperament)
 instead of the library's linear solve. Where an interval has two just sizes, it minimizes once
 per combination and keeps the lowest. It then compares every note with so.adaptive_tuning, and
-prints the numbers the design note quotes for the recommended settings (table 1b, take 13)
+prints the numbers the design note quotes for the recommended settings (table 1b, take 14)
 using the measurement script's own measures.
 
     python tools/check_adaptive_tuning_claims.py
@@ -55,8 +55,9 @@ JUST = {
     (7, 12): [2],
 }
 # The recommended settings (design note, D2 c and D3): melodic 4, whole-beat pairs x4,
-# unisons and octaves x100, the bass on a spring of 4, and 0.1 on every note.
-MELODIC, ON_BEAT, OCTAVE, BASS, EVERY_NOTE = 4.0, 4.0, 100.0, 4.0, 0.1
+# unisons and octaves x100, the bass on a spring of 4, 0.1 on every note, and, for the chorale
+# in F, every F on a spring of 4 (take 14).
+MELODIC, ON_BEAT, OCTAVE, BASS, EVERY_NOTE, KEYNOTE = 4.0, 4.0, 100.0, 4.0, 0.1, 4.0
 
 
 def chorale():
@@ -112,7 +113,7 @@ def melodic_target(before, after):
     return size if high is after else -size
 
 
-def total(x, new, pairs, pick, slot, done, key):
+def total(x, new, pairs, pick, slot, done, key, keynote):
     """The sum of squared spring lengths at one moment, for one choice of just sizes."""
     cost = 0.0
     for note in new:
@@ -120,6 +121,8 @@ def total(x, new, pairs, pick, slot, done, key):
         cost += EVERY_NOTE * lam**2
         if note["voice"] == "bass":
             cost += BASS * lam**2
+        if keynote and position(note["name"])[0] % 12 == STEPS[keynote]:
+            cost += KEYNOTE * lam**2
         before = key.get((note["voice"], note["index"] - 1))
         if before is not None:
             step = lam - pitch(before, x, slot, done)
@@ -129,7 +132,7 @@ def total(x, new, pairs, pick, slot, done, key):
     return cost
 
 
-def check_tune(parts):
+def check_tune(parts, keynote=None):
     """{(voice, index): cents from equal temperament}, minimizing each moment's sum of springs."""
     notes = []
     for voice, line in parts.items():
@@ -155,7 +158,7 @@ def check_tune(parts):
 
         best = None
         for pick in itertools.product(*[range(len(p[3])) for p in pairs]):
-            problem = (new, pairs, pick, slot, done, key)
+            problem = (new, pairs, pick, slot, done, key, keynote)
             result = minimize(total, np.zeros(len(new)), args=problem, method="BFGS", options={"gtol": 1e-10})
             if best is None or result.fun < best.fun:
                 best = result
@@ -167,8 +170,9 @@ def check_tune(parts):
 def main():
     text = chorale()
     parts = parts_of(text)
-    checked = check_tune(parts)
-    library = so.adaptive_tuning({v: [(n, float(length)) for n, length in line] for v, line in parts.items()})
+    checked = check_tune(parts, keynote="F")
+    plain = {v: [(n, float(length)) for n, length in line] for v, line in parts.items()}
+    library = so.adaptive_tuning(plain, keynote="F")
     worst = 0.0
     for (voice, index), lam in checked.items():
         name = parts[voice][index][0]
@@ -183,7 +187,7 @@ def main():
     fifth = triad[("soprano", 0)] - triad[("bass", 0)] - (1200 * math.log2(3 / 2) - 700)
     print(f"C3-E4-G4 on a beat, cents wider than just: third {third:.2f}, fifth {fifth:.2f}")
 
-    # Table 1b, take 13, from the measurement script's measures on the library's frequencies
+    # Table 1b, take 14, from the measurement script's measures on the library's frequencies
     sys.path.insert(0, str(ROOT / "tools"))
     import measure_adaptive_tuning as measure
 
@@ -195,7 +199,7 @@ def main():
     rough_beats, octave_worst = measure.beat_chord_checks(notes, tuned)
     step_rms, step_max = measure.step_sizes(notes, tuned)
     print(
-        "table 1b, take 13, from so.adaptive_tuning's defaults: "
+        "table 1b, take 14, so.adaptive_tuning with the keynote F: "
         f"vert {summary['vertical']:.1f}, >10 {rough_beats}, oct {octave_worst:.1f}, "
         f"steps {step_rms:.1f}, s.max {step_max:.1f}, F max {summary['key_max']:.1f}"
     )

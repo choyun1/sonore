@@ -185,6 +185,7 @@ def least_squares(
     on_beat=1.0,
     leaps="equal",
     octaves=1.0,
+    keynote=0.0,
 ):
     """Tune every note by a weighted least-squares solve at each beat on which a note starts.
 
@@ -199,6 +200,8 @@ def least_squares(
       anchor: each new note toward equal temperament (paper, appendix A: a weak pull that fixes
         the overall pitch);
       bass_anchor: the bass toward equal temperament (this design's way to keep the key).
+      keynote: every F, the keynote, toward equal temperament (added after Cho heard the Fs of
+        a just D minor chord as sharp, take 14).
     Notes still sounding from before keep their pitch when ``hold`` is None; otherwise they are
     solved again with a spring of weight ``hold`` to where they were.
     Returns ({note id: cents from equal temperament}, number of solves).
@@ -223,6 +226,8 @@ def least_squares(
                 springs.append((melodic, [(note, 1), (before, -1)], melodic_target(before, note, leaps)))
             if anchor:
                 springs.append((anchor, [(note, 1)], 0.0))
+            if keynote and note["midi"] % 12 == 5:  # every F, the chorale's keynote
+                springs.append((keynote, [(note, 1)], 0.0))
             if bass_anchor and note["voice"] == "bass":
                 springs.append((bass_anchor, [(note, 1)], 0.0))
             if hold is not None and note in held:
@@ -366,6 +371,18 @@ LISTENING_TAKES = [
     (
         "13: + unisons and octaves x100",
         dict(melodic=4.0, on_beat=4.0, anchor=0.1, bass_anchor=4.0, leaps="just+semitones", octaves=100.0),
+    ),
+    (
+        "14: + every F pulled toward ET with weight 4",
+        dict(
+            melodic=4.0,
+            on_beat=4.0,
+            anchor=0.1,
+            bass_anchor=4.0,
+            leaps="just+semitones",
+            octaves=100.0,
+            keynote=4.0,
+        ),
     ),
 ]
 

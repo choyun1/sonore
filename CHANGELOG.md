@@ -15,7 +15,9 @@ version (0.x.y) only fixes bugs.
   and one voice, the lowest by default, holds the key near equal
   temperament. It is the weighted least squares of Stange, Wick & Hinrichsen
   (2018) with springs added for the melody and the key; the defaults are the
-  ones Cho chose by listening to a Bach chorale. `so.JUST_RATIOS` is its table
+  ones Cho chose by listening to a Bach chorale, and `keynote=` pulls every note
+  of the key's pitch class toward equal temperament (weight 4 by default), which
+  Cho preferred on that chorale. `so.JUST_RATIOS` is its table
   of just sizes. Design: docs/design/music/adaptive-tuning.md; checked by
   `tools/check_adaptive_tuning_claims.py`, which minimizes the same sum with a
   general-purpose minimizer and agrees on every note of the chorale within

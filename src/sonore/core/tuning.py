@@ -145,6 +145,8 @@ def adaptive_tuning(
     beat_weight: float = 4.0,
     octave_weight: float = 100.0,
     ratios: Mapping[tuple[int, int], float | Sequence[float]] | None = None,
+    keynote: str | None = None,
+    keynote_weight: float = 4.0,
 ) -> dict[str, np.ndarray]:
     """A frequency [Hz] for every note of a score, tuned chord by chord the way singers and
     string players tune: chords pulled toward just intervals, each voice's steps kept near
@@ -173,7 +175,11 @@ def adaptive_tuning(
     - the ``anchor`` voice toward equal temperament with weight ``anchor_weight``, so the key
       stays where equal temperament puts it. The paper fixes the pitch with its weak spring
       alone, and the key drifts over a piece;
-    - every new note toward equal temperament with weight 0.1 (the paper's appendix A).
+    - every new note toward equal temperament with weight 0.1 (the paper's appendix A);
+    - with ``keynote`` given, every note of that pitch class, in any octave and voice, toward
+      equal temperament with weight ``keynote_weight``. Without it, a just chord on the
+      second degree with its bass held to equal temperament lifts the keynote by up to a
+      syntonic comma, and the home note is heard as sharp against where it was before.
 
     Notes still sounding from an earlier moment keep their pitch; re-solving them makes them
     glide while they sound. Two interval sizes have alternatives (see :data:`JUST_RATIOS`);
@@ -183,7 +189,9 @@ def adaptive_tuning(
     on average, as a bass line usually holds it. Name the voice that has the tonic to anchor
     on it instead. ``ratios`` adds to or replaces entries of :data:`JUST_RATIOS`, keyed by
     (letter steps, semitones) within the octave, each a ratio or a sequence of alternatives:
-    ``{(6, 10): 7 / 4}`` tunes minor sevenths to 7:4.
+    ``{(6, 10): 7 / 4}`` tunes minor sevenths to 7:4. ``keynote`` is a pitch class such as
+    ``"F"`` or ``"Bb"``, spelled as in a note name without the octave; ``"F"`` and ``"E#"``
+    are the same pitch class here.
 
     The design, with what each setting changes on a Bach chorale and how the defaults were
     chosen by listening, is docs/design/music/adaptive-tuning.md.
@@ -195,6 +203,7 @@ def adaptive_tuning(
         ("melodic", melodic),
         ("beat_weight", beat_weight),
         ("octave_weight", octave_weight),
+        ("keynote_weight", keynote_weight),
     ]:
         if not (weight >= 0 and math.isfinite(weight)):
             raise ValueError(f"{label} must be a finite weight of 0 or more, not {weight!r}")
@@ -205,6 +214,12 @@ def adaptive_tuning(
             raise ValueError(f"ratios[{key!r}] must be one ratio above 0 or a sequence of them")
         table[key] = tuple(Fraction(size) for size in sizes)
 
+    keynote_class = None
+    if keynote is not None:
+        try:
+            keynote_class = _parse(f"{keynote}4")[0] % 12
+        except ValueError:
+            raise ValueError(f"keynote must be a pitch class such as 'F' or 'Bb', not {keynote!r}") from None
     notes = _notes(parts)
     if not notes:
         return {voice: np.zeros(0) for voice in parts}
@@ -228,6 +243,8 @@ def adaptive_tuning(
         springs: list[tuple[float, list[tuple[_Note, int]], float]] = []
         for note in new:
             springs.append((_PULL_TO_EQUAL, [(note, 1)], 0.0))
+            if note.semitone % 12 == keynote_class and keynote_weight:
+                springs.append((keynote_weight, [(note, 1)], 0.0))
             if note.voice == anchor and anchor_weight:
                 springs.append((anchor_weight, [(note, 1)], 0.0))
             if note.previous is not None and melodic:

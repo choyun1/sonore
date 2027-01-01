@@ -31,7 +31,8 @@ description. Table 1 shows that the weight of the melodic springs trades chord p
 melodic evenness smoothly. Cho's listening then set the details: melodic springs of weight 4,
 chords on the beat weighted 4 times, the bass on a spring rather than fixed, leaps and half
 steps between letters pulled toward their just sizes while other steps keep equal-tempered
-sizes, and unisons and octaves weighted 100 times (table 1b). The other published
+sizes, unisons and octaves weighted 100 times, and, in take 14, every note of the keynote's
+pitch class pulled toward equal temperament with weight 4 (table 1b). The other published
 method, Sethares's descent on a roughness measure, is not recommended. Its result depends on
 the tone the roughness is computed for: with the page's own tone its roughness has no low point
 at a just third and the descent widens the thirds, and with the unit-amplitude tone Sethares's
@@ -256,6 +257,7 @@ or two semitones from their equal-tempered size. *F max* is as in table 1.
 | 11: + leaps pulled toward just | 3.7 | 5 | 11.0 | 6.3 | 16.5 | 14.5 |
 | 12: + half steps between letters toward 16:15 | 3.2 | 5 | 11.4 | 8.1 | 20.8 | 15.5 |
 | 13: + unisons and octaves ×100 | 3.0 | 5 | 0.8 | 8.5 | 20.9 | 15.1 |
+| 14: + every F pulled toward ET with weight 4 | 3.2 | 5 | 0.7 | 8.2 | 21.7 | 10.3 |
 
 What Cho heard, and what each change answered:
 
@@ -292,6 +294,18 @@ What Cho heard, and what each change answered:
   them (still 11.2 cents off), because the seventh is the held bass, which would have to fall
   about 30 cents against the bass and melodic springs; it was not kept. Cho accepted leaving
   it ("alright fine, let's move on"), so take 13's settings stand.
+- **Take 13 on the page: "in my hearing, bad chords: bar 7 beat 1, bar 8 beat 4, bar 9 beat
+  3"** (bars as printed on the page's score). The last is the same seventh chord. The first
+  two measured close to just: bar 7, beat 1 (D minor, at 21.9 s) has every pair within 1 cent
+  of just, and bar 8, beat 4, within 5.4. What they share is the keynote: their Fs are 15.1
+  and 13.7 cents above equal temperament, the two sharpest Fs in the piece. A just D minor
+  chord whose D is held near equal temperament puts its F a syntonic comma's worth above where
+  the F major chords put it. That the Fs were what Cho heard is a guess, tested only by
+  listening: take 14 adds a spring of weight 4 on every F toward equal temperament, bringing
+  those Fs to 10.3 and 8.8 cents and moving the two chords to 3.2 and 7.2 cents from just; a
+  weight of 16 (Fs at 5.4 and 4.3, chords 5.7 and 9.2 from just) was rendered beside it. Cho:
+  "pull 4 seems better". This is the pull on "someone [who] has the tonic" in Cho's first
+  description, given to the pitch class instead of to one voice.
 
 Limits: these settings were tuned by ear on one chorale, in one tone, by one listener. The 5
 beats still more than 10 cents from just are four seventh chords and one diminished chord,
@@ -340,6 +354,9 @@ does not help choose one. Not recommended now.
   tonic instead, as Cho mentioned.
   The paper's memory is left out because its melodic pull is toward just steps, the opposite of
   what Cho asked for, and (b) holds the key without it.
+  *What came of it (2027-01-01):* the keynote spring of take 14 was added after Cho heard the
+  page: `keynote=` names the key's pitch class (no pull when it is not given, since a score
+  does not say its key) and `keynote_weight=4.0` is its weight.
   *What came of it (2027-01-01):* built as (c): `anchor_weight=4.0` on the anchored voice
   and a fixed pull of 0.1 on every new note, which is not an argument (D6 lists none for it).
   The anchored voice defaults to the one whose notes are lowest on average rather than to a
@@ -374,6 +391,7 @@ does not help choose one. Not recommended now.
   on every note acts as the paper's weak spring does.
   *What came of it (2027-01-01):* built as recommended; the table is public as
   `so.JUST_RATIOS`, and `ratios=` takes one ratio or a sequence of alternatives per key.
+  After take 14 it also takes `keynote=None` and `keynote_weight=4.0` (D2).
 - **D6. Where it lives and what it looks like.** Recommended: a function in a new module
   `src/sonore/core/tuning.py`, beside the note helpers of `core/utils.py`, exported as
   `so.adaptive_tuning(parts, *, a4=440.0, anchor="bass", anchor_weight=4.0, melodic=4.0,
