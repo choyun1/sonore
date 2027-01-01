@@ -250,7 +250,10 @@ def period_marks(sound: Sound, track: F0Track, *, search: float = 0.2) -> Period
 
     In each run of voiced time windows of ``track`` (from
     :func:`~sonore.views.f0.f0_track` on the same sound), the first mark is
-    the largest positive sample within the first tracked period. From a mark
+    the largest positive sample within the first tracked period; when that
+    sample is too near the start of the sound for a period centered on it,
+    the first mark is the largest sample one period (give or take
+    ``search``) later instead, on the same point of the next cycle. From a mark
     at ``m``, with ``T`` the tracked period there, the next mark is ``m + L``
     for the shift ``L`` within ``(1 - search) T`` to ``(1 + search) T`` at
     which one period of the waveform centered on ``m`` best matches the same
@@ -337,14 +340,22 @@ def _match_periods(samples, fs, times, voiced_f0, start, end, search):
     first_period = fs / np.interp(start, times, voiced_f0)
     if not np.isfinite(first_period):
         return np.zeros(0)
-    # Each mark's window is centered on it, so the first mark is looked for
-    # no earlier than half a period into the sound, where that window fits
-    # (with room for the period to grow by ``search`` before the mark).
-    begin = max(int(round(start * fs)), int(np.ceil((1 + search) * first_period / 2)))
+    begin = int(round(start * fs))
     opening = samples[begin : begin + int(first_period)]
     if len(opening) < 3:
         return np.zeros(0)
     mark = float(begin + np.argmax(opening))
+    # Each mark's window is centered on it, so a first mark less than half a
+    # period into the sound (with room for the period to grow by ``search``)
+    # has no window. The mark moves to the same peak one cycle later rather
+    # than to the largest sample past that point, which can be another part
+    # of the cycle: marks there read the jitter of a vowel low by a quarter.
+    if mark < (1 + search) * first_period / 2:
+        lowest = int(mark + (1 - search) * first_period)
+        next_cycle = samples[lowest : int(np.ceil(mark + (1 + search) * first_period)) + 1]
+        if len(next_cycle) < 3:
+            return np.zeros(0)
+        mark = float(lowest + np.argmax(next_cycle))
     marks = [mark]
     while True:
         period = fs / np.interp(mark / fs, times, voiced_f0)

@@ -52,6 +52,20 @@ h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
@@ -327,7 +341,7 @@ def show_pair(sounds, title, contours=None, fmax=5000):
 
 medians = {label: np.median(track.f0[0][track.voiced[0]]) for label, track in tracks.items()}
 for label, median in medians.items():
-    print(f&quot;{label}: median voiced F0 {median:.0f} Hz&quot;)</code></pre></details><pre class="out">Male talker: median voiced F0 119 Hz
+    print(f&quot;{label}: median voiced F0 {median:.0f} Hz&quot;)</code></pre></details><pre class="out">Male talker: median voiced F0 120 Hz
 Female talker: median voiced F0 183 Hz</pre></div>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
@@ -335,6 +349,7 @@ Female talker: median voiced F0 183 Hz</pre></div>
 </header>
 <section aria-labelledby="h-the-sentence">
 <h2 id="h-the-sentence">The sentence</h2>
+
 <article class="sound pair" id="d-vc1">
   <div class="about">
     <h3>The sentence</h3>
@@ -567,13 +582,13 @@ changed[&quot;both&quot;] = (sounds, higher)</code></pre></details>
 <p>The cell measures, on each output, the pitch ratio and the fitted warp of its envelope against
 the original's.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">report(changed)</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-nothing changed, male talker                       0.999       1.000
+nothing changed, male talker                       1.001       1.000
 nothing changed, female talker                     1.002       1.000
-F0 × 1.5, male talker                              1.500       1.005
+F0 × 1.5, male talker                              1.501       1.005
 F0 × 1.5, female talker                            1.502       1.015
-formants × 1.2, male talker                        0.999       1.200
+formants × 1.2, male talker                        1.001       1.200
 formants × 1.2, female talker                      1.002       1.210
-both, male talker                                  1.499       1.200
+both, male talker                                  1.502       1.205
 both, female talker                                1.502       1.220</pre></div>
 <p>Each change shows up in its own measurement and not in the other's. The figure shows what the
 warp does to one time window's envelope, drawn on a linear frequency axis where a ratio
@@ -643,9 +658,9 @@ changed[&quot;so.pitch_shift, a fifth up&quot;] = (sounds, higher)</code></pre><
 </article>
 <p>The cell measures it as above, beside <a href="#d-vc3">Higher pitch</a>.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">report({name: changed[name] for name in (&quot;F0 × 1.5&quot;, &quot;so.pitch_shift, a fifth up&quot;)})</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-F0 × 1.5, male talker                              1.500       1.005
+F0 × 1.5, male talker                              1.501       1.005
 F0 × 1.5, female talker                            1.502       1.015
-so.pitch_shift, a fifth up, male talker            1.499       1.500
+so.pitch_shift, a fifth up, male talker            1.497       1.500
 so.pitch_shift, a fifth up, female talker          1.504       1.500</pre></div>
 <p>Both raise the pitch by about 1.5. The phase vocoder's fitted warp follows its pitch ratio, so
 the formants went up a fifth too. The source-filter rebuild's warp stays near 1.</p>
@@ -886,7 +901,7 @@ def tilted(view, ratio, tilt):
     return envelope
 
 
-moved = {label: so.scale_f0(tracks[label], pitch_ratios[label]) for label in talkers}</code></pre></details><pre class="out">pitch ratio 1.529, fitted warp 1.220, tilt -3.2 dB per octave</pre></div>
+moved = {label: so.scale_f0(tracks[label], pitch_ratios[label]) for label in talkers}</code></pre></details><pre class="out">pitch ratio 1.528, fitted warp 1.220, tilt -3.1 dB per octave</pre></div>
 
 <article class="sound pair" id="d-vc14">
   <div class="about">
@@ -1009,20 +1024,20 @@ for label, average in original_db.items():
         f&quot;{label:14}{at[4000]:+.1f} at 4 kHz, {relative[lowest]:+.1f} at {frequencies[lowest]:.0f} Hz &quot;
         f&quot;(lowest from 4.5 to 5.5 kHz), {at[6000]:+.1f} at 6 kHz&quot;
     )</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-pitch, male talker                                 1.525       1.000
+pitch, male talker                                 1.527       1.005
 pitch, female talker                               0.655       1.000
-pitch and formants, male talker                    1.525       1.220
+pitch and formants, male talker                    1.521       1.225
 pitch and formants, female talker                  0.655       0.820
-pitch, formants and tilt, male talker              1.523       1.195
+pitch, formants and tilt, male talker              1.527       1.195
 pitch, formants and tilt, female talker            0.655       0.815
 
 from the other talker&#x27;s average envelope, 100 to 5000 Hz:
 Male talker   6.1, 5.8, 4.4, 2.8 dB
-Female talker 6.1, 6.2, 6.6, 7.1 dB
+Female talker 6.1, 6.1, 6.6, 7.1 dB
 
 from the other talker&#x27;s average envelope, 100 to 4000 Hz:
-Male talker   5.4, 5.1, 4.1, 2.8 dB
-Female talker 5.4, 5.7, 5.1, 3.1 dB
+Male talker   5.4, 5.1, 4.0, 2.8 dB
+Female talker 5.4, 5.7, 5.0, 3.1 dB
 
 average envelope, dB re its mean over 100 to 5000 Hz:
 Male talker   -7.7 at 4 kHz, -27.2 at 5078 Hz (lowest from 4.5 to 5.5 kHz), -16.2 at 6 kHz
@@ -1111,9 +1126,9 @@ for label in talkers:
         ]
         print(f&quot;  {track_name:&lt;12}&quot; + &quot;&quot;.join(f&quot;{score:&gt;10.2f} dB&quot; for score in scores))</code></pre></details><pre class="out">Male talker
   pitch from     CheapTrick     cepstral         MFCC   MFCC, area
-  so.f0_track       1.68 dB      2.85 dB      4.47 dB      3.09 dB
-  Harvest           1.66 dB      2.82 dB      4.47 dB      3.03 dB
-  cepstral          1.87 dB      3.09 dB      4.60 dB      3.25 dB
+  so.f0_track       1.70 dB      2.78 dB      4.50 dB      3.07 dB
+  Harvest           1.66 dB      2.83 dB      4.48 dB      3.04 dB
+  cepstral          1.88 dB      3.08 dB      4.60 dB      3.25 dB
 Female talker
   pitch from     CheapTrick     cepstral         MFCC   MFCC, area
   so.f0_track       1.79 dB      4.96 dB      5.05 dB      3.54 dB
@@ -1194,7 +1209,7 @@ fig, playhead = show_pair(sounds, &quot;cepstral F0 × 1.5, MFCC envelope × 1.2
 changed[&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;] = (sounds, higher)</code></pre></details>
 </article>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">report({&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;: changed[&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;]})</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-cepstral F0 × 1.5, MFCC × 1.2, male talker         1.519       1.215
+cepstral F0 × 1.5, MFCC × 1.2, male talker         1.518       1.215
 cepstral F0 × 1.5, MFCC × 1.2, female talker       1.506       1.270</pre></div>
 <p><code>so.source_filter_synthesize</code> builds its harmonics with <code>so.harmonic_complex</code>, as in <a href="sourcefilter.html#h-putting-it-back-simply">Putting it
 back, simply</a>. It reads the envelope at each
@@ -1216,10 +1231,10 @@ envelope with deep, narrow valleys comes through nearly as it is.</p>
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -1227,6 +1242,10 @@ envelope with deep, narrow valleys comes through nearly as it is.</p>
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -1370,10 +1389,97 @@ envelope with deep, narrow valleys comes through nearly as it is.</p>
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -1409,6 +1515,36 @@ envelope with deep, narrow valleys comes through nearly as it is.</p>
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    const item = items.find((o) => o.el === el), choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img"), file = el.querySelector(".file");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label], playing = !item.audio.paused, t = item.audio.currentTime;
+      item.audio.pause();
+      if (!item.audio.src.endsWith(c.audio)) {
+        item.audio.src = c.audio;
+        item.audio.addEventListener("loadedmetadata", () => {
+          if (item.audio.currentTime === 0) item.audio.currentTime = t;  // unless the reader moved it meanwhile
+          if (playing) item.audio.play();
+        }, { once: true });
+      }
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      item.lines.forEach((l) => l.remove());
+      item.regions = c.regions; item.lines = makeLines(el, c.regions);
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      file.textContent = c.file + ", mono";
+      if (item.score) markScore(item.score, c.marked);
+      draw(item);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).

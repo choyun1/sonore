@@ -52,6 +52,20 @@ h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
@@ -411,7 +425,7 @@ vowels = {label: formants(buzz + hiss, HOD[label]) for label, (buzz, hiss) in so
 window_times = np.arange(0, DUR, 0.005)
 exact = {label: (window_times, np.full(len(window_times), f0)) for label, f0 in medians.items()}  # every 5 ms
 inside = (window_times &gt; 0.1) &amp; (window_times &lt; 0.9)  # time windows away from the ends
-pitch_names = {label: f&quot;the {label.lower()}&#x27;s pitch, {f0:.0f} Hz&quot; for label, f0 in medians.items()}</code></pre></details><pre class="out">Male talker: median F0 119.4 Hz
+pitch_names = {label: f&quot;the {label.lower()}&#x27;s pitch, {f0:.0f} Hz&quot; for label, f0 in medians.items()}</code></pre></details><pre class="out">Male talker: median F0 119.5 Hz
 Female talker: median F0 182.7 Hz</pre></div>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
@@ -490,10 +504,10 @@ for label in talkers:
         print(
             f&quot;{label + f&#x27;, Hann {periods} period&#x27; + &#x27;s&#x27; * (periods &gt; 1):&lt;34}{across:&gt;18.1f}{over_time:&gt;12.2f}&quot;
         )</code></pre></details><pre class="out">[dB]                                off the envelope     flicker
-Male talker, Hann 1 period                       3.5        7.73
-Male talker, Hann 2 periods                      1.9        1.01
-Male talker, Hann 3 periods                      4.2        0.15
-Male talker, Hann 6 periods                     16.2        0.09
+Male talker, Hann 1 period                       3.4        7.58
+Male talker, Hann 2 periods                      1.9        1.06
+Male talker, Hann 3 periods                      4.2        0.14
+Male talker, Hann 6 periods                     16.6        0.10
 Female talker, Hann 1 period                     4.7        6.00
 Female talker, Hann 2 periods                    3.2        1.07
 Female talker, Hann 3 periods                    4.9        0.17
@@ -549,11 +563,11 @@ for ax in (left, right):
     ax.grid(ls=&quot;:&quot;)</code></pre></details>
 </article>
 <p>No length does well on both. At the male talker's pitch the flicker over time is
-7.7 dB for a window one period long and
-0.15 dB for one three periods long, while the departure
-from the envelope across frequency grows to 16.2 dB at six
+7.6 dB for a window one period long and
+0.14 dB for one three periods long, while the departure
+from the envelope across frequency grows to 16.6 dB at six
 periods, as the harmonics are resolved. The one-period window departs from the envelope too, by
-3.5 dB, because it smears the formants. The female
+3.4 dB, because it smears the formants. The female
 talker's numbers are close to these (the table above; both measures are the standard deviations
 defined before it). The pitch-adaptive methods do not look for a compromise length. Each one
 removes one of the two ripples by construction and then smooths the other away.</p>
@@ -590,7 +604,7 @@ few hundredths of a decibel (the printout above, measured as in the first table)
 window steady over time, in its simplest form, and replaces STRAIGHT's smoothing by three short
 steps.</p>
 <p>1. <strong>The window</strong> is a Hann window three periods long. Its power flickers by
-   0.15 dB at the male talker's pitch and
+   0.14 dB at the male talker's pitch and
    0.17 dB at the female talker's (the first table), so
    no second window is needed.
 2. <strong>The smoothing</strong> is a moving average across frequency over <span class="tex">2F_0/3</span>,</p>
@@ -704,14 +718,14 @@ for label in talkers:
             near = np.abs(envelope_freqs - formant) &lt; 0.15 * formant
             heights.append(shifted[near].max() - truth[near].max())
         print(f&quot;{label + f&#x27;, q1 = {q1:g}&#x27;:&lt;38}&quot; + &quot;&quot;.join(f&quot;{height:&gt;7.1f}&quot; for height in heights))</code></pre></details><pre class="out">Peak re the true peak [dB]                 F1     F2     F3
-Male talker, q1 = 0                      -1.5   -0.7   -1.6
-Male talker, q1 = -0.09                   0.3    0.7   -0.9
-Male talker, q1 = -0.15                   1.5    1.6   -0.5
+Male talker, q1 = 0                      -1.4   -0.6   -1.5
+Male talker, q1 = -0.09                   0.4    0.7   -0.9
+Male talker, q1 = -0.15                   1.6    1.6   -0.4
 Female talker, q1 = 0                    -7.1   -3.4   -2.8
 Female talker, q1 = -0.09                -5.9   -3.1   -1.8
 Female talker, q1 = -0.15                -5.2   -2.9   -1.1</pre></div>
-<p>At the male talker's pitch <code>q1</code> = 0 leaves F1 to F3 0.7 to 1.6 dB low, the paper's <span class="tex">-0.09</span> puts
-them within 0.9 dB of the true peaks, and <span class="tex">-0.15</span> puts F1 and F2 1.5 and 1.6 dB too high. That
+<p>At the male talker's pitch <code>q1</code> = 0 leaves F1 to F3 0.6 to 1.5 dB low, the paper's <span class="tex">-0.09</span> puts
+them within 0.9 dB of the true peaks, and <span class="tex">-0.15</span> puts F1 and F2 1.6 dB too high. That
 is why <code>so.pitch_adaptive_envelope</code> keeps the paper's value as its default. At the female
 talker's pitch every peak comes out low whatever <code>q1</code> is, by 1.1 to 7.1 dB (1.8 to 5.9 dB with
 the paper's value). The formants' bandwidths, 60 to 150 Hz, are narrower than that voice's
@@ -954,7 +968,7 @@ residual = segment - columns @ weights
 print(f&quot;{columns.shape[1]} columns fitted to {len(offsets)} samples&quot;)
 residual_power, signal_power = np.sum((fit_window * residual) ** 2), np.sum((fit_window * segment) ** 2)
 print(f&quot;windowed residual power over windowed signal power: {residual_power / signal_power:.3f}&quot;)</code></pre></details><pre class="out">265 columns fitted to 537 samples
-windowed residual power over windowed signal power: 0.013</pre></div>
+windowed residual power over windowed signal power: 0.011</pre></div>
 
 <article class="still" id="d-ap5">
   <div class="about">
@@ -993,8 +1007,8 @@ for label, f0 in medians.items():
     error_db = 10 * np.log10(share.share[0][:, inside].mean(axis=1) / true_aperiodicity(share.f))
     low, high = np.percentile(error_db[(share.f &gt;= 300) &amp; (share.f &lt;= 7000)], [0, 100])
     print(f&quot;{pitch_names[label]}: {int(0.45 * FS / f0)} harmonics below 7.2 kHz, window {4000 / f0:.1f} ms&quot;)
-    print(f&quot;  measured minus truth, 300 to 7000 Hz: {low:+.1f} to {high:+.1f} dB&quot;)</code></pre></details><pre class="out">the male talker&#x27;s pitch, 119 Hz: 60 harmonics below 7.2 kHz, window 33.5 ms
-  measured minus truth, 300 to 7000 Hz: -3.1 to +1.0 dB
+    print(f&quot;  measured minus truth, 300 to 7000 Hz: {low:+.1f} to {high:+.1f} dB&quot;)</code></pre></details><pre class="out">the male talker&#x27;s pitch, 120 Hz: 60 harmonics below 7.2 kHz, window 33.5 ms
+  measured minus truth, 300 to 7000 Hz: -3.1 to +1.1 dB
 the female talker&#x27;s pitch, 183 Hz: 39 harmonics below 7.2 kHz, window 21.9 ms
   measured minus truth, 300 to 7000 Hz: -2.0 to +3.4 dB</pre></div>
 
@@ -1022,7 +1036,7 @@ ax.set(xlabel=&quot;Frequency (Hz)&quot;, ylabel=&quot;Share of noise (dB)&quot;
 ax.set_title(&quot;The harmonic residual reads the vowel&#x27;s aperiodicity (mean over time windows)&quot;)
 ax.legend(loc=&quot;lower right&quot;, fontsize=8)</code></pre></details>
 </article>
-<p>From 300 Hz to 7 kHz the measure minus the truth stays between −3.1 and +1.0 dB at the male
+<p>From 300 Hz to 7 kHz the measure minus the truth stays between −3.1 and +1.1 dB at the male
 talker's pitch and between −2.0 and +3.4 dB at the female talker's (the printout above). At the
 female talker's pitch the cells, two harmonics wide, are wider in hertz, so the curve is
 coarser. It reads too much noise around 1.2 kHz, where at the male talker's pitch it reads too
@@ -1096,19 +1110,19 @@ for label, vowel in vowels.items():
             shares = measure(vowel, f0).bands(band_edges, envelope=envelope)[0][:, inside].mean(axis=1)
             row = f&quot;  {name}, {f0_name}&quot;
             print(f&quot;{row:&lt;34}&quot; + &quot;&quot;.join(f&quot;{value:&gt;11.1f}&quot; for value in 10 * np.log10(shares)))</code></pre></details><pre class="out">Share of noise [dB], band [Hz]         0-1000  1000-2000  2000-4000  4000-7000
-male talker&#x27;s pitch, 119 Hz
+male talker&#x27;s pitch, 120 Hz
   truth                                 -14.2      -10.8       -5.2       -2.8
-  harmonic residual, exact F0           -17.0      -12.6       -4.9       -3.3
-  harmonic residual, F0 1% high         -16.4      -11.5       -2.6       -0.3
-  D4C, exact F0                         -45.5      -38.2       -8.6       -0.6
-  D4C, F0 1% high                       -45.5      -38.2       -8.6       -0.6
+  harmonic residual, exact F0           -17.1      -12.5       -4.9       -3.2
+  harmonic residual, F0 1% high         -16.5      -11.4       -2.7       -0.2
+  D4C, exact F0                         -45.5      -38.2       -8.4       -0.5
+  D4C, F0 1% high                       -45.5      -38.2       -8.4       -0.5
 female talker&#x27;s pitch, 183 Hz
   truth                                 -13.1      -10.3       -4.6       -2.8
   harmonic residual, exact F0           -11.1       -7.8       -4.8       -2.9
   harmonic residual, F0 1% high         -10.7       -7.3       -3.9       -1.7
   D4C, exact F0                         -43.4      -36.8       -5.1       -1.3
   D4C, F0 1% high                       -43.4      -36.8       -5.1       -1.3</pre></div>
-<p>With the pitch 1% high, the harmonic residual's band from 4 to 7 kHz moves from −3.3 to −0.3 dB
+<p>With the pitch 1% high, the harmonic residual's band from 4 to 7 kHz moves from −3.2 to −0.2 dB
 at the male talker's pitch (0 dB is all noise), as the high harmonics drift out of phase with
 the fit. D4C's numbers do not change in any band. At the female talker's pitch the same band
 moves less, from −2.9 to −1.7 dB. Over a window four periods long, a harmonic drifts out of
@@ -1187,7 +1201,7 @@ for name, pair in buzzes.items():
     print(
         f&quot;{name:9}: crest factor &quot;
         + &quot;, &quot;.join(f&quot;{snd.peak / snd.rms:.1f} ({label})&quot; for label, snd in pair.items())
-    )</code></pre></details><pre class="out">cosine   : crest factor 17.0 (Male talker), 12.4 (Female talker)
+    )</code></pre></details><pre class="out">cosine   : crest factor 16.4 (Male talker), 12.4 (Female talker)
 Schroeder: crest factor 2.4 (Male talker), 2.4 (Female talker)
 random   : crest factor 3.9 (Male talker), 3.9 (Female talker)</pre></div>
 
@@ -1278,7 +1292,7 @@ fig, playhead = show_pair(sounds, titled(&quot;equal harmonics, Schroeder phase&
   <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(snd) for label, snd in buzzes[&quot;random&quot;].items()}
 fig, playhead = show_pair(sounds, titled(&quot;equal harmonics, random phase&quot;), contours=tracks)</code></pre></details>
 </article>
-<p>The crest factor (peak over RMS) is 17.0 in cosine phase for the male talker and 12.4 for the
+<p>The crest factor (peak over RMS) is 16.4 in cosine phase for the male talker and 12.4 for the
 female talker, and 2.4 in Schroeder phase and 3.9 in random phase for both.
 <code>so.source_filter_synthesize</code> uses cosine phase, so each period it makes is a pulse, peakier
 than a voice's. Which choice sounds closest to a recorded voice is a question for listening. The
@@ -1353,7 +1367,7 @@ fig, playhead = show_pair(sounds, titled(&quot;with so.band_aperiodicity&quot;),
 voice into noise, mostly at high frequencies.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ap11_with_the_harmonic_residual_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.28957405944959336, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.3746484734330716, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}]"></audio>
+    <audio controls preload="metadata" src="audio/ap11_with_the_harmonic_residual_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.28957405945671433, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4864913357546575, &quot;top&quot;: 0.3746484734172477, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.53}]"></audio>
     <p class="file">ap11_with_the_harmonic_residual_male_talker.flac, 2.5 s, mono</p></div>
     <div><p class="track">Female talker</p>
     <audio controls preload="metadata" src="audio/ap11_with_the_harmonic_residual_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
@@ -1491,26 +1505,26 @@ for label, snd in talkers.items():
             f&quot;{&#x27;  &#x27; + name:&lt;50}{balance:&gt;16.1f} dB&quot;
             + &quot;&quot;.join(f&quot;{d:&gt;15.2f} dB&quot; for d in comparison[label, name][1:])
         )</code></pre></details><pre class="out">                                                   unvoiced re voiced  distance, voiced  unvoiced
-Male talker, the recording                                   -14.9 dB
-  simple (page 2)                                            -10.3 dB           3.70 dB           3.57 dB
-  CheapTrick, no aperiodicity                                -15.4 dB           2.58 dB           4.19 dB
-  CheapTrick and D4C                                         -15.4 dB           1.73 dB           4.19 dB
-  CheapTrick and harmonic residual                           -15.3 dB           1.88 dB           4.19 dB
+Male talker, the recording                                   -15.4 dB
+  simple (page 2)                                            -10.5 dB           3.75 dB           3.50 dB
+  CheapTrick, no aperiodicity                                -15.7 dB           2.42 dB           4.17 dB
+  CheapTrick and D4C                                         -15.7 dB           1.76 dB           4.18 dB
+  CheapTrick and harmonic residual                           -15.6 dB           1.95 dB           4.20 dB
 Female talker, the recording                                 -17.0 dB
   simple (page 2)                                             -8.0 dB           5.40 dB           3.34 dB
   CheapTrick, no aperiodicity                                -18.9 dB           1.79 dB           4.20 dB
   CheapTrick and D4C                                         -18.9 dB           1.82 dB           4.20 dB
   CheapTrick and harmonic residual                           -18.8 dB           1.97 dB           4.20 dB</pre></div>
-<p>CheapTrick's envelope is what fixes the balance. With it the unvoiced stretches sit 0.5 dB (male
+<p>CheapTrick's envelope is what fixes the balance. With it the unvoiced stretches sit 0.3 dB (male
 talker) and 1.9 dB (female talker) from the recording's level relative to the voiced ones, where
-the simple rebuild had them 4.6 and 9.0 dB too loud, and the voiced distance falls from
+the simple rebuild had them 4.9 and 9.0 dB too loud, and the voiced distance falls from
 3.7 to
-2.6 dB for the male
+2.4 dB for the male
 talker and from 5.4 to
 1.8 dB for the female
-one. An aperiodicity then brings the male talker's voiced distance down by another 0.85 dB with
-D4C and 0.70 dB with the harmonic residual, and the female talker's not at all (it rises by 0.03
-and 0.18 dB). In the unvoiced stretches the simple rebuild is the closer, by 0.6 and 0.9 dB.
+one. An aperiodicity then brings the male talker's voiced distance down by another 0.66 dB with
+D4C and 0.47 dB with the harmonic residual, and the female talker's not at all (it rises by 0.03
+and 0.18 dB). In the unvoiced stretches the simple rebuild is the closer, by 0.7 and 0.9 dB.
 There CheapTrick analyzes the noise as if <span class="tex">F_0</span> were 500 Hz, with a short window and wide
 smoothing, which probably smooths away detail the 40 ms liftered spectrum keeps (an inference,
 not measured here). These are distances between spectrograms, not judgments of how natural the
@@ -1523,7 +1537,7 @@ voices sound.</p>
 the rebuilds above.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/ap14_the_simple_rebuild_for_comparison_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.28843532514393433, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.37717899411231437, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
+    <audio controls preload="metadata" src="audio/ap14_the_simple_rebuild_for_comparison_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.28839441648348496, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3772699022466458, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
     <p class="file">ap14_the_simple_rebuild_for_comparison_male_talker.flac, 2.5 s, mono</p></div>
     <div><p class="track">Female talker</p>
     <audio controls preload="metadata" src="audio/ap14_the_simple_rebuild_for_comparison_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.291301718491488, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.37080923111775055, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
@@ -1590,10 +1604,10 @@ they are not separate arrays.</p>
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -1601,6 +1615,10 @@ they are not separate arrays.</p>
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -1744,10 +1762,97 @@ they are not separate arrays.</p>
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -1783,6 +1888,36 @@ they are not separate arrays.</p>
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    const item = items.find((o) => o.el === el), choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img"), file = el.querySelector(".file");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label], playing = !item.audio.paused, t = item.audio.currentTime;
+      item.audio.pause();
+      if (!item.audio.src.endsWith(c.audio)) {
+        item.audio.src = c.audio;
+        item.audio.addEventListener("loadedmetadata", () => {
+          if (item.audio.currentTime === 0) item.audio.currentTime = t;  // unless the reader moved it meanwhile
+          if (playing) item.audio.play();
+        }, { once: true });
+      }
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      item.lines.forEach((l) => l.remove());
+      item.regions = c.regions; item.lines = makeLines(el, c.regions);
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      file.textContent = c.file + ", mono";
+      if (item.score) markScore(item.score, c.marked);
+      draw(item);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).

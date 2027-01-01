@@ -496,8 +496,8 @@ for label in talkers:
         print(f"{label + f', q1 = {q1:g}':<38}" + "".join(f"{height:>7.1f}" for height in heights))
 
 # %% [markdown]
-# At the male talker's pitch `q1` = 0 leaves F1 to F3 0.7 to 1.6 dB low, the paper's $-0.09$ puts
-# them within 0.9 dB of the true peaks, and $-0.15$ puts F1 and F2 1.5 and 1.6 dB too high. That
+# At the male talker's pitch `q1` = 0 leaves F1 to F3 0.6 to 1.5 dB low, the paper's $-0.09$ puts
+# them within 0.9 dB of the true peaks, and $-0.15$ puts F1 and F2 1.6 dB too high. That
 # is why `so.pitch_adaptive_envelope` keeps the paper's value as its default. At the female
 # talker's pitch every peak comes out low whatever `q1` is, by 1.1 to 7.1 dB (1.8 to 5.9 dB with
 # the paper's value). The formants' bandwidths, 60 to 150 Hz, are narrower than that voice's
@@ -770,7 +770,7 @@ ax.set_title("The harmonic residual reads the vowel's aperiodicity (mean over ti
 ax.legend(loc="lower right", fontsize=8)
 
 # %% [markdown]
-# From 300 Hz to 7 kHz the measure minus the truth stays between −3.1 and +1.0 dB at the male
+# From 300 Hz to 7 kHz the measure minus the truth stays between −3.1 and +1.1 dB at the male
 # talker's pitch and between −2.0 and +3.4 dB at the female talker's (the printout above). At the
 # female talker's pitch the cells, two harmonics wide, are wider in hertz, so the curve is
 # coarser. It reads too much noise around 1.2 kHz, where at the male talker's pitch it reads too
@@ -848,7 +848,7 @@ for label, vowel in vowels.items():
             print(f"{row:<34}" + "".join(f"{value:>11.1f}" for value in 10 * np.log10(shares)))
 
 # %% [markdown]
-# With the pitch 1% high, the harmonic residual's band from 4 to 7 kHz moves from −3.3 to −0.3 dB
+# With the pitch 1% high, the harmonic residual's band from 4 to 7 kHz moves from −3.2 to −0.2 dB
 # at the male talker's pitch (0 dB is all noise), as the high harmonics drift out of phase with
 # the fit. D4C's numbers do not change in any band. At the female talker's pitch the same band
 # moves less, from −2.9 to −1.7 dB. Over a window four periods long, a harmonic drifts out of
@@ -968,7 +968,7 @@ sounds = {label: finish(snd) for label, snd in buzzes["random"].items()}
 fig, playhead = show_pair(sounds, titled("equal harmonics, random phase"), contours=tracks)
 
 # %% [markdown]
-# The crest factor (peak over RMS) is 17.0 in cosine phase for the male talker and 12.4 for the
+# The crest factor (peak over RMS) is 16.4 in cosine phase for the male talker and 12.4 for the
 # female talker, and 2.4 in Schroeder phase and 3.9 in random phase for both.
 # `so.source_filter_synthesize` uses cosine phase, so each period it makes is a pulse, peakier
 # than a voice's. Which choice sounds closest to a recorded voice is a question for listening. The
@@ -1125,16 +1125,16 @@ for label, snd in talkers.items():
         )
 
 # %% [markdown]
-# CheapTrick's envelope is what fixes the balance. With it the unvoiced stretches sit 0.5 dB (male
+# CheapTrick's envelope is what fixes the balance. With it the unvoiced stretches sit 0.3 dB (male
 # talker) and 1.9 dB (female talker) from the recording's level relative to the voiced ones, where
-# the simple rebuild had them 4.6 and 9.0 dB too loud, and the voiced distance falls from
+# the simple rebuild had them 4.9 and 9.0 dB too loud, and the voiced distance falls from
 # {{ f"{comparison['Male talker', 'simple (page 2)'][1]:.1f}" }} to
 # {{ f"{comparison['Male talker', 'CheapTrick, no aperiodicity'][1]:.1f}" }} dB for the male
 # talker and from {{ f"{comparison['Female talker', 'simple (page 2)'][1]:.1f}" }} to
 # {{ f"{comparison['Female talker', 'CheapTrick, no aperiodicity'][1]:.1f}" }} dB for the female
-# one. An aperiodicity then brings the male talker's voiced distance down by another 0.85 dB with
-# D4C and 0.70 dB with the harmonic residual, and the female talker's not at all (it rises by 0.03
-# and 0.18 dB). In the unvoiced stretches the simple rebuild is the closer, by 0.6 and 0.9 dB.
+# one. An aperiodicity then brings the male talker's voiced distance down by another 0.66 dB with
+# D4C and 0.47 dB with the harmonic residual, and the female talker's not at all (it rises by 0.03
+# and 0.18 dB). In the unvoiced stretches the simple rebuild is the closer, by 0.7 and 0.9 dB.
 # There CheapTrick analyzes the noise as if $F_0$ were 500 Hz, with a short window and wide
 # smoothing, which probably smooths away detail the 40 ms liftered spectrum keeps (an inference,
 # not measured here). These are distances between spectrograms, not judgments of how natural the

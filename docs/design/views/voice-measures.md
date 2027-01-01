@@ -247,6 +247,16 @@ In `tools/check_voice_measures_claims.py`, `period_marks`:
    every time.
 2. In each voiced stretch, the first mark is the largest positive sample
    in the first period.
+   *What came of it (2027-01-01):* a stretch voiced from the sound's
+   first sample lost its marks when that sample lay less than half a
+   period in, where no period centered on it fits (#367). The first fix
+   searched from half a period in instead, which on the "What is a voice"
+   gallery page's vowels, fading in over 20 ms, put the marks on another
+   part of the cycle and read the jitter low (0.21% for 0.30% set at
+   110 Hz). Now such a mark moves to the largest sample one period later,
+   within `search`, which is the same point of the next cycle; the page
+   reads 0.30% again, and C8's numbers do not change
+   (`tests/views/test_periods.py`).
 3. From a mark `m`, with `T` the tracked period there, the next mark is
    `m + L`, where `L` is the shift within `0.8 T` to `1.2 T` at which one
    period of the waveform centered on `m` best matches the same stretch
