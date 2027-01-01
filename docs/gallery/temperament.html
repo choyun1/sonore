@@ -84,6 +84,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
@@ -438,22 +444,21 @@ makes every semitone the twelfth root of two, 100 cents, so its fifth is
 1.96 cents narrower than 3:2, and its major third
 13.69 cents wider than 5:4. Near-coinciding partials
 beat at the difference of their frequencies (<a href="classic.html#h-beats-and-roughness">Beats and
-roughness</a> plays this with two pure tones), which the cell
-prints for intervals above A3 = 220 Hz. Two pure tones a just major third apart have no partials
-to beat and sound smooth, as on the <a href="classic.html#d-b3">Tones and noises</a> page.</p>
+roughness</a> plays this with two pure tones). Two pure tones a
+just major third apart have no partials to beat and sound smooth, as on the <a href="classic.html#d-b3">Tones and
+noises</a> page. The cell works out the beat rates of the two tempered intervals
+above A3 = 220 Hz.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">A3 = 220.0
-for name, steps, just_ratio, low_n, high_n in [
-    (&quot;fifth&quot;, 7, 3 / 2, 3, 2),
-    (&quot;major third&quot;, 4, 5 / 4, 5, 4),
-]:
-    upper = A3 * 2 ** (steps / 12)
-    detune = 100 * steps - so.ratio_to_cents(just_ratio)
-    beat = abs(high_n * upper - low_n * A3)
-    print(f&quot;equal {name}: {upper:.2f} Hz, {detune:+.2f} cents from just {just_ratio:.4g}&quot;)
-    print(f&quot;    partial {low_n} of A3 and partial {high_n} of the upper note beat at {beat:.2f} Hz&quot;)</code></pre></details><pre class="out">equal fifth: 329.63 Hz, -1.96 cents from just 1.5
-    partial 3 of A3 and partial 2 of the upper note beat at 0.74 Hz
-equal major third: 277.18 Hz, +13.69 cents from just 1.25
-    partial 5 of A3 and partial 4 of the upper note beat at 8.73 Hz</pre></div>
+equal_fifth = A3 * 2 ** (7 / 12)  # E4
+equal_third = A3 * 2 ** (4 / 12)  # C#4
+fifth_beat = abs(2 * equal_fifth - 3 * A3)  # partial 2 of E4 against partial 3 of A3
+third_beat = abs(4 * equal_third - 5 * A3)  # partial 4 of C#4 against partial 5 of A3</code></pre></details></div>
+<p>The equal-tempered fifth above A3 is E4, at 329.63 Hz. Its second partial,
+at 659.26 Hz, sits just below the third partial of A3, at 660 Hz, so the
+two beat 0.74 times a second. The equal-tempered major third above A3 is
+C♯4, at 277.18 Hz. Its fourth partial, at 1108.73 Hz,
+sits above the fifth partial of A3, at 1100 Hz, so those two beat
+8.73 times a second.</p>
 <p>Drawn as a Lissajous figure, a pair of notes shows the same thing. When the frequencies stand at
 exactly 3:2 the curve closes on itself and stays put. When they are slightly off, the figure
 slowly turns through every shape it can take and starts again. For two frequencies near 3:2 that
@@ -522,23 +527,20 @@ Twelve just fifths stacked from C come back to a C that overshoots seven octaves
 Pythagorean comma, <span class="tex">3^{12}/2^{19}</span>, or 23.46 cents.
 Four just fifths stacked as C–G–D–A–E give an E that overshoots a just major third two octaves
 up by the syntonic comma, 81:80, or 21.51 cents. Each tuning
-decides where those commas go, and the cell prints the result for the four tunings of this page:
-the fifths and major thirds of C major's three main chords, and the fifth and minor third of D
-minor.</p>
+decides where those commas go. The cell measures, in each of the four tunings of this page, the
+fifths C–G, F–C, and G–D and the major thirds C–E, F–A, and G–B of C major's three main chords,
+and the fifth D–A and the minor third D–F of D minor.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">intervals = [(&quot;C&quot;, &quot;G&quot;), (&quot;F&quot;, &quot;C&quot;), (&quot;G&quot;, &quot;D&quot;), (&quot;D&quot;, &quot;A&quot;), (&quot;C&quot;, &quot;E&quot;), (&quot;F&quot;, &quot;A&quot;), (&quot;G&quot;, &quot;B&quot;), (&quot;D&quot;, &quot;F&quot;)]
-print(f&quot;{&#x27;cents&#x27;:24s}&quot; + &quot;&quot;.join(f&quot;{low + &#x27;-&#x27; + high:&gt;6s}&quot; for low, high in intervals))
+sizes = {}  # cents of each interval, by tuning
 for tuning, table in TUNINGS.items():
     ratios = [table[STEPS[high]] / table[STEPS[low]] for low, high in intervals]
     ratios = [ratio * 2 if ratio &lt; 1 else ratio for ratio in ratios]  # upward, within the octave
-    sizes = so.ratio_to_cents(ratios)
-    print(f&quot;{tuning:24s}&quot; + &quot;&quot;.join(f&quot;{size:6.1f}&quot; for size in sizes))
-just_sizes = so.ratio_to_cents([3 / 2] * 4 + [5 / 4] * 3 + [6 / 5])
-print(f&quot;{&#x27;just intervals&#x27;:24s}&quot; + &quot;&quot;.join(f&quot;{size:6.1f}&quot; for size in just_sizes))</code></pre></details><pre class="out">cents                      C-G   F-C   G-D   D-A   C-E   F-A   G-B   D-F
-equal temperament        700.0 700.0 700.0 700.0 400.0 400.0 400.0 300.0
-just intonation          702.0 702.0 702.0 680.4 386.3 386.3 386.3 294.1
-Pythagorean              702.0 702.0 702.0 702.0 407.8 407.8 407.8 294.1
-quarter-comma meantone   696.6 696.6 696.6 696.6 386.3 386.3 386.3 310.3
-just intervals           702.0 702.0 702.0 702.0 386.3 386.3 386.3 315.6</pre></div>
+    sizes[tuning] = so.ratio_to_cents(ratios)
+just_sizes = so.ratio_to_cents([3 / 2] * 4 + [5 / 4] * 3 + [6 / 5])</code></pre></details></div>
+<p>The table gives each interval's size in cents, one tuning to a row, and its last row gives the
+size of the just interval for comparison. Wherever a tuning's size differs from the last row,
+that interval is tempered, and its nearest partials beat.</p>
+<div class="table"><table><thead><tr><th class="left">Tuning</th><th class="right">C–G</th><th class="right">F–C</th><th class="right">G–D</th><th class="right">D–A</th><th class="right">C–E</th><th class="right">F–A</th><th class="right">G–B</th><th class="right">D–F</th></tr></thead><tbody><tr><td class="left">equal temperament</td><td class="right">700.0</td><td class="right">700.0</td><td class="right">700.0</td><td class="right">700.0</td><td class="right">400.0</td><td class="right">400.0</td><td class="right">400.0</td><td class="right">300.0</td></tr><tr><td class="left">just intonation</td><td class="right">702.0</td><td class="right">702.0</td><td class="right">702.0</td><td class="right">680.4</td><td class="right">386.3</td><td class="right">386.3</td><td class="right">386.3</td><td class="right">294.1</td></tr><tr><td class="left">Pythagorean</td><td class="right">702.0</td><td class="right">702.0</td><td class="right">702.0</td><td class="right">702.0</td><td class="right">407.8</td><td class="right">407.8</td><td class="right">407.8</td><td class="right">294.1</td></tr><tr><td class="left">quarter-comma meantone</td><td class="right">696.6</td><td class="right">696.6</td><td class="right">696.6</td><td class="right">696.6</td><td class="right">386.3</td><td class="right">386.3</td><td class="right">386.3</td><td class="right">310.3</td></tr><tr><td class="left">just interval</td><td class="right">702.0</td><td class="right">702.0</td><td class="right">702.0</td><td class="right">702.0</td><td class="right">386.3</td><td class="right">386.3</td><td class="right">386.3</td><td class="right">315.6</td></tr></tbody></table></div>
 <p>Equal temperament spreads the Pythagorean comma evenly, so every fifth is 700 cents and every
 key is alike, but its thirds are wide. Pythagorean tuning keeps the fifths pure, and its major
 thirds are 408 cents, a syntonic comma wide. Quarter-comma meantone narrows each fifth by a
@@ -552,19 +554,17 @@ narrow.</p>
 G♯, and B♭ as its black keys, each reached by meantone fifths from C (up for the sharps, down for
 the flats). Eleven of its twelve fifths are then the narrow meantone fifth, and the twelfth,
 from G♯ up to E♭, takes up what is left of the seven octaves. It is wider than a just fifth by
-more than a third of a semitone. The cell prints the two fifths and how fast the nearest
-partials beat, over G♯3 and over C4.</p>
+more than a third of a semitone. The cell works out how fast the nearest partials of each fifth
+beat, the third partial of the lower note against the second of the upper.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">def meantone(note):
     &quot;&quot;&quot;Frequency of a note name such as &quot;G#3&quot; or &quot;Eb4&quot; on a quarter-comma meantone keyboard on C.&quot;&quot;&quot;
     return pitch(note, &quot;quarter-comma meantone&quot;)
 
 
-for low, high in [(&quot;C4&quot;, &quot;G4&quot;), (&quot;G#3&quot;, &quot;Eb4&quot;)]:
-    lower, upper = meantone(low), meantone(high)
-    beat = abs(2 * upper - 3 * lower)
-    print(f&quot;meantone {low[:-1]}-{high[:-1]}: {so.ratio_to_cents(upper / lower):6.1f} cents,&quot;, end=&quot; &quot;)
-    print(f&quot;partial 3 of {low} and partial 2 of {high} beat at {beat:5.2f} Hz&quot;)</code></pre></details><pre class="out">meantone C-G:  696.6 cents, partial 3 of C4 and partial 2 of G4 beat at  2.43 Hz
-meantone G#-Eb:  737.6 cents, partial 3 of G#3 and partial 2 of Eb4 beat at 12.77 Hz</pre></div>
+meantone_fifth_beat = abs(2 * meantone(&quot;G4&quot;) - 3 * meantone(&quot;C4&quot;))
+wolf_beat = abs(2 * meantone(&quot;Eb4&quot;) - 3 * meantone(&quot;G#3&quot;))</code></pre></details></div>
+<p>The partials of the meantone fifth C4–G4 beat 2.43 times a second,
+and those of the wolf G♯3–E♭4 beat 12.77 times a second.</p>
 
 <article class="sound" id="d-tt8" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.048065174897119145, &quot;bottom&quot;: 0.548699665935547, &quot;t0&quot;: 0.0, &quot;t1&quot;: 10.1}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6134835651125018, &quot;bottom&quot;: 0.9079744421939301, &quot;t0&quot;: 0.0, &quot;t1&quot;: 10.1}]">
   <div class="about">
