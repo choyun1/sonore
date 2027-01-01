@@ -1914,7 +1914,8 @@ def _merged(anchors: str, others: dict[str, str], default: str) -> dict[str, str
 MOVED = {
     "harmonics": {
         "": "voice.html",
-        **{f"d-{key}": f"voice.html#d-{key}" for key in ("hm3", "hm4")},
+        "d-hm3": "voice.html#d-vc9",
+        "d-hm4": "voice.html#d-hm4",
         "d-he2": "vocoder.html#d-ci0",
         "d-he3": "vocoder.html#d-he3",
         **{f"d-hf{i}": f"{RICHER}#d-hf{i}" for i in range(4)},
@@ -1951,6 +1952,11 @@ MOVED = {
     "sourcefilter": {"d-fq3": f"{WHAT}#d-fq3"},
     "voice": {
         "d-vc13": "voice.html#d-vc1",
+        # Each comparison became one panel with a menu (2027-01-01).
+        **{f"d-{key}": "voice.html#d-vc3" for key in ("vc4", "vc5")},
+        **{f"d-{key}": "voice.html#d-vc9" for key in ("vc10", "hm3")},
+        **{f"d-{key}": "voice.html#d-vc14" for key in ("vc15", "vc19")},
+        "d-vc18": "voice.html#d-vc17",
         "d-vc16": f"{WHAT}#h-size-the-spectral-envelopes",
         "d-he2": "vocoder.html#d-ci0",
         "d-he3": "vocoder.html#d-he3",
