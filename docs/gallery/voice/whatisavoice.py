@@ -247,18 +247,21 @@ pitch_stats = {}
 for label, f0 in voiced_f0.items():
     low, middle, high = np.percentile(f0, [5, 50, 95])
     pitch_stats[label] = dict(median=middle, low=low, high=high, sd=np.std(12 * np.log2(f0 / middle)))
-    print(
-        f"{label}: median {middle:.0f} Hz, middle 90% {low:.0f} to {high:.0f} Hz "
-        f"({12 * np.log2(high / low):.1f} semitones), SD {pitch_stats[label]['sd']:.1f} semitones"
-    )
 ratio = pitch_stats["Female talker"]["median"] / pitch_stats["Male talker"]["median"]
-print(f"female / male median: {ratio:.2f}, {12 * np.log2(ratio):.1f} semitones")
 
 # %% [markdown]
+# {{ markdown_table(
+#     ["Talker", "Median [Hz]", "Middle 90% [Hz]", "Middle 90% [semitones]", "SD [semitones]"],
+#     [[label, s["median"], f"{s['low']:.0f} to {s['high']:.0f}", 12 * np.log2(s["high"] / s["low"]), s["sd"]]
+#      for label, s in pitch_stats.items()],
+#     digits=[0, 0, 0, 1, 1],
+# ) }}
+#
 # The female talker's voice is about half as high again as the male talker's. The ratio is
-# {{ f"{ratio:.2f}" }}, a little more than a fifth (seven semitones, 1.50) and well short of an
-# octave. The male talker's pitch also moves more: {{ f"{pitch_stats['Male talker']['sd']:.1f}" }}
-# semitones of standard deviation against {{ f"{pitch_stats['Female talker']['sd']:.1f}" }}.
+# {{ f"{ratio:.2f}" }}, or {{ f"{12 * np.log2(ratio):.1f}" }} semitones, a little more than a fifth
+# (seven semitones, 1.50) and well short of an octave. The male talker's pitch also moves more:
+# {{ f"{pitch_stats['Male talker']['sd']:.1f}" }} semitones of standard deviation against
+# {{ f"{pitch_stats['Female talker']['sd']:.1f}" }}.
 
 # %% [about]
 # The figure shows both pitch tracks against time, on a logarithmic frequency axis, where equal
@@ -362,18 +365,17 @@ vowels = {
     label: [jittered_vowel(label, jitter, seed) for seed, jitter in enumerate(JITTERS)] for label in talkers
 }
 vowel_jitter = {}  # label -> (jitter set, jitter measured) per level, in percent
-print(f"{'':<16}{'jitter set':>12}{'measured':>10}{'shimmer':>10}{'HNR [dB]':>10}{'voiced':>8}")
+jitter_rows = []  # vowel, jitter set, measured, shimmer [%], HNR [dB], voiced [%]
 for label, made in vowels.items():
     vowel_jitter[label] = []
     for snd, jitter_set in made:
         vowel_track = so.f0_track(snd)
         marks = so.period_marks(snd, vowel_track)
         vowel_jitter[label].append((100 * jitter_set, 100 * marks.jitter()[0]))
-        print(
-            f"{label:<16}{100 * jitter_set:>11.2f}%{100 * marks.jitter()[0]:>9.2f}%"
-            f"{100 * marks.shimmer()[0]:>9.2f}%{np.nanmedian(vowel_track.hnr[0]):>10.1f}"
-            f"{100 * vowel_track.voiced[0].mean():>7.0f}%"
-        )
+        jitter_rows.append(
+            [f"{label}'s", 100 * jitter_set, 100 * marks.jitter()[0], 100 * marks.shimmer()[0],
+             np.nanmedian(vowel_track.hnr[0]), 100 * vowel_track.voiced[0].mean()]
+        )  # fmt: skip
 
 # The 3% vowel at 200 Hz again, with the first two formants' bandwidths widened so that they ring
 # for a shorter time than a period.
@@ -381,17 +383,28 @@ BROAD = [(850, 250), (1220, 375)] + HOD["Female talker"][2:]
 broad, broad_set = jittered_vowel("Female talker", JITTERS[2], 2, formants=BROAD)
 broad_track = so.f0_track(broad)
 broad_measured = 100 * so.period_marks(broad, broad_track).jitter()[0]
-print(
-    f"{'Broad F1 and F2':<16}{100 * broad_set:>11.2f}%{broad_measured:>9.2f}%{'':>10}{'':>10}"
-    f"{100 * broad_track.voiced[0].mean():>7.0f}%"
+broad_voiced = 100 * broad_track.voiced[0].mean()
+jitter_rows.append(
+    ["Female talker's, F1 and F2 broad", 100 * broad_set, broad_measured, np.nan, np.nan, broad_voiced]
 )
 (male_set, male_measured), (female_set, female_measured) = (vowel_jitter[label][2] for label in talkers)
+
+# %% [markdown]
+# The table gives, for each vowel, the jitter set and the jitter `so.period_marks` measures, with
+# the shimmer, the median HNR, and the share of the vowel the tracker calls voiced. The last row is
+# the 3% vowel at the female pitch with its first two formants broadened.
+#
+# {{ markdown_table(
+#     ["Pitch and formants", "Jitter set [%]", "Jitter measured [%]", "Shimmer [%]", "HNR [dB]",
+#      "Voiced [%]"],
+#     jitter_rows,
+#     digits=[0, 2, 2, 2, 1, 0],
+# ) }}
 
 # %% [about]
 # Here the vowel of "hod" is held for a second, three times, with the cycle lengths jittered by
 # about 0.3%, 1%, and 3%. Nothing else changes: the pulse shape is the same, every cycle has the
-# same strength, and no noise is added. The table above gives the jitter set and the jitter
-# `so.period_marks` measures on each.
+# same strength, and no noise is added.
 #
 # **Listen for:** the buzz growing rougher from the first vowel to the third, at the same pitch
 # and the same vowel.
@@ -460,7 +473,7 @@ loud_vowels = {
     for label in talkers
 }
 vowel_shimmer = {}  # label -> (shimmer set, peak shimmer measured, RMS shimmer measured), in percent
-print(f"{'':<16}{'shimmer set':>12}{'peak':>8}{'RMS':>8}{'jitter':>8}{'HNR [dB]':>10}")
+shimmer_rows = []  # vowel, shimmer set, peak and RMS shimmer measured, jitter [%], HNR [dB]
 for label, made in loud_vowels.items():
     vowel_shimmer[label] = []
     for snd, shimmer_set in made:
@@ -468,18 +481,17 @@ for label, made in loud_vowels.items():
         marks = so.period_marks(snd, vowel_track)
         peak, rms = 100 * marks.shimmer()[0], 100 * marks.shimmer(amplitude="rms")[0]
         vowel_shimmer[label].append((100 * shimmer_set, peak, rms))
-        print(
-            f"{label:<16}{100 * shimmer_set:>11.2f}%{peak:>7.2f}%{rms:>7.2f}%"
-            f"{100 * marks.jitter()[0]:>7.2f}%{np.nanmedian(vowel_track.hnr[0]):>10.1f}"
-        )
+        shimmer_rows.append(
+            [f"{label}'s", 100 * shimmer_set, peak, rms,
+             100 * marks.jitter()[0], np.nanmedian(vowel_track.hnr[0])]
+        )  # fmt: skip
 (_, male_peak, male_rms), (_, female_peak, female_rms) = (vowel_shimmer[label][2] for label in talkers)
 male_high_set, female_high_set = (vowel_shimmer[label][2][0] for label in talkers)
 
 # %% [about]
 # Here the vowel of "hod" is held for a second, three times, with each glottal cycle's strength
 # scaled at random by about 2%, 6%, and 15% from one cycle to the next. Nothing else changes: every
-# cycle has the same length and the same pulse shape, and no noise is added. The table above gives
-# the shimmer set and the shimmer `so.period_marks` measures on each.
+# cycle has the same length and the same pulse shape, and no noise is added.
 #
 # **Listen for:** the level flickering from cycle to cycle, from not at all in the first vowel to
 # a rough, uneven buzz in the third, at the same pitch and the same vowel.
@@ -492,6 +504,16 @@ sounds = {
 fig, playhead = show_pair(sounds, "shimmer 2%, 6%, 15%")
 
 # %% [markdown]
+# The table gives, for each vowel, the shimmer set and the shimmer `so.period_marks` measures from
+# each cycle's peak and from its RMS, with the jitter and the median HNR.
+#
+# {{ markdown_table(
+#     ["Pitch and formants", "Shimmer set [%]", "Peak shimmer [%]", "RMS shimmer [%]", "Jitter [%]",
+#      "HNR [dB]"],
+#     shimmer_rows,
+#     digits=[0, 2, 2, 2, 2, 1],
+# ) }}
+#
 # Here the peak shimmer follows the shimmer set within about 7% at the male pitch
 # ({{ f"{male_peak:.1f}" }}% for {{ f"{male_high_set:.1f}" }}% set at the highest level) and reads lower at
 # the female pitch ({{ f"{female_peak:.1f}" }}% for {{ f"{female_high_set:.1f}" }}%), probably for the same
@@ -684,16 +706,18 @@ def misfit(ratio, tilt=False):
 
 
 ratios = np.arange(0.80, 2.00, 0.005)
+fits = {}  # (best ratio, its RMS dB misfit), with only the level free and with the tilt free too
 for tilt in (False, True):
     errors = [misfit(r, tilt) for r in ratios]
-    best = ratios[np.argmin(errors)]
-    print(f"{'level and tilt free' if tilt else 'level free':20}: r = {best:.3f}, {min(errors):.2f} dB RMS")
-warp = ratios[np.argmin([misfit(r, True) for r in ratios])]
+    fits[tilt] = (ratios[np.argmin(errors)], min(errors))
+warp = fits[True][0]
 
 # %% [markdown]
-# With only the level free, the best ratio is large, because the female talker's average envelope
-# is also tilted differently, and moving formants is the only thing the fit can do about it. With
-# the tilt free too, the ratio falls to {{ f"{warp:.2f}" }}. Changing a voice toward the other
+# With only the level free, the best ratio is large, {{ f"{fits[False][0]:.2f}" }} with
+# {{ f"{fits[False][1]:.1f}" }} dB RMS left over, because the female talker's average envelope is
+# also tilted differently, and moving formants is the only thing the fit can do about it. With the
+# tilt free too, the ratio falls to {{ f"{warp:.2f}" }}, with {{ f"{fits[True][1]:.1f}" }} dB RMS
+# left over. Changing a voice toward the other
 # ([Rebuilding and changing a voice](voice.html#h-toward-another-talker)) has to move the formants
 # and the tilt separately, because size and phonation type are separate differences.
 
@@ -802,53 +826,36 @@ for label, snd in talkers.items():
         formants=formants,
     )
 
-bands = "".join(f"{f'{low}-{high}':>10}" for low, high in zip(band_edges[:-1], band_edges[1:], strict=True))
-print(f"{'':<30}{'Male talker':>14}{'Female talker':>16}")
-for name, key, fmt in (("F0 median [Hz]", "median", ".0f"), ("F0 middle 90% [Hz]", None, None)):
-    if key:
-        print(
-            f"{name:<30}"
-            + "".join(f"{pitch_stats[label][key]:>{14 + 2 * i}{fmt}}" for i, label in enumerate(talkers))
-        )
-    else:
-        print(
-            f"{name:<30}"
-            + "".join(
-                f"{pitch_stats[label]['low']:.0f} to {pitch_stats[label]['high']:.0f}".rjust(14 + 2 * i)
-                for i, label in enumerate(talkers)
-            )
-        )
-for name, key in (
-    ("Jitter, local [%]", "jitter"),
-    ("Shimmer, local [%]", "shimmer"),
-    ("HNR [dB]", "hnr"),
-    ("H1-H2 [dB]", "h1_h2"),
-    ("CPP [dB]", "cpp"),
-):
-    print(
-        f"{name:<30}"
-        + "".join(f"{indicators[label][key]:>{14 + 2 * i}.1f}" for i, label in enumerate(talkers))
-    )
-print(f"{'Noise share [dB], band [Hz]':<30}{bands}")
-for label in talkers:
-    print(f"{'  ' + label:<30}" + "".join(f"{value:>10.1f}" for value in indicators[label]["shares"]))
-print(
-    f"{'Median F1, F2, F3 [Hz]':<30}"
-    + "".join(
-        f"{', '.join(f'{f:.0f}' for f in indicators[label]['formants']):>{14 + 2 * i}}"
-        for i, label in enumerate(talkers)
-    )
-)
 formant_ratios = indicators["Female talker"]["formants"] / indicators["Male talker"]["formants"]
 scaling = float(np.exp(np.mean(np.log(formant_ratios))))
-ratios_text = ", ".join(f"{r:.2f}" for r in formant_ratios)
-print(f"{'Female / male formants':<30}{ratios_text:>14}  geometric mean {scaling:.2f}")
 h1_h2_difference = indicators["Female talker"]["h1_h2"] - indicators["Male talker"]["h1_h2"]
 male, female = indicators["Male talker"], indicators["Female talker"]
 
 # %% [markdown]
-# The pitch tells the two talkers apart, as above. The formants scale by {{ f"{scaling:.2f}" }} on
-# the median tracks, close to the {{ f"{warp:.2f}" }} that moved the whole envelope. In the first
+# The table gives each measure for each talker, the noise share in four bands, and the medians of
+# the first three formant tracks over the voiced time windows.
+#
+# {{ markdown_table(
+#     ["Measure", "Male talker", "Female talker"],
+#     [["F0 median [Hz]"] + [f"{pitch_stats[label]['median']:.0f}" for label in talkers],
+#      ["F0 middle 90% [Hz]"] + [f"{pitch_stats[label]['low']:.0f} to {pitch_stats[label]['high']:.0f}"
+#                                for label in talkers],
+#      ["Jitter, local [%]"] + [f"{indicators[label]['jitter']:.1f}" for label in talkers],
+#      ["Shimmer, local [%]"] + [f"{indicators[label]['shimmer']:.1f}" for label in talkers],
+#      ["HNR [dB]"] + [f"{indicators[label]['hnr']:.1f}" for label in talkers],
+#      ["H1–H2 [dB]"] + [f"{indicators[label]['h1_h2']:.1f}" for label in talkers],
+#      ["CPP [dB]"] + [f"{indicators[label]['cpp']:.1f}" for label in talkers]]
+#     + [[f"Noise share, {low} to {high} Hz [dB]"]
+#        + [f"{indicators[label]['shares'][k]:.1f}" for label in talkers]
+#        for k, (low, high) in enumerate(zip(band_edges[:-1], band_edges[1:]))]
+#     + [["Median F1, F2, F3 [Hz]"] + [", ".join(f"{f:.0f}" for f in indicators[label]["formants"])
+#                                      for label in talkers]],
+# ) }}
+#
+# The pitch tells the two talkers apart, as above. The female talker's formants are higher by
+# factors of {{ ", ".join(f"{r:.2f}" for r in formant_ratios) }} for F1, F2, and F3, so they scale
+# by {{ f"{scaling:.2f}" }} on average (the geometric mean) on the median tracks, close to the
+# {{ f"{warp:.2f}" }} that moved the whole envelope. In the first
 # approximation that is a male tract {{ f"{100 * (scaling - 1):.0f}" }}% longer than the female
 # one, or a female tract {{ f"{100 * (1 - 1 / scaling):.0f}" }}% shorter, within the range the
 # literature gives for adult men against adult women. H1–H2 differs by

@@ -165,7 +165,7 @@ fig, playhead = show_pair(sounds, targets=spectra_of)
 
 # %% [markdown]
 # The cell below compares the same draw, as envelopes, with the sentence's own envelopes. It
-# prints how many values were clipped, how closely the two arrays correlate, and how often the
+# measures how many values were clipped, how closely the two arrays correlate, and how often the
 # summed envelope is more than 30 dB below its peak, as it is in the pauses.
 
 
@@ -176,16 +176,24 @@ def summed_quiet(envelopes):
     return np.mean(summed < summed.max() * 10 ** (-30 / 20))
 
 
+twin_rows = []  # talker, clipped [%], correlation, quiet in the sentence [%], quiet in the twin [%]
 for label, snd in talkers.items():
     own = bank.analyze(snd).envelopes(fs=1000).data[:, 1:-1, 0]  # (time, band), edge bands dropped
     twin = spectra_of[label].to_envelopes(rng=0).data[:, 1:-1, 0]  # the draw mt2 heard; clipped values are 0
     clipped, correlation = np.mean(twin == 0), np.corrcoef(own.ravel(), twin.ravel())[0, 1]
-    print(
-        f"{label}: {clipped:.0%} clipped, correlation {correlation:.2f}, "
-        f"quiet {summed_quiet(own):.1%} of the time in the sentence, {summed_quiet(twin):.1%} in the twin"
-    )
+    twin_rows.append([label, 100 * clipped, correlation, 100 * summed_quiet(own), 100 * summed_quiet(twin)])
 
 # %% [markdown]
+# In the table, a quiet share is the share of the time the summed envelope is more than 30 dB
+# below its peak, in the sentence and in its twin.
+#
+# {{ markdown_table(
+#     ["Talker", "Values clipped [%]", "Correlation", "Time quiet, sentence [%]",
+#      "Time quiet, twin [%]"],
+#     twin_rows,
+#     digits=[0, 0, 2, 1, 1],
+# ) }}
+#
 # A modulation spectrum therefore fixes how a sound changes but not when the changes happen. The
 # two envelope arrays barely correlate, and the twin has no pauses. Sounds made this way, with a
 # natural sound's modulation spectrum and a random modulation phase, have been used to ask what
@@ -252,7 +260,7 @@ sounds = {label: finish(snd) for label, snd in on_sentence.items()}
 fig, playhead = show_pair(sounds, targets=short_targets, f_lo=250)
 
 # %% [markdown]
-# The cell below prints how much of each sound's measured modulation power lies where the target
+# The cell below measures how much of each sound's measured modulation power lies where the target
 # has its power (within 20 dB of its peak), leaving out the zero-rate column, which holds the
 # long-term spectrum:
 
@@ -269,11 +277,13 @@ def share_in_target(snd, target):
 
 carriers = [("tones", on_tones, target), ("noise", on_noise, target)]
 carriers += [(label.lower(), on_sentence[label], short_targets[label]) for label in talkers]
-for name, snd, drawn in carriers:
-    print(f"{name:>13}: {share_in_target(snd, drawn):.0%}")
+shares = {name: share_in_target(snd, drawn) for name, snd, drawn in carriers}
 
 # %% [markdown]
-# The carrier matters as much as the target. A steady tone at each band's center adds almost no
+# That share is {{ f"{shares['tones']:.0%}" }} on tones, {{ f"{shares['noise']:.0%}" }} on noise,
+# {{ f"{shares['male talker']:.0%}" }} on the male talker's sentence, and
+# {{ f"{shares['female talker']:.0%}" }} on the female talker's. The carrier matters as much as
+# the target. A steady tone at each band's center adds almost no
 # modulation of its own, so the target survives. Noise and speech fluctuate inside every band,
 # and those fluctuations land in the measured spectrum on top of the drawn one; a tone vocoder
 # keeps fast envelope modulations better than a noise vocoder for the same reason
@@ -389,8 +399,8 @@ sounds = {label: finish(snd) for label, snd in on_tones_edit.items()}
 fig, playhead = show_pair(sounds, targets=slow)
 
 # %% [markdown]
-# The cell below prints the modulation power left between 6 and 40 Hz, relative to each talker's
-# sentence:
+# The cell below measures the modulation power left between 6 and 40 Hz in each version,
+# relative to that in each talker's sentence.
 
 
 # %%
@@ -402,12 +412,18 @@ def fast_share(snd):
     return power[:, fast].sum() / power.sum()
 
 
-for label, snd in talkers.items():
-    print(label)
-    for name, version in [("edit", edited), ("20 iterations", searched), ("on tones", on_tones_edit)]:
-        print(f"  {name:>13}: {10 * np.log10(fast_share(version[label]) / fast_share(snd)):.1f} dB")
+versions = {"edit": edited, "20 iterations": searched, "on tones": on_tones_edit}
+fast_rows = [  # talker, then each version's power at 6-40 Hz relative to the sentence's [dB]
+    [label] + [10 * np.log10(fast_share(version[label]) / fast_share(snd)) for version in versions.values()]
+    for label, snd in talkers.items()
+]
 
 # %% [markdown]
+# The table gives that power in dB, so a more negative number means less of the fast modulation
+# is left. Searching for 20 iterations removes far more of it than the edit alone does.
+#
+# {{ markdown_table(["Talker"] + [f"{name} [dB]" for name in versions], fast_rows) }}
+#
 # None of the sounds reaches the edit exactly, since the edit removed everything in that range. A
 # sound's envelopes are not free, because they come from filtering one waveform. Most arrays of
 # magnitudes therefore belong to no sound at all, and the search finds a sound whose spectrum is

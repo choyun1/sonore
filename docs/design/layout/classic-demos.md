@@ -264,6 +264,21 @@ of ASA 2.
   *What came of it (2027-01-01):* ASA 31 is on the Tuning page, as the section "Stretched
   partials and a stretched scale" (figure tt14, and demo tt15 with a menu of the four
   versions); ASA 16, 18, 28 and 29 are not built yet.
+
+  *What came of it (2027-01-01, later):* Cho agreed to a seventh page in this group, Scales and
+  tuning (`docs/gallery/demos/scales.py`), in place of adding the scale demonstrations to the
+  Music pages. Once ASA 16, 18 and 31 were built there would be three of them, enough for a page,
+  and keeping them with the other reproductions makes the group the one place for the disc. The
+  page has ASA 16 (demo sc1, with the answer folded under figure sc2) and ASA 18 (demo sc3); ASA
+  31 moves there from the Tuning page in a later change. ASA 28 and 29 stay planned for the
+  Timbre page and wait for better instrument tones (issue #388).
+
+  *What came of it (2027-01-01, after PR #397):* ASA 31 moved from the Tuning page to Scales and
+  tuning (figure sc4, demo sc5; old links forward through `MOVED["temperament"]` in `build.py`).
+  Its sounds are unchanged apart from the sample rate, 44.1 kHz on the new page, and the checker
+  passes on the moved files. The chorale's notes and phrasing are now one code cell copied in
+  full on both pages, so that each page shows all its code; `tests/test_docs.py` fails if the two
+  copies differ.
 - **D3. Staircases.** Keep the level staircases where the masker is in the same sound (ASA 2, 8,
   9, 10, 38), since the step that disappears depends on the signal-to-masker ratio rather than
   on the reader's volume knob. Drop those against absolute threshold (ASA 6). Shorten each to one
@@ -290,6 +305,11 @@ of ASA 2.
   *What came of it (2027-01-01):* Cho chose Bach's St. Matthew Passion no. 10 in F (on the Tuning
   page since PR #382). The ASA 31 reproduction plays it in place of "Als der gütige Gott", and the
   page says so.
+
+  *What came of it (2027-01-01, later):* for ASA 16 the disc plays "In München steht ein
+  Hofbräuhaus", a 1935 song that may still be under copyright. The reproduction plays the first
+  eight bars of "O du lieber Augustin", a folk song printed around 1800, with the same kind of
+  keynote-and-fifth bass. Cho may choose another tune.
 - **D6. No library code.** Every stimulus above is plain sonore calls plus page code (a tone
   sequence helper, a gate, a sharp-edged noise band as `harmonic_complex(f0=2, phases="random")`
   over a band). If the same helper ends up on three pages, it is shared from one page-side

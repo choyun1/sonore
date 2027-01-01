@@ -48,10 +48,25 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
@@ -69,6 +84,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
@@ -181,7 +202,7 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
 </head>
 <body>
 <div class="layout">
-<aside class="side" aria-label="All gallery pages"><div class="side-top"><div class="side-brand"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html"><span class="home-title">Listening gallery</span></a></div><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details class="group"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details class="group"><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group here" open><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li class="has-sections"><a href="moving.html" aria-current="page">Moving talkers</a><button class="sections-toggle" type="button" aria-expanded="true" aria-label="Hide this page's sections" title="Hide this page's sections"></button><div class="sections open"><div><ul><li><a href="#h-the-talkers-and-the-trajectories">The talkers and the trajectories</a></li><li><a href="#h-one-talker-moving">One talker, moving</a></li><li><a href="#h-three-talkers">Three talkers</a></li><li><a href="#h-coming-closer">Coming closer</a></li><li><a href="#h-passing-by">Passing by</a></li><li><a href="#h-straight-paths-across-the-plane">Straight paths across the plane</a></li><li><a href="#h-a-path-no-source-could-take">A path no source could take</a></li><li><a href="#h-how-the-motion-is-rendered">How the motion is rendered</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
+<aside class="side" aria-label="All gallery pages"><div class="side-top"><div class="side-brand"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html"><span class="home-title">Listening gallery</span></a></div><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details class="group"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details class="group"><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group here" open><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li class="has-sections"><a href="moving.html" aria-current="page">Moving talkers</a><button class="sections-toggle" type="button" aria-expanded="true" aria-label="Hide this page's sections" title="Hide this page's sections"></button><div class="sections open"><div><ul><li><a href="#h-the-talkers-and-the-trajectories">The talkers and the trajectories</a></li><li><a href="#h-one-talker-moving">One talker, moving</a></li><li><a href="#h-three-talkers">Three talkers</a></li><li><a href="#h-coming-closer">Coming closer</a></li><li><a href="#h-passing-by">Passing by</a></li><li><a href="#h-straight-paths-across-the-plane">Straight paths across the plane</a></li><li><a href="#h-a-path-no-source-could-take">A path no source could take</a></li><li><a href="#h-how-the-motion-is-rendered">How the motion is rendered</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
   const toggle = side.querySelector(".side-toggle"), groups = [...side.querySelectorAll("details.group")];
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
   const show = (closed) => { root.classList.toggle("side-closed", closed); toggle.setAttribute("aria-expanded", String(!closed));
@@ -231,7 +252,7 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
       running.oncancel = () => { list.style.overflow = ""; }; }); });
 })();</script></aside>
 <main>
-<nav class="pages" aria-label="Gallery pages"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html">Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="here"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html" aria-current="page">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
+<nav class="pages" aria-label="Gallery pages"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html">Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="here"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html" aria-current="page">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
   menus.forEach((m) => m.addEventListener("toggle", () => { if (m.open) menus.forEach((o) => { if (o !== m) o.open = false; }); }));
   document.addEventListener("click", (e) => menus.forEach((m) => { if (!m.contains(e.target)) m.open = false; }));
   if (matchMedia("(hover: hover)").matches) menus.forEach((m) => { let t;
@@ -301,7 +322,6 @@ def finish(snd):
     snd = snd.ramp(5e-3).normalize(rms=0.1)
     return snd.normalize(peak=0.95) if snd.peak &gt; 0.95 else snd</code></pre></details></div>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">hrirs = so.load_hrirs(distances=&quot;all&quot;)  # PKU-IOA KEMAR, 20 cm to 1.6 m; downloaded on first use
-print(hrirs)
 
 # The sentence, read by each of the two talkers, by the CMU ARCTIC speaker names, at 16 kHz.
 SPEAKERS = {&quot;Male talker&quot;: &quot;bdl&quot;, &quot;Female talker&quot;: &quot;slt&quot;}
@@ -329,9 +349,6 @@ MASKERS = {
     &quot;male&quot;: [so.load(fetch(f&quot;docs/speech/rms_arctic_{n}.flac&quot;)) for n in (&quot;a0132&quot;, &quot;a0133&quot;)],
     &quot;female&quot;: [excerpt(&quot;1462_170142&quot;, 2.8), excerpt(&quot;8842_304647&quot;, 4.8)],
 }
-for sex, recordings in MASKERS.items():
-    print(f&quot;{sex} maskers: &quot; + &quot;, &quot;.join(f&quot;{snd.duration:.2f} s&quot; for snd in recordings))
-
 # Equal in RMS, then all padded to the longest, centered in time.
 labels, everything = list(talkers), so.normalize([*talkers.values(), *MASKERS[&quot;male&quot;], *MASKERS[&quot;female&quot;]])
 everything = so.match_lengths(everything, align=&quot;center&quot;)
@@ -436,9 +453,7 @@ def three_talkers(amplitude, phase=0.0, maskers=&quot;male&quot;, title=&quot;&q
     fig, playhead = show_pair(rendered, title, maskers)
     sounds = {label: finish(mix) for label, (mix, *_) in rendered.items()}
     scene = {label: scene_of(t, azimuths) for label, (_, _, t, azimuths) in rendered.items()}
-    return fig, playhead, sounds, scene</code></pre></details><pre class="out">HRIRSet(6344 positions, 1024 taps, 65536 Hz)
-male maskers: 2.81 s, 4.82 s
-female maskers: 2.62 s, 4.40 s</pre></div>
+    return fig, playhead, sounds, scene</code></pre></details></div>
 </section>
 <section aria-labelledby="h-one-talker-moving">
 <h2 id="h-one-talker-moving">One talker, moving</h2>
@@ -451,7 +466,7 @@ the example, follows the talker as the sound plays.</p>
 
 <article class="sound" id="d-m1" data-regions="[{&quot;x0&quot;: 0.06668647699652779, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04325865740740742, &quot;bottom&quot;: 0.2956944314236113, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.815}, {&quot;x0&quot;: 0.06668647699652779, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.35399994068287055, &quot;bottom&quot;: 0.6064357146990741, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.815}, {&quot;x0&quot;: 0.06668647699652779, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6647412239583332, &quot;bottom&quot;: 0.917176997974537, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.815}]">
   <div class="about">
-    <h3>One talker, moving <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>One talker, moving <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>Here the female talker, alone, swings 30° to either side of straight ahead at 2 Hz. The
 interaural time and level differences, measured from the rendered sound in 20 ms windows, follow
 the azimuth. Time differences are drawn only where the two ears are well correlated.</p></div>
@@ -488,7 +503,7 @@ stretches it dominates.</p>
 
 <article class="sound pair" id="d-m2">
   <div class="about">
-    <h3>Three talkers, standing still <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Three talkers, standing still <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>Here nobody moves. The target is straight ahead, and two male maskers are 40° to the left and
 right.</p></div>
     <div class="players">
@@ -508,7 +523,7 @@ right.</p></div>
 
 <article class="sound pair" id="d-m10">
   <div class="about">
-    <h3>Three talkers, standing still, female maskers <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Three talkers, standing still, female maskers <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This is the same scene with two female maskers in place of the male ones.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
@@ -527,7 +542,7 @@ right.</p></div>
 
 <article class="sound pair" id="d-m3">
   <div class="about">
-    <h3>The target swings 10 degrees <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>The target swings 10 degrees <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>Among the male maskers, the target swings 10° to either side of straight ahead.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
@@ -546,7 +561,7 @@ right.</p></div>
 
 <article class="sound pair" id="d-m4">
   <div class="about">
-    <h3>The target swings 30 degrees <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>The target swings 30 degrees <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>The target swings 30° to either side, three quarters of the way to the maskers, starting to the
 left this time.</p></div>
     <div class="players">
@@ -575,11 +590,9 @@ sentence plays.</p>
 WALK_AZIMUTH = 30.0  # deg, to the right
 walker = talkers[&quot;Male talker&quot;]  # the sentence without padding
 room = so.synth_ir(0.6, fs, n_channels=2, rng=1)  # RT60 0.6 s, a different tail at each ear
-print(
-    f&quot;{(WALK[0] - WALK[1]) / 100 / walker.duration:.2f} m/s; &quot;
-    f&quot;direct sound {so.distance_gain_db(WALK[1] / WALK[0]):+.1f} dB from start to end, &quot;
-    f&quot;arriving {1e3 * (WALK[0] - WALK[1]) / 100 / so.SPEED_OF_SOUND:.1f} ms sooner&quot;
-)
+walk_speed = (WALK[0] - WALK[1]) / 100 / walker.duration  # m/s
+walk_gain = so.distance_gain_db(WALK[1] / WALK[0])  # dB, the direct sound from start to end
+walk_sooner = 1e3 * (WALK[0] - WALK[1]) / 100 / so.SPEED_OF_SOUND  # ms, how much sooner it arrives at the end
 
 
 def walk_in(room=None):
@@ -632,9 +645,12 @@ def walk_scene():
             &quot;azimuth&quot;: np.full_like(t_walk, WALK_AZIMUTH),
             &quot;distance&quot;: np.interp(t_walk, [0, walker.duration], WALK) / 100,
         }
-    ]</code></pre></details><pre class="out">1.07 m/s; direct sound +20.0 dB from start to end, arriving 7.9 ms sooner</pre></div>
+    ]</code></pre></details></div>
+<p>The talker walks at 1.07 m/s. Between the start and the end of the walk,
+the direct sound grows by 20.0 dB and arrives 7.9 ms
+sooner.</p>
 <p>Without a room, the listener hears only the direct sound, which grows as 1/r and arrives sooner
-as the talker comes in (printed above). Closer than 1.6 m the measured responses (Qu et al.,
+as the talker comes in. Closer than 1.6 m the measured responses (Qu et al.,
 2009) take over, and the ear on the talker's side gains more than the far ear, so the level
 difference between the ears grows as the talker comes near. In a room, the reverberation keeps
 about the same level wherever the talker stands, so the walk turns the sound from mostly room
@@ -642,7 +658,7 @@ into mostly direct sound.</p>
 
 <article class="sound" id="d-m5" data-regions="[{&quot;x0&quot;: 0.05792866449652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05767820987654315, &quot;bottom&quot;: 0.43007708285108015, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.55025}, {&quot;x0&quot;: 0.05792866449652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5171704576581788, &quot;bottom&quot;: 0.889569330632716, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.55025}]">
   <div class="about">
-    <h3>Walking in <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Walking in <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>Here the male talker walks in from 3 m to 30 cm, with no room. The level at each ear follows 1/r
 (dashed). The right ear, on the talker's side, is louder throughout, and more so in the last
 meter.</p></div>
@@ -661,7 +677,7 @@ sound = finish(rendered)</code></pre></details>
 
 <article class="sound" id="d-m6" data-regions="[{&quot;x0&quot;: 0.05581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05767820987654315, &quot;bottom&quot;: 0.43007708285108015, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2678125}, {&quot;x0&quot;: 0.05581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5171704576581788, &quot;bottom&quot;: 0.889569330632716, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2678125}]">
   <div class="about">
-    <h3>Walking in, in a room <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Walking in, in a room <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This is the same walk in a room with an RT60 of 0.6 s, where direct and reverberant sound are
 equal at 1 m. Far away the level changes little, because the room sets it, and it rises with 1/r
 only once the direct sound takes over. For the inverse square law and the direct-to-reverberant
@@ -686,8 +702,8 @@ sound = finish(rendered)</code></pre></details>
 closer than the last and arrives sooner, so the waves are squeezed together, and as it recedes
 they are stretched apart. Here a 120 Hz buzz passes 3 m in front of the listener, left to right,
 at 15 m/s (54 km/h). Its pitch is highest while it approaches and falls as it passes, most of
-the way in the second around the moment of passing. The cell below prints the shift at the start
-and at the end. The renderer adds no shift of its own: the shift comes only from the delay
+the way in the second around the moment of passing. The cell below works out the shift at the
+start and at the end. The renderer adds no shift of its own: the shift comes only from the delay
 changing from sample to sample.</p>
 <p>How much listeners use the Doppler shift depends on speed. In the studies reviewed by Carlile &amp;
 Leung (2016), judgments of a source passing at 10 m/s went with its changes in level and ITD,
@@ -711,14 +727,15 @@ distance_pass = np.linalg.norm(passing(t_pass), axis=1)
 azimuth_pass = np.mod(so.rect_to_hcc(*passing(t_pass).T)[2] + 180, 360) - 180
 # received / emitted frequency = 1 / (1 + (rate of change of distance) / speed of sound)
 shift_cents = -1200 * np.log2(1 + np.gradient(distance_pass, t_pass) / so.SPEED_OF_SOUND)
-arrival = t_pass + distance_pass / so.SPEED_OF_SOUND
-print(f&quot;approaching: {shift_cents[0]:+.0f} cents; receding: {shift_cents[-1]:+.0f} cents&quot;)</code></pre></details><pre class="out">approaching: +76 cents; receding: -73 cents</pre></div>
+arrival = t_pass + distance_pass / so.SPEED_OF_SOUND</code></pre></details></div>
 
 <article class="sound" id="d-m7" data-regions="[{&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05767820987654326, &quot;bottom&quot;: 0.43475343074845685, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.572125}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5124941097608027, &quot;bottom&quot;: 0.889569330632716, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.572125}]">
   <div class="about">
-    <h3>Passing by <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
-    <div class="desc"><p>Here a 120 Hz buzz passes 3 m in front at 15 m/s. Its pitch falls by
-150 cents in all, about a semitone and a half. The
+    <h3>Passing by <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
+    <div class="desc"><p>Here a 120 Hz buzz passes 3 m in front at 15 m/s. Its pitch falls from
+76 cents sharp as it approaches to 73
+cents flat as it recedes, 150 cents in all, about a
+semitone and a half. The
 pitch measured at the left ear (dots, by so.f0_track) follows the Doppler shift computed from
 the path (line).</p></div>
     <audio controls preload="metadata" src="audio/m7_passing_by.flac"></audio>
@@ -872,21 +889,15 @@ for title, path in PATHS.items():
         &quot;glide&quot;: t5 - t95 if span &gt; 1 else np.nan,
         &quot;swing&quot;: np.ptp(np.interp([-45, 45], azimuth, arrival)) if np.all(np.diff(azimuth) &gt;= 0) else np.nan,
     }
-    print(
-        f&quot;{title:&lt;25s} closest {distance.min():5.2f} m, level range {STATS[title][&#x27;level&#x27;]:4.1f} dB, &quot;
-        f&quot;Doppler {cents[0]:+3.0f} to {cents[-1]:+3.0f} cents, 95 to 5 % of the glide in &quot;
-        f&quot;{STATS[title][&#x27;glide&#x27;]:.2f} s&quot;
-    )
 passing_paths = [title for title in PATHS if STATS[title][&quot;glide&quot;] &gt; 0]
 crossing_position = PATHS[&quot;Crossing at an angle&quot;](np.linspace(0, emitted, 200001))
 crossing_delay = (
     np.argmin(np.abs(crossing_position[:, 1])) - np.argmin(np.linalg.norm(crossing_position, axis=1))
-) * (emitted / 200000)</code></pre></details><pre class="out">Far in front              closest 10.00 m, level range  6.5 dB, Doppler +68 to -66 cents, 95 to 5 % of the glide in 1.74 s
-Close in front            closest  0.50 m, level range 31.5 dB, Doppler +77 to -74 cents, 95 to 5 % of the glide in 0.14 s
-Down the right side       closest  1.00 m, level range 25.5 dB, Doppler +77 to -74 cents, 95 to 5 % of the glide in 0.27 s
-Behind                    closest  2.00 m, level range 19.5 dB, Doppler +77 to -74 cents, 95 to 5 % of the glide in 0.53 s
-Crossing at an angle      closest  1.00 m, level range 25.5 dB, Doppler +77 to -74 cents, 95 to 5 % of the glide in 0.27 s
-Straight at the listener  closest  0.40 m, level range 39.5 dB, Doppler +77 to +77 cents, 95 to 5 % of the glide in nan s</pre></div>
+) * (emitted / 200000)</code></pre></details></div>
+<p>The table gives, for each path as heard, how close it comes, how far its level ranges, its
+Doppler shift at the start and at the end, and how long its pitch takes to glide from 95% to 5%
+of the way down. A path that does not pass the listener has no glide.</p>
+<div class="table"><table><thead><tr><th class="left">Path</th><th class="right">Closest [m]</th><th class="right">Level range [dB]</th><th class="right">Doppler at start [cents]</th><th class="right">Doppler at end [cents]</th><th class="right">Glide [s]</th></tr></thead><tbody><tr><td class="left">Far in front</td><td class="right">10.00</td><td class="right">6.5</td><td class="right">68</td><td class="right">-66</td><td class="right">1.74</td></tr><tr><td class="left">Close in front</td><td class="right">0.50</td><td class="right">31.5</td><td class="right">77</td><td class="right">-74</td><td class="right">0.14</td></tr><tr><td class="left">Down the right side</td><td class="right">1.00</td><td class="right">25.5</td><td class="right">77</td><td class="right">-74</td><td class="right">0.27</td></tr><tr><td class="left">Behind</td><td class="right">2.00</td><td class="right">19.5</td><td class="right">77</td><td class="right">-74</td><td class="right">0.53</td></tr><tr><td class="left">Crossing at an angle</td><td class="right">1.00</td><td class="right">25.5</td><td class="right">77</td><td class="right">-74</td><td class="right">0.27</td></tr><tr><td class="left">Straight at the listener</td><td class="right">0.40</td><td class="right">39.5</td><td class="right">77</td><td class="right">77</td><td class="right">–</td></tr></tbody></table></div>
 <p>Every path that passes the listener starts
 68 to
 77 cents sharp and ends about as flat.
@@ -934,7 +945,7 @@ axes[0].legend(loc=&quot;lower left&quot;, fontsize=8)</code></pre></details>
 
 <article class="sound" id="d-ml1" data-regions="[{&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04325865740740742, &quot;bottom&quot;: 0.2933562574749231, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.578625}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.358676288580247, &quot;bottom&quot;: 0.6087738886477623, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.578625}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6670793979070215, &quot;bottom&quot;: 0.917176997974537, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.578625}]">
   <div class="about">
-    <h3>Far in front <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Far in front <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This path runs 10 m in front, left to right. Far away, the direction changes slowly and the
 level changes only by 6.5 dB, and the pitch glides
 gently over most of two seconds.</p></div>
@@ -950,7 +961,7 @@ gently over most of two seconds.</p></div>
 
 <article class="sound" id="d-ml2" data-regions="[{&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.04325865740740742, &quot;bottom&quot;: 0.2913965898855142, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.5714375}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.35671662099083845, &quot;bottom&quot;: 0.6048545534689447, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.5714375}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.6690390654964304, &quot;bottom&quot;: 0.917176997974537, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.5714375}]">
   <div class="about">
-    <h3>Close in front <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Close in front <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This path runs 50 cm in front, left to right, inside the measured distances. The level jumps by
 31 dB, the azimuth swings from 45° on one side to
 45° on the other in 0.07 s, and the pitch drops
@@ -967,7 +978,7 @@ almost at once.</p></div>
 
 <article class="sound" id="d-ml3" data-regions="[{&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04325865740740742, &quot;bottom&quot;: 0.2933562574749231, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.571125}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.358676288580247, &quot;bottom&quot;: 0.6087738886477623, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.571125}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6670793979070215, &quot;bottom&quot;: 0.917176997974537, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.571125}]">
   <div class="about">
-    <h3>Down the right side <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Down the right side <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This path runs 1 m to the right, from front to back. The interaural differences grow as the buzz
 comes alongside and shrink as it goes behind, just as they would if it turned back the way it
 came. Front and back differ only in the spectral cues of the outer ear, here a KEMAR's rather
@@ -985,7 +996,7 @@ ear.</p></div>
 
 <article class="sound" id="d-ml4" data-regions="[{&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.04325865740740742, &quot;bottom&quot;: 0.2933562574749231, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.5716875}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.358676288580247, &quot;bottom&quot;: 0.6087738886477623, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.5716875}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.6670793979070215, &quot;bottom&quot;: 0.917176997974537, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.5716875}]">
   <div class="about">
-    <h3>Behind <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Behind <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This path runs 2 m behind, right to left, a mirror image of the pass in front. Interaural time
 and level differences are almost the same for a source in front and behind, so with someone
 else's ears it may well sound in front.</p></div>
@@ -1001,7 +1012,7 @@ else's ears it may well sound in front.</p></div>
 
 <article class="sound" id="d-ml5" data-regions="[{&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04325865740740742, &quot;bottom&quot;: 0.2933562574749231, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.5713125}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.358676288580247, &quot;bottom&quot;: 0.6087738886477623, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.5713125}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6670793979070215, &quot;bottom&quot;: 0.917176997974537, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.5713125}]">
   <div class="about">
-    <h3>Crossing at an angle <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Crossing at an angle <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This path runs from ahead on the left to behind on the right, passing 1 m away at 45° to the
 front right. It crosses the line through the ears 0.07 s after it
 passes closest.</p></div>
@@ -1017,7 +1028,7 @@ passes closest.</p></div>
 
 <article class="sound" id="d-ml6" data-regions="[{&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.04325865740740742, &quot;bottom&quot;: 0.2933562574749231, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.627}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.358676288580247, &quot;bottom&quot;: 0.6087738886477623, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.627}, {&quot;x0&quot;: 0.06369428949652778, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.6670793979070215, &quot;bottom&quot;: 0.917176997974537, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.627}]">
   <div class="about">
-    <h3>Straight at the listener <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Straight at the listener <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This path comes straight at the listener along 30° to the right, from
 38 m to
 40 cm, where it stops when the
@@ -1079,7 +1090,7 @@ as it leaps out, so here the pitch jumps around as much as the place.</p>
 
 <article class="sound" id="d-mw1" data-regions="[{&quot;x0&quot;: 0.06620991449652779, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04325865740740742, &quot;bottom&quot;: 0.2933562574749231, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.52775}, {&quot;x0&quot;: 0.06620991449652779, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.358676288580247, &quot;bottom&quot;: 0.6087738886477623, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.52775}, {&quot;x0&quot;: 0.06620991449652779, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.6670793979070215, &quot;bottom&quot;: 0.917176997974537, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.52775}]">
   <div class="about">
-    <h3>A path no source could take <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>A path no source could take <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>Here the buzz jumps around the head. HRIR shapes are switched every 0.5 ms instead of the usual
 5 ms, since a turn of 28° in 5 ms is too coarse a step. The pitch tracker finds the pitch only
 while the buzz holds still. During the jumps the pitch changes too fast for the tracker's time
@@ -1141,10 +1152,10 @@ first notch near 2.3 kHz.</p>
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -1152,6 +1163,10 @@ first notch near 2.3 kHz.</p>
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -1295,10 +1310,97 @@ first notch near 2.3 kHz.</p>
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -1334,6 +1436,40 @@ first notch near 2.3 kHz.</p>
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label];
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+      });
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      if (item.score) markScore(item.score, c.marked);
+      own.forEach(draw);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).

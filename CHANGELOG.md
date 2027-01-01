@@ -15,6 +15,8 @@ version (0.x.y) only fixes bugs.
   The gallery pages no longer print a line under each player giving the
   sound's file name, duration, and channels; the player shows the duration,
   and a two-channel sound still has the headphones mark beside its title.
+  That mark now carries the words "Use headphones", on the gallery pages and
+  the front page, since its tooltip never shows on a touch screen.
 
 - Gallery, Tuning and temperament: a Bach chorale (St. Matthew Passion no. 10, in F
   as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on
@@ -22,8 +24,15 @@ version (0.x.y) only fixes bugs.
   the 5th harmonic is 21 dB below the fundamental instead of 14 dB.
   The chorale is one demo with a menu of the four tunings: its score, engraved in F
   from the notes the page plays (`tools/engrave_chorale.py`), sits on top with a
-  marker that follows the sound, and the chords to listen to in each tuning are
-  colored (`tools/check_chorale_claims.py` measures them). The gallery builder has
+  marker that follows the sound. Equal temperament is the baseline: the score colors
+  the chords on a beat where the soprano or the bass and another voice, at any
+  interval, are more than 16 cents wider or narrower apart than in equal temperament
+  (`tools/check_chorale_claims.py` measures them).
+  A fifth menu choice plays the chorale as singers can tune it: the bass in equal
+  temperament, so the key cannot drift, and every other note a 5-limit just interval
+  above the bass note sounding when it starts. The four keyboard tunings' sounds are
+  unchanged; their files are renamed with the demonstration's title, "The chorale in
+  five tunings". The gallery builder has
   this as a general demo type: a script that leaves `choices` gets one panel with a
   menu, and the score and Lissajous figure are optional parts of it.
 

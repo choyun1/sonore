@@ -148,6 +148,20 @@ def test_gallery_pages_open_with_the_shared_setup():
         assert first_code.startswith("# %% [setup]"), f"{script.name}: the setup must come before other code"
 
 
+def test_chorale_cell_is_the_same_on_both_pages():
+    """The chorale's notes and phrasing are one code cell, copied in full on the Tuning and
+    temperament page and on the Scales and tuning page so that each page shows all its code. The
+    two copies must match, so that the chorale cannot sound one way on one page and another way
+    on the other."""
+    marker = "# The chorale's notes and phrasing."
+    copies = []
+    for script in ("music/temperament.py", "demos/scales.py"):
+        cells = re.split(r"(?m)^(?=# %%)", (GALLERY / script).read_text())
+        copies.append([c.strip() for c in cells if c.partition("\n")[2].startswith(marker)])
+    assert len(copies[0]) == 1, "the Tuning and temperament page has no chorale cell"
+    assert copies[0] == copies[1], "the chorale cells of temperament.py and scales.py differ"
+
+
 def test_gallery_pages_have_notebooks():
     """Every page is also a notebook, linked from the page."""
     for page in PAGES:
@@ -284,3 +298,10 @@ def test_gallery_prose_tables_come_from_values():
         ["Stop", "Harmonic", "Hz"], [["16′", 0.5, 130.81], ["8′", 1.0, 261.63]], [0, None, 1]
     )
     assert rows.splitlines()[2:] == ["| 16′ | 0.5 | 130.8 |", "| 8′ | 1 | 261.6 |"]
+    # a missing value (NaN) is a dash and leaves its column right-aligned
+    assert build.markdown_table(["Glide [s]"], [[0.27], [float("nan")]], 2).splitlines()[1:] == [
+        "|--:|",
+        "| 0.27 |",
+        "| – |",
+    ]
+    assert build.scientific(3.7e-16) == r"$3.7 \times 10^{-16}$"

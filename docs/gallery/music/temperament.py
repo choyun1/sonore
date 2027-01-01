@@ -1,4 +1,4 @@
-"""Tuning and temperament: reference pitch, just intervals, commas, and a tune and a chorale in four tunings.
+"""Tuning and temperament: reference pitch, just intervals, commas, and a tune and a chorale in many tunings.
 
 This script is the gallery page https://choyun1.github.io/sonore/gallery/temperament.html:
 docs/gallery/build.py runs it cell by cell from the repository root and shows each
@@ -18,16 +18,15 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # cannot all do that at once, so every keyboard tuning is a compromise, and several of these
 # compromises have names.
 #
-# This page shows why twelve notes cannot keep every fifth and third just, plays one tune and then a
-# Bach chorale in equal temperament, just intonation, Pythagorean tuning, and quarter-comma
-# meantone, plays the chorale again with stretched partials and a stretched scale, and plays the
-# tune at A4 = 440 Hz and at 432 Hz. It draws each pair of notes as a
-# Lissajous figure, which stands still when the ratio is exact and turns when it is not.
+# This page shows why twelve notes cannot keep every fifth and third just, plays one tune and then
+# a Bach chorale in equal temperament, just intonation, Pythagorean tuning, and quarter-comma
+# meantone, plays the chorale tuned as singers can tune it, each note just above the bass, and
+# plays the tune at A4 = 440 Hz and at 432 Hz. It draws each pair of notes as a Lissajous figure,
+# which stands still when the ratio is exact and turns when it is not.
 
 # %% [markdown]
 # Every note is a harmonic complex tone of eight partials with amplitudes falling as $1/n^{1.5}$, a
-# round tone whose partials are still strong enough for two notes' partials to meet and beat
-# (the section on stretched partials uses the brighter tone of the demonstration it reproduces). It
+# round tone whose partials are still strong enough for two notes' partials to meet and beat. It
 # fades in over 60 ms and out over 120 ms, so notes start and stop softly. The sounds are at 22.05
 # kHz. An interval is measured in cents, 1200 to the octave: $1200 \log_2 r$ for a frequency ratio
 # $r$ (`so.ratio_to_cents`). A tuning here is a keyboard: a table of its twelve notes as ratios to
@@ -533,9 +532,16 @@ lissajous = {
 # of which a meantone keyboard tuned from F has, so it never meets the wolf. In A♭ on a meantone
 # keyboard tuned from C, the usual one, its home chord would be the wolf chord of the A♭ example
 # above. Each keyboard is tuned from F, which sits where equal temperament with A4 = 440 Hz puts it.
+#
+# Singers and string players are not held to a keyboard, and can tune each chord as it comes.
+# The fifth choice in the menu plays the chorale that way. The bass keeps to equal temperament,
+# so the key cannot drift, and every other note is tuned as a 5-limit just interval above the
+# bass note sounding when it starts. A note held while the bass moves keeps its tuning.
 
 
 # %%
+# The chorale's notes and phrasing. This cell is the same on the Tuning and temperament page and
+# the Scales and tuning page, and tests/test_docs.py checks that the two copies match.
 from fractions import Fraction
 
 BEAT = 0.85  # one quarter note [s]
@@ -643,82 +649,134 @@ def chorale_timeline(voices):
     return rows + [(LEAD + beat_seconds(end, holds, starting=False) + BEAT * holds[end], end)]
 
 
-def line_end_chords(voices):
-    """The beats on which the last chord of each line starts: the soprano's notes under a
-    fermata."""
-    beats, onset = [], 0.0
-    for _, length, fermata in read_voice(voices["soprano"]):
-        if fermata:
-            beats.append(onset)
-        onset += length
-    return beats
-
-
-# The just intervals that a chord's thirds, fourths, fifths, and sixths are measured against,
-# by their size in equal-tempered semitones with octaves folded away.
-JUST_INTERVALS = {3: 6 / 5, 4: 5 / 4, 5: 4 / 3, 7: 3 / 2, 8: 8 / 5, 9: 5 / 3}
-
-
-def rough_chords(voices, tuning, limit=20.0):
-    """Rows (beat, voices) for each chord with two notes a third, fourth, fifth, or sixth apart
-    (octaves folded away) more than ``limit`` cents from the just interval: the beat on which
-    the chord starts, and the voices that sing those notes."""
-    parts = {name: read_voice(text) for name, text in voices.items()}
-    rough = []
-    for beat in chord_onsets(parts):
-        sounding = {}
-        for voice, notes in parts.items():
-            onset = 0.0
-            for name, length, _ in notes:
-                if onset <= beat + 1e-9 < onset + length:
-                    sounding[voice] = pitch(name, tuning, "F4")
-                onset += length
-        clashing = set()
-        for low_voice, low in sounding.items():
-            for high_voice, high in sounding.items():
-                size = so.ratio_to_cents(high / low) % 1200 if high > low else None
-                steps = round(size / 100) % 12 if size is not None else None
-                if steps in JUST_INTERVALS and abs(size - so.ratio_to_cents(JUST_INTERVALS[steps])) > limit:
-                    clashing |= {low_voice, high_voice}
-        if clashing:
-            rough.append((beat, sorted(clashing)))
-    return rough
-
-
-def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
-    """Events (start [s], duration [s], frequency [Hz], note maker) of a chorale on a keyboard
-    in one tuning, and Lissajous rows for its bass against its soprano. Within a line every note
-    runs on for LEGATO seconds into the next, so the line is joined. A line ends at a fermata:
-    the chord there fills LINE_END_STRETCH times the soprano's last note (a three-beat one
+def chorale_events(parts, frequencies, beats=None):
+    """Events (start [s], duration [s], frequency [Hz], note maker) of a chorale whose voices
+    ``parts`` (from ``read_voice``) sound at ``frequencies``, lists by voice [Hz], and each
+    voice's notes as rows (start [s], stop [s], frequency [Hz]). Within a line every note runs
+    on for LEGATO seconds into the next, so the line is joined. A line ends at a fermata: the
+    chord there fills LINE_END_STRETCH times the soprano's last note (a three-beat one
     MIDDLE_CHORD beats, the last chord FINAL_CHORD), dying away over the end of that time
-    (``sigh``, ``last_sigh`` for the last chord), and the next line
-    starts as it ends, so each line end stretches time a little. ``beats`` keeps only the notes
-    that start in the first ``beats`` beats."""
-    parts = {name: read_voice(text) for name, text in voices.items()}
+    (``sigh``, ``last_sigh`` for the last chord), and the next line starts as it ends, so each
+    line end stretches time a little. ``beats`` keeps only the notes that start in the first
+    ``beats`` beats."""
     holds = line_end_holds(parts)
     last_end = max(holds)
-
-    def seconds(beat, starting=True):
-        return beat_seconds(beat, holds, starting)
-
     events, lines = [], {}
     for name, notes in parts.items():
         onset, line = 0.0, []
-        for note, length, _ in notes:
+        for (_, length, _), frequency in zip(notes, frequencies[name], strict=True):
             end = onset + length
             if beats is None or onset < beats - 1e-9:
-                frequency = pitch(note, tuning, keynote, a4)
-                start = seconds(onset)
+                start = beat_seconds(onset, holds)
                 line_end = next((line_end for line_end in holds if abs(end - line_end) < 1e-9), None)
                 if line_end is None:
-                    stop = seconds(end, starting=False)
+                    stop = beat_seconds(end, holds, starting=False)
                     events.append((start, stop - start + LEGATO, frequency))
                 else:
-                    stop = seconds(end, starting=False) + BEAT * holds[line_end]
+                    stop = beat_seconds(end, holds, starting=False) + BEAT * holds[line_end]
                     events.append((start, stop - start, frequency, last_sigh if end == last_end else sigh))
                 line.append((start, stop, frequency))
             onset = end
         lines[name] = line
+    return events, lines
+
+
+# %%
+TUNED_TO_BASS = "just, tuned to the bass"
+LETTERS = "CDEFGAB"
+# Just ratios of the intervals in the chorale, by (letter steps, semitones) within an octave:
+# 5-limit, the ratios of the just keyboard above. The spelling tells a diminished fifth (64:45)
+# from an augmented fourth (45:32), which have the same number of semitones.
+JUST_INTERVALS = {
+    (0, 0): 1, (1, 1): 16 / 15, (1, 2): 9 / 8, (2, 3): 6 / 5, (2, 4): 5 / 4, (3, 5): 4 / 3,
+    (3, 6): 45 / 32, (4, 6): 64 / 45, (4, 7): 3 / 2, (5, 8): 8 / 5, (5, 9): 5 / 3, (6, 10): 9 / 5,
+    (6, 11): 15 / 8,
+}
+
+
+def just_above(note, bass, bass_frequency):
+    """Frequency of ``note`` tuned as a just interval above ``bass``, which sounds at
+    ``bass_frequency`` [Hz]."""
+    semitones = round(12 * np.log2(so.note_to_freq(note) / so.note_to_freq(bass)))
+    letters = (
+        LETTERS.index(note[0]) + 7 * int(note.lstrip("ABCDEFG#b"))
+        - LETTERS.index(bass[0]) - 7 * int(bass.lstrip("ABCDEFG#b"))
+    )
+    octaves, step = divmod(semitones, 12)
+    return bass_frequency * JUST_INTERVALS[(letters - 7 * octaves, step)] * 2.0**octaves
+
+
+def voice_frequencies(parts, tuning, keynote="F4", a4=440.0):
+    """The frequency [Hz] of every note of every voice, in the same order as ``parts``. On a
+    keyboard in one of TUNINGS a note has one frequency wherever it falls. Tuned to the bass, as
+    singers and string players can, the bass keeps to equal temperament, so the key cannot drift,
+    and every other note is tuned just above the bass note sounding when it starts. A note held
+    while the bass moves keeps its tuning."""
+    if tuning != TUNED_TO_BASS:
+        return {
+            voice: [pitch(note[0], tuning, keynote, a4) for note in part] for voice, part in parts.items()
+        }
+    bass_line, onset = [], 0.0
+    for name, length, _ in parts["bass"]:
+        bass_line.append((onset, onset + length, name, pitch(name, "equal temperament", keynote, a4)))
+        onset += length
+    frequencies = {}
+    for voice, notes in parts.items():
+        frequencies[voice], onset = [], 0.0
+        for name, length, _ in notes:
+            if voice == "bass":
+                frequencies[voice].append(pitch(name, "equal temperament", keynote, a4))
+            else:
+                _, _, bass, bass_frequency = next(row for row in bass_line if row[0] <= onset + 1e-9 < row[1])
+                frequencies[voice].append(just_above(name, bass, bass_frequency))
+            onset += length
+    return frequencies
+
+
+def far_from_equal(voices, tuning, limit=16.0, outer=("soprano", "bass")):
+    """Rows (beat, voices) for each chord on a beat in which an outer voice and another voice are
+    more than ``limit`` cents wider or narrower apart than in equal temperament, the page's
+    baseline: the beat, and the voices that sing those notes. Every interval counts, sevenths and
+    tritones too. The default, 16 cents, is a little more than a just third or sixth differs from
+    equal temperament's (15.6 cents), so only comma-sized differences are marked. Chords between
+    beats, where passing eighth notes fall, and pairs of inner voices are left out: those go by
+    without standing out."""
+    parts = {name: read_voice(text) for name, text in voices.items()}
+    tuned, equal = voice_frequencies(parts, tuning), voice_frequencies(parts, "equal temperament")
+    rows = []
+    for beat in chord_onsets(parts):
+        if beat != int(beat):
+            continue
+        sounding = {}  # the index, in its voice, of each voice's note sounding on this beat
+        for voice, notes in parts.items():
+            onset = 0.0
+            for index, (_, length, _) in enumerate(notes):
+                if onset <= beat + 1e-9 < onset + length:
+                    sounding[voice] = index
+                onset += length
+        far = set()
+        names = list(sounding)
+        for i, low in enumerate(names):
+            for high in names[i + 1 :]:
+                if low not in outer and high not in outer:
+                    continue
+                here, there = (
+                    so.ratio_to_cents(frequencies[high][sounding[high]] / frequencies[low][sounding[low]])
+                    for frequencies in (tuned, equal)
+                )
+                if abs(here - there) > limit:
+                    far |= {low, high}
+        if far:
+            rows.append((beat, sorted(far)))
+    return rows
+
+
+def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
+    """Events (start [s], duration [s], frequency [Hz], note maker) of a chorale on a keyboard
+    in one tuning (``chorale_events``), and Lissajous rows for its bass against its soprano.
+    ``beats`` keeps only the notes that start in the first ``beats`` beats."""
+    parts = {name: read_voice(text) for name, text in voices.items()}
+    events, lines = chorale_events(parts, voice_frequencies(parts, tuning, keynote, a4), beats)
     # The figure's notes change whenever the bass or the soprano moves.
     changes = sorted({start for name in ("bass", "soprano") for start, _, _ in lines[name]})
     ends = changes[1:] + [max(end for _, end, _ in lines["soprano"])]
@@ -749,41 +807,61 @@ def chorale_demo(voices, tuning):
 
 
 # %% [about]
-# Choose a tuning from the menu. The marker on the score follows the sound, and the chords worth
-# listening to in that tuning are colored. The lower panel of the figure shows each note's
-# distance in cents from equal temperament, and the Lissajous figure draws the bass against the
-# soprano.
+# Choose a tuning from the menu. The marker on the score follows the sound. Equal temperament is
+# the baseline, the tuning most listeners are used to. In each other tuning, the colored notes
+# mark the chords on a beat where the soprano or the bass and another voice lie more than 16 cents
+# wider or narrower apart than in equal temperament. That is a little more than a just third
+# differs from an equal-tempered one, so only comma-sized differences are colored. Passing notes
+# between the beats and intervals between the inner voices are left out, because they go by
+# without standing out. The lower panel of the figure shows each note's distance in cents from
+# equal temperament, and the Lissajous figure draws the bass against the soprano.
 #
 # **Equal temperament.** Every note sits on the zero line of the lower panel, by definition. No
-# interval is more than 16 cents from just: the fifths are 2 cents narrow, the major thirds 14
-# cents wide, and the minor thirds 16 cents narrow. The thirds beat more than ten times faster
-# than the fifths. The colored chords are the last chords of the lines, held long enough for
-# that beating to be heard.
+# third, fourth, fifth, or sixth is more than 16 cents from just: the fifths are 2 cents narrow,
+# the major thirds 14 cents wide, and the minor thirds 16 cents narrow. The thirds beat more than
+# ten times faster than the fifths. Nothing is colored, because this is the tuning the others are
+# compared with.
 #
 # **Just intonation.** This is 5-limit just intonation on F. The chords on F, C, and B♭ are
-# exactly just, and so are the minor chords on D and A. The colored chords, 21 of the 76, each
-# hold two notes a syntonic comma (21.5 cents) away from a just interval, most of them G against
-# D or B♭: the chord on G, the ii chord, has its fifth G–D a comma narrow, as D–A is on C in the
-# section above. They beat where their neighbors are still.
+# exactly just, and so are the minor chords on D and A. Chords that lean toward other keys are
+# not, and 9 are colored. The fifth G–D is a syntonic comma (21.5 cents) narrow, as D–A is on C in
+# the section above, and the minor sevenths D–C and A–G are 9:5, 18 cents wider than equal
+# temperament's. In bar 7, beat 4, the chord D major with C, the soprano's C lies 31 cents farther
+# above the bass F♯ than in equal temperament, because F♯ is tuned 29 cents low.
 #
 # **Pythagorean.** Every fifth is pure, so the figure stands still whenever the bass and soprano
-# are a fifth or octave apart. Every third and sixth is 21.5 cents from just (the major thirds
-# are 408 cents), so 75 of the 76 chords have an interval that far off. The colored chords are
-# the last chords of the lines, where the roughness is held longest.
+# are a fifth or octave apart. Every third and sixth is 21.5 cents from just, but only 8 cents
+# from equal temperament's (the major thirds are 408 cents against 400), so nothing is colored:
+# every chord with a third beats a little faster than in equal temperament. In the opening F major
+# chord, F and C are within 2 cents of equal temperament, but the A is 7.8 cents sharp of it, so
+# the chord's major third is 408 cents, 21.5 cents wider than just. Heard right after just
+# intonation, whose A is 13.7 cents flat, the chord can sound sharp.
 #
 # **Quarter-comma meantone.** The major thirds are just, and every fifth is 5.4 cents narrower
-# than just (3.4 narrower than equal temperament's). In F the chorale never meets the wolf: no
-# interval in it is more than 5.4 cents from just. The colored chords are the last chords of the
-# lines, where the thirds stand still and the fifths beat slowly.
+# than just (3.4 narrower than equal temperament's). In F the chorale never meets the wolf. The 8
+# colored chords have a half step or a tritone against an outer voice. Meantone's half steps
+# between different letters, such as A–B♭ and E–F, are 117 cents, 17 wider than equal
+# temperament's, and its tritones, such as E–B♭ and F♯–C, are 20.5 cents from equal temperament's.
+#
+# **Just, tuned to the bass.** Every note above the bass is just against the bass note it starts
+# over, so it does not beat against that note, and the same written note moves from chord to
+# chord: the upper voices' Cs range from 2 cents below to 18 cents above equal temperament. The
+# upper voices are not tuned to each other, and 8 chords are colored. In bars 4 and 11 the minor
+# seventh D–C is 9:5 above the bass, as in just intonation. In bar 4, beat 2, B (5:3) and F (6:5)
+# above the bass D make a tritone 31 cents wider than equal temperament's. In bar 4, beat 4, and
+# bar 9, beat 3, a sixth and a whole step above the bass, 5:3 and 9:8, make a fourth of 27:20
+# between the upper voices, 20 cents wide, and in bar 7, beat 2, and bar 11, beat 2, 4:3 and 6:5
+# make a 9:5 seventh. In bar 10, beat 2, the soprano holds an F tuned as a minor third above a D
+# while the bass moves to F, and the alto's D, a sixth above that F, lies a third below the
+# soprano that is 31 cents wider than equal temperament's. Singers and string players settle such
+# clashes among themselves as they go, which a rule that listens only to the bass cannot do.
 
-# %% [demo tt10] The chorale in four tunings
+# %% [demo tt10] The chorale in five tunings
 choices = {}
-for tuning in ("equal temperament", "just intonation", "Pythagorean", "quarter-comma meantone"):
+KEYBOARDS = ("equal temperament", "just intonation", "Pythagorean", "quarter-comma meantone")
+for tuning in (*KEYBOARDS, TUNED_TO_BASS):
     sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, tuning)
-    if tuning == "just intonation":
-        marked = rough_chords(ICH_BINS, tuning)
-    else:
-        marked = [(beat, list(ICH_BINS)) for beat in line_end_chords(ICH_BINS)]
+    marked = far_from_equal(ICH_BINS, tuning)
     choices[tuning] = {"sound": sound, "fig": fig, "playhead": playhead, "lissajous": lissajous,
                        "marked": marked}
 menu = "Tuning"
@@ -791,172 +869,10 @@ score = {"svg": "docs/gallery/scores/ich-bins.svg", "timeline": chorale_timeline
 
 
 # %% [markdown]
-# ## Stretched partials and a stretched scale
-#
-# The examples in this section are sonore's reproduction of Demonstration 31, "Tones and tuning
-# with stretched partials", from the Acoustical Society of America's *Auditory Demonstrations*
-# (Houtsma, Rossing & Wagenaars, 1987), the compact disc made at the Institute for Perception
-# Research (IPO) in Eindhoven. The demonstration, its design, and what it shows are its authors'
-# work, after Slaymaker (1970) and Mathews & Pierce (1980). Their booklet is published by the
-# Eindhoven University of Technology
-# ([TU/e](https://research.tue.nl/en/publications/auditory-demonstrations)).
-#
-# The chords above beat where the partials of two notes nearly, but not exactly, meet. The
-# demonstration separates the two things that decide whether they meet: the partials of each tone
-# and the scale the notes are tuned to. A tone's partials are *stretched* when each one is placed
-# as a harmonic would be on a logarithmic frequency axis that has been stretched about the
-# fundamental: partial $n$ of a tone with fundamental $f_0$ is at $f_0 \, n^{\log_2 s}$, where
-# $s$ is the frequency ratio of the stretched "octave". With $s = 2$ the partials are harmonics.
-# With $s = 2.1$, as on the disc, the second partial is at 2.1 times the fundamental, the fourth
-# at $2.1^2 = 4.41$ times, and the ninth at 10.5 times instead of 9. A scale is stretched in the
-# same way when each of its twelve steps is a ratio of $s^{1/12}$ instead of $2^{1/12}$. When the
-# tones and the scale are stretched alike, the partials of notes a stretched octave or fifth apart
-# fall on one another again.
-#
-# The demonstration plays one chorale four times: with harmonic tones on an ordinary
-# equal-tempered scale, with both stretched to $s = 2.1$, with only the scale stretched, and with
-# only the partials stretched. The booklet reports that the second version has no beats but may
-# sound less consonant than the first, and that its voices are hard to count; that the third
-# beats but its four voices can be heard again, as on an out-of-tune instrument; and that the
-# fourth beats and its voices are again hard to count. This section tests whether sonore can
-# rebuild the four versions from the booklet's description. It does not measure what a listener
-# hears.
-#
-# As in the booklet, each note has 9 partials with amplitudes falling as $1/n$ and dies away
-# exponentially, like a struck string. That is brighter than the rounder tone used everywhere else
-# on this page, whose ninth partial is 9.5 dB weaker, and it is kept here because the
-# demonstration is about where the upper partials fall. The reproduction departs from the disc in
-# three ways. The disc played Bach's chorale "Als der gütige Gott"; this page plays the St.
-# Matthew Passion chorale of the section above, with the same tempo and phrasing. The booklet does
-# not give how fast a note dies away; here its amplitude falls by a factor of $e$ every 1.5 s,
-# about 6 dB a second, slowly enough that the long chords at the ends of lines still sound. It is
-# a value chosen for the page. The booklet also does not say which note a
-# stretched scale keeps in place; here it is F3, the F below middle C, which lies near the middle
-# of the chorale's range, so the soprano rises by up to 134 cents and the bass falls by up to 84.
-#
-# The figure below shows the partials of two tones an octave apart, F3 and F4. With harmonic tones
-# on the ordinary scale, and with stretched tones on the stretched scale, every partial of the
-# upper tone lies on a partial of the lower one. With harmonic tones on the stretched scale, the
-# upper tone's partials miss the lower tone's by 17 Hz at the lowest and by more the higher they
-# are.
-
-# %%
-OCTAVE_STRETCHED = 2.1  # the stretched "octave": frequency ratio of the second partial, and of 12 scale steps
-STRETCH_CENTER = so.note_to_freq("F3")  # the one note a stretched scale keeps in place [Hz]
-BOOKLET_PARTIALS = np.arange(1, 10)
-DECAY = 1.5  # time for a note's amplitude to fall by a factor of e [s], the page's own choice
-
-
-def partial_frequencies(f0, octave):
-    """The nine partials of a tone on ``f0``, stretched so that the second is ``octave`` times f0."""
-    return f0 * BOOKLET_PARTIALS ** np.log2(octave)
-
-
-def stretched_scale(frequency, octave):
-    """A note of the equal-tempered scale moved onto a scale whose twelve steps make ``octave``:
-    its number of equal-tempered steps from STRETCH_CENTER is kept, and each step becomes
-    ``octave``**(1/12)."""
-    steps = 12 * np.log2(frequency / STRETCH_CENTER)
-    return STRETCH_CENTER * octave ** (steps / 12)
-
-
-def struck(f0, duration, octave, fall=LEGATO):
-    """One note as in the booklet: nine partials stretched to ``octave``, with amplitudes falling
-    as 1/n, starting over 10 ms and dying away exponentially (by a factor of e every DECAY
-    seconds). Its last ``fall`` seconds fade out, as the page's notes do: quickly within a line,
-    more slowly at a line's end."""
-    partials = BOOKLET_PARTIALS ** np.log2(octave)
-    note = so.harmonic_complex(duration, FS, f0, harmonics=partials, amplitudes=1 / BOOKLET_PARTIALS, ramp=0)
-    times = np.arange(note.n_samples) / FS
-    envelope = np.exp(-times / DECAY)
-    n_attack, n_tail = int(10e-3 * FS), int(fall * FS)
-    envelope[:n_attack] *= 0.5 - 0.5 * np.cos(np.pi * np.arange(n_attack) / n_attack)
-    position = np.arange(n_tail) / n_tail
-    if fall == LEGATO:
-        envelope[note.n_samples - n_tail :] *= 0.5 + 0.5 * np.cos(np.pi * position)
-    else:
-        envelope[note.n_samples - n_tail :] *= 10 ** (-45 * position**2 * (3 - 2 * position) / 20)
-    return note * envelope[:, None]
-
-
-def stretched_chorale(voices, scale_octave, partial_octave):
-    """The chorale above with the booklet's tone, on a scale stretched to ``scale_octave`` and
-    with partials stretched to ``partial_octave`` (2.0 for either means not stretched)."""
-    events, _ = chorale(voices, "equal temperament")
-    falls = {sigh: SIGH, last_sigh: FINAL_SIGH}
-    stretched, written = [], []
-    for start, duration, f0, *how in events:
-        fall = falls[how[0]] if how else LEGATO
-
-        def note(f0, duration, fall=fall):
-            return struck(f0, duration, partial_octave, fall)
-
-        stretched.append((start, duration, stretched_scale(f0, scale_octave), note))
-        written.append(f0)
-    total = max(start + duration for start, duration, *_ in stretched)
-    sound = finish(play(stretched, total + 0.3))
-    fig, playhead = show(sound, stretched, fmax=6000, ylim=(-100, 150), written=written)
-    return sound, fig, playhead
-
-
-# %% [figure tt14] The partials of F3 and F4, harmonic and stretched
-fig, axes = plt.subplots(1, 3, figsize=(10, 2.8), sharey=True, layout="constrained")
-cases = [
-    ("Harmonic tones, ordinary scale", 2.0, 2.0),
-    ("Stretched tones, stretched scale", OCTAVE_STRETCHED, OCTAVE_STRETCHED),
-    ("Harmonic tones, stretched scale", 2.0, OCTAVE_STRETCHED),
-]
-for ax, (title, partial_octave, scale_octave) in zip(axes, cases, strict=True):
-    low = stretched_scale(so.note_to_freq("F3"), scale_octave)
-    high = stretched_scale(so.note_to_freq("F4"), scale_octave)
-    ax.vlines(partial_frequencies(low, partial_octave), 0, 1, color="C0", lw=2)
-    ax.vlines(partial_frequencies(high, partial_octave), 1.2, 2.2, color="C1", lw=2)
-    ax.set(xlim=(150, 4500), ylim=(-0.1, 2.3), yticks=[0.5, 1.7], yticklabels=["F3", "F4"], title=title)
-    ax.set_xlabel("Frequency [Hz]")
-    so.plotting.log_frequency_axis(ax, axis="x")
-
-# %% [about]
-# Choose a version from the menu. The marker on the score follows the sound. The lower panel of
-# the figure shows each note's distance in cents from the same written note in equal temperament.
-# The Lissajous figure is left out of this section, because the ratio of two fundamentals no
-# longer tells whether the partials meet.
-#
-# **Neither stretched.** **Listen for** how the chords sound and how many voices you hear, to
-# compare with the three other versions. The tones are harmonic and the scale is the ordinary
-# equal-tempered one: the same tuning as the equal-temperament chorale above, played with the
-# booklet's brighter, dying tone. Every note in the lower panel sits on the zero line.
-#
-# **Both stretched.** **Listen for** whether the chords beat, and whether you can still hear four
-# separate voices. The booklet reports no beats in this version, but harmonies that may sound
-# less consonant than with neither stretched, and voices that are hard to count. Both the partials
-# and the scale are stretched to an "octave" of 2.1. In the lower panel the notes fan out from F3:
-# the higher a note, the sharper it is than equal temperament, and the lower, the flatter. On the
-# spectrogram the partials of each note are spaced a little wider at the top than a harmonic
-# tone's.
-#
-# **Only the scale stretched.** **Listen for** beats, and for four voices that are easier to tell
-# apart than with both stretched. The booklet reports disturbing beats here, as on an out-of-tune
-# instrument, with the four voices heard again. The tones are harmonic, and only the scale is
-# stretched, so the lower panel is the same as with both stretched.
-#
-# **Only the partials stretched.** **Listen for** beats, and for voices that are hard to count
-# again. The booklet reports both in this version. The scale is the ordinary one, so every note in
-# the lower panel is back on the zero line.
-
-# %% [demo tt15] The chorale with stretched partials and scale
-versions = {
-    "neither stretched": (2.0, 2.0),
-    "both stretched": (OCTAVE_STRETCHED, OCTAVE_STRETCHED),
-    "only the scale stretched": (OCTAVE_STRETCHED, 2.0),
-    "only the partials stretched": (2.0, OCTAVE_STRETCHED),
-}
-choices = {}
-for label, (scale_octave, partial_octave) in versions.items():
-    sound, fig, playhead = stretched_chorale(ICH_BINS, scale_octave, partial_octave)
-    choices[label] = {"sound": sound, "fig": fig, "playhead": playhead}
-menu = "Stretched"
-score = {"svg": "docs/gallery/scores/ich-bins.svg", "timeline": chorale_timeline(ICH_BINS)}
-
+# The [Scales and tuning](scales.html#h-stretched-partials-and-a-stretched-scale) page plays this
+# chorale again with stretched partials and a stretched scale, as sonore's reproduction of
+# Demonstration 31 of the Acoustical Society of America's *Auditory Demonstrations* (Houtsma,
+# Rossing & Wagenaars, 1987).
 
 # %% [markdown]
 # ## Choosing a reference pitch
@@ -1013,7 +929,3 @@ fig, playhead = show(sound, events)
 #   [ISO](https://www.iso.org/standard/3601.html).
 #   [`utils.note_to_freq`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/utils.py#L155)
 #   [`utils.ratio_to_cents`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/utils.py#L138)
-# - Mathews & Pierce (1980). Harmony and nonharmonic partials. *JASA* 68(5), 1252–1257.
-#   [doi:10.1121/1.385116](https://doi.org/10.1121/1.385116).
-# - Slaymaker (1970). Chords from tones having stretched partials. *JASA* 47(6B), 1569–1571.
-#   [doi:10.1121/1.1912089](https://doi.org/10.1121/1.1912089).
