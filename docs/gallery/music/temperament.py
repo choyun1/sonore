@@ -387,22 +387,17 @@ lissajous = {
 #
 # The chorale's notes are the same tone with rounder, weaker upper harmonics, falling as
 # $1/n^{1.5}$. A quarter note lasts 0.85 s. Within a line of the hymn the notes are joined, each
-# running on into the next as it fades out. A fermata marks the end of a line. There the chord
-# is held a tenth longer than written (the three-beat chord in the middle is played half as
-# long) and dies away over 0.45 s, as a sound dies away in a room, starting 0.2 s before the held
-# chord ends. The next line starts 0.3 beat after that, so a line of eight beats stretches by
-# 5%. The last chord is held for 2.5 beats.
+# running on into the next as it fades out. A fermata marks the end of a line. The chord there
+# takes 5% longer than written and dies away over the last 0.45 s of that time, as a sound dies
+# away in a room, and the next line starts as it ends. The last chord takes 3 beats.
 
 # %%
 BEAT = 0.85  # one quarter note [s]
 ROLLOFF = 1.5  # the chorale's harmonics fall as 1/n^1.5, a rounder tone than 1/n
-LINE_END_HOLD = 1.1  # the last chord of a line lasts this many times its written length
-LONG_END = 2  # a last chord written longer than this many beats is played half as long
-BREAK = 0.3  # beats from the end of that held chord to the next line
-FINAL_HOLD = 2.5  # beats the last chord is held
+LINE_END_STRETCH = 1.05  # the last chord of a line, dying away, fills this times its written length
+FINAL_CHORD = 3  # beats the last chord fills
 LEGATO = 120e-3  # how long a note within a line runs on into the next [s], the tone's fade-out
-SIGH = 0.45  # how long the last chord of a line takes to die away [s]
-SIGH_EARLY = 0.2  # how long before the held chord's end the dying away starts [s]
+SIGH = 0.45  # how long the last chord of a line takes to die away, at the end of its time [s]
 
 
 def chorale_note(f0, duration):
@@ -462,27 +457,25 @@ def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
     """Events (start [s], duration [s], frequency [Hz], note maker) of a chorale on a keyboard
     in one tuning, and Lissajous rows for its bass against its soprano. Within a line every note
     runs on for LEGATO seconds into the next, so the line is joined. A line ends at a fermata:
-    the chord there is held LINE_END_HOLD times the soprano's last note (half that for a note
-    longer than LONG_END beats, and FINAL_HOLD beats for the last chord) and dies away
-    (``sigh``), and the next line starts BREAK beats after the held chord's end, so each line
-    break stretches time a little. ``beats`` keeps only the notes that start in the first
-    ``beats`` beats."""
+    the chord there fills LINE_END_STRETCH times the soprano's last note (the last chord
+    FINAL_CHORD beats), dying away over the end of that time (``sigh``), and the next line
+    starts as it ends, so each line end stretches time a little. ``beats`` keeps only the notes
+    that start in the first ``beats`` beats."""
     parts = {name: read_voice(text) for name, text in voices.items()}
     holds = {}  # beat at which a line ends: beats its last chord sounds beyond its written end
     onset = 0.0
     for _, length, fermata in parts["soprano"]:
         onset += length
         if fermata:
-            played = length / 2 if length > LONG_END else length
-            holds[onset] = LINE_END_HOLD * played - length
+            holds[onset] = (LINE_END_STRETCH - 1) * length
     last_end = max(holds)
-    holds[last_end] = FINAL_HOLD - length
+    holds[last_end] = FINAL_CHORD - length
 
     def seconds(beat, starting=True):
         """Where a written beat falls, after the stretches of the line ends before it: a note
         that starts on a line end starts after that line's stretch, one that ends there before."""
         margin = 1e-9 if starting else -1e-9
-        return BEAT * (beat + sum(hold + BREAK for end, hold in holds.items() if end < beat + margin))
+        return BEAT * (beat + sum(hold for end, hold in holds.items() if end < beat + margin))
 
     events, lines = [], {}
     for name, notes in parts.items():
@@ -498,7 +491,7 @@ def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
                     events.append((start, stop - start + LEGATO, frequency, chorale_note))
                 else:
                     stop = seconds(end, starting=False) + BEAT * holds[line_end]
-                    events.append((start, stop - start + SIGH - SIGH_EARLY, frequency, sigh))
+                    events.append((start, stop - start, frequency, sigh))
                 line.append((start, stop, frequency))
             onset = end
         lines[name] = line
