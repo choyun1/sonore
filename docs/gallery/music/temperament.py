@@ -1,4 +1,4 @@
-"""Tuning and temperament: reference pitch, just intervals, commas and four tunings of one tune.
+"""Tuning and temperament: reference pitch, just intervals, commas and a Bach chorale in four tunings.
 
 This script is the gallery page https://choyun1.github.io/sonore/gallery/temperament.html:
 docs/gallery/build.py runs it cell by cell from the repository root and shows each
@@ -18,21 +18,21 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # cannot all do that at once, so every keyboard tuning is a compromise, and several of these
 # compromises have names.
 #
-# This page shows why twelve notes cannot keep every fifth and third just, plays one tune in equal
-# temperament, just intonation, Pythagorean tuning, and quarter-comma meantone, and plays the tune
-# at A4 = 440 Hz and at 432 Hz. It draws each pair of notes as a Lissajous figure, which stands
+# This page shows why twelve notes cannot keep every fifth and third just, plays a Bach chorale in
+# equal temperament, just intonation, Pythagorean tuning, and quarter-comma meantone, and plays its
+# first line at A4 = 440 Hz and at 432 Hz. It draws each pair of notes as a Lissajous figure, which stands
 # still when the ratio is exact and turns when it is not.
 
 # %% [markdown]
 # ## Code the examples share
 #
-# Every note is a harmonic complex tone of eight partials with amplitudes falling as $1/n$, so
-# that the partials of two notes can meet and beat. It fades in over 60 ms and out over 120 ms, so
-# notes start and stop softly. The sounds are at 22.05 kHz. An interval is measured in cents, 1200
+# Except in the chorale, every note is a harmonic complex tone of eight partials with amplitudes
+# falling as $1/n$, so that the partials of two notes can meet and beat. It fades in over 60 ms
+# and out over 120 ms, so notes start and stop softly. The sounds are at 22.05 kHz. An interval is measured in cents, 1200
 # to the octave: $1200 \log_2 r$ for a frequency ratio $r$ (`so.ratio_to_cents`). A tuning here is
-# a table of the seven note names of C major as ratios to C, and every tuning keeps C4 where equal
-# temperament with A4 = 440 Hz puts it (`so.note_to_freq`), so that the tunings differ only in the
-# other notes.
+# a keyboard: a table of its twelve notes as ratios to its keynote. Every tuning keeps the keynote
+# where equal temperament with A4 = 440 Hz puts it (`so.note_to_freq`), so that the tunings differ
+# only in the other notes. The keynote is C, except for the chorale, which is in F.
 #
 # Each sound is drawn as a spectrogram on a logarithmic frequency axis, and under it each note
 # as its distance in cents from the same note in equal temperament with A4 = 440 Hz. Every
@@ -125,10 +125,11 @@ def pitch(note, tuning, keynote="C4", a4=440.0):
     return so.note_to_freq(keynote, a4=a4) * TUNINGS[tuning][step] * 2.0**octaves
 
 
-def tone(f0, duration, attack=60e-3, release=120e-3):
-    """One note: eight harmonics falling as 1/n, fading in over ``attack`` and out over
-    ``release`` seconds (raised-cosine ramps), so that notes start and stop softly."""
-    note = so.harmonic_complex(duration, FS, f0, harmonics=PARTIALS, amplitudes=1 / PARTIALS, ramp=0)
+def tone(f0, duration, attack=60e-3, release=120e-3, harmonics=PARTIALS):
+    """One note: ``harmonics`` (by default the first eight) with amplitudes falling as 1/n,
+    fading in over ``attack`` and out over ``release`` seconds (raised-cosine ramps), so that
+    notes start and stop softly."""
+    note = so.harmonic_complex(duration, FS, f0, harmonics=harmonics, amplitudes=1 / harmonics, ramp=0)
     n_attack, n_release = int(attack * FS), int(release * FS)
     envelope = np.ones(note.n_samples)
     envelope[:n_attack] = 0.5 - 0.5 * np.cos(np.pi * np.arange(n_attack) / n_attack)
@@ -136,12 +137,12 @@ def tone(f0, duration, attack=60e-3, release=120e-3):
     return note * envelope[:, None]
 
 
-def play(events, total):
+def play(events, total, voice=tone):
     """Mix ``events``, rows of (start [s], duration [s], frequency [Hz]), into one sound,
-    after LEAD seconds of silence."""
+    after LEAD seconds of silence. ``voice(f0, duration)`` makes each note."""
     data = np.zeros(int(round((LEAD + total) * FS)))
     for start, duration, f0 in events:
-        note = tone(f0, duration).data[:, 0]
+        note = voice(f0, duration).data[:, 0]
         first = int(round((LEAD + start) * FS))
         data[first : first + len(note)] += note
     return so.Sound(data, FS)
@@ -288,7 +289,7 @@ print(f"{'just intervals':24s}" + "".join(f"{size:6.1f}" for size in just_sizes)
 # quarter of the syntonic comma, to {{ f"{so.ratio_to_cents(MEANTONE_FIFTH):.2f}" }} cents, so
 # that four of them make a just third. The comma left over goes into one unusable "wolf" fifth of
 # {{ f"{8400 - 11 * so.ratio_to_cents(MEANTONE_FIFTH):.1f}" }} cents (usually G♯–E♭), which this
-# page's tune never plays but the two sounds below do. Just intonation on C has pure thirds and
+# page's chorale never plays but the two sounds below do. Just intonation on C has pure thirds and
 # fifths in its three main chords, but one fifth among its white notes, D–A, is a syntonic comma
 # narrow.
 
@@ -377,16 +378,33 @@ lissajous = {
 # bin's, ich sollte büßen", on the tune "O Welt, ich muss dich lassen" (also called Innsbruck).
 # Bach wrote it in A♭ major. It is played here in F major, as The Hymnal 1982 prints the same
 # setting (no. 309, "O Food to pilgrims given"). In F it needs only F major's seven notes and
-# three sharps, F♯, C♯, and B♮, all of which a meantone keyboard has, so it never meets the wolf
-# that A♭ major would. Each keyboard is tuned from F, which sits where equal temperament with A4 =
-# 440 Hz puts it. A quarter note lasts {{ f"{BEAT:.2f}" }} s, and each fermata, the pause that
-# ends a line of the hymn, holds one beat longer.
+# three more, F♯, C♯, and B♮, all of which a meantone keyboard tuned from F has, so it never meets
+# the wolf. In A♭ on a meantone keyboard tuned from C, the usual one, its home chord would be the
+# wolf chord of the A♭ example above. Each keyboard is tuned from F, which sits where equal
+# temperament with A4 = 440 Hz puts it.
+#
+# The four voices are played with one bowed-string-like tone, every harmonic up to 5 kHz falling
+# as $1/n$, without vibrato. A quarter note lasts 0.85 s. Within a line of the hymn the notes are
+# joined, each fading out over 80 ms as the next swells in. A fermata marks the end of a line, and
+# there the last note is cut short by three eighths of a beat, a breath between lines.
 
 # %%
-BEAT = 0.6  # one quarter note [s]
-FERMATA = 1  # extra beats held at each fermata
+BEAT = 0.85  # one quarter note [s]
+BREATH = 3 / 8  # beats of silence taken from the last note of each line
+BOW = 80e-3  # how long each note takes to swell in, and to fade out into the next [s]
 
-# Bach, St. Matthew Passion BWV 244, no. 10, transposed from A-flat to F major. Each voice is a
+
+def bowed(f0, duration):
+    """One note of the chorale: every harmonic up to 5 kHz, falling as 1/n as in the sawtooth
+    motion of a bowed string, swelling in and fading out over BOW seconds. It has no vibrato, so
+    that the beats between notes stay easy to hear."""
+    return tone(f0, duration, attack=BOW, release=BOW, harmonics=np.arange(1, 5000 // f0 + 1))
+
+
+# Bach, St. Matthew Passion BWV 244, no. 10, transposed from A-flat to F major. The notes are
+# those of Alfred Dörffel's edition of the 371 chorales (Breitkopf & Härtel), as encoded in the
+# music21 corpus and in Craig Sapp's Humdrum chorales, which agree note for note, and they match
+# The Hymnal 1982's print of the setting wherever the two were compared. Each voice is a
 # list of notes, each a name, then its length in quarter notes after a colon when it is not one
 # (A4:1/2 is an eighth note), and "!" for a fermata. Bars are marked "|" for reading; the
 # chorale starts on a one-beat pickup.
@@ -410,28 +428,6 @@ ICH_BINS = {
         | D3 E3 F3:1/2 E3:1/2 D3:1/2 C3:1/2 | Bb2 C3 F2""",
 }
 
-# The same tune in the same Passion, no. 37, "Wer hat dich so geschlagen", in Bach's own key of F
-# major, with its fermatas in every voice.
-WER_HAT = {
-    "soprano": """A4 | F4 G4 A4:1/2 Bb4:1/2 C5 | Bb4:2 A4! A4:1/2 Bb4:1/2 | C5 C5 G4 A4:1/2 G4:1/2
-        | F4:2 E4! C4 | F4 G4 A4:1/2 Bb4:1/4 C5:1/4 Bb4:1/2 A4:1/2 | G4:3! A4 | F4 G4 A4:1/2 Bb4:1/2 C5
-        | Bb4:2 A4! A4:1/2 Bb4:1/2 | C5 C5 G4 A4:1/2 G4:1/2 | F4:2 E4! C4 | F4 G4 A4 G4:1/2 A4:1/4 Bb4:1/4
-        | A4 G4 F4!""",
-    "alto": """F4 | D4 E4 F4:1/2 G4:1/2 A4 | A4 G4 F4! F4 | F4:1/2 E4:1/2 F4:1/2 G4:1/2 E4:1/2 D4:1/2 C4
-        | C4 B3 C4! E4 | D4 C4 C4 D4 | E4:3! E4 | D4 C4 C4 D4 | D4 G4 F#4! F4 | F4 F4 E4:1/2 D4:1/2 C4
-        | C4 B3 C4! G3 | C4 Bb3 A3:1/2 C4:1/2 F4 | F4 E4 C4!""",
-    "tenor": """C4 | D4 C4:1/2 Bb3:1/2 A3:3/2 G3:1/2 | F3 C4 C4! C4 | C4 C4 C4 C4:1/2 B3:1/2
-        | A3:1/2 G3:1/2 F3 G3! Bb3 | A3 G3 F3 F3 | C4:3! A3 | A3 G3 F3:1/2 G3:1/2 A3
-        | G3:1/2 A3:1/2 Bb3:1/2 C4:1/2 D4! D4 | C4:1/2 Bb3:1/2 C4:1/2 D4:1/2 E4 F4
-        | F3:1/2 A3:1/2 G3:1/2 F3:1/2 G3! E3 | F3:1/2 C4:1/2 D4:1/2 E4:1/2 F4:1/2 C4:1/2 Bb3:1/2 F3:1/2
-        | C4:3/2 Bb3:1/2 A3""",
-    "bass": """F3 | Bb3 A3:1/2 G3:1/2 F3:3/2 E3:1/2 | D3 E3 F3! F3:1/2 G3:1/2 | A3 A2:1/2 Bb2:1/2 C3 A2
-        | D3:2 C3! C3 | D3 E3 F3 Bb2 | C3:3! C#3 | D3 E3 F3 F#3 | G3 G2 D3! D4
-        | A3:1/2 G3:1/2 A3:1/2 Bb3:1/2 C4 F3:1/2 E3:1/2 | D3:1/2 C3:1/2 D3 C3! Bb2 | A2 G2 F2 D3
-        | C3:1/2 Bb2:1/2 C3 F2!""",
-}
-
-
 def read_voice(text):
     """The notes of one voice as (name, length in beats, fermata) from the notation above."""
     notes = []
@@ -443,31 +439,34 @@ def read_voice(text):
 
 def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
     """Events (start [s], duration [s], frequency [Hz]) of a chorale on a keyboard in one
-    tuning, and Lissajous rows for its bass against its soprano. Each fermata holds FERMATA
-    beats longer, and everything after it moves later by as much. ``beats`` keeps only the notes
-    that start in the first ``beats`` beats."""
+    tuning, and Lissajous rows for its bass against its soprano. Within a line every note runs
+    on for BOW seconds, fading out as the next note swells in, so the line is joined (legato).
+    A line ends at a fermata, and each note that ends there is cut short by BREATH beats, a
+    breath between lines that takes no extra time. ``beats`` keeps only the notes that start in
+    the first ``beats`` beats."""
     parts = {name: read_voice(text) for name, text in voices.items()}
-    fermata_ends = set()  # beats at which a fermata ends, in any voice
+    line_ends = set()  # beats at which a fermata ends, in any voice
     for notes in parts.values():
         onset = 0.0
         for _, length, fermata in notes:
             onset += length
             if fermata:
-                fermata_ends.add(onset)
-
-    def seconds(beat):
-        return BEAT * (beat + FERMATA * sum(end <= beat + 1e-9 for end in fermata_ends))
+                line_ends.add(onset)
 
     events, lines = [], {}
     for name, notes in parts.items():
         onset, line = 0.0, []
         for note, length, _ in notes:
+            end = onset + length
             if beats is None or onset < beats - 1e-9:
-                start, end = seconds(onset), seconds(onset + length)
                 frequency = pitch(note, tuning, keynote, a4)
-                events.append((start, end - start, frequency))
-                line.append((start, end, frequency))
-            onset += length
+                if any(abs(end - line_end) < 1e-9 for line_end in line_ends):
+                    duration = (length - BREATH) * BEAT
+                else:
+                    duration = length * BEAT + BOW
+                events.append((onset * BEAT, duration, frequency))
+                line.append((onset * BEAT, end * BEAT, frequency))
+            onset = end
         lines[name] = line
     # The figure's notes change whenever the bass or the soprano moves.
     changes = sorted({start for name in ("bass", "soprano") for start, _, _ in lines[name]})
@@ -485,7 +484,7 @@ def chorale_demo(voices, tuning):
     """A chorale in one tuning: sound, figure, playhead and Lissajous data."""
     events, notes = chorale(voices, tuning)
     total = max(start + duration for start, duration, _ in events)
-    sound = finish(play(events, total + 0.3))
+    sound = finish(play(events, total + 0.3, voice=bowed))
     fig, playhead = show(sound, events)
     lissajous = {
         "notes": notes,
@@ -606,7 +605,7 @@ first, _ = chorale(ICH_BINS, "equal temperament", beats=first_line)
 second, _ = chorale(ICH_BINS, "equal temperament", a4=432.0, beats=first_line)
 gap = max(start + duration for start, duration, _ in first) + 0.6
 events = first + [(start + gap, duration, f) for start, duration, f in second]
-sound = finish(play(events, 2 * gap))
+sound = finish(play(events, 2 * gap, voice=bowed))
 fig, playhead = show(sound, events)
 
 # %% [markdown]
@@ -619,12 +618,16 @@ fig, playhead = show(sound, events)
 # %% [markdown]
 # ## References
 #
+# - Bach (1727). *Matthäus-Passion*, BWV 244. Chorale no. 10, "Ich bin's, ich sollte büßen".
+#   [IMSLP](https://imslp.org/wiki/St._Matthew_Passion,_BWV_244_%28Bach,_Johann_Sebastian%29).
 # - Barbour (1951). *Tuning and Temperament: A Historical Survey*. Michigan State College Press.
 # - Calamassi & Pomponi (2019). Music tuned to 440 Hz versus 432 Hz and the health effects: a
 #   double-blind cross-over pilot study. *Explore* 15(4), 283–290.
 #   [doi:10.1016/j.explore.2019.04.001](https://doi.org/10.1016/j.explore.2019.04.001).
 # - Duffin (2007). *How Equal Temperament Ruined Harmony (and Why You Should Care)*. W. W.
 #   Norton.
+# - Episcopal Church (1985). *The Hymnal 1982*. Church Hymnal Corporation. No. 309, "O Food to
+#   pilgrims given". [Hymnary.org](https://hymnary.org/hymn/EH1982/309).
 # - Haynes (2002). *A History of Performing Pitch: The Story of "A"*. Scarecrow Press.
 # - ISO 16:1975. Acoustics — Standard tuning frequency (standard musical pitch).
 #   [ISO](https://www.iso.org/standard/3601.html).
