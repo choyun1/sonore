@@ -121,12 +121,8 @@ harvest = {
 }
 fs = talkers["Male talker"].fs  # both recordings are at 16 kHz
 median_f0 = {label: float(np.median(f0[f0 > 0])) for label, (_, f0) in harvest.items()}
-for label, (_, f0) in harvest.items():
-    low, high = np.percentile(f0[f0 > 0], [5, 95])
-    print(
-        f"{label}: median F0 {median_f0[label]:.0f} Hz (period {1e3 / median_f0[label]:.1f} ms), "
-        f"middle 90% of voiced frames {low:.0f} to {high:.0f} Hz"
-    )
+# the range of the middle 90% of each talker's voiced F0 values [Hz]
+f0_range = {label: np.percentile(f0[f0 > 0], [5, 95]) for label, (_, f0) in harvest.items()}
 
 # Every image on the page: dB re its own maximum over 60 dB, on a linear 0 to 5 kHz axis.
 FMAX, DB = 5000, 60
@@ -192,8 +188,8 @@ def shared_time(axes, images_from=0):
 # The windows here are Hann windows, $w(\tau) = \sin^2(\pi \tau / L)$ for $0 \le \tau \le L$. A
 # Hann window passes as much noise as an ideal bandpass filter of width $1.5/L$, which is called
 # its equivalent noise bandwidth. That bandwidth is 300 Hz for $L = 5$ ms and 45 Hz for $L = 33.3$
-# ms. The product $\sigma_t \sigma_f$ of a Hann window is within 3% of the bound, as the cell
-# below measures on the windows sonore uses.
+# ms. The cell below measures $\sigma_t$, $\sigma_f$, and the noise bandwidth of the four windows
+# this page uses.
 
 # %%
 short = so.GaborFrame(0.002, 0.0005, n_fft=2048)  # Hann 2 ms, 0.5 ms hop
@@ -212,15 +208,25 @@ def spread(w, fs):
     return sd_t, np.sqrt(np.sum(W2 * f**2) / np.sum(W2))
 
 
+window_rows = []  # window length [ms], σt [ms], σf [Hz], σt·σf, noise bandwidth [Hz]
 for frame in (short, wide, narrow, long):
     w = frame.window_samples(fs)
     sd_t, sd_f = spread(w, fs)
     enbw = fs * np.sum(w**2) / np.sum(w) ** 2
-    print(
-        f"Hann {1e3 * frame.win_dur:5.1f} ms: σt = {1e3 * sd_t:6.3f} ms, σf = {sd_f:6.1f} Hz, "
-        f"σt·σf = {sd_t * sd_f:.4f}, noise bandwidth {enbw:5.0f} Hz"
-    )
-print(f"The bound 1/(4π) = {1 / (4 * np.pi):.4f}")
+    window_rows.append([1e3 * frame.win_dur, 1e3 * sd_t, sd_f, sd_t * sd_f, enbw])
+bound = 1 / (4 * np.pi)
+
+# %% [markdown]
+# For every Hann window the product $\sigma_t \sigma_f$ is {{ f"{window_rows[0][3]:.4f}" }},
+# {{ f"{100 * (window_rows[0][3] / bound - 1):.0f}" }}% above the bound $1/(4\pi)$ =
+# {{ f"{bound:.4f}" }}, while $\sigma_t$ and $\sigma_f$ change in opposite directions with the
+# window's length.
+#
+# {{ markdown_table(
+#     ["Hann window [ms]", "σt [ms]", "σf [Hz]", "σt·σf", "Noise bandwidth [Hz]"],
+#     window_rows,
+#     digits=[1, 3, 1, 4, 0],
+# ) }}
 
 # %% [about]
 # These are two Hann windows whose lengths differ by a factor of fifty, 2 ms and 100 ms, chosen to
@@ -281,7 +287,11 @@ sounds = talkers
 # Speech is made of two things at two time scales. The vocal folds snap shut once per period, $T_0
 # = 1/F_0$, and each pulse excites the vocal tract, whose resonances, the formants, shape the
 # spectrum. The periodic pulses put energy at the harmonics $kF_0$, and the formants decide which
-# harmonics are loud. At the median pitch, $T_0$ is about
+# harmonics are loud. The male talker's median $F_0$ in the Harvest track is
+# {{ f"{median_f0['Male talker']:.0f}" }} Hz, and nine tenths of the voiced values lie between
+# {{ "{:.0f} and {:.0f}".format(*f0_range["Male talker"]) }} Hz. The female talker's median is
+# {{ f"{median_f0['Female talker']:.0f}" }} Hz, and nine tenths lie between
+# {{ "{:.0f} and {:.0f}".format(*f0_range["Female talker"]) }} Hz. At the median pitch, $T_0$ is about
 # {{ f"{1e3 / median_f0['Male talker']:.1f}" }} ms for the male talker and
 # {{ f"{1e3 / median_f0['Female talker']:.1f}" }} ms for the female talker.
 #
@@ -350,10 +360,11 @@ sounds = talkers
 morlet = so.morlet_filterbank(54, 70, 7000, cycles=6)  # 54 wavelets, 70 Hz to 7 kHz, zero-phase
 gammatone = so.gammatone_filterbank(60, 70, 7000)  # 60 filters, 2 per ERB, causal
 latency = gammatone.envelope_peak_delay[1:-1]  # without the two edge filters
-print(
-    f"envelope-peak latency: {1e3 * latency[0]:.1f} ms at {gammatone.cfs[1]:.0f} Hz, "
-    f"{1e3 * latency[-1]:.2f} ms at {gammatone.cfs[-2]:.0f} Hz"
-)
+
+# %% [markdown]
+# After a click, the envelope of the lowest of these gammatone filters, at
+# {{ f"{gammatone.cfs[1]:.0f}" }} Hz, peaks {{ f"{1e3 * latency[0]:.1f}" }} ms later, and that of
+# the highest, at {{ f"{gammatone.cfs[-2]:.0f}" }} Hz, {{ f"{1e3 * latency[-1]:.2f}" }} ms later.
 
 # %% [about]
 # In these pictures the bandwidth grows with frequency, so the low bands resolve single harmonics
@@ -411,12 +422,17 @@ adaptive = {
     label: so.TVGaborFrame.pitch_adaptive(times, f0, t_end=talkers[label].duration + 0.02, periods=3)
     for label, (times, f0) in harvest.items()
 }
-for label, frame in adaptive.items():
-    lengths = 1e3 * np.asarray(frame.win_durs)
-    print(
-        f"{label}: {len(lengths)} windows, {lengths.min():.1f} to {lengths.max():.1f} ms long, "
-        f"{3e3 / median_f0[label]:.1f} ms at the median pitch"
-    )
+window_lengths = {label: 1e3 * np.asarray(frame.win_durs) for label, frame in adaptive.items()}  # [ms]
+
+# %% [markdown]
+# The male talker's frame has {{ len(window_lengths["Male talker"]) }} windows, from
+# {{ f"{window_lengths['Male talker'].min():.1f}" }} to
+# {{ f"{window_lengths['Male talker'].max():.1f}" }} ms long, and
+# {{ f"{3e3 / median_f0['Male talker']:.1f}" }} ms long at the median pitch. The female talker's
+# has {{ len(window_lengths["Female talker"]) }}, from
+# {{ f"{window_lengths['Female talker'].min():.1f}" }} to
+# {{ f"{window_lengths['Female talker'].max():.1f}" }} ms long, and
+# {{ f"{3e3 / median_f0['Female talker']:.1f}" }} ms long at the median pitch.
 
 # %% [about]
 # The top panel is the narrowband spectrogram with ten times the Harvest F0 track drawn where the
