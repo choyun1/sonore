@@ -181,6 +181,14 @@ version (0.x.y) only fixes bugs.
 
 ### Changed
 
+- Gallery, Rooms: the six unnatural rooms are two panels with a menu of rooms,
+  one playing the starter pistol and one the sentence by both talkers, and each
+  menu starts with the natural room for comparison. The sounds are the same files
+  byte for byte under new names; links to the old anchors (#d-19 to #d-23,
+  #d-r5 to #d-r9) land on the panels. The gallery builder's menu panel now takes
+  several sounds per version (`sounds`, a player each against one figure), as a
+  pair of talkers has.
+
 - Gallery, Sound textures: each texture's versions (the recording, its synthesis,
   the fire's synthesis from a pop start, and the syntheses from fewer statistics of
   the applause, stream, and fire) are one panel with a menu, so they can be compared

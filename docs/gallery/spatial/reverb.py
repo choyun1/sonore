@@ -344,135 +344,106 @@ fig, playhead = show_pair(sounds, ir_far, panels=show_distance)
 # ## Rooms that break the regularities of real rooms
 #
 # Synthetic rooms that break the regularities of real ones sound wrong (Traer & McDermott,
-# 2016). Each room below changes one thing about the natural room above, and is heard twice:
-# first with the starter pistol, which lays the room bare, then with the sentence, to compare
-# with [the sentence in the natural room](#d-r1). Where the decay is no longer exponential, an
-# RT60 no longer describes it, so the last panel shows only what natural rooms would do. The
-# three profiles that change how decay time depends on frequency do not all keep the natural
-# room's median RT60; the cell prints the median of each over `so.synth_ir`'s bands.
+# 2016). Each room below changes one thing about the natural room above. The first panel plays
+# the starter pistol in each room, which lays the room bare, and the second plays the sentence.
+# Each menu starts with the natural room, so a room can be compared with it while the sound plays.
+# Where the decay is no longer exponential, an RT60 no longer describes it, so the last panel
+# shows only what natural rooms would do. The three profiles that change how decay time depends on
+# frequency do not all keep the natural room's median RT60; the cell prints the median of each
+# over `so.synth_ir`'s bands, and then builds the rooms.
 
 # %%
 for profile in ("ecological", "inverted", "exaggerated", "reduced"):
     print(f"{profile:12s} median RT60 {np.median(so.band_rt60s(1.0, bands, profile=profile)):.2f} s")
 
-# %% [about]
-# This is the natural decay run backwards, so the reverberation swells up to the shot instead of
-# dying away after it. In the paper, listeners readily heard this decay, and the two linear ones
-# after it, as synthetic, with impulses, speech, and noise alike.
-
-# %% [demo 18] Time-reversed decay
-kw = {"decay_shape": "time_reversed"}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)
-
-# %% [about]
-# Here the sentence is played in the time-reversed room. Each sound's reverberation now grows
-# after it rather than fading, cresting {{ f"{len(ir) / FS:.1f}" }} s later, so every syllable is
-# followed by a swell of itself and the swells pile up across the sentence.
-
-# %% [demo r4] The sentence, time-reversed decay
-sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)
+# Each room by its name in the menus, with the arguments to synth_ir that make it.
+ROOMS = {
+    "natural room": {},
+    "time-reversed decay": {"decay_shape": "time_reversed"},
+    "linear decay, matched start": {"decay_shape": "linear_matched_start"},
+    "linear decay, matched end": {"decay_shape": "linear_matched_end"},
+    "inverted frequency dependence": {"rt60_profile": "inverted"},
+    "exaggerated frequency dependence": {"rt60_profile": "exaggerated"},
+    "reduced frequency dependence": {"rt60_profile": "reduced"},
+}
+irs = {label: room(**kw) for label, kw in ROOMS.items()}
 
 # %% [about]
-# This decay starts at the natural level but falls linearly (in amplitude) rather than
-# exponentially, with the same energy in each band, and it has to end early to do so.
+# **Natural room.** This is [the natural room](#d-17) from the first section, for comparison.
+#
+# **Time-reversed decay.** This is the natural decay run backwards, so the reverberation swells up
+# to the shot instead of dying away after it. In the paper, listeners readily heard this decay,
+# and the two linear ones after it, as synthetic, with impulses, speech, and noise alike.
+#
+# **Linear decay, matched start.** This decay starts at the natural level but falls linearly (in
+# amplitude) rather than exponentially, with the same energy in each band, and it has to end
+# early to do so.
+#
+# **Linear decay, matched end.** This decay falls linearly and reaches zero where the natural decay
+# is 60 dB down, again with the same energy in each band. On a dB scale it bows outward instead of
+# falling in a straight line.
+#
+# **Inverted frequency dependence.** This decay is exponential, but low and high frequencies ring
+# longest and the middle dies fastest, the reverse of real rooms. Listeners in the paper readily
+# heard it as synthetic, and several reported noticing a high-frequency hiss.
+#
+# **Exaggerated frequency dependence.** This room uses the profile of a room twice as
+# reverberant, scaled down, which is more sharply peaked than real rooms of this size. It is the
+# subtlest variant. In the paper, it and the reduced profile were detected as synthetic with
+# impulses but not with speech or noise.
+#
+# **Reduced frequency dependence.** This room uses the profile of a room half as reverberant,
+# scaled up, which is flatter than real rooms of this size. As with the exaggerated profile, the
+# paper's listeners detected it as synthetic only with impulses.
 
-# %% [demo 19] Linear decay, matched start
-kw = {"decay_shape": "linear_matched_start"}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)
+# %% [demo 18] The starter pistol in each room
+choices = {}
+for label, kw in ROOMS.items():
+    sound = finish(pistol.convolve(irs[label]))
+    fig, playhead = show(sound, irs[label], kw)
+    choices[label] = {"sound": sound, "fig": fig, "playhead": playhead}
+menu = "Room"
 
 # %% [about]
-# Here the sentence is played in the room whose decay falls linearly from the natural starting
-# level. Its IR is {{ f"{len(ir) / FS:.2f}" }} s long, where the natural one is
+# **Natural room.** This is [the sentence in the natural room](#d-r1) again, for comparison.
+#
+# **Time-reversed decay.** Here the sentence is played in the time-reversed room. Each sound's
+# reverberation now grows after it rather than fading, cresting
+# {{ f"{len(irs['time-reversed decay']) / FS:.1f}" }} s later, so every syllable is followed by a
+# swell of itself and the swells pile up across the sentence.
+#
+# **Linear decay, matched start.** Here the sentence is played in the room whose decay falls
+# linearly from the natural starting level. Its IR is
+# {{ f"{len(irs['linear decay, matched start']) / FS:.2f}" }} s long, where the natural one is
 # {{ f"{len(ir_natural) / FS:.2f}" }} s, so less of each word spills into the gaps after it.
-
-# %% [demo r5] The sentence, linear decay, matched start
-sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)
-
-# %% [about]
-# This decay falls linearly and reaches zero where the natural decay is 60 dB down, again with the
-# same energy in each band. On a dB scale it bows outward instead of falling in a straight line.
-
-# %% [demo 20] Linear decay, matched end
-kw = {"decay_shape": "linear_matched_end"}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)
-
-# %% [about]
-# Here the sentence is played in the room whose linear decay ends where the natural one is 60 dB
-# down. Half a second in, its tail is {{ f"{-level_db(ir, 0.5):.0f}" }} dB below its first 50 ms,
+#
+# **Linear decay, matched end.** Here the sentence is played in the room whose linear decay ends
+# where the natural one is 60 dB down. Half a second in, its tail is
+# {{ f"{-level_db(irs['linear decay, matched end'], 0.5):.0f}" }} dB below its first 50 ms,
 # against {{ f"{-level_db(ir_natural, 0.5):.0f}" }} dB for the natural one, so each word lingers
 # at nearly full strength before it falls away.
-
-# %% [demo r6] The sentence, linear decay, matched end
-sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)
-
-# %% [about]
-# This decay is exponential, but low and high frequencies ring longest and the middle dies
-# fastest, the reverse of real rooms. Listeners in the paper readily heard it as synthetic, and
-# several reported noticing a high-frequency hiss.
-
-# %% [demo 21] Inverted frequency dependence
-kw = {"rt60_profile": "inverted"}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)
-
-# %% [about]
-# Here the sentence is played in the room where low and high frequencies ring longest. Above 4 kHz
-# lies {{ f"{100 * share_above(sentences['Male talker']):.1f}" }}% of the male talker's energy and
+#
+# **Inverted frequency dependence.** Here the sentence is played in the room where low and high
+# frequencies ring longest. Above 4 kHz lies
+# {{ f"{100 * share_above(sentences['Male talker']):.1f}" }}% of the male talker's energy and
 # {{ f"{100 * share_above(sentences['Female talker']):.1f}" }}% of the female talker's, against
 # {{ f"{100 * share_above(pistol):.0f}" }}% of the shot's, so the long high-frequency tail has
 # much less to ring with here.
+#
+# **Exaggerated frequency dependence.** Here the sentence is played in the room with the sharply
+# peaked profile, which the paper's listeners did not tell from a natural one when they heard it
+# with speech.
+#
+# **Reduced frequency dependence.** Here the sentence is played in the room with the flatter
+# profile, which the paper's listeners also did not tell from a natural one with speech.
 
-# %% [demo r7] The sentence, inverted frequency dependence
-sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)
-
-# %% [about]
-# This room uses the profile of a room twice as reverberant, scaled down, which is more sharply
-# peaked than real rooms of this size. It is the subtlest variant. In the paper, it and the
-# reduced profile below were detected as synthetic with impulses but not with speech or noise.
-
-# %% [demo 22] Exaggerated frequency dependence
-kw = {"rt60_profile": "exaggerated"}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)
-
-# %% [about]
-# Here the sentence is played in the room with the sharply peaked profile, which the paper's
-# listeners did not tell from a natural one when they heard it with speech.
-
-# %% [demo r8] The sentence, exaggerated frequency dependence
-sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)
-
-# %% [about]
-# This room uses the profile of a room half as reverberant, scaled up, which is flatter than real
-# rooms of this size. As with the previous room, the paper's listeners detected it as synthetic
-# only with impulses.
-
-# %% [demo 23] Reduced frequency dependence
-kw = {"rt60_profile": "reduced"}
-ir = room(**kw)
-sound = finish(pistol.convolve(ir))
-fig, playhead = show(sound, ir, kw)
-
-# %% [about]
-# Here the sentence is played in the room with the flatter profile, which the paper's listeners
-# also did not tell from a natural one with speech.
-
-# %% [demo r9] The sentence, reduced frequency dependence
-sounds = {label: finish(snd.convolve(ir)) for label, snd in sentences.items()}
-fig, playhead = show_pair(sounds, ir, kw)
+# %% [demo r4] The sentence in each room
+choices = {}
+for label, kw in ROOMS.items():
+    sounds = {talker: finish(snd.convolve(irs[label])) for talker, snd in sentences.items()}
+    fig, playhead = show_pair(sounds, irs[label], kw)
+    choices[label] = {"sounds": sounds, "fig": fig, "playhead": playhead}
+menu = "Room"
 
 # %% [markdown]
 # ## References
