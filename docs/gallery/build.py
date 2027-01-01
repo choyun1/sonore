@@ -479,7 +479,8 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
@@ -1554,9 +1555,10 @@ HEADPHONES = "Headphones required for binaural sounds"
 
 def headphones(binaural: bool) -> str:
     """The headphones mark after a demo's title. Every two-channel demo is binaural: its effect
-    is lost over speakers."""
+    is lost over speakers. The mark carries the words "Use headphones" as well as a tooltip,
+    because a tooltip never shows on a touch screen."""
     return (
-        f' <span class="headphones" title="{HEADPHONES}" role="img" aria-label="{HEADPHONES}">🎧</span>'
+        f' <span class="headphones" title="{HEADPHONES}"><span aria-hidden="true">🎧</span> Use headphones</span>'
         if binaural
         else ""
     )

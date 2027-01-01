@@ -48,7 +48,8 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
@@ -419,7 +420,7 @@ phase_sounds = finish_together([phase_bursts(500), phase_bursts(2000)])</code></
 
 <article class="sound" id="d-te1" data-regions="[{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.9419853980034721, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.29867622153411244, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.9}, {&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.9419853980034721, &quot;top&quot;: 0.38301466521572014, &quot;bottom&quot;: 0.6423648345612802, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.9}, {&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.9419853980034721, &quot;top&quot;: 0.6653561924494735, &quot;bottom&quot;: 0.9247063617950336, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.9}]">
   <div class="about">
-    <h3>A 500 Hz tone with its phase ahead in one ear <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>A 500 Hz tone with its phase ahead in one ear <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/te1_a_500_hz_tone_with_its_phase_ahead_in_one_ear.flac"></audio>
   </div>
@@ -433,7 +434,7 @@ fig, playhead = show_cues(sound, max_itd=1e-3)</code></pre></details>
 
 <article class="sound" id="d-te1b" data-regions="[{&quot;x0&quot;: 0.06142866449652778, &quot;x1&quot;: 0.9150635230034722, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.29867622153411244, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.9}, {&quot;x0&quot;: 0.06142866449652778, &quot;x1&quot;: 0.9150635230034722, &quot;top&quot;: 0.38301466521572014, &quot;bottom&quot;: 0.6423648345612802, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.9}, {&quot;x0&quot;: 0.06142866449652778, &quot;x1&quot;: 0.9150635230034722, &quot;top&quot;: 0.6653561924494735, &quot;bottom&quot;: 0.9247063617950336, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.9}]">
   <div class="about">
-    <h3>A 2000 Hz tone with its phase ahead in one ear <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>A 2000 Hz tone with its phase ahead in one ear <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> the same pattern at 2000 Hz. The booklet says this tone does not move, because at
 this frequency the ear no longer follows the phase of the waveform.</p><p>This is also from Houtsma, Rossing &amp; Wagenaars's Demonstration 37. A 2000 Hz tone has interaural
 phases of +45 and -45 degrees, which is a time difference of 0.0625 ms. Our choices are as
@@ -451,7 +452,7 @@ fig, playhead = show_cues(sound, max_itd=0.125e-3)</code></pre></details>
 
 <article class="sound" id="d-te2" data-regions="[{&quot;x0&quot;: 0.06668647699652779, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.4097704777264837, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.1}, {&quot;x0&quot;: 0.06668647699652779, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.5362781432488953, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.1}]">
   <div class="about">
-    <h3>A click moving between the ears <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>A click moving between the ears <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> a click moving back and forth between your ears as the time difference between
 the ears swings from the left ear first to the right ear first and back.</p><p>This is the second part of Houtsma, Rossing &amp; Wagenaars's Demonstration 37, a 100 µs pulse whose
 interaural time difference cycles. The booklet gives a range of 5 ms to -5 ms. That is several
@@ -490,7 +491,7 @@ level_sounds = finish_together([level_sweep(250), level_sweep(4000)])</code></pr
 
 <article class="sound" id="d-te3" data-regions="[{&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.9920322187499999, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.29867622153411244, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.0}, {&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.9920322187499999, &quot;top&quot;: 0.38301466521572014, &quot;bottom&quot;: 0.6423648345612802, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.0}, {&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.9920322187499999, &quot;top&quot;: 0.6653561924494735, &quot;bottom&quot;: 0.9247063617950336, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.0}]">
   <div class="about">
-    <h3>A 250 Hz tone moved by level <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>A 250 Hz tone moved by level <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/te3_a_250_hz_tone_moved_by_level.flac"></audio>
   </div>
@@ -504,7 +505,7 @@ fig, playhead = show_cues(sound, win=20e-3, show=&quot;ild&quot;)</code></pre></
 
 <article class="sound" id="d-te3b" data-regions="[{&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.9920322187499999, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.29867622153411244, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.0}, {&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.9920322187499999, &quot;top&quot;: 0.38301466521572014, &quot;bottom&quot;: 0.6423648345612802, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.0}, {&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.9920322187499999, &quot;top&quot;: 0.6653561924494735, &quot;bottom&quot;: 0.9247063617950336, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.0}]">
   <div class="about">
-    <h3>A 4000 Hz tone moved by level <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>A 4000 Hz tone moved by level <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> the same sweep at 4000 Hz. The booklet says that the tone moves from side to side
 in both examples.</p><p>This is also from Houtsma, Rossing &amp; Wagenaars's Demonstration 37, a 4000 Hz tone with the same
 level sweep and our choices as before.</p></div>
@@ -555,7 +556,7 @@ mld_sounds = finish_together(
 
 <article class="sound" id="d-te4" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04806517489711937, &quot;bottom&quot;: 0.4417309023759004, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.25}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5143087147151494, &quot;bottom&quot;: 0.9079744421939301, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.25}]">
   <div class="about">
-    <h3>The staircase in the left ear <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>The staircase in the left ear <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/te4_the_staircase_in_the_left_ear.flac"></audio>
   </div>
@@ -569,7 +570,7 @@ fig, playhead = show_ears(sound, fmin=100, fmax=5000)</code></pre></details>
 
 <article class="sound" id="d-te4b" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04806517489711937, &quot;bottom&quot;: 0.4417309023759004, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.25}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5143087147151494, &quot;bottom&quot;: 0.9079744421939301, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.25}]">
   <div class="about">
-    <h3>Signal and noise in the left ear <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Signal and noise in the left ear <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> the staircase with noise added in the same ear, and count the steps. The noise
 hides the quieter ones.</p><p>This is the second example of Houtsma, Rossing &amp; Wagenaars's Demonstration 38, with signal and
 noise in the left ear and our choices as before.</p></div>
@@ -585,7 +586,7 @@ fig, playhead = show_ears(sound, fmin=100, fmax=5000)</code></pre></details>
 
 <article class="sound" id="d-te4c" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04806517489711937, &quot;bottom&quot;: 0.4417309023759004, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.25}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5143087147151494, &quot;bottom&quot;: 0.9079744421939301, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.25}]">
   <div class="about">
-    <h3>Noise in both ears, signal in the left <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Noise in both ears, signal in the left <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> the same staircase with the noise also in the right ear, and count again. The
 booklet says the noise now seems to come from a different place in the head than the tone, and
 that the tone is much easier to hear.</p><p>This is the third example of Houtsma, Rossing &amp; Wagenaars's Demonstration 38, with the signal in
@@ -602,7 +603,7 @@ fig, playhead = show_ears(sound, fmin=100, fmax=5000)</code></pre></details>
 
 <article class="sound" id="d-te4d" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04806517489711937, &quot;bottom&quot;: 0.4417309023759004, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.25}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5143087147151494, &quot;bottom&quot;: 0.9079744421939301, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.25}]">
   <div class="about">
-    <h3>Signal and noise in both ears <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Signal and noise in both ears <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> the signal added to the right ear too, so that both ears get the same mixture.
 The booklet says tone and noise again seem to come from the same place, and the tone is again
 hard to hear.</p><p>This is the fourth example of Houtsma, Rossing &amp; Wagenaars's Demonstration 38, with signal and
@@ -619,7 +620,7 @@ fig, playhead = show_ears(sound, fmin=100, fmax=5000)</code></pre></details>
 
 <article class="sound" id="d-te4e" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04806517489711937, &quot;bottom&quot;: 0.4417309023759004, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.25}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5143087147151494, &quot;bottom&quot;: 0.9079744421939301, &quot;t0&quot;: 0.0, &quot;t1&quot;: 5.25}]">
   <div class="about">
-    <h3>Signal inverted in the right ear <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Signal inverted in the right ear <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> the same staircase, but with the signal turned upside down (its phase inverted)
 in the right ear. The two ears' spectrograms look the same as before, because the difference is
 only in the sign of the tone. The booklet says that signal and noise now seem to be in different
@@ -644,7 +645,7 @@ back and forth between them, are heard in a way that matches neither ear's signa
 
 <article class="sound" id="d-te5" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9919580000000001, &quot;top&quot;: 0.04806517489711937, &quot;bottom&quot;: 0.4417309023759004, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.0}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9919580000000001, &quot;top&quot;: 0.5143087147151494, &quot;bottom&quot;: 0.9079744421939301, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.0}]">
   <div class="about">
-    <h3>Two tones an octave apart, swapping ears <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Two tones an octave apart, swapping ears <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> what you hear in each ear. Each ear gets a tone that alternates between 400 and
 800 Hz, and the two ears always get opposite tones. The booklet reports that almost all
 listeners hear one low tone in one ear alternating with one high tone in the other, and that
@@ -697,7 +698,7 @@ fusion_sounds = finish_together([place([(0, mono), (2.5, stereo)]), joined(True)
 
 <article class="sound" id="d-te6" data-regions="[{&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.98649315625, &quot;top&quot;: 0.05898907828282829, &quot;bottom&quot;: 0.432091153807425, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.5}, {&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.98649315625, &quot;top&quot;: 0.5139574671679541, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.5}]">
   <div class="about">
-    <h3>The same noise in both ears, then different noises <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>The same noise in both ears, then different noises <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"></div>
     <audio controls preload="metadata" src="audio/te6_the_same_noise_in_both_ears_then_different_noises.flac"></audio>
   </div>
@@ -711,7 +712,7 @@ fig, playhead = show_cues(sound, win=20e-3, show=&quot;corr&quot;)</code></pre><
 
 <article class="sound" id="d-te6b" data-regions="[{&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.98642284375, &quot;top&quot;: 0.05898907828282829, &quot;bottom&quot;: 0.432091153807425, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.0}, {&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.98642284375, &quot;top&quot;: 0.5139574671679541, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.0}]">
   <div class="about">
-    <h3>Left noise joined by the same noise on the right <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Left noise joined by the same noise on the right <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> a noise in the left ear, joined after 2 s by the same noise in the right ear.
 The booklet says that as soon as the right ear's noise starts, the two fuse into one noise in
 the middle, and the noise on the left soon disappears.</p><p>This is the second part of Bregman &amp; Ahad's Demonstration 40. As in the booklet, the left
@@ -730,7 +731,7 @@ fig, playhead = show_cues(sound, win=20e-3, show=&quot;corr&quot;)</code></pre><
 
 <article class="sound" id="d-te6c" data-regions="[{&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.98642284375, &quot;top&quot;: 0.05898907828282829, &quot;bottom&quot;: 0.432091153807425, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.0}, {&quot;x0&quot;: 0.06208491449652778, &quot;x1&quot;: 0.98642284375, &quot;top&quot;: 0.5139574671679541, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.0}]">
   <div class="about">
-    <h3>Left noise joined by a different noise on the right <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Left noise joined by a different noise on the right <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> the same pattern, but with a different noise in the right ear. The booklet says
 the two noises fuse less, and the noise on the left goes on being heard to the end, beside a
 separate noise on the right. Its explanation is that the noise that started first in the left
