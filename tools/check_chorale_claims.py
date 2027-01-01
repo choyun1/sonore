@@ -1,0 +1,114 @@
+"""Numerical checks for what the Tuning and temperament page says about its chorale's chords.
+
+    python tools/check_chorale_claims.py
+
+The page (docs/gallery/music/temperament.py) says, for the chorale in F in each tuning, how far
+its intervals are from just and which chords are colored on the score. This script runs the
+page's code cells that define the tunings and the chorale (not its demos), then measures every
+chord again with its own interval arithmetic: for each beat on which a note starts, every pair
+of sounding notes whose size rounds to a third, fourth, fifth, or sixth (octaves folded away)
+is compared with the just interval of that size. It prints the numbers the page quotes.
+"""
+
+import math
+import os
+import re
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGE = ROOT / "docs" / "gallery" / "music" / "temperament.py"
+JUST = {3: 6 / 5, 4: 5 / 4, 5: 4 / 3, 7: 3 / 2, 8: 8 / 5, 9: 5 / 3}
+TUNINGS = ("equal temperament", "just intonation", "Pythagorean", "quarter-comma meantone")
+
+
+def page_code():
+    """The page's namespace after its setup and plain code cells up to the chorale's demo."""
+    namespace = {"__name__": "__check__"}
+    os.chdir(ROOT)
+    for cell in re.split(r"(?m)^(?=# %%)", PAGE.read_text())[1:]:
+        head = cell.splitlines()[0].strip()
+        if head in ("# %%", "# %% [setup]"):
+            exec(compile(cell, str(PAGE), "exec"), namespace)  # noqa: S102
+        if "def chorale_demo" in cell:
+            return namespace
+    raise RuntimeError("the chorale's code was not found")
+
+
+def chords(page):
+    """(beat, {voice: note name}) for every beat on which a voice starts a note."""
+    parts = {name: page["read_voice"](text) for name, text in page["ICH_BINS"].items()}
+    onsets = set()
+    for notes in parts.values():
+        onset = 0.0
+        for _, length, _ in notes:
+            onsets.add(onset)
+            onset += length
+    out = []
+    for beat in sorted(onsets):
+        sounding = {}
+        for voice, notes in parts.items():
+            onset = 0.0
+            for name, length, _ in notes:
+                if onset <= beat + 1e-9 < onset + length:
+                    sounding[voice] = name
+                onset += length
+        out.append((beat, sounding))
+    return out
+
+
+def deviations(page, sounding, tuning):
+    """(|cents from just|, lower name, upper name) for each measured pair in one chord."""
+    notes = sorted((page["pitch"](name, tuning, "F4"), name) for name in sounding.values())
+    out = []
+    for i, (low, low_name) in enumerate(notes):
+        for high, high_name in notes[i + 1 :]:
+            size = (1200 * math.log2(high / low)) % 1200
+            steps = round(size / 100) % 12
+            if steps in JUST:
+                out.append((abs(size - 1200 * math.log2(JUST[steps])), low_name, high_name))
+    return out
+
+
+def main():
+    page = page_code()
+    all_chords = chords(page)
+    print(f"chords (beats on which a note starts): {len(all_chords)}")
+    for tuning in TUNINGS:
+        worst = [max(deviations(page, s, tuning), default=(0, "", "")) for _, s in all_chords]
+        rough = [w for w in worst if w[0] > 20]
+        print(
+            f"{tuning}: largest deviation {max(w[0] for w in worst):.1f} cents; "
+            f"chords with an interval more than 20 cents off: {len(rough)}"
+        )
+        page_rough = page["rough_chords"](page["ICH_BINS"], tuning)
+        assert len(page_rough) == len(rough), (tuning, len(page_rough), len(rough))
+        if tuning == "just intonation":
+            pairs = Counter()
+            for _, s in all_chords:
+                for dev, low, high in deviations(page, s, tuning):
+                    if dev > 20:
+                        pairs["-".join(sorted(re.sub(r"\d", "", n) for n in (low, high)))] += 1
+            print(f"  note pairs more than 20 cents off, by count: {dict(pairs.most_common())}")
+        if tuning == "Pythagorean":
+            thirds = {
+                round(dev, 1)
+                for _, s in all_chords
+                for dev, low, high in deviations(page, s, tuning)
+                if round(
+                    (1200 * math.log2(page["pitch"](high, tuning, "F4") / page["pitch"](low, tuning, "F4")))
+                    % 1200
+                    / 100
+                )
+                % 12
+                in (3, 4, 8, 9)
+            }
+            print(f"  deviations of its thirds and sixths [cents]: {sorted(thirds)}")
+        if tuning == "equal temperament":
+            kinds = {steps: round(100 * steps - 1200 * math.log2(ratio), 1) for steps, ratio in JUST.items()}
+            print(f"  equal minus just, by semitones: {kinds}")
+    print("ok")
+
+
+if __name__ == "__main__":
+    main()

@@ -51,9 +51,6 @@ time it runs.
 # frequencies (Monson et al., 2012). And every voice keeps the same level however many others
 # talk.
 
-# %% [markdown]
-# ## Code the examples share
-
 # %% [setup]
 import os
 import urllib.request

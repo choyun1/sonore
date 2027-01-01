@@ -262,7 +262,8 @@ of ASA 2.
   The Music page additions (ASA 16, 18, 28, 29, 31) are not built yet.
 
   *What came of it (2027-01-01):* ASA 31 is on the Tuning page, as the section "Stretched
-  partials and a stretched scale" (tt14 to tt18); ASA 16, 18, 28 and 29 are not built yet.
+  partials and a stretched scale" (figure tt14, and demo tt15 with a menu of the four
+  versions); ASA 16, 18, 28 and 29 are not built yet.
 - **D3. Staircases.** Keep the level staircases where the masker is in the same sound (ASA 2, 8,
   9, 10, 38), since the step that disappears depends on the signal-to-masker ratio rather than
   on the reader's volume knob. Drop those against absolute threshold (ASA 6). Shorten each to one

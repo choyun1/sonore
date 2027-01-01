@@ -827,7 +827,8 @@ for key, expected in (("te6b", 1), ("te6c", 0)):
     )
     report(f"{key} correlation after 2 s", correlation(*segment(data, fs, 2.1, 3.9).T), expected, 0.02)
 
-# Houtsma, Rossing & Wagenaars, Demonstration 31, on the Tuning and temperament page (tt15-tt18):
+# Houtsma, Rossing & Wagenaars, Demonstration 31, on the Tuning and temperament page (tt15, one
+# sound per version in its menu):
 # nine partials with amplitudes 1/n, partial n at f0 * n**log2(s); a scale whose 12 steps make
 # s; s = 2.1 where stretched. The booklet does not say which note a stretched scale keeps in
 # place; the page keeps F3, so the chorale's opening chord (F3, C4, F4, A4, from 0.5 s) is checked
@@ -860,9 +861,16 @@ def largest_miss(x, fs, predicted, search=4.0):
     return max(misses)
 
 
-versions = {"tt15": (2.0, 2.0), "tt16": (2.1, 2.1), "tt17": (2.1, 2.0), "tt18": (2.0, 2.1)}
-for key, (scale_octave, partial_octave) in versions.items():
-    data, fs = load(key)
+versions = {
+    "neither_stretched": (2.0, 2.0),
+    "both_stretched": (2.1, 2.1),
+    "only_the_scale_stretched": (2.1, 2.0),
+    "only_the_partials_stretched": (2.0, 2.1),
+}
+for version, (scale_octave, partial_octave) in versions.items():
+    key = f"tt15 {version.replace('_', ' ')}"
+    (path,) = AUDIO.glob(f"tt15_*_{version}.flac")
+    data, fs = sf.read(path, always_2d=True)
     chord = segment(data, fs, 0.52, 1.3)[:, 0]
     report(
         f"{key} opening chord: largest miss of its separable partials [Hz]",
@@ -877,10 +885,10 @@ for key, (scale_octave, partial_octave) in versions.items():
     ]
     report(f"{key} the other three recipes: smallest of their largest misses [Hz]", min(others), 4, 1)
 stretched_ninth = 9 ** np.log2(2.1)
-report("tt16 ninth partial stretched to 2.1 [times f0]", stretched_ninth, 10.5, 0.01)
-report("tt16 fourth partial [times f0]", 4 ** np.log2(2.1), 4.41, 1e-9)
-report("tt17 soprano's C5 above equal temperament [cents]", 1200 * np.log2((2.1 / 2) ** (19 / 12)), 134, 0.5)
-report("tt17 bass's F2 below equal temperament [cents]", 1200 * np.log2((2.1 / 2) ** (-12 / 12)), -84, 0.5)
+report("tt15 ninth partial stretched to 2.1 [times f0]", stretched_ninth, 10.5, 0.01)
+report("tt15 fourth partial [times f0]", 4 ** np.log2(2.1), 4.41, 1e-9)
+report("tt15 soprano's C5 above equal temperament [cents]", 1200 * np.log2((2.1 / 2) ** (19 / 12)), 134, 0.5)
+report("tt15 bass's F2 below equal temperament [cents]", 1200 * np.log2((2.1 / 2) ** (-12 / 12)), -84, 0.5)
 f4_on_stretched_scale = F3 * 2.1
 report(
     "tt14 harmonic F4 on the stretched scale: nearest miss of F3's partials [Hz]",

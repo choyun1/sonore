@@ -30,8 +30,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # them. Syntheses from fewer statistics show what each class adds.
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every example below is the code shown with it, run after this cell. The cell loads a recording
 # and its synthesis, sets the level the gallery plays sounds at, and draws the plots.
 

@@ -70,8 +70,6 @@ def finish(snd):
 
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Levels on this page are in dB relative to a pure tone at RMS 1, which is how `so.pure_tone`
 # makes it. `so.gaussian_noise` also makes its noise at RMS 1, so `noise` sets a band's RMS from
 # there. `spectrum_noise` instead sets a band's RMS from its *spectrum level*, the power in each 1
