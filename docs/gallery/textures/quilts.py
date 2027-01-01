@@ -116,8 +116,6 @@ passages = {
     label: without_pauses(so.load(fetch(f"docs/speech/librispeech_{reader}.flac")))
     for label, reader in READERS.items()
 }
-for label, passage in passages.items():
-    print(f"{label}: {passage.duration:.1f} s without pauses")
 SEGMENTS = [0.03, 0.12, 0.48, 0.96]  # s
 QUILT_DUR = 6.0  # s
 quilt_bank = so.cosine_filterbank(30, 20, 8000)  # the paper's bank, up to Nyquist at 16 kHz
@@ -141,6 +139,10 @@ def quilt_demo(passage):
     fig.supylabel("Frequency [Hz]", fontsize=9)
     return fig, sounds, {label: [ax] for label, ax in zip(sounds, axes, strict=True)}
 
+
+# %% [markdown]
+# Without its pauses, the male reader's passage lasts {{ f"{passages['Male reader'].duration:.1f}" }} s
+# and the female reader's {{ f"{passages['Female reader'].duration:.1f}" }} s.
 
 # %% [about]
 # This plays the first 6 s of the passage without its pauses, then quilts of the whole passage

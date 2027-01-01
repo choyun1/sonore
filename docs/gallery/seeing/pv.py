@@ -238,14 +238,15 @@ traded = {
     "Male talker": so.pitch_shift(talkers["Male talker"], interval),
     "Female talker": so.pitch_shift(talkers["Female talker"], -interval),
 }
-print(f"the female talker's median F0 is {interval:.1f} semitones above the male talker's")
-for label in talkers:
-    print(f"{label}: median F0 {medians[label]:.0f} Hz, after the shift {median_f0(traded[label]):.0f} Hz")
+shifted_medians = {label: median_f0(snd) for label, snd in traded.items()}
 
 # %% [about]
 # Each talker is shifted by the interval between the two median pitches, {{ f"{interval:.1f}" }}
-# semitones, the male talker up and the female talker down, so the two trade pitches, as the
-# printout above shows. The formants moved by the same ratio, which is larger than the gap between
+# semitones, the male talker up and the female talker down, so the two trade pitches. The male
+# talker's median F0 moves from {{ f"{medians['Male talker']:.0f}" }} Hz to
+# {{ f"{shifted_medians['Male talker']:.0f}" }} Hz, and the female talker's from
+# {{ f"{medians['Female talker']:.0f}" }} Hz to {{ f"{shifted_medians['Female talker']:.0f}" }} Hz.
+# The formants moved by the same ratio, which is larger than the gap between
 # the two talkers' formants measured on [What is a
 # voice](whatisavoice.html#h-size-the-spectral-envelopes). The male talker's formants therefore
 # now sit above the female talker's, and the female talker's below the male talker's. Each voice

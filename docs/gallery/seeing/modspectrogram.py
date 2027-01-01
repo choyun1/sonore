@@ -389,7 +389,6 @@ for label, snd in talkers.items():
 # The pooled depth (1 s window), median over each part's time windows
 shown = [2, 4, 8, 16, 32, 64]
 pooled_medians = {}
-print("depth [dB] at", ", ".join(f"{rate} Hz" for rate in shown))
 for label, mix in mixes.items():
     _, msg, _ = analyze(mix)
     pooled = 20 * np.log10(msg.pooled_depth()[0])
@@ -397,10 +396,17 @@ for label, mix in mixes.items():
     for name, (begin, end) in segments[label].items():
         during = (msg.t >= begin) & (msg.t < end)
         pooled_medians[label, name] = np.nanmedian(pooled[columns][:, during], axis=1)
-        print(f"{label:13} {name:6}", "  ".join(f"{v:6.1f}" for v in pooled_medians[label, name]))
 speech_gap = np.abs(pooled_medians["Male talker", "Speech"] - pooled_medians["Female talker", "Speech"])
 lowest_f0 = {label: track.f0[0][track.voiced[0]].min() for label, track in tracks.items()}
-print("lowest F0:", ", ".join(f"{label} {f0:.0f} Hz" for label, f0 in lowest_f0.items()))
+
+# %% [markdown]
+# The table gives the pooled depth in dB, with the 1 s window, as the median over the time
+# windows of each part of each talker's sound, at six rates.
+#
+# {{ markdown_table(
+#     ["Talker", "Part"] + [f"{rate} Hz" for rate in shown],
+#     [[label, name, *depths] for (label, name), depths in pooled_medians.items()],
+# ) }}
 
 # %% [about]
 # The dashed lines mark where the babble and the noise begin; under the modulation
@@ -413,10 +419,12 @@ print("lowest F0:", ", ".join(f"{label} {f0:.0f} Hz" for label, f0 in lowest_f0.
 # which windows that span both read as modulation.
 #
 # The two talkers look much alike. During the sentence their pooled depths differ by
-# {{ f"{speech_gap.max():.0f}" }} dB or less at every rate printed. The rhythm is set by the
+# {{ f"{speech_gap.max():.0f}" }} dB or less at every rate in the table. The rhythm is set by the
 # syllables, and the two talkers read the same syllables at nearly the same pace. Pitch does not
-# show at all: the fastest rate here, 64 Hz, is below either talker's lowest F0 (printed above),
-# so the beating of harmonics within a band, at the rate of F0, is beyond the top of the plots.
+# show at all: the fastest rate here, 64 Hz, is below either talker's lowest F0
+# ({{ f"{lowest_f0['Male talker']:.0f}" }} Hz for the male talker and
+# {{ f"{lowest_f0['Female talker']:.0f}" }} Hz for the female talker), so the beating of
+# harmonics within a band, at the rate of F0, is beyond the top of the plots.
 # The difference between the voices is in a spectrogram
 # ([Harmonics sample the envelope](sourcefilter.html#h-harmonics-sample-the-envelope)), not here.
 
@@ -441,17 +449,26 @@ three = so.concat([s[:3.5].normalize(rms=0.1) for s in textures])
 _, msg, _ = analyze(finish(three))
 pooled = 20 * np.log10(msg.pooled_depth()[0])
 deepest = {}
+texture_rows = []  # texture, deepest rate [Hz], depth there [dB], median depth from 2 to 64 Hz [dB]
 for name, begin in (("crickets", 0.0), ("applause", 3.5), ("rain", 7.0)):
     during = (msg.t >= begin + 0.5) & (msg.t < begin + 3.0)  # away from the joins
     median = np.nanmedian(pooled[:, during], axis=1)
     deepest[name] = msg.fm[np.nanargmax(median)]
-    print(
-        f"{name:9} deepest at {msg.fm[np.nanargmax(median)]:4.3g} Hz ({np.nanmax(median):5.1f} dB),",
-        f"median over 2 to 64 Hz {np.nanmedian(median[msg.fm >= 2]):5.1f} dB",
-    )
+    texture_rows.append([name, deepest[name], np.nanmax(median), np.nanmedian(median[msg.fm >= 2])])
+
+# %% [markdown]
+# The table summarizes each texture's pooled depth, the median over its middle 2.5 s at each
+# rate: the rate where it is deepest, the depth there, and the median of the depths over the rates
+# from 2 to 64 Hz.
+#
+# {{ markdown_table(
+#     ["Texture", "Deepest rate [Hz]", "Depth there [dB]", "Median depth, 2 to 64 Hz [dB]"],
+#     texture_rows,
+#     digits=[0, 0, 1, 1],
+# ) }}
 
 # %% [about]
-# The printout gives each texture's pooled depth, median over its middle 2.5 s. The crickets
+# The crickets
 # chirp in fast pulses, and their modulation sits at the top of the rate axis (deepest at
 # {{ f"{deepest['crickets']:.0f}" }} Hz) and hardly anywhere else. Applause is a crowd of claps
 # and adds a band of slow modulation, deepest at {{ f"{deepest['applause']:.0f}" }} Hz. Rain has

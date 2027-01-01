@@ -111,7 +111,7 @@ def file_name(key: str, title: str) -> str:
 # `code`, **bold**, *italic*, [links](url), "- " lists, "| a | b |" tables, and {{ expression }}, which is
 # evaluated where the cell stands. Numbers a reader needs go into the prose this way, and a comparison goes
 # into a table made by {{ markdown_table(header, rows) }}, so both come from the code and cannot go out of
-# date. What a code cell prints is still shown under it. The scripts run from the repository root.
+# date; {{ scientific(value) }} writes a very small number as 3.7 × 10⁻¹⁶. What a code cell prints is still shown under it. The scripts run from the repository root.
 EXAMPLE_PAGES = [
     "whatisavoice",
     "speech",
@@ -243,19 +243,32 @@ def markdown_table(header: list[str], rows: list[list], digits: int | list[int |
     """Rows of values as a Markdown pipe table, for prose to fill in with {{ markdown_table(...) }}
     so the numbers on the page are the ones the code above computed. Numbers are rounded to
     ``digits`` places, one count for every column or a list with one per column, where None
-    writes a number as short as it goes (0.5, 2), and a column whose body is all numbers is
-    right-aligned."""
+    writes a number as short as it goes (0.5, 2), a NaN is written as a dash, and a column whose
+    body is all numbers, or text that starts with a number, is right-aligned."""
     places = digits if isinstance(digits, list) else [digits] * len(header)
 
     def text(value, column):
         if isinstance(value, str):
             return value
-        return f"{value:g}" if places[column] is None else f"{value:.{places[column]}f}"
+        if value != value:  # NaN: no value for this row
+            return "–"
+        written = f"{value:g}" if places[column] is None else f"{value:.{places[column]}f}"
+        return written.removeprefix("-") if float(written) == 0 else written  # no "-0.0"
 
-    numeric = [all(not isinstance(r[i], str) for r in rows) for i in range(len(header))]
+    def is_number(value):  # a number, or text that starts with one, such as "95 to 144"
+        return not isinstance(value, str) or bool(re.match(r"[-−]?\d", value))
+
+    numeric = [all(is_number(r[i]) for r in rows) for i in range(len(header))]
     lines = ["| " + " | ".join(header) + " |", "|" + "|".join("--:" if n else ":--" for n in numeric) + "|"]
     lines += ["| " + " | ".join(text(value, i) for i, value in enumerate(r)) + " |" for r in rows]
     return "\n".join(lines)
+
+
+def scientific(value: float, digits: int = 1) -> str:
+    """A number in TeX as 3.7 × 10⁻¹⁶, for prose to write a very small or large value readably
+    with {{ scientific(value) }}."""
+    mantissa, exponent = f"{value:.{digits}e}".split("e")
+    return rf"${mantissa} \times 10^{{{int(exponent)}}}$"
 
 
 def substitute(text: str, ns: dict) -> str:
@@ -269,8 +282,14 @@ def code_block(source: str) -> str:
 def example_page(path: Path) -> dict:
     """Run a page script cell by cell. Returns its title, intro and sections, where each
     part is either HTML or an example (a dict with the media to write)."""
-    # markdown_table is for the prose only: a code cell that used it would not run in the notebook.
-    ns: dict = {"__name__": "__gallery__", "__file__": str(path), "markdown_table": markdown_table}
+    # markdown_table and scientific are for the prose only: a code cell that used them would not run in
+    # the notebook.
+    ns: dict = {
+        "__name__": "__gallery__",
+        "__file__": str(path),
+        "markdown_table": markdown_table,
+        "scientific": scientific,
+    }
     title, intro, sections, about, about_cell = "", [], [], "", 0
     cells = []  # the page as a notebook: (kind, source) with kind "markdown" or "code"
     cwd = Path.cwd()
@@ -467,7 +486,8 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
@@ -1548,9 +1568,10 @@ HEADPHONES = "Headphones required for binaural sounds"
 
 def headphones(binaural: bool) -> str:
     """The headphones mark after a demo's title. Every two-channel demo is binaural: its effect
-    is lost over speakers."""
+    is lost over speakers. The mark carries the words "Use headphones" as well as a tooltip,
+    because a tooltip never shows on a touch screen."""
     return (
-        f' <span class="headphones" title="{HEADPHONES}" role="img" aria-label="{HEADPHONES}">🎧</span>'
+        f' <span class="headphones" title="{HEADPHONES}"><span aria-hidden="true">🎧</span> Use headphones</span>'
         if binaural
         else ""
     )

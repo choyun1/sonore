@@ -220,16 +220,23 @@ def show_pair(sounds, ir, kw=None, panels=show_room):
 pistol = starter_pistol()
 
 # %% [markdown]
-# The cell below prints the RT60s that the natural room asks for in a few of `so.synth_ir`'s
+# The cell below looks up the RT60s that the natural room asks for in a few of `so.synth_ir`'s
 # bands, and the band that rings longest.
 
 # %%
 bands = so.cosine_filterbank(32, 20, 16000).cfs
 natural_rt60s = so.band_rt60s(1.0, bands)
-for f in (125, 250, 500, 1000, 2000, 4000, 8000):
-    k = int(np.argmin(np.abs(bands - f)))
-    print(f"{bands[k]:6.0f} Hz: RT60 {natural_rt60s[k]:.2f} s")
-print(f"longest: {natural_rt60s.max():.2f} s at {bands[natural_rt60s.argmax()]:.0f} Hz")
+shown_bands = [int(np.argmin(np.abs(bands - f))) for f in (125, 250, 500, 1000, 2000, 4000, 8000)]
+
+# %% [markdown]
+# Mid frequencies ring longest. The RT60 is longest, {{ f"{natural_rt60s.max():.2f}" }} s, in the
+# band at {{ f"{bands[natural_rt60s.argmax()]:.0f}" }} Hz, and falls off most at high frequencies.
+#
+# {{ markdown_table(
+#     ["Band center [Hz]"] + [f"{bands[k]:.0f}" for k in shown_bands],
+#     [["RT60 [s]"] + [natural_rt60s[k] for k in shown_bands]],
+#     digits=2,
+# ) }}
 
 # %% [markdown]
 # ## A room that follows the statistics of real rooms
@@ -265,18 +272,13 @@ menu = "Room"
 # reflections off every wall, and on this page it is held at the same level wherever the talker
 # stands, as in the simplest model of a room. So moving a talker away lowers the
 # direct-to-reverberant ratio by exactly as much as it lowers the direct sound. The cell below
-# prints the direct sound's change at two and four times the distance, then builds the room with
-# the talker four times farther and measures the ratio in both IRs. For a talker walking up to the
-# listener, without and with a room, see [Coming closer](moving.html#h-coming-closer) on the
-# Moving talkers page.
+# builds the room with the talker four times farther and measures the ratio in both IRs. For a
+# talker walking up to the listener, without and with a room, see
+# [Coming closer](moving.html#h-coming-closer) on the Moving talkers page.
 
 # %%
-for distance_ratio in [2, 4]:
-    print(f"{distance_ratio} times farther: {so.distance_gain_db(distance_ratio):.1f} dB")
 far_gain = so.distance_gain_db(4)
 ir_far = so.synth_ir(1.0, FS, drr_db=-3 + far_gain, rng=5)
-print(f"direct-to-reverberant ratio, near: {drr_db(ir_natural):.1f} dB")
-print(f"direct-to-reverberant ratio, four times farther: {drr_db(ir_far):.1f} dB")
 
 
 def show_distance(ax_level, ax_drr, ir, kw=None):
@@ -319,6 +321,12 @@ def show_distance(ax_level, ax_drr, ir, kw=None):
     ax_drr.grid(ls=":")
 
 
+# %% [markdown]
+# Twice as far away, the direct sound is {{ f"{-so.distance_gain_db(2):.1f}" }} dB lower, and four
+# times as far {{ f"{-far_gain:.1f}" }} dB lower. The direct-to-reverberant ratio is
+# {{ f"{drr_db(ir_natural):.1f}" }} dB for the near talker and {{ f"{drr_db(ir_far):.1f}" }} dB
+# for the one four times farther.
+
 # %% [about]
 # Here the sentence from [Seeing speech](speech.html) is read by each of the [two
 # talkers](whatisavoice.html#h-the-two-talkers) in the natural room, first nearby and then four
@@ -352,12 +360,14 @@ menu = "Distance"
 # Each menu starts with the natural room, so a room can be compared with it while the sound plays.
 # Where the decay is no longer exponential, an RT60 no longer describes it, so the last panel
 # shows only what natural rooms would do. The three profiles that change how decay time depends on
-# frequency do not all keep the natural room's median RT60; the cell prints the median of each
+# frequency do not all keep the natural room's median RT60. The cell finds the median of each
 # over `so.synth_ir`'s bands, and then builds the rooms.
 
 # %%
-for profile in ("ecological", "inverted", "exaggerated", "reduced"):
-    print(f"{profile:12s} median RT60 {np.median(so.band_rt60s(1.0, bands, profile=profile)):.2f} s")
+median_rt60s = {
+    profile: np.median(so.band_rt60s(1.0, bands, profile=profile))
+    for profile in ("ecological", "inverted", "exaggerated", "reduced")
+}
 
 # Each room by its name in the menus, with the arguments to synth_ir that make it.
 ROOMS = {
@@ -370,6 +380,12 @@ ROOMS = {
     "reduced frequency dependence": {"rt60_profile": "reduced"},
 }
 irs = {label: room(**kw) for label, kw in ROOMS.items()}
+
+# %% [markdown]
+# The median RT60 over the bands is {{ f"{median_rt60s['ecological']:.2f}" }} s for the natural
+# room, {{ f"{median_rt60s['inverted']:.2f}" }} s with the frequency dependence inverted,
+# {{ f"{median_rt60s['exaggerated']:.2f}" }} s with it exaggerated, and
+# {{ f"{median_rt60s['reduced']:.2f}" }} s with it reduced.
 
 # %% [about]
 # **Natural room.** This is [the natural room](#d-16) from the first section, for comparison.

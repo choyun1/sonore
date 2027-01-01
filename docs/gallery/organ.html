@@ -48,7 +48,8 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
@@ -266,8 +267,8 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
 registration is therefore a kind of additive synthesis: ranks at the octave and at other
 harmonics of the written note add partials to one tone, and change its timbre rather than adding
 notes. This page is a template. Its sounds wait for measured spectra of real stops, so for now
-it says what each section will show, and prints the arithmetic of footages and tuning, which
-needs no pipe sounds.</p>
+it says what each section will show, and works out the arithmetic of footages and tuning,
+which needs no pipe sounds.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
 

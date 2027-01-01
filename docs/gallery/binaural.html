@@ -48,7 +48,8 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
@@ -313,7 +314,7 @@ def show(snd):
 
 <article class="sound" id="d-10" data-regions="[{&quot;x0&quot;: 0.06668647699652779, &quot;x1&quot;: 0.9499541480034721, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.29867622153411244, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.9010430839002268}, {&quot;x0&quot;: 0.06668647699652779, &quot;x1&quot;: 0.9499541480034721, &quot;top&quot;: 0.38301466521572014, &quot;bottom&quot;: 0.6423648345612802, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.9010430839002268}, {&quot;x0&quot;: 0.06668647699652779, &quot;x1&quot;: 0.9499541480034721, &quot;top&quot;: 0.6653561924494735, &quot;bottom&quot;: 0.9247063617950336, &quot;t0&quot;: 0.0, &quot;t1&quot;: 1.9010430839002268}]">
   <div class="about">
-    <h3>Timing alone <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Timing alone <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This is noise with a 500 µs interaural time difference, leading first in the left ear and then
 in the right. The level difference is zero except in the first and last few milliseconds, where
 one ear has started or stopped and the other has not yet, so the sideways shift comes from the
@@ -349,7 +350,7 @@ zero-lag correlation follows a cosine or a sine at the rate of the change.</p>
 
 <article class="sound" id="d-b4" data-regions="[{&quot;x0&quot;: 0.0715771019965278, &quot;x1&quot;: 0.9150635230034722, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.29867622153411244, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.0}, {&quot;x0&quot;: 0.0715771019965278, &quot;x1&quot;: 0.9150635230034722, &quot;top&quot;: 0.38301466521572014, &quot;bottom&quot;: 0.6423648345612802, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.0}, {&quot;x0&quot;: 0.0715771019965278, &quot;x1&quot;: 0.9150635230034722, &quot;top&quot;: 0.6653561924494735, &quot;bottom&quot;: 0.9247063617950336, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.0}]">
   <div class="about">
-    <h3>Binaural beats, 4 Hz <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Binaural beats, 4 Hz <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>Here the left ear hears a 440 Hz tone and the right ear a 444 Hz tone. Each ear hears one steady
 tone, so nothing beats in either ear. Their interaural phase difference turns through a full
 cycle four times a second, and the binaural system, which follows the phase of low-frequency
@@ -384,7 +385,7 @@ phase is only ever 0 or 180°, so there is no ITD that moves.</p>
 
 <article class="sound" id="d-08" data-regions="[{&quot;x0&quot;: 0.0715771019965278, &quot;x1&quot;: 0.9383682105034722, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.29867622153411244, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.0}, {&quot;x0&quot;: 0.0715771019965278, &quot;x1&quot;: 0.9383682105034722, &quot;top&quot;: 0.38301466521572014, &quot;bottom&quot;: 0.6423648345612802, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.0}, {&quot;x0&quot;: 0.0715771019965278, &quot;x1&quot;: 0.9383682105034722, &quot;top&quot;: 0.6653561924494735, &quot;bottom&quot;: 0.9247063617950336, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.0}]">
   <div class="about">
-    <h3>Phasewarp <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Phasewarp <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This is phasewarp at 2 Hz. The interaural phase of every component rotates through 360° twice a
 second, so the zero-lag correlation follows a 2 Hz cosine. Siveke et al. describe it as a noise
 that rotates around the head.</p></div>
@@ -400,7 +401,7 @@ fig, playhead = show(sound)</code></pre></details>
 
 <article class="sound" id="d-07" data-regions="[{&quot;x0&quot;: 0.0715771019965278, &quot;x1&quot;: 0.9499541480034721, &quot;top&quot;: 0.03932605218855212, &quot;bottom&quot;: 0.29788476364460803, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.0}, {&quot;x0&quot;: 0.0715771019965278, &quot;x1&quot;: 0.9499541480034721, &quot;top&quot;: 0.3822232073262156, &quot;bottom&quot;: 0.6407819187822712, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.0}, {&quot;x0&quot;: 0.0715771019965278, &quot;x1&quot;: 0.9499541480034721, &quot;top&quot;: 0.666147650338978, &quot;bottom&quot;: 0.9247063617950336, &quot;t0&quot;: 0.0, &quot;t1&quot;: 4.0}]">
   <div class="about">
-    <h3>Oscor <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Oscor <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This is Oscor at 3 Hz. The interaural correlation follows a 3 Hz sine between +1 and −1, and the
 image alternates between focused and diffuse rather than moving. Each ear alone hears plain
 noise, and only the correlation panel shows what changes.</p></div>
@@ -435,7 +436,7 @@ def in_front(elevation):
 
 <article class="sound" id="d-u1" data-regions="[{&quot;x0&quot;: 0.047733351996527784, &quot;x1&quot;: 0.5914028803084936, &quot;top&quot;: 0.06830314327485365, &quot;bottom&quot;: 0.8692268389071638, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.2250113378684806}]">
   <div class="about">
-    <h3>Four heights in front <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Four heights in front <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>This plays noise from four heights in front: 40° below, level, and 40° and 80° above. Each burst
 is the same noise filtered by the HRIRs measured at that height. In the left ear's response
 (right panel), the clearest differences are the dips above about 5 kHz, which sit at a different
@@ -469,7 +470,7 @@ playhead = [axes[0]]</code></pre></details>
 
 <article class="sound" id="d-u2" data-regions="[{&quot;x0&quot;: 0.09595953472222223, &quot;x1&quot;: 0.9441885230034721, &quot;top&quot;: 0.037078849206349296, &quot;bottom&quot;: 0.4300614778645838, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.0}, {&quot;x0&quot;: 0.09595953472222223, &quot;x1&quot;: 0.9441885230034721, &quot;top&quot;: 0.4860500759548615, &quot;bottom&quot;: 0.6825413902839785, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.0}, {&quot;x0&quot;: 0.09595953472222223, &quot;x1&quot;: 0.9441885230034721, &quot;top&quot;: 0.732517541077629, &quot;bottom&quot;: 0.929008855406746, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.0}]">
   <div class="about">
-    <h3>Over the head <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Over the head <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p>Here noise moves through the median plane over 6 s, from 40° below in front, up and over the
 head, and down to 40° below behind. <code>so.hcc_trajectory</code> accepts elevations past 90°, which come
 down behind the head. The spectrogram's dark bands slide as the source moves. The ITD and ILD

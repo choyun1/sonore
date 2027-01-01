@@ -105,8 +105,6 @@ def show_pair(sounds, title, contours=None, fmax=5000):
 
 
 medians = {label: np.median(track.f0[0][track.voiced[0]]) for label, track in tracks.items()}
-for label, median in medians.items():
-    print(f"{label}: median voiced F0 {median:.0f} Hz")
 
 # %% [markdown]
 # ## The sentence
@@ -204,14 +202,16 @@ original_db = {label: mean_voiced_db(envelope, label) for label, envelope in env
 
 
 def report(changed):
-    """Print, for each changed sentence and each talker, the measured pitch ratio and the fitted
-    warp. changed maps a name to the pair of sentences and the F0 contours they were made on."""
-    print(f"{'':44}{'pitch ratio':>12}{'fitted warp':>12}")
+    """For each changed sentence and each talker, the measured pitch ratio and the fitted warp, as
+    rows (sentence, pitch ratio, fitted warp). changed maps a name to the pair of sentences and the
+    F0 contours they were made on."""
+    rows = []
     for name, (sounds, changed_tracks) in changed.items():
         for label, snd in sounds.items():
             changed_db = mean_voiced_db(so.pitch_adaptive_envelope(snd, changed_tracks[label]), label)
             warp = fitted_warp(changed_db, original_db[label])[0]
-            print(f"{name + ', ' + label.lower():44}{median_f0(snd) / medians[label]:12.3f}{warp:12.3f}")
+            rows.append([f"{name}, {label.lower()}", median_f0(snd) / medians[label], warp])
+    return rows
 
 
 changed = {}  # each change's sentences, measured after the demos that make them
@@ -287,9 +287,14 @@ menu = "Change"
 # the original's.
 
 # %%
-report(changed)
+one_at_a_time = report(changed)
 
 # %% [markdown]
+# A pitch ratio of 1 means the median pitch did not move, and a fitted warp of 1 means the
+# formants did not.
+#
+# {{ markdown_table(["Sentence", "Pitch ratio", "Fitted warp"], one_at_a_time, digits=[0, 3, 3]) }}
+#
 # Each change shows up in its own measurement and not in the other's. The figure shows what the
 # warp does to one time window's envelope, drawn on a linear frequency axis where a ratio
 # stretches it from 0 Hz. Every feature moves up by the same proportion, so the higher formants
@@ -349,9 +354,11 @@ menu = "Method"
 # The cell measures it as above, beside [Higher pitch](#d-vc3).
 
 # %%
-report({name: changed[name] for name in ("F0 × 1.5", "so.pitch_shift, a fifth up")})
+two_methods = report({name: changed[name] for name in ("F0 × 1.5", "so.pitch_shift, a fifth up")})
 
 # %% [markdown]
+# {{ markdown_table(["Sentence", "Pitch ratio", "Fitted warp"], two_methods, digits=[0, 3, 3]) }}
+#
 # Both raise the pitch by about 1.5. The phase vocoder's fitted warp follows its pitch ratio, so
 # the formants went up a fifth too. The source-filter rebuild's warp stays near 1.
 
@@ -507,7 +514,6 @@ fig, playhead = show_pair(sounds, "shaped noise only")
 toward = {"Male talker": "Female talker", "Female talker": "Male talker"}
 pitch_ratio = medians["Female talker"] / medians["Male talker"]
 warp, tilt = fitted_warp(original_db["Female talker"], original_db["Male talker"], tilt=True)
-print(f"pitch ratio {pitch_ratio:.3f}, fitted warp {warp:.3f}, tilt {tilt:+.1f} dB per octave")
 pitch_ratios = {"Male talker": pitch_ratio, "Female talker": 1 / pitch_ratio}
 warps = {"Male talker": warp, "Female talker": 1 / warp}
 tilts = {"Male talker": tilt, "Female talker": -tilt}
@@ -525,6 +531,10 @@ def tilted(view, ratio, tilt):
 
 
 moved = {label: so.scale_f0(tracks[label], pitch_ratios[label]) for label in talkers}
+
+# %% [markdown]
+# The pitch ratio is {{ f"{pitch_ratio:.3f}" }}, the fitted warp {{ f"{warp:.3f}" }}, and the
+# tilt {{ f"{tilt:.1f}" }} dB per octave.
 
 # %% [about]
 # The menu moves each talker toward the other one step at a time.
@@ -572,7 +582,7 @@ menu = "Step"
 
 # %%
 steps = list(steps)
-report({name: changed[name] for name in steps})
+step_rows = report({name: changed[name] for name in steps})
 
 
 def level_free_rms(a_db, b_db, top):
@@ -582,8 +592,8 @@ def level_free_rms(a_db, b_db, top):
     return np.sqrt(np.mean((difference - difference.mean()) ** 2))
 
 
+distance_rows = []  # talker and band, then the distance of the original and of each step [dB]
 for top in (5000, 4000):
-    print(f"\nfrom the other talker's average envelope, 100 to {top} Hz:")
     for label, other in toward.items():
         averages = [original_db[label]] + [
             mean_voiced_db(
@@ -592,19 +602,32 @@ for top in (5000, 4000):
             for name in steps
         ]
         distances = [level_free_rms(average, original_db[other], top) for average in averages]
-        print(f"{label:14}" + ", ".join(f"{d:.1f}" for d in distances) + " dB")
+        distance_rows.append([f"{label}, 100 to {top} Hz", *distances])
 around_5k = (frequencies >= 4500) & (frequencies <= 5500)
-print("\naverage envelope, dB re its mean over 100 to 5000 Hz:")
+valley_rows = []  # talker, then the average envelope re its mean over 100-5000 Hz [dB] near 5 kHz
 for label, average in original_db.items():
     relative = average - average[scored].mean()
     lowest = np.argmin(np.where(around_5k, relative, np.inf))
     at = {f: relative[np.argmin(np.abs(frequencies - f))] for f in (4000, 6000)}
-    print(
-        f"{label:14}{at[4000]:+.1f} at 4 kHz, {relative[lowest]:+.1f} at {frequencies[lowest]:.0f} Hz "
-        f"(lowest from 4.5 to 5.5 kHz), {at[6000]:+.1f} at 6 kHz"
-    )
+    valley_rows.append([label, at[4000], relative[lowest], frequencies[lowest], at[6000]])
 
 # %% [markdown]
+# {{ markdown_table(["Sentence", "Pitch ratio", "Fitted warp"], step_rows, digits=[0, 3, 3]) }}
+#
+# The next table gives each talker's distance from the other talker's average envelope, over each
+# band, for the original and after each step.
+#
+# {{ markdown_table(["Talker, band", "Original [dB]"] + [f"{name} [dB]" for name in steps], distance_rows) }}
+#
+# The last table gives each talker's average envelope near 5 kHz, in dB relative to its mean over
+# 100 to 5000 Hz.
+#
+# {{ markdown_table(
+#     ["Talker", "At 4 kHz [dB]", "Lowest from 4.5 to 5.5 kHz [dB]", "Lowest at [Hz]", "At 6 kHz [dB]"],
+#     valley_rows,
+#     digits=[0, 1, 1, 0, 1],
+# ) }}
+#
 # The pitch step leaves the average envelopes where they were, as it should. The formant and tilt
 # steps bring the male talker's average envelope closer to the female talker's. Moving the female
 # talker by the inverse brings it closer to the male talker's below 4 kHz, but farther over the
@@ -684,17 +707,26 @@ def distance(snd, label):
     return np.median(np.sqrt(np.mean((difference - difference.mean(axis=0)) ** 2, axis=0)))
 
 
+score_rows = []  # talker, pitch track, then the score of each envelope [dB]
 for label in talkers:
-    print(f"{label}\n{'  pitch from':<14}" + "".join(f"{name:>13}" for name in mixed_envelopes[label]))
     for track_name, track in pitch_tracks[label].items():
         aperiodicity = mixed_aperiodicities[label][track_name]
         scores = [
             distance(so.source_filter_synthesize(track, view, aperiodicity, rng=1), label)
             for view in mixed_envelopes[label].values()
         ]
-        print(f"  {track_name:<12}" + "".join(f"{score:>10.2f} dB" for score in scores))
+        score_rows.append([label, track_name, *scores])
 
 # %% [markdown]
+# The table gives the score for each pitch track (the rows) and each envelope (the columns). A
+# lower score is closer to the recording.
+#
+# {{ markdown_table(
+#     ["Talker", "Pitch from"] + [f"{name} [dB]" for name in mixed_envelopes["Male talker"]],
+#     score_rows,
+#     digits=2,
+# ) }}
+#
 # CheapTrick's envelope scores best for both talkers, whichever track drives it. The liftered
 # cepstrum scores worse for the female talker than for the male talker, because with the harmonics
 # farther apart the lifter has to cut lower (see [One time
@@ -739,9 +771,11 @@ changed["cepstral F0 × 1.5, MFCC × 1.2"] = (sounds, higher)
 menu = "Pitch and envelope"
 
 # %%
-report({"cepstral F0 × 1.5, MFCC × 1.2": changed["cepstral F0 × 1.5, MFCC × 1.2"]})
+mixed_rows = report({"cepstral F0 × 1.5, MFCC × 1.2": changed["cepstral F0 × 1.5, MFCC × 1.2"]})
 
 # %% [markdown]
+# {{ markdown_table(["Sentence", "Pitch ratio", "Fitted warp"], mixed_rows, digits=[0, 3, 3]) }}
+#
 # `so.source_filter_synthesize` builds its harmonics with `so.harmonic_complex`, as in [Putting it
 # back, simply](sourcefilter.html#h-putting-it-back-simply). It reads the envelope at each
 # harmonic's frequency and time, on the aperiodicity's grid (15.6 Hz apart at 16 kHz), so an

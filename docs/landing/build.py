@@ -106,7 +106,7 @@ vowel.normalize(rms=0.05)""",
         what="The same noise burst is played three times, with interaural time differences of "
         "−500, 0, and +500 µs. A negative value means that the left ear receives the sound first. "
         "The level is the same in both ears.",
-        listen_for="where the burst seems to be each time. This example needs headphones.",
+        listen_for="where the burst seems to be each time.",
         code="""\
 burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25*dB
 gap = so.silence(0.2, fs, n_channels=2)
@@ -154,11 +154,8 @@ def figure(example: Example, sound):
 
 
 def card(example: Example) -> str:
-    headphones = (
-        ' <span class="headphones" title="Headphones required for binaural sounds">🎧</span>'
-        if example.figure == "interaural"
-        else ""
-    )
+    # The same mark as the gallery's binaural demos, words included.
+    headphones = gallery_build().headphones(example.figure == "interaural")
     return f"""<article class="example" id="{example.key}">
 <h3>{html.escape(example.title)}{headphones}</h3>
 <p>{html.escape(example.what)}</p>

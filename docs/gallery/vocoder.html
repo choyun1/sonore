@@ -48,7 +48,8 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
@@ -83,6 +84,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
@@ -535,24 +542,22 @@ above the fundamental, each band's envelope pulses once per glottal period. This
 pitch cue, the kind that implant users rely on. These pulses are the vertical striations of a
 wideband spectrogram (<a href="speech.html#d-27">Seeing speech</a>).</p>
 <p>Whether a talker's pulses get through depends on where the pitch sits relative to the cutoff.
-The cell below prints the gain of the envelope lowpass (a fourth-order Butterworth run forward
+The cell below works out the gain of the envelope lowpass (a fourth-order Butterworth run forward
 and backward, so <span class="tex">1 / (1 + (f/f_c)^8)</span> in amplitude) at the median and at the 95th percentile of
-each talker's pitch track (see <a href="whatisavoice.html#h-pitch">What is a voice</a>):</p>
+each talker's pitch track (see <a href="whatisavoice.html#h-pitch">What is a voice</a>).</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">def lowpass_gain_db(f, cutoff):
     &quot;&quot;&quot;Amplitude gain [dB] of the envelope lowpass at f [Hz].&quot;&quot;&quot;
     return -20 * np.log10(1 + (f / cutoff) ** 8)
 
 
 pitch = {}
+gain_rows = []  # talker, which pitch, F0 [Hz], gain with a 50 Hz and with a 300 Hz cutoff [dB]
 for label, track in tracks.items():
     voiced = track.f0[0][track.voiced[0]]
     pitch[label] = {&quot;median&quot;: np.median(voiced), &quot;95th percentile&quot;: np.percentile(voiced, 95)}
     for name, f0 in pitch[label].items():
-        gains = &quot;, &quot;.join(f&quot;{lowpass_gain_db(f0, cutoff):6.1f} dB at {cutoff} Hz&quot; for cutoff in (50, 300))
-        print(f&quot;{label}, {name:&gt;15}: {f0:3.0f} Hz, lowpass gain {gains}&quot;)</code></pre></details><pre class="out">Male talker,          median: 120 Hz, lowpass gain  -60.6 dB at 50 Hz,   -0.0 dB at 300 Hz
-Male talker, 95th percentile: 144 Hz, lowpass gain  -73.5 dB at 50 Hz,   -0.0 dB at 300 Hz
-Female talker,          median: 183 Hz, lowpass gain  -90.0 dB at 50 Hz,   -0.2 dB at 300 Hz
-Female talker, 95th percentile: 210 Hz, lowpass gain  -99.6 dB at 50 Hz,   -0.5 dB at 300 Hz</pre></div>
+        gain_rows.append([label, name, f0, lowpass_gain_db(f0, 50), lowpass_gain_db(f0, 300)])</code></pre></details></div>
+<div class="table"><table><thead><tr><th class="left">Talker</th><th class="left">Pitch</th><th class="right">F0 [Hz]</th><th class="right">Gain, 50 Hz cutoff [dB]</th><th class="right">Gain, 300 Hz cutoff [dB]</th></tr></thead><tbody><tr><td class="left">Male talker</td><td class="left">median</td><td class="right">120</td><td class="right">-60.6</td><td class="right">0.0</td></tr><tr><td class="left">Male talker</td><td class="left">95th percentile</td><td class="right">144</td><td class="right">-73.5</td><td class="right">0.0</td></tr><tr><td class="left">Female talker</td><td class="left">median</td><td class="right">183</td><td class="right">-90.0</td><td class="right">-0.2</td></tr><tr><td class="left">Female talker</td><td class="left">95th percentile</td><td class="right">210</td><td class="right">-99.6</td><td class="right">-0.5</td></tr></tbody></table></div>
 <p>With 50 Hz envelopes, the pulses of both voices are cut by at least
 60 dB at
 the median pitch, so the noise-vocoded sentences above carry no voice pitch. With 300 Hz
