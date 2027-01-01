@@ -260,6 +260,10 @@ of ASA 2.
 
   *What came of it (2026-12-12):* the group exists with its six pages in `docs/gallery/demos/`.
   The Music page additions (ASA 16, 18, 28, 29, 31) are not built yet.
+
+  *What came of it (2027-01-01):* ASA 31 is on the Tuning page, as the section "Stretched
+  partials and a stretched scale" (figure tt14, and demo tt15 with a menu of the four
+  versions); ASA 16, 18, 28 and 29 are not built yet.
 - **D3. Staircases.** Keep the level staircases where the masker is in the same sound (ASA 2, 8,
   9, 10, 38), since the step that disappears depends on the signal-to-masker ratio rather than
   on the reader's volume knob. Drop those against absolute threshold (ASA 6). Shorten each to one
@@ -282,6 +286,10 @@ of ASA 2.
 
   *What came of it (2026-12-12):* the amadinda stand-in is on the Streams page. The chorale
   piece is still not chosen.
+
+  *What came of it (2027-01-01):* Cho chose Bach's St. Matthew Passion no. 10 in F (on the Tuning
+  page since PR #382). The ASA 31 reproduction plays it in place of "Als der gütige Gott", and the
+  page says so.
 - **D6. No library code.** Every stimulus above is plain sonore calls plus page code (a tone
   sequence helper, a gate, a sharp-edged noise band as `harmonic_complex(f0=2, phases="random")`
   over a band). If the same helper ends up on three pages, it is shared from one page-side

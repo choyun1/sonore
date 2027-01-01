@@ -827,6 +827,78 @@ for key, expected in (("te6b", 1), ("te6c", 0)):
     )
     report(f"{key} correlation after 2 s", correlation(*segment(data, fs, 2.1, 3.9).T), expected, 0.02)
 
+# Houtsma, Rossing & Wagenaars, Demonstration 31, on the Tuning and temperament page (tt15, one
+# sound per version in its menu):
+# nine partials with amplitudes 1/n, partial n at f0 * n**log2(s); a scale whose 12 steps make
+# s; s = 2.1 where stretched. The booklet does not say which note a stretched scale keeps in
+# place; the page keeps F3, so the chorale's opening chord (F3, C4, F4, A4, from 0.5 s) is checked
+# against where the page says its partials are. Each of the chord's partials is looked for within
+# 4 Hz of where the version's own recipe puts it, and the other recipes are shown to miss.
+F3 = 440 * 2 ** (-16 / 12)
+CHORD_STEPS = [0, 7, 12, 16]  # F3, C4, F4, A4 in semitones above F3
+
+
+def chord_partials(scale_octave, partial_octave):
+    """The opening chord's partials [Hz], leaving out any within 8 Hz of another, which the
+    0.78 s window cannot tell apart."""
+    fundamentals = F3 * scale_octave ** (np.array(CHORD_STEPS) / 12)
+    partials = np.sort(np.outer(fundamentals, np.arange(1, 10) ** np.log2(partial_octave)).ravel())
+    gaps = np.diff(partials)
+    alone = np.concatenate([[True], gaps > 8]) & np.concatenate([gaps > 8, [True]])
+    return partials[alone]
+
+
+def largest_miss(x, fs, predicted, search=4.0):
+    """How far, in Hz, the spectrum's largest value within `search` Hz of each predicted partial
+    lies from it, at most; a partial that is not there gives about `search`."""
+    n = 1 << int(np.ceil(np.log2(len(x) * 16)))
+    spectrum = np.abs(np.fft.rfft(x * np.hanning(len(x)), n))
+    freqs = np.fft.rfftfreq(n, 1 / fs)
+    misses = []
+    for f in predicted:
+        band = np.flatnonzero(np.abs(freqs - f) <= search)
+        misses.append(abs(freqs[band[np.argmax(spectrum[band])]] - f))
+    return max(misses)
+
+
+versions = {
+    "neither_stretched": (2.0, 2.0),
+    "both_stretched": (2.1, 2.1),
+    "only_the_scale_stretched": (2.1, 2.0),
+    "only_the_partials_stretched": (2.0, 2.1),
+}
+for version, (scale_octave, partial_octave) in versions.items():
+    key = f"tt15 {version.replace('_', ' ')}"
+    (path,) = AUDIO.glob(f"tt15_*_{version}.flac")
+    data, fs = sf.read(path, always_2d=True)
+    chord = segment(data, fs, 0.52, 1.3)[:, 0]
+    report(
+        f"{key} opening chord: largest miss of its separable partials [Hz]",
+        largest_miss(chord, fs, chord_partials(scale_octave, partial_octave)),
+        0,
+        1.0,
+    )
+    others = [
+        largest_miss(chord, fs, chord_partials(*other))
+        for other in versions.values()
+        if other != (scale_octave, partial_octave)
+    ]
+    report(f"{key} the other three recipes: smallest of their largest misses [Hz]", min(others), 4, 1)
+stretched_ninth = 9 ** np.log2(2.1)
+report("tt15 ninth partial stretched to 2.1 [times f0]", stretched_ninth, 10.5, 0.01)
+report("tt15 fourth partial [times f0]", 4 ** np.log2(2.1), 4.41, 1e-9)
+report("tt15 soprano's C5 above equal temperament [cents]", 1200 * np.log2((2.1 / 2) ** (19 / 12)), 134, 0.5)
+report("tt15 bass's F2 below equal temperament [cents]", 1200 * np.log2((2.1 / 2) ** (-12 / 12)), -84, 0.5)
+f4_on_stretched_scale = F3 * 2.1
+report(
+    "tt14 harmonic F4 on the stretched scale: nearest miss of F3's partials [Hz]",
+    min(abs(f4_on_stretched_scale * n - F3 * 2 * n) for n in range(1, 5)),
+    17,
+    0.5,
+)
+report("tt15 ninth partial 1/n against 1/n^1.5 [dB]", 20 * np.log10(9**0.5), 9.5, 0.05)
+report("tt15 decay by e every 1.5 s [dB/s]", 20 * np.log10(np.e) / 1.5, 6, 0.5)
+
 print()
 print(f"{len(failures)} failed" + (": " + ", ".join(failures) if failures else ""))
 raise SystemExit(bool(failures))

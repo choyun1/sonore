@@ -24,6 +24,11 @@ version (0.x.y) only fixes bugs.
   this as a general demo type: a script that leaves `choices` gets one panel with a
   menu, and the score and Lissajous figure are optional parts of it.
 
+- Gallery, Tuning and temperament: a reproduction of Demonstration 31 of the ASA
+  *Auditory Demonstrations* disc (Houtsma, Rossing & Wagenaars, 1987), the chorale
+  with partials, scale, both, or neither stretched to an "octave" of 2.1. New
+  sounds only; the page's other sounds are unchanged.
+
 - `snd.ramp(onset, offset)` fades the two ends by different amounts, for
   example a 5 ms onset with a 200 ms decay, and either may be 0 to fade one
   end only. With one duration it fades both ends alike, and its output is
