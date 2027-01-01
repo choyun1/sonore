@@ -53,6 +53,17 @@ def test_only_links_to_other_sites_open_a_new_tab():
             assert ('target="_blank"' in tag) == bool(outside), f"{path.name}: {tag}"
 
 
+def test_gallery_pages_link_to_the_front_page():
+    """Each gallery page leads back to the site's front page twice: from the logo at the top, and from
+    a link named "sonore home page" in the sidebar's foot and in the page footer for narrow screens."""
+    for page in PAGES:
+        text = (GALLERY / page).read_text()
+        if '<aside class="side"' not in text:
+            continue  # a stub that forwards an old address to the page that now holds it
+        assert text.count('<a class="site-home" href="../"') == 2, page  # sidebar and top menu
+        assert text.count('<a class="front" href="../">sonore home page</a>') == 2, page  # sidebar and footer
+
+
 def test_gallery_anchor_links_have_targets():
     """Every #anchor link on a gallery page, to the same page or another one,
     lands on an element with that id."""

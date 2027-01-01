@@ -10,6 +10,12 @@ writes each example's FLAC and PNG to docs/landing/, and the examples' HTML
 into docs/index.html between its "featured examples" markers, so the page and
 this list cannot disagree.
 
+The page also carries the gallery's menus: the sidebar on a wide screen and the
+dropdowns along the top on a narrow one. They come from the gallery's own
+build.py, so a page added to the gallery appears here when this script runs
+again. `python docs/landing/build.py --menu` rewrites only the menus, without
+rendering the examples.
+
 tests/test_landing_page.py runs every snippet again and checks that its sound
 matches the saved FLAC. Figures are not compared: matplotlib draws them a
 little differently from machine to machine, so they are redrawn only when an
@@ -30,7 +36,7 @@ HERE = Path(__file__).parent
 DOCS = HERE.parent
 PAGE = DOCS / "index.html"
 NOTEBOOK = DOCS / "notebooks" / "start.ipynb"
-BEGIN, END = "<!-- featured examples: begin (docs/landing/build.py) -->", "<!-- featured examples: end -->"
+GALLERY = "gallery/"  # the path from this page to the gallery, which the menus' links are relative to
 
 
 @dataclass(frozen=True)
@@ -176,14 +182,49 @@ def write_page(examples: list[Example]) -> None:
     snippets = json.dumps({example.key: example.code for example in examples}, ensure_ascii=False)
     snippets = snippets.replace("</", "<\\/")
     block += f'\n<script type="application/json" id="snippets">{snippets}</script>'
-    pattern = re.compile(re.escape(BEGIN) + ".*?" + re.escape(END), re.DOTALL)
-    assert pattern.search(page), "docs/index.html has its featured examples markers"
-    PAGE.write_text(pattern.sub(lambda _: f"{BEGIN}\n{block}\n{END}", page))
+    PAGE.write_text(replace_between(page, "featured examples", block))
+
+
+def gallery_build():
+    """The gallery's build.py, whose encoders and menus this page shares."""
+    sys.path.insert(0, str(DOCS / "gallery"))
+    import build
+
+    return build
+
+
+def menus() -> dict[str, str]:
+    """The gallery's menus as this page carries them, by the name of their markers in docs/index.html.
+    No gallery page is current here, and every link starts from this page's folder."""
+    gallery = gallery_build()
+    return {
+        "menu style": f"<script>{gallery.SIDE_HEAD_JS}</script>\n<style>{gallery.MENU_CSS}</style>",
+        # The GitHub link opens in a new tab, as it does in the gallery (gallery build.py, outside_links).
+        "sidebar": gallery.outside_links(gallery.sidebar(None, "", base=GALLERY)),
+        "top menu": gallery.nav(None, base=GALLERY),
+    }
+
+
+def replace_between(page: str, name: str, block: str) -> str:
+    begin, end = f"<!-- {name}: begin (docs/landing/build.py) -->", f"<!-- {name}: end -->"
+    pattern = re.compile(re.escape(begin) + ".*?" + re.escape(end), re.DOTALL)
+    assert pattern.search(page), f"docs/index.html has its {name} markers"
+    return pattern.sub(lambda _: f"{begin}\n{block}\n{end}", page)
+
+
+def write_menus() -> None:
+    page = PAGE.read_text()
+    for name, block in menus().items():
+        page = replace_between(page, name, block)
+    PAGE.write_text(page)
 
 
 def main() -> None:
-    sys.path.insert(0, str(DOCS / "gallery"))
-    from build import encode_figure, flac_bytes  # the gallery's own encoders, one copy of each
+    write_menus()
+    if "--menu" in sys.argv[1:]:
+        return
+    gallery = gallery_build()  # the gallery's own encoders, one copy of each
+    encode_figure, flac_bytes = gallery.encode_figure, gallery.flac_bytes
 
     namespace = setup_namespace()
     for example in EXAMPLES:

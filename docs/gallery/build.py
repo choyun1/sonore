@@ -21,6 +21,7 @@ import html
 import io
 import json
 import os
+import posixpath
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -345,7 +346,7 @@ def notebook(name: str, title: str, cells: list[tuple[str, str]]) -> str:
 
 
 # ---------------------------------------------------------------------- page
-CSS = """
+CSS_PAGE = """
 :root { --paper: #ECEFF1; --plate: #FFFFFF; --ink: #16202A; --muted: #566573; --accent: #235B7C;
   --rule: #CDD4DA; --head: #235B7C; --code: #F7F9FA; --string: #2F6B3A; --number: #8A4B12;
   --serif: "Spectral", Georgia, "Times New Roman", serif;
@@ -366,24 +367,6 @@ header p { margin: 0 0 0.9rem; }
 header ul { margin: 0 0 0.9rem; padding-left: 1.25rem; }
 header li { margin: 0 0 0.35rem; }
 header .how { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); line-height: 1.55; }
-nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
-nav.pages a { color: var(--accent); }
-nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
-nav.pages a.home { display: inline-flex; align-items: center; gap: 0.3rem; }
-nav.pages .home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
-nav.pages details { position: relative; }
-nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
-nav.pages summary::-webkit-details-marker { display: none; }
-nav.pages summary::after { content: "\\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
-nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
-nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
-  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
-nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
-.links { display: flex; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
-.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
-.links svg { width: 1.15rem; height: 1.15rem; }
-footer .links { margin-top: 1rem; font-size: 0.95rem; }
 a { color: var(--accent); }
 section { border-top: 1px solid var(--rule); padding-top: 2.25rem; margin-top: 3rem; }
 h2 { font-weight: 500; font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.5rem; }
@@ -432,12 +415,35 @@ details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(-
 .tex.display { display: block; margin: 1rem 0 1.25rem; overflow-x: auto; overflow-y: hidden; }
 footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: var(--muted); max-width: 40rem; }
 @media (max-width: 54rem) { .sound, .still { grid-template-columns: minmax(0, 1fr); gap: 1rem; } audio { max-width: none; } }
+"""
+
+# The menus: the dropdowns at the top of the page and the sidebar of a wide screen. The front page
+# (docs/index.html) uses them too, written there by docs/landing/build.py, so the two menus stay one.
+MENU_CSS = """
+nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
+nav.pages a { color: var(--accent); }
+nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+nav.pages a.site-home { display: inline-flex; margin-right: -1.2rem; }
+nav.pages .site-home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
+nav.pages details { position: relative; }
+nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
+nav.pages summary::-webkit-details-marker { display: none; }
+nav.pages summary::after { content: "\\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
+nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
+nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
+  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
+.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
+.links svg { width: 1.15rem; height: 1.15rem; }
+footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side { display: none; }
 @media (min-width: 75rem) {
   .layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); }
   .side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
     padding: 2.5rem 1.25rem 2rem 1.75rem; border-right: 1px solid var(--rule); font-family: var(--sans); font-size: 0.9rem; line-height: 1.4; }
-  nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
+  nav.pages > a.site-home, html:not(.side-closed) nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
   footer .links { display: none; }
   .side-repo { display: none; }
   .side-closed .side-repo { display: flex; justify-content: center; margin-top: auto; color: var(--muted); }
@@ -449,10 +455,9 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
   .side-closed .layout { grid-template-columns: 4.25rem minmax(0, 1fr); }
   .side { scrollbar-gutter: stable; }  /* room for a scrollbar always, so opening a list never rewraps the menu */
   .side-closed .side { padding: 2.5rem 0 1.5rem; overflow: hidden; scrollbar-gutter: auto; }
-  .side-closed .side .home-title, .side-closed .side-body { display: none; }
+  .side-closed .side .home, .side-closed .side-body { display: none; }
   .side-closed .side-top { flex-direction: column; align-items: center; gap: 1rem; }
-  .side-closed .side .home { padding: 0; border: 0; }
-  .side-closed .side .home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
+  .side-closed .side .site-home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
   .side-toggle { margin-top: 3.8rem; }  /* level with where it sits under the logo in the folded strip */
   .side-closed .side-toggle { margin-top: 0; }
   /* With the sidebar folded, the top menu stays in view while the page scrolls. */
@@ -489,7 +494,9 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
   letter-spacing: -0.01em; padding-bottom: 0.9rem; border-bottom: 2px solid var(--accent); }
 .side .home:hover { color: var(--accent); text-decoration: none; }
 .side .home-title { display: block; }
-.side .home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .site-home { display: block; width: fit-content; }
+.side .site-home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .home { display: block; }
 .logo .logo-ink { stroke: var(--ink); } .logo .logo-accent { stroke: var(--accent); }
 .side .home[aria-current] { font-weight: 600; }
 .side-toggle { flex: none; font: inherit; font-size: 1.1rem; line-height: 1; color: var(--muted); background: none;
@@ -509,6 +516,8 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side ul ul a { color: var(--muted); font-size: 0.85rem; }
 .side ul ul a:hover { color: var(--ink); }
 """
+
+CSS = CSS_PAGE + MENU_CSS
 
 JS = """
 (() => {
@@ -1020,13 +1029,25 @@ SIDE_JS = """(() => { const root = document.documentElement, side = document.cur
 })();"""
 
 
-def nav(current: str) -> str:
+def at(base: str, href: str) -> str:
+    """A gallery link as written on a page in another folder: base is the path from that page to the
+    gallery, such as "gallery/" on the front page, or "" on the gallery's own pages."""
+    if not base:
+        return href
+    return posixpath.normpath(base + href) + ("/" if href.endswith("/") else "")
+
+
+def nav(current: str | None, base: str = "") -> str:
+    """The menus along the top: sonore's logo, which leads to the site's front page, the gallery's title,
+    then one dropdown per group. A wide screen shows none of them while the sidebar is open, and the
+    title and menus while it is folded (the folded strip keeps the logo); a narrow one has no sidebar."""
+
     def link(href: str) -> str:
         here = ' aria-current="page"' if href == current else ""
-        return f'<a href="{href}"{here}>{TITLES[href]}</a>'
+        return f'<a href="{at(base, href)}"{here}>{TITLES[href]}</a>'
 
     here = ' aria-current="page"' if current == "index.html" else ""
-    parts = [f'<a class="home" href="index.html"{here}>{LOGO_MARK}{TITLES["index.html"]}</a>']
+    parts = [site_home(base), f'<a class="home" href="{at(base, "index.html")}"{here}>{TITLES["index.html"]}</a>']
     for group, pages in TOPICS:
         hrefs = [href for href, _ in pages]
         here = ' class="here"' if current in hrefs else ""
@@ -1035,22 +1056,39 @@ def nav(current: str) -> str:
     return f'<nav class="pages" aria-label="Gallery pages">{"".join(parts)}<script>{NAV_JS}</script></nav>'
 
 
-def links() -> str:
-    """The GitHub and API reference links: at the foot of the sidebar, and in the page footer on narrow
-    screens, which have no sidebar."""
+SITE_HOME = "../"  # the site's front page, docs/index.html, from the gallery folder
+
+
+def site_home(base: str = "") -> str:
+    """sonore's logo as a link to the site's front page, as on most sites. Its label names where it goes,
+    since the gallery's title beside it leads somewhere else, to the gallery's index."""
     return (
-        f'<div class="links"><a class="repo" href="https://github.com/choyun1/sonore">{GITHUB_MARK}GitHub</a>'
-        '<a class="ref" href="../api/">API reference</a></div>'
+        f'<a class="site-home" href="{at(base, SITE_HOME)}" title="sonore home page" '
+        f'aria-label="sonore home page">{LOGO_MARK}</a>'
     )
 
 
-def sidebar(current: str, sections_html: str) -> str:
+def links(base: str = "", home: bool = True) -> str:
+    """The links out of the gallery: the site's front page (left out on the front page itself), GitHub,
+    and the API reference. They sit at the foot of the sidebar, and in the page footer on narrow
+    screens, which have no sidebar. The front page link is written out as well as being the logo, so a
+    reader who does not think to click the logo still finds it."""
+    front = f'<a class="front" href="{at(base, SITE_HOME)}">sonore home page</a>' if home else ""
+    return (
+        f'<div class="links">{front}<a class="repo" href="https://github.com/choyun1/sonore">{GITHUB_MARK}GitHub</a>'
+        f'<a class="ref" href="{at(base, "../api/")}">API reference</a></div>'
+    )
+
+
+def sidebar(current: str | None, sections_html: str, base: str = "") -> str:
     """The menu down the left of a wide screen: every page by group, and under the page
-    being read, its sections. The menu and each group fold away (SIDE_JS). Narrow screens keep only the menus at the top."""
+    being read, its sections. The menu and each group fold away (SIDE_JS). Narrow screens keep only the menus at the top.
+    The front page passes no current page, since it is not a gallery page, and the path to the gallery as base;
+    its sidebar then leaves out the link to itself."""
 
     def link(href: str) -> str:
         here = ' aria-current="page"' if href == current else ""
-        item = f'<a href="{href}"{here}>{TITLES[href]}</a>'
+        item = f'<a href="{at(base, href)}"{here}>{TITLES[href]}</a>'
         if href == current:
             sections = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', sections_html)
             if sections:
@@ -1066,8 +1104,8 @@ def sidebar(current: str, sections_html: str) -> str:
 
     here = ' aria-current="page"' if current == "index.html" else ""
     top = (
-        f'<div class="side-top"><a class="home" href="index.html"{here} aria-label="{TITLES["index.html"]}">{LOGO_MARK}'
-        f'<span class="home-title">{TITLES["index.html"]}</span></a>'
+        f'<div class="side-top"><div class="side-brand">{site_home(base)}'
+        f'<a class="home" href="{at(base, "index.html")}"{here}><span class="home-title">{TITLES["index.html"]}</span></a></div>'
         '<button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" '
         'title="Hide the menu">&laquo;</button></div>'
     )
@@ -1080,7 +1118,7 @@ def sidebar(current: str, sections_html: str) -> str:
             f'<details class="{css_class}"{is_open}><summary>{html.escape(group)}</summary>'
             f"<ul>{''.join(link(href) for href, _ in pages)}</ul></details>"
         )
-    body = f'<div class="side-body">{"".join(groups)}<div class="side-foot">{links()}</div></div>'
+    body = f'<div class="side-body">{"".join(groups)}<div class="side-foot">{links(base, home=current is not None)}</div></div>'
     repo = (  # the folded strip keeps only the GitHub mark, at its foot
         f'<a class="side-repo" href="https://github.com/choyun1/sonore" title="sonore on GitHub" '
         f'aria-label="sonore on GitHub">{GITHUB_MARK}</a>'
