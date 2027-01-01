@@ -266,12 +266,17 @@ def example_page(path: Path) -> dict:
             # A demo's last line plays its sound in a notebook; the figure shows by itself.
             pair = re.search(r"(?m)^[\w, ]*\bsounds\b[\w, ]*=[^=]", cell.source)
             play = "\ndisplay(*sounds.values())" if pair else "\nsound"
+            if re.search(r"(?m)^choices\b", cell.source):  # one sound and figure per choice
+                play = '\nfor choice in choices.values():\n    display(choice["sound"], choice["fig"])'
+
             cells.append(("code", cell.source + (play if cell.kind == "demo" else "")))
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 exec(compile(cell.source, f"{path.name}, cell {cell.key or cell.title}", "exec"), ns)  # noqa: S102
             part = {"key": cell.key, "title": cell.title, "about": about, "code": code_block(cell.source)}
-            if cell.kind == "demo":
+            if cell.kind == "demo" and "choices" in ns:
+                part.update(choice_part(ns, about))
+            elif cell.kind == "demo":
                 snd = ns.pop("sounds") if "sounds" in ns else ns.pop("sound")
                 ns.pop("sound", None)
                 png, regions, size = encode_figure(ns.pop("fig"), ns.pop("playhead"))
@@ -306,6 +311,43 @@ def example_page(path: Path) -> dict:
     finally:
         os.chdir(cwd)
     return {"title": title, "intro": intro, "sections": sections, "cells": cells}
+
+
+def choice_part(ns: dict, about: str) -> dict:
+    """A demo that offers several versions of one example, to be picked from a menu: the script
+    leaves ``choices``, a dict by label of dicts with ``sound``, ``fig``, ``playhead`` and
+    optionally ``lissajous`` and ``marked``, and optionally ``score``, a dict with ``svg``, the
+    path of a score engraved by tools/engrave_chorale.py, and ``timeline``, rows (time [s],
+    beat) that tie the sound to the score's beats. A paragraph of the description that starts
+    with a choice's label in bold ("**Just intonation.** ...") is shown only with that choice;
+    the rest is shown with all of them. ``marked`` lists rows (beat, voices): the score colors
+    those voices' notes sounding on that beat while that choice is shown, and ``menu``, if the script sets it, names the menu."""
+    choices = {}
+    for label, choice in ns.pop("choices").items():
+        png, regions, size = encode_figure(choice["fig"], choice["playhead"])
+        choices[label] = {
+            "sound": choice["sound"],
+            "audio": flac_bytes(choice["sound"]),
+            "png": png,
+            "regions": regions,
+            "size": size,
+            "lissajous": lissajous_json(choice["lissajous"]) if "lissajous" in choice else None,
+            "marked": [[float(beat), list(voices)] for beat, voices in choice.get("marked", [])],
+        }
+    for name in ("sound", "fig", "playhead", "lissajous"):
+        ns.pop(name, None)
+    shared, own = [], {label: [] for label in choices}
+    for block in re.findall(r"<p>.*?</p>|<ul>.*?</ul>|<div.*?</div>", about, flags=re.S):
+        m = re.match(r"<p><strong>(.+?)\.</strong>", block)
+        label = next((k for k in choices if m and m.group(1).lower() == k.lower()), None)
+        (own[label] if label else shared).append(block)
+    part = {"about": "".join(shared), "choices": choices, "menu": ns.pop("menu", "Version"), "choice_about": {k: "".join(v) for k, v in own.items()}}
+    if "score" in ns:
+        score = ns.pop("score")
+        svg = (ROOT / score["svg"]).read_text()
+        timeline = [[round(float(t), 4), float(beat)] for t, beat in score["timeline"]]
+        part["score"] = {"svg": svg, "timeline": timeline}
+    return part
 
 
 def notebook(name: str, title: str, cells: list[tuple[str, str]]) -> str:
@@ -385,6 +427,20 @@ h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose, .choice .controls .file { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
@@ -524,10 +580,10 @@ JS = """
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -535,6 +591,10 @@ JS = """
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -678,10 +738,97 @@ JS = """
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -717,6 +864,36 @@ JS = """
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    const item = items.find((o) => o.el === el), choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img"), file = el.querySelector(".file");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label], playing = !item.audio.paused, t = item.audio.currentTime;
+      item.audio.pause();
+      if (!item.audio.src.endsWith(c.audio)) {
+        item.audio.src = c.audio;
+        item.audio.addEventListener("loadedmetadata", () => {
+          if (item.audio.currentTime === 0) item.audio.currentTime = t;  // unless the reader moved it meanwhile
+          if (playing) item.audio.play();
+        }, { once: true });
+      }
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      item.lines.forEach((l) => l.remove());
+      item.regions = c.regions; item.lines = makeLines(el, c.regions);
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      file.textContent = c.file + ", mono";
+      if (item.score) markScore(item.score, c.marked);
+      draw(item);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).
@@ -1377,6 +1554,66 @@ def sound_article(
 </article>"""
 
 
+def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
+    """One demo with a menu of versions (see choice_part): the score on top, if there is one,
+    with a marker that follows the sound; the menu, description, player and Lissajous figure
+    beside the figure, all swapped for the chosen version's."""
+    choices = part["choices"]
+    first = next(iter(choices))
+    data = {
+        label: {
+            "audio": srcs[label][0],
+            "img": srcs[label][1],
+            "size": c["size"],
+            "regions": c["regions"],
+            "lissajous": c["lissajous"],
+            "marked": c["marked"],
+            "file": f"{file_name(key, title)}_{file_name('', label)[1:]}.flac, {c['sound'].duration:.1f} s",
+        }
+        for label, c in choices.items()
+    }
+    options = "".join(f'<option value="{html.escape(label)}">{html.escape(label[0].upper() + label[1:])}</option>' for label in choices)
+    descs = "".join(
+        f'<div class="choice-desc" data-choice="{html.escape(label)}"{"" if label == first else " hidden"}>{part["choice_about"][label]}</div>'
+        for label in choices
+    )
+    score = ""
+    if "score" in part:
+        score = (
+            f'\n  <figure class="notation" data-timeline="{html.escape(json.dumps(part["score"]["timeline"]))}">'
+            f'<div class="notation-plate">{part["score"]["svg"]}<div class="notation-head" aria-hidden="true"></div></div></figure>'
+        )
+    lissajous = data[first]["lissajous"]
+    figure = (
+        f'\n    <canvas class="lissajous" data-lissajous="{html.escape(lissajous)}" role="img" '
+        f'aria-label="A Lissajous figure of two notes, changing as the sound plays"></canvas>'
+        if lissajous
+        else ""
+    )
+    w, h = data[first]["size"]
+    menu_id = f"menu-{key}"
+    return f"""
+<article class="sound choice" id="d-{key}" data-regions="{html.escape(json.dumps(data[first]["regions"]))}" data-choices="{html.escape(json.dumps(data))}">
+  <div class="choice-head">
+    <h3>{html.escape(title)}</h3>
+    <div class="desc">{part["about"]}</div>
+  </div>{score}
+  <div class="controls">
+    <p class="choose"><label for="{menu_id}">{html.escape(part["menu"])}</label> <select id="{menu_id}">{options}</select></p>
+    <audio controls preload="metadata" src="{data[first]["audio"]}"></audio>
+    <p class="file">{html.escape(data[first]["file"])}, mono</p>
+  </div>
+  <div class="about">
+    <div class="desc">{descs}</div>{figure}
+  </div>
+  <figure class="plot"><div class="plate">
+    <img src="{data[first]["img"]}" width="{w}" height="{h}" alt="Plots of the {html.escape(title.lower())} sound" loading="lazy">
+    <div class="heads" aria-hidden="true"></div>
+  </div></figure>
+  <details class="code"><summary>Code</summary>{part["code"]}</details>
+</article>"""
+
+
 def still_article(key, title, desc_html, img_src, size, code) -> str:
     w, h = size
     return f"""
@@ -1472,6 +1709,18 @@ def build_example_page(site: Site, name: str) -> list[str]:
             continue
         key, title = part["key"], part["title"]
         keys.append(key)
+        if "choices" in part:  # a file pair for each choice, one article with a menu
+            media = {
+                label: site.media(f"{file_name(key, title)}_{file_name('', label)[1:]}", c["audio"], c["png"])
+                for label, c in part["choices"].items()
+            }
+            rendered[id(part)] = [
+                choice_article(key, title, part, {label: m[v] for label, m in media.items()}) if any(
+                    m[v] for m in media.values()) else ""
+                for v in (0, 1)
+            ]
+            print(f"  {name}: {file_name(key, title)}")
+            continue
         srcs = site.media(file_name(key, title), part.get("audio"), part["png"])
         variants = []
         for src in srcs:

@@ -382,7 +382,7 @@ lissajous = {
 # section shows where it fails.
 
 # %%
-BEAT = 0.45
+TWINKLE_BEAT = 0.45
 MELODY = ["C5", "C5", "G5", "G5", "A5", "A5", "G5", None, "F5", "F5", "E5", "E5", "D5", "D5", "C5", None]
 CHORDS = {"I": ["C3", "G3", "E4"], "IV": ["F3", "C4", "A4"], "V": ["G2", "D4", "B4"]}  # open voicing
 HARMONY = ["I", "I", "IV", "I", "IV", "I", "V", "I"]  # one chord per two beats
@@ -393,22 +393,22 @@ def twinkle(tuning, a4=440.0, beats=16):
     events, chords = [], []
     for beat in range(0, beats, 2):
         chord = [pitch(note, tuning, "C4", a4) for note in CHORDS[HARMONY[beat // 2]]]
-        events += [(beat * BEAT, 2 * BEAT, f) for f in chord]
+        events += [(beat * TWINKLE_BEAT, 2 * TWINKLE_BEAT, f) for f in chord]
     for beat, note in enumerate(MELODY[:beats]):
         if note is None:  # the note before holds for two beats
             continue
         length = 2 if beat + 1 < beats and MELODY[beat + 1] is None else 1
         melody = pitch(note, tuning, "C4", a4)
-        events.append((beat * BEAT, length * BEAT, melody))
+        events.append((beat * TWINKLE_BEAT, length * TWINKLE_BEAT, melody))
         bass = pitch(CHORDS[HARMONY[beat // 2]][0], tuning, "C4", a4)
-        chords.append((beat * BEAT, length * BEAT, (bass, melody)))
+        chords.append((beat * TWINKLE_BEAT, length * TWINKLE_BEAT, (bass, melody)))
     return events, figure_notes(chords)
 
 
 def twinkle_demo(tuning):
     """The tune in one tuning: sound, figure, playhead and Lissajous data."""
     events, notes = twinkle(tuning)
-    sound = finish(play(events, len(MELODY) * BEAT + 0.3))
+    sound = finish(play(events, len(MELODY) * TWINKLE_BEAT + 0.3))
     fig, playhead = show(sound, events)
     lissajous = {
         "notes": notes,
@@ -510,21 +510,15 @@ lissajous = {
 # ## A Bach chorale in four tunings
 #
 # Twinkle keeps to the three chords that just intonation tunes well. This chorale also has a chord
-# on the second degree of its key, which just intonation tunes badly. The examples in this section
-# play a four-part chorale from Bach's St. Matthew Passion (1727), no. 10, "Ich bin's, ich sollte
+# on the second degree of its key, which just intonation tunes badly. The example in this section
+# plays a four-part chorale from Bach's St. Matthew Passion (1727), no. 10, "Ich bin's, ich sollte
 # büßen", on the tune "O Welt, ich muss dich lassen" (also called Innsbruck). Bach wrote it in A♭
 # major. It is played here in F major, as The Hymnal 1982 prints the same setting (no. 309, "O Food
 # to pilgrims given"). In F it needs only F major's seven notes and three more, F♯, C♯, and B♮, all
 # of which a meantone keyboard tuned from F has, so it never meets the wolf. In A♭ on a meantone
 # keyboard tuned from C, the usual one, its home chord would be the wolf chord of the A♭ example
 # above. Each keyboard is tuned from F, which sits where equal temperament with A4 = 440 Hz puts it.
-#
-# A quarter note lasts 0.85 s. Within a line of the hymn the notes are joined, each running on into
-# the next as it fades out. A fermata marks the end of a line. The chord there takes 5% longer than
-# written and dies away over the last 0.45 s of that time, as a sound dies away in a room, and the
-# next line starts as it ends. The three-beat chord that ends the middle line is played as 2.8 beats
-# and then stretched by 10%. The last chord takes 3.5 beats and starts to die away 0.75 beat
-# earlier, so it fades more slowly.
+
 
 # %%
 from fractions import Fraction
@@ -591,6 +585,91 @@ def read_voice(text):
     return notes
 
 
+def line_end_holds(parts):
+    """For each beat at which a line ends (a fermata in the soprano), how many beats its last
+    chord sounds beyond its written end: the chord fills LINE_END_STRETCH times its written
+    length, a three-beat one MIDDLE_CHORD beats, and the last chord FINAL_CHORD beats."""
+    holds, onset = {}, 0.0
+    for _, length, fermata in parts["soprano"]:
+        onset += length
+        if fermata:
+            fills = MIDDLE_CHORD if length == 3 else LINE_END_STRETCH * length
+            holds[onset] = fills - length
+    holds[max(holds)] = FINAL_CHORD - length
+    return holds
+
+
+def beat_seconds(beat, holds, starting=True):
+    """Where a written beat falls [s], after the stretches of the line ends before it: a note
+    that starts on a line end starts after that line's stretch, one that ends there before."""
+    margin = 1e-9 if starting else -1e-9
+    return BEAT * (beat + sum(hold for end, hold in holds.items() if end < beat + margin))
+
+
+def chord_onsets(parts):
+    """The beats on which any voice starts a note, counted from the first note."""
+    onsets = set()
+    for notes in parts.values():
+        onset = 0.0
+        for _, length, _ in notes:
+            onsets.add(onset)
+            onset += length
+    return sorted(onsets)
+
+
+def chorale_timeline(voices):
+    """Rows (time in the sound [s], beat) at every beat on which a note starts, and at the
+    end. The marker on the score moves between them at an even pace, so it slows down over a
+    line end as the music does."""
+    parts = {name: read_voice(text) for name, text in voices.items()}
+    holds = line_end_holds(parts)
+    end = max(holds)
+    rows = [(LEAD + beat_seconds(beat, holds), beat) for beat in chord_onsets(parts)]
+    return rows + [(LEAD + beat_seconds(end, holds, starting=False) + BEAT * holds[end], end)]
+
+
+def line_end_chords(voices):
+    """The beats on which the last chord of each line starts: the soprano's notes under a
+    fermata."""
+    beats, onset = [], 0.0
+    for _, length, fermata in read_voice(voices["soprano"]):
+        if fermata:
+            beats.append(onset)
+        onset += length
+    return beats
+
+
+# The just intervals that a chord's thirds, fourths, fifths, and sixths are measured against,
+# by their size in equal-tempered semitones with octaves folded away.
+JUST_INTERVALS = {3: 6 / 5, 4: 5 / 4, 5: 4 / 3, 7: 3 / 2, 8: 8 / 5, 9: 5 / 3}
+
+
+def rough_chords(voices, tuning, limit=20.0):
+    """Rows (beat, voices) for each chord with two notes a third, fourth, fifth, or sixth apart
+    (octaves folded away) more than ``limit`` cents from the just interval: the beat on which
+    the chord starts, and the voices that sing those notes."""
+    parts = {name: read_voice(text) for name, text in voices.items()}
+    rough = []
+    for beat in chord_onsets(parts):
+        sounding = {}
+        for voice, notes in parts.items():
+            onset = 0.0
+            for name, length, _ in notes:
+                if onset <= beat + 1e-9 < onset + length:
+                    sounding[voice] = pitch(name, tuning, "F4")
+                onset += length
+        clashing = set()
+        for low_voice, low in sounding.items():
+            for high_voice, high in sounding.items():
+                size = so.ratio_to_cents(high / low) % 1200 if high > low else None
+                steps = round(size / 100) % 12 if size is not None else None
+                if steps in JUST_INTERVALS and abs(size - so.ratio_to_cents(JUST_INTERVALS[steps])) > limit:
+                    clashing |= {low_voice, high_voice}
+        if clashing:
+            rough.append((beat, sorted(clashing)))
+    return rough
+
+
 def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
     """Events (start [s], duration [s], frequency [Hz], note maker) of a chorale on a keyboard
     in one tuning, and Lissajous rows for its bass against its soprano. Within a line every note
@@ -601,21 +680,11 @@ def chorale(voices, tuning, keynote="F4", a4=440.0, beats=None):
     starts as it ends, so each line end stretches time a little. ``beats`` keeps only the notes
     that start in the first ``beats`` beats."""
     parts = {name: read_voice(text) for name, text in voices.items()}
-    holds = {}  # beat at which a line ends: beats its last chord sounds beyond its written end
-    onset = 0.0
-    for _, length, fermata in parts["soprano"]:
-        onset += length
-        if fermata:
-            fills = MIDDLE_CHORD if length == 3 else LINE_END_STRETCH * length
-            holds[onset] = fills - length
+    holds = line_end_holds(parts)
     last_end = max(holds)
-    holds[last_end] = FINAL_CHORD - length
 
     def seconds(beat, starting=True):
-        """Where a written beat falls, after the stretches of the line ends before it: a note
-        that starts on a line end starts after that line's stretch, one that ends there before."""
-        margin = 1e-9 if starting else -1e-9
-        return BEAT * (beat + sum(hold for end, hold in holds.items() if end < beat + margin))
+        return beat_seconds(beat, holds, starting)
 
     events, lines = [], {}
     for name, notes in parts.items():
@@ -665,36 +734,46 @@ def chorale_demo(voices, tuning):
 
 
 # %% [about]
-# This is equal temperament. Every note sits on the zero line of the lower panel, by definition.
-# The fifths beat slowly and the thirds more than ten times faster, and the figure turns through
-# each chord. It stands still only on octaves, which every tuning here keeps pure.
+# Choose a tuning from the menu. The marker on the score follows the sound, and the chords worth
+# listening to in that tuning are colored. The lower panel of the figure shows each note's
+# distance in cents from equal temperament, and the Lissajous figure draws the bass against the
+# soprano.
+#
+# **Equal temperament.** Every note sits on the zero line of the lower panel, by definition. No
+# interval is more than 16 cents from just: the fifths are 2 cents narrow, the major thirds 14
+# cents wide, and the minor thirds 16 cents narrow. The thirds beat more than ten times faster
+# than the fifths. The colored chords are the last chords of the lines, held long enough for
+# that beating to be heard.
+#
+# **Just intonation.** This is 5-limit just intonation on F. The chords on F, C, and B♭ are
+# exactly just, and so are the minor chords on D and A. The colored chords, 21 of the 76, each
+# hold two notes a syntonic comma (21.5 cents) away from a just interval, most of them G against
+# D or B♭: the chord on G, the ii chord, has its fifth G–D a comma narrow, as D–A is on C in the
+# section above. They beat where their neighbors are still.
+#
+# **Pythagorean.** Every fifth is pure, so the figure stands still whenever the bass and soprano
+# are a fifth or octave apart. Every third and sixth is 21.5 cents from just (the major thirds
+# are 408 cents), so 75 of the 76 chords have an interval that far off. The colored chords are
+# the last chords of the lines, where the roughness is held longest.
+#
+# **Quarter-comma meantone.** The major thirds are just, and every fifth is 5.4 cents narrower
+# than just (3.4 narrower than equal temperament's). In F the chorale never meets the wolf: no
+# interval in it is more than 5.4 cents from just. The colored chords are the last chords of the
+# lines, where the thirds stand still and the fifths beat slowly.
 
-# %% [demo tt10] The chorale in equal temperament
-sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "equal temperament")
+# %% [demo tt10] The chorale in four tunings
+choices = {}
+for tuning in ("equal temperament", "just intonation", "Pythagorean", "quarter-comma meantone"):
+    sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, tuning)
+    if tuning == "just intonation":
+        marked = rough_chords(ICH_BINS, tuning)
+    else:
+        marked = [(beat, list(ICH_BINS)) for beat in line_end_chords(ICH_BINS)]
+    choices[tuning] = {"sound": sound, "fig": fig, "playhead": playhead, "lissajous": lissajous,
+                       "marked": marked}
+menu = "Tuning"
+score = {"svg": "docs/gallery/scores/ich-bins.svg", "timeline": chorale_timeline(ICH_BINS)}
 
-# %% [about]
-# This is 5-limit just intonation on F. The chords on F, C, and B♭ are exactly just, and so are
-# the minor chords on D and A. The chord on G, the ii chord, is not: its fifth G–D is a syntonic
-# comma narrow, as D–A is on C in the section above, and it beats where its neighbors are still.
-
-# %% [demo tt11] The chorale in just intonation
-sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "just intonation")
-
-# %% [about]
-# This is Pythagorean tuning. Every fifth is pure, so the figure stands still whenever the bass
-# and soprano are a fifth or octave apart. The major thirds are 408 cents, and the chords beat
-# faster than in equal temperament.
-
-# %% [demo tt12] The chorale in Pythagorean tuning
-sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "Pythagorean")
-
-# %% [about]
-# This is quarter-comma meantone. The major thirds are just, and every fifth is 5.4 cents
-# narrower than just (3.4 narrower than equal temperament's), so the fifths beat a little faster
-# than in equal temperament while the thirds are calm.
-
-# %% [demo tt13] The chorale in quarter-comma meantone
-sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "quarter-comma meantone")
 
 # %% [markdown]
 # ## Choosing a reference pitch
@@ -718,7 +797,7 @@ sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "quarter-comma meantone
 half = 8
 first, _ = twinkle("equal temperament", beats=half)
 second, _ = twinkle("equal temperament", a4=432.0, beats=half)
-gap = half * BEAT + 0.6
+gap = half * TWINKLE_BEAT + 0.6
 events = first + [(start + gap, *rest) for start, *rest in second]
 sound = finish(play(events, 2 * gap))
 fig, playhead = show(sound, events)
