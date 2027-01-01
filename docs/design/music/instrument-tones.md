@@ -9,7 +9,8 @@ changed". Every number under "Claims" is printed by `tools/check_instrument_tone
 which measures the recordings and the prototype's output with its own heterodyne analysis
 and shares no analysis code with the prototype. AI-assisted (Claude), written to the rule in
 philosophy.md, "Writing: every claim says what it means". Which rebuilt notes sound better is
-Cho's judgment by ear on 2027-01-01, not a listening test.
+Cho's judgment by ear on 2027-01-01, not a listening test. One adversarial review has been
+made and answered (see the section of that name).
 
 ## In short
 
@@ -111,37 +112,49 @@ channel's spectrum of one pipe is not the stop's spectrum. The prototype average
 of the two channels. A spectrum for the organ page (#329) would also need smoothing across
 neighboring notes; this note does not propose how.
 
-**C4. A stopped pipe shows its physics.** In the Gedackt 8′ C4, harmonics 3, 5 and 7 are on
-average 4.4 dB above harmonics 2, 4 and 6. *What it means:* a stopped pipe favors odd
-harmonics; this is a check that the set and the analysis read the stop correctly, not a new
-finding.
+**C4. A stopped pipe shows its physics, but only in its strongest harmonics.** In the
+Gedackt 8′ C4, harmonic 3 is 16.1 dB below harmonic 1 on the left channel and 13.7 dB below
+on the right, while harmonic 2 is 49.0 and 35.8 dB below. Harmonics 4 to 7 lie 28 to 54 dB
+below harmonic 1, and whether the odd ones among them are stronger than the even ones
+depends on the channel (left: yes; right: no). *What it means:* a stopped pipe favors odd
+harmonics, and the recording shows that for harmonic 3 against harmonic 2 on both
+microphones. Above that, the room and the microphone decide (C3), so no claim is made. This
+is a check that the set and the analysis read the stop correctly, not a new finding.
 
 **C5. TinySOL's notes are in tune and vary little.** Over the eight notes of round 2
 (cello C3, viola G3, violin E4 and C5, bassoon C3, oboe E4, B♭ clarinet G4, flute C5), the
 fundamental lies at most 9.0 cents from ET, and its standard deviation over the middle 40% of
-the note is 0.7 to 10.1 cents. *What it means:* these notes carry the light vibrato Cho asked
-to keep (see "What listening changed"), and the largest moves needed to reach any tuning on
-the Tuning page are tens of cents, not semitones.
+the note is 0.7 to 10.1 cents: 10.1 for the cello, about 3.5 for the two violins, and under
+2 for the viola and the four winds. *What it means:* the cello and violins carry the light
+vibrato Cho asked to keep (see "What listening changed"); the viola and winds are nearly
+steady. Eight notes are too few to say the whole set is in tune, but since a rebuild sets
+its own pitch (D1), a recording's offset from ET does not reach the output.
 
 **C6. Rebuilt "as played" notes keep their harmonic levels.** For the same eight notes, the
 mean absolute difference between the recorded and rebuilt level of harmonics 1 to 8, over
-the note's middle, is at most 0.11 dB.
+the note's middle, is at most 0.11 dB. *What it means:* the analysis and rebuild keep a
+note's levels at its own pitch. It does not test a note moved in pitch, because these notes
+were rebuilt at their recorded pitch; a claim about moved notes is still to be made (D6).
 
-**C7. The rebuilt cello is still rougher than the recording on two harmonics.** The mean
-change of a harmonic's level per 5 ms, over the middle 40% of the cello C3, is for harmonics
-1 to 8:
+**C7. The rebuilt cello's level changes match the recording's, within what the random
+start phases move.** The mean change of a harmonic's level per 5 ms, over the middle 40% of
+the recorded cello C3 segment that the prototype rebuilt, is for harmonics 1 to 8:
 
 | | h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8 |
 |---|---|---|---|---|---|---|---|---|
-| recorded [dB] | 0.46 | 0.21 | 0.71 | 0.23 | 0.30 | 0.36 | 2.21 | 0.17 |
-| rebuilt [dB] | 0.49 | 0.24 | 0.60 | 0.19 | 0.46 | 0.34 | 3.61 | 0.22 |
+| recorded [dB] | 0.56 | 0.24 | 0.61 | 0.23 | 0.30 | 0.39 | 2.19 | 0.17 |
+| rebuilt, 4 seeds [dB] | 0.48–0.53 | 0.24–0.26 | 0.55–0.61 | 0.19–0.29 | 0.33–0.50 | 0.33–0.51 | 2.24–3.78 | 0.19–0.24 |
 
-Harmonics 5 and 7 are rougher rebuilt than recorded by more than 0.05 dB; the rest match
-within 0.11 dB. *What it means:* the smoothing of D8 removed the wobble Cho heard in round 2
-(Cho: "the blips seem to be gone"), but harmonic 7, already the roughest in the recording, is
-roughened further. The checker does not say why; a likely cause to test is that this weak
-harmonic's peak is read from a neighbor's side lobe in some windows, which the gap filling
-does not catch. It stays an open point under D8.
+No harmonic is rougher than the recording by more than 0.05 dB in all four seeds. The seed
+sets each harmonic's random start phase; harmonic 7 reads 2.24 dB with one seed and 3.61 to
+3.78 dB with the other three. The likely reason, found by the review below, is in the
+measure, not the sound: the heterodyne's four-period average does not fully reject the
+strong harmonic 8 while the pitch moves with vibrato, so harmonic 7's reading swings with
+the two harmonics' relative phase. The prototype's own amplitude track for harmonic 7
+changes by 0.82 dB per hop (review measure). *What it means:* the checker finds no
+roughness added by the rebuild beyond what the start phases change. The wobble Cho heard in
+round 2 is not measured here directly; Cho's "the blips seem to be gone" was said about the
+round-3 set as a whole.
 
 **C8. Singers' entrances scoop and swell.** In the 10 VocalSet takes of the choir, in the
 first 0.3 s after the level comes within 10 dB of its steady level, the pitch is up to 123
@@ -155,10 +168,16 @@ round 3; D7 skips them. The prototype's own measure, on partial tracks, gave lar
 
 **C9. Rebuilt voices keep their harmonic levels.** The four solo voices rebuilt at their
 recorded pitch, aligned by the time the prototype skipped, differ from the recordings by a
-mean of at most 0.07 dB over harmonics 1 to 8.
+mean of at most 0.07 dB over harmonics 1 to 8. As with C6, this is at the recorded pitch;
+and the alignment uses the time the prototype skipped, read from its output, so this claim
+is not fully independent of the prototype.
 
 **C10. The Iowa cello is out of tune.** The first note of the Iowa 2012 cello C3–C4 file is
-34 cents above ET C3. *What it means:* the Iowa strings were set aside for TinySOL.
+34 cents above ET C3, and the file's other notes are about 30 to 48 cents sharp (review
+measure). *What it means:* little, since a rebuild sets its own pitch; some VocalSet takes
+kept here are as far off (male6's C4 +38 cents, male4's −34 cents, review measure). It is
+recorded because it was the first reason this work looked elsewhere; D1 gives the reasons
+that stand.
 
 **C11. The room and the beats.** `so.synth_ir(0.85, drr_db=8)` measures an RT60 of 0.96 s at
 500–1000 Hz (its `rt60` argument sets a median over all bands, and the middle bands ring
@@ -178,7 +197,7 @@ Cho listened on 2027-01-01, on private listening pages made for this work.
 - **Round 1, organ** (Principal 8′, Gedackt 8′, Trumpet 8′ at C4; a triad in ET and just;
   the page's 1/n^1.5 tone for comparison). Cho: the rebuilt notes "sound good", and "I like
   the wind noise". Cho then asked for string quartet, woodwind, and voice or choir notes.
-- **Round 2, strings and winds** (C5 above; solo notes and chords, "as played" and "steady").
+- **Round 2, strings and winds** (the notes of C5; solo notes and chords, "as played" and "steady").
   Cho: the chords "sound pretty good"; the solo strings wobbled, worst on the cello, and the
   clarinet and flute had a blip each. Cho likes "the light vibrato", and "steady sounds too
   synthetic". The wobble came from readings where a harmonic's peak was missed (the amplitude
@@ -230,9 +249,9 @@ a decade ago. That is Cho's comparison, not a measured one.
 | D3 | Where measured notes live | in the repository, under the gallery, with a license note per set |
 | D4 | Library or gallery code | a public view, `so.HarmonicTracks`, built on `PartialTracks` |
 | D5 | How a note is rebuilt | "as played" by default; "steady" as an option |
-| D6 | Moving a voice in pitch | keep the spectral envelope; at most about 4 semitones |
+| D6 | Moving a voice in pitch | keep the spectral envelope; find the limit by listening |
 | D7 | Singers' entrances | skip to where pitch and level settle, then a 60 ms fade-in |
-| D8 | Missing readings and jitter | fill gaps, low-pass contours at 20 Hz |
+| D8 | Missing readings and jitter | fill gaps, low-pass contours at 20 Hz; test simpler versions |
 | D9 | Levels in a chord | match each part's RMS |
 | D10 | Room | `synth_ir(0.85, drr_db=8)`, about 1 s |
 | D11 | Notes of any length, and order of work | cut long notes, loop short ones; Tuning page first |
@@ -241,10 +260,13 @@ a decade ago. That is Cho's comparison, not a measured one.
 
 **D1. Which recordings.**
 (a) The three sets in "Sources". (b) Iowa MIS for strings and winds. (c) A commercial or
-non-free set. Recommended: (a). Iowa has no organ, its strings are out of tune (C10), and its
-files hold several notes each; TinySOL has every chromatic note in tune (C5). A non-free set
-could not be credited or shared with the pages. The best form of (b) is that Iowa's terms
-ask for nothing, not even credit; that matters less than tuning here. VocalSet's limits are
+non-free set. Recommended: (a). Iowa has no organ, and its files hold several notes each, which must be
+cut apart before measuring; TinySOL gives one note per file at every chromatic pitch and
+several dynamics, with a standard license. Iowa's tuning is not a reason: its cello is about
+35 cents sharp (C10), but a rebuild sets its own pitch, and its winds measure within 23
+cents of ET (review measure). A non-free set could not be credited or shared with the
+pages. The best form of (b) is that Iowa's terms ask for nothing, not even credit, and its
+winds are usable; it stays the fallback if TinySOL lacks an instrument. VocalSet's limits are
 that straight tones exist only on C and F, and long takes drift 25 to 50 cents (prototype
 measure), so the choir uses 2 to 4 s takes.
 
@@ -252,7 +274,7 @@ measure), so the choir uses 2 to 4 s takes.
 every 5 ms; the pitch contour every 5 ms; the note's median f0; the start and end of its
 steady part; the residual's power spectrum and its level every 5 ms. Not stored: harmonic
 phases (the rebuild gives each harmonic a random start phase, and no listening round has
-shown a need for more), and inharmonicity (C2 shows none in the organ; TinySOL's strings and
+shown a need for more), and inharmonicity (C2 finds none in harmonics 1 to 10 of the C4 of three organ stops; TinySOL's strings and
 winds are checked only through C6 and Cho's ear). As float32, a 3 s note with 40 harmonics
 takes about 100 KB before compression (an estimate: 600 hops × 42 values × 4 bytes).
 
@@ -299,11 +321,14 @@ takes the level the measured envelope has at k times the new frequency, by linea
 interpolation in dB between the measured harmonics, and the noise stays in place. (b) Move
 the harmonics with the pitch, as for instruments. Recommended: (a) for voices, because
 formants stay put when a singer changes pitch, and (b) for instruments, whose body
-resonances move less audibly over a few semitones (an assumption; not measured). Since
-VocalSet's straight tones are only on C and F, every note of the scale is within 4
-semitones of a recorded one; how far a voice can be moved before it sounds wrong was not
-tested, and the choir so far moves its voices by at most 8 semitones (the alto's female8, C5
-to E4), which Cho did not single out.
+resonances move less audibly over a few semitones (an assumption; not measured). VocalSet's
+straight "a" tones of these six singers are only at C3, C4 and F4 for the men, C4, C5 and
+F5 for female4, and C5 and F5 for female5 and female8 (review measure). So some notes, such
+as G3 to G4 in the women's voices, are 5 or more semitones from any take, and the choir
+already moves the tenor by 5 semitones and one alto by 8 (female8, C5 to E4), which Cho did
+not single out. How far a voice can move before it sounds wrong is untested; a listening
+round with moves of 0, 3, 5 and 8 semitones would set the limit, and other VocalSet singers
+or vowels could fill gaps.
 
 **D7. Singers' entrances.** (a) Skip to the first point where the pitch stays within 25 cents
 of the median for 100 ms and the level is within 3 dB of steady, then fade in over 60 ms
@@ -315,11 +340,16 @@ into a recording, and no listening has asked for it. The 25-cent, 100 ms and 3 d
 are the prototype's choices, not tuned by listening.
 
 **D8. Missing readings and jitter.** Fill hops where a harmonic was not found by
-interpolating over time, then low-pass every amplitude track and the contour at 20 Hz.
-Recommended as built. The alternative of a lower cutoff would smooth away vibrato, which is
-near 5 Hz (C5, and the singing-voice page's VocalSet measure of 4.6 to 6.0 Hz); a higher one
-let the round-2 blips through. C7 shows that harmonic 7 of the cello is still rougher than
-the recording; the fix for that is open.
+interpolating over time, then low-pass every amplitude track and the contour at 20 Hz
+(second-order Butterworth run forward and backward, so its gain is 1/(1 + (f/20)^4)).
+Recommended as built, since round 3 with this change was the first where Cho heard no
+blips. What is not known: round 2 had neither gap filling nor smoothing, so gap filling
+alone may have been enough, and no cutoff other than 20 Hz was tried. A lower cutoff would
+also keep vibrato: at 10 Hz the same filter passes 5 Hz at −0.5 dB and 6 Hz at −1.1 dB. The
+vibrato rates that matter are 4.6 to 6.0 Hz for VocalSet singers (the singing-voice page's
+measure); for the TinySOL strings no rate was measured reliably. Which of these simpler
+versions is enough can be settled by listening to the cello and clarinet with gap filling
+only, and with 10 Hz smoothing.
 
 **D9. Levels in a chord.** Match every part's RMS before mixing. Recommended: it is what made
 Cho's bass audible (C12). Whether an ensemble wants equal RMS or equal loudness (the bass's
@@ -357,6 +387,37 @@ any way a rule allows (a vowel VocalSet lacks, a pitch no singer sang, a singer'
 switched off), which a rebuilt voice cannot. A rebuilt voice keeps whatever the singer did
 that no rule describes. A gallery page could play the two side by side; neither thread has
 proposed that yet.
+
+## Adversarial review (2027-01-01)
+
+A fresh Claude agent, given only this note, its checker, the prototype, the rebuilt files and
+the recordings, was asked to break it and to back every objection with a number, a command
+or a quotation. It reproduced every number the checker printed. It found, and this version
+fixes:
+
+1. C7 first reported harmonics 5 and 7 of the rebuilt cello as rougher than the recording.
+   With other random start phases harmonic 7 reads 2.24 to 3.78 dB, so the finding was the
+   measure's, and the recorded side had been measured over a different span. The checker now
+   measures the same segment and four seeds (C7 rewritten; the suggested side-lobe cause was
+   dropped).
+2. C4 reported odd harmonics 4.4 dB above even ones on the summed channels; per channel it is
+   +5.9 dB left and −5.8 dB right. C4 now claims only what holds on both channels.
+3. D6 said every note is within 4 semitones of a recorded take; the women's takes have no F3
+   or F4, and the choir already moves voices by 5 and 8 semitones. D6 now leaves the limit to
+   listening.
+4. D1 rejected Iowa partly as out of tune, but a rebuild sets its own pitch, some kept
+   VocalSet takes are as far off, and Iowa's winds are within 23 cents. D1 and C10 now give
+   only the reasons that stand.
+5. D8 judged other cutoffs without testing them and cited C5 for a vibrato rate it does not
+   measure. D8 now states the filter's gain, what was not tried, and the listening that
+   would settle it.
+6. Wording: C5 overstated how many notes carry vibrato; C6 and C9 are at the recorded pitch
+   only, and C9 uses the prototype's skip times; D2 overstated what C2 covers; C7 used a
+   remark about blips as if it were about the cello. All corrected.
+
+No point is disputed. The reviewer could not reach Zenodo to check the two CC BY 4.0
+licenses; they were read from the Zenodo records when the sets were downloaded. This is
+still Claude checking Claude, and does not replace Cho's review.
 
 ## References
 

@@ -19,7 +19,8 @@ Data (not in the repository; see the design document, "Sources"):
     --tinysol DIR   TinySOL's root (Strings/, Winds/, ...)
     --vocalset DIR  VocalSet 1.1's FULL/ folder
     --rebuilt DIR   the prototype's rebuilt notes
-                    (notes/instrument-tones/rebuilt in the project files)
+                    (notes/instrument-tones/rebuilt in the project files; the
+                    cello also with start-phase seeds 1-3)
     --iowa DIR      optional: University of Iowa MIS cello file, for C10
 
     python tools/check_instrument_tone_claims.py --organ ... --tinysol ... \
@@ -147,14 +148,18 @@ def check_organ(root):
         f"{largest[0]:.1f} (note {largest[1][0]}, harmonic {largest[1][1]})",
     )
 
-    x, fs = read_mono(root / "POSGedakt8" / "060-C.wav")
-    seg = x[int(0.8 * fs) : int(2.3 * fs)]
-    levels = harmonic_levels(seg, fs, peak_frequency(seg, fs, et(60)), 7)
-    report(
-        "C4",
-        "Gedackt 8' C4: mean level of harmonics 3,5,7 minus 2,4,6 [dB]",
-        f"{np.mean(levels[[2, 4, 6]]) - np.mean(levels[[1, 3, 5]]):.1f}",
-    )
+    # Each channel alone, since C3 shows that one microphone can change a single
+    # harmonic's level by more than 15 dB.
+    stereo, fs = sf.read(root / "POSGedakt8" / "060-C.wav", always_2d=True)
+    seg = stereo[int(0.8 * fs) : int(2.3 * fs)]
+    f0 = peak_frequency(seg.mean(axis=1), fs, et(60))
+    for channel, name in ((0, "left"), (1, "right")):
+        levels = harmonic_levels(seg[:, channel], fs, f0, 7)
+        report(
+            "C4",
+            f"Gedackt 8' C4, {name}: harmonics 2-7 [dB re harmonic 1]",
+            " ".join(f"{v:.1f}" for v in levels[1:]),
+        )
 
 
 # ------------------------------------------------------------------ TinySOL
@@ -197,8 +202,13 @@ def check_tinysol(root, rebuilt):
         f"{max(fidelity):.2f}",
     )
 
-    x, fs = read_mono(root / TINYSOL["cello"][0])
-    y, _ = read_mono(rebuilt / "cello_rebuilt_asplayed.wav")
+    # The recorded segment the prototype rebuilt, so both are measured over the same
+    # span; and the rebuild with four different random start phases, because a
+    # harmonic's measured roughness depends on them: the heterodyne's four-period
+    # average does not fully reject a strong neighbor while the pitch moves.
+    x, fs = read_mono(rebuilt / "cello_recorded.wav")
+    rebuilds = [read_mono(rebuilt / "cello_rebuilt_asplayed.wav")[0]]
+    rebuilds += [read_mono(rebuilt / f"cello_rebuilt_asplayed_seed{s}.wav")[0] for s in (1, 2, 3)]
     f0 = peak_frequency(x[int(0.3 * len(x)) : int(0.7 * len(x))], fs, et(48))
 
     def roughness(z):
@@ -211,7 +221,8 @@ def check_tinysol(root, rebuilt):
             out.append(np.mean(np.abs(np.diff(env))))
         return np.array(out)
 
-    recorded, rebuilt_rough = roughness(x), roughness(y)
+    recorded = roughness(x)
+    rebuilt_rough = np.array([roughness(y) for y in rebuilds])
     report(
         "C7",
         "cello, harmonics 1-8: mean |level change| per 5 ms [dB], recorded",
@@ -219,13 +230,16 @@ def check_tinysol(root, rebuilt):
     )
     report(
         "C7",
-        "cello, harmonics 1-8: mean |level change| per 5 ms [dB], rebuilt as played",
-        " ".join(f"{v:.2f}" for v in rebuilt_rough),
+        "same, rebuilt as played, 4 start-phase seeds: smallest..largest",
+        " ".join(
+            f"{a:.2f}..{b:.2f}" for a, b in zip(rebuilt_rough.min(0), rebuilt_rough.max(0), strict=True)
+        ),
     )
     report(
         "C7",
-        "cello: harmonics whose rebuilt envelope is rougher by more than 0.05 dB",
-        ", ".join(str(k + 1) for k in np.flatnonzero(rebuilt_rough > recorded + 0.05)),
+        "cello: harmonics rougher than recorded by more than 0.05 dB in every seed",
+        ", ".join(str(k + 1) for k in np.flatnonzero((rebuilt_rough > recorded + 0.05).all(axis=0)))
+        or "none",
     )
 
 
