@@ -323,7 +323,7 @@ menu = "Scale"
 # disc played Bach's chorale "Als der gütige Gott". This page plays instead the four-part chorale
 # no. 10 from Bach's St. Matthew Passion (1727), "Ich bin's, ich sollte büßen", in F major, as The
 # Hymnal 1982 prints the same setting (no. 309, "O Food to pilgrims given"). The [Tuning and
-# temperament](temperament.html#h-a-bach-chorale-in-four-tunings) page plays it in five tunings,
+# temperament](temperament.html#h-tuning-a-bach-chorale) page plays it in six tunings,
 # with the same tempo and phrasing, which the next cell sets out. The booklet does
 # not give how fast a note dies away; here its amplitude falls by a factor of $e$ every 1.5 s,
 # about 6 dB a second, slowly enough that the long chords at the ends of lines still sound. It is

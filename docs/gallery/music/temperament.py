@@ -521,7 +521,7 @@ lissajous = {
 }
 
 # %% [markdown]
-# ## A Bach chorale in four tunings
+# ## Tuning a Bach chorale
 #
 # Twinkle keeps to the three chords that just intonation tunes well. This chorale also has a chord
 # on the second degree of its key, which just intonation tunes badly. The example in this section
@@ -683,6 +683,7 @@ def chorale_events(parts, frequencies, beats=None):
 
 # %%
 TUNED_TO_BASS = "just, tuned to the bass"
+TUNED_TOGETHER = "just, with the voices tuned together"
 LETTERS = "CDEFGAB"
 # Just ratios of the intervals in the chorale, by (letter steps, semitones) within an octave:
 # 5-limit, the ratios of the just keyboard above. The spelling tells a diminished fifth (64:45)
@@ -711,7 +712,13 @@ def voice_frequencies(parts, tuning, keynote="F4", a4=440.0):
     keyboard in one of TUNINGS a note has one frequency wherever it falls. Tuned to the bass, as
     singers and string players can, the bass keeps to equal temperament, so the key cannot drift,
     and every other note is tuned just above the bass note sounding when it starts. A note held
-    while the bass moves keeps its tuning."""
+    while the bass moves keeps its tuning. Tuned together, so.adaptive_tuning tunes each chord as
+    it comes, pulling every pair of voices toward just while each voice's steps stay near
+    equal temperament, and the bass and every note of the keynote hold the key."""
+    if tuning == TUNED_TOGETHER:
+        plain = {voice: [(name, length) for name, length, _ in notes] for voice, notes in parts.items()}
+        tuned = so.adaptive_tuning(plain, a4=a4, keynote=keynote.rstrip("0123456789"))
+        return {voice: list(values) for voice, values in tuned.items()}
     if tuning != TUNED_TO_BASS:
         return {
             voice: [pitch(note[0], tuning, keynote, a4) for note in part] for voice, part in parts.items()
@@ -733,17 +740,12 @@ def voice_frequencies(parts, tuning, keynote="F4", a4=440.0):
     return frequencies
 
 
-def far_from_equal(voices, tuning, limit=16.0, outer=("soprano", "bass")):
-    """Rows (beat, voices) for each chord on a beat in which an outer voice and another voice are
-    more than ``limit`` cents wider or narrower apart than in equal temperament, the page's
-    baseline: the beat, and the voices that sing those notes. Every interval counts, sevenths and
-    tritones too. The default, 16 cents, is a little more than a just third or sixth differs from
-    equal temperament's (15.6 cents), so only comma-sized differences are marked. Chords between
-    beats, where passing eighth notes fall, and pairs of inner voices are left out: those go by
-    without standing out."""
-    parts = {name: read_voice(text) for name, text in voices.items()}
+def outer_pairs_on_beats(parts, tuning, outer=("soprano", "bass")):
+    """For each chord on a beat, (beat, [(low voice, high voice, low note, high note, cents
+    apart in ``tuning``, cents apart in equal temperament), ...]) for every pair of voices with
+    an outer voice in it. Chords between beats, where passing eighth notes fall, and pairs of
+    inner voices are left out: those go by without standing out."""
     tuned, equal = voice_frequencies(parts, tuning), voice_frequencies(parts, "equal temperament")
-    rows = []
     for beat in chord_onsets(parts):
         if beat != int(beat):
             continue
@@ -754,7 +756,7 @@ def far_from_equal(voices, tuning, limit=16.0, outer=("soprano", "bass")):
                 if onset <= beat + 1e-9 < onset + length:
                     sounding[voice] = index
                 onset += length
-        far = set()
+        pairs = []
         names = list(sounding)
         for i, low in enumerate(names):
             for high in names[i + 1 :]:
@@ -764,8 +766,58 @@ def far_from_equal(voices, tuning, limit=16.0, outer=("soprano", "bass")):
                     so.ratio_to_cents(frequencies[high][sounding[high]] / frequencies[low][sounding[low]])
                     for frequencies in (tuned, equal)
                 )
-                if abs(here - there) > limit:
-                    far |= {low, high}
+                notes = parts[low][sounding[low]][0], parts[high][sounding[high]][0]
+                pairs.append((low, high, *notes, float(here), float(there)))
+        yield beat, pairs
+
+
+def far_from_equal(voices, tuning, limit=16.0):
+    """Rows (beat, voices) for each chord on a beat in which an outer voice and another voice are
+    more than ``limit`` cents wider or narrower apart than in equal temperament, the page's
+    baseline: the beat, and the voices that sing those notes. Every interval counts, sevenths and
+    tritones too. The default, 16 cents, is a little more than a just third or sixth differs from
+    equal temperament's (15.6 cents), so only comma-sized differences are marked."""
+    parts = {name: read_voice(text) for name, text in voices.items()}
+    rows = []
+    for beat, pairs in outer_pairs_on_beats(parts, tuning):
+        far = set()
+        for low, high, _, _, here, there in pairs:
+            if abs(here - there) > limit:
+                far |= {low, high}
+        if far:
+            rows.append((beat, sorted(far)))
+    return rows
+
+
+def from_just(low_note, high_note, cents):
+    """How far an interval ``cents`` wide from ``low_note`` up to ``high_note`` is from its nearest
+    just size in so.JUST_RATIOS, spelled by the notes' letters."""
+    semitones = round(cents / 100)
+    letters = (
+        LETTERS.index(high_note[0]) + 7 * int(high_note.lstrip("ABCDEFG#b"))
+        - LETTERS.index(low_note[0]) - 7 * int(low_note.lstrip("ABCDEFG#b"))
+    )
+    octaves, step = divmod(semitones, 12)
+    sizes = so.JUST_RATIOS[(letters - 7 * octaves, step)]
+    return min(abs(cents - 1200 * octaves - so.ratio_to_cents(float(ratio))) for ratio in sizes)
+
+
+def far_from_just(voices, tuning, limit=10.0):
+    """Rows (beat, voices) for each chord on a beat in which an outer voice and another voice are
+    more than ``limit`` cents from their nearest just size. This is the rule for the tuning that
+    aims at just chords. There, distance from equal temperament says little: a just minor third
+    is already 15.6 cents from it, so chords within a cent of just would be marked and chords
+    that beat would not. On this chorale every chord on a beat has its worst such pair either
+    within 7.7 cents of just or more than 10 cents from it."""
+    parts = {name: read_voice(text) for name, text in voices.items()}
+    rows = []
+    for beat, pairs in outer_pairs_on_beats(parts, tuning):
+        far = set()
+        for low, high, low_note, high_note, here, _ in pairs:
+            if here < 0:  # a voice listed first can sing below one listed after it
+                low, high, low_note, high_note, here = high, low, high_note, low_note, -here
+            if from_just(low_note, high_note, here) > limit:
+                far |= {low, high}
         if far:
             rows.append((beat, sorted(far)))
     return rows
@@ -807,14 +859,14 @@ def chorale_demo(voices, tuning):
 
 
 # %% [about]
-# Choose a tuning from the menu. The marker on the score follows the sound. Equal temperament is
-# the baseline, the tuning most listeners are used to. In each other tuning, the colored notes
-# mark the chords on a beat where the soprano or the bass and another voice lie more than 16 cents
-# wider or narrower apart than in equal temperament. That is a little more than a just third
+# Choose a tuning from the menu. The marker on the score follows the sound. Equal temperament is the
+# baseline, the tuning most listeners are used to. In every other tuning but the last, the colored
+# notes mark the chords on a beat where the soprano or the bass and another voice lie more than 16
+# cents wider or narrower apart than in equal temperament. That is a little more than a just third
 # differs from an equal-tempered one, so only comma-sized differences are colored. Passing notes
-# between the beats and intervals between the inner voices are left out, because they go by
-# without standing out. The lower panel of the figure shows each note's distance in cents from
-# equal temperament, and the Lissajous figure draws the bass against the soprano.
+# between the beats and intervals between the inner voices are left out, because they go by without
+# standing out. The lower panel of the figure shows each note's distance in cents from equal
+# temperament, and the Lissajous figure draws the bass against the soprano.
 #
 # **Equal temperament.** Every note sits on the zero line of the lower panel, by definition. No
 # third, fourth, fifth, or sixth is more than 16 cents from just: the fifths are 2 cents narrow,
@@ -855,13 +907,35 @@ def chorale_demo(voices, tuning):
 # while the bass moves to F, and the alto's D, a sixth above that F, lies a third below the
 # soprano that is 31 cents wider than equal temperament's. Singers and string players settle such
 # clashes among themselves as they go, which a rule that listens only to the bass cannot do.
+#
+# **Just, with the voices tuned together.** Each note's frequency comes from
+# `so.adaptive_tuning`, which tunes each chord as it starts by weighted least squares, after
+# Stange, Wick & Hinrichsen (2018). It pulls every pair of voices sounding together toward its
+# just size, pulls each voice's steps toward their equal-tempered sizes (leaps, and half steps
+# between two letters such as A–B♭, toward their just sizes), and holds the bass and every F, the
+# keynote, near equal temperament so the key does not drift. A note held while others move keeps
+# its tuning. The strength of each pull was chosen by ear on this chorale. The same written note
+# still moves from chord to chord: the upper voices' Cs range from 0.4 cents below to 15.8 cents
+# above equal temperament. For
+# this choice the colored notes follow a different rule from the others: they mark the chords on
+# a beat where the soprano or the bass and another voice lie more than 10 cents from their just
+# size. Distance from equal temperament would say little here, because a just minor third is
+# already 15.6 cents from it: the 16-cent rule would color 3 chords whose pairs are within 1.3
+# cents of just and none of the chords that beat. The 5 colored chords are four dominant seventh
+# chords (bar 2, beat 2; bar 4, beat 4; bar 7, beat 4; bar 9, beat 3) and the diminished chord
+# B–D–F of bar 4, beat 2. None of them can be just in every pair at once, and each keeps a pair
+# 10 to 14 cents from just. In every other chord on a beat, no pair with an outer voice is more
+# than 7.7 cents from just.
 
-# %% [demo tt10] The chorale in five tunings
+# %% [demo tt10] The chorale in six tunings
 choices = {}
 KEYBOARDS = ("equal temperament", "just intonation", "Pythagorean", "quarter-comma meantone")
-for tuning in (*KEYBOARDS, TUNED_TO_BASS):
+for tuning in (*KEYBOARDS, TUNED_TO_BASS, TUNED_TOGETHER):
     sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, tuning)
-    marked = far_from_equal(ICH_BINS, tuning)
+    if tuning == TUNED_TOGETHER:
+        marked = far_from_just(ICH_BINS, tuning)
+    else:
+        marked = far_from_equal(ICH_BINS, tuning)
     choices[tuning] = {"sound": sound, "fig": fig, "playhead": playhead, "lissajous": lissajous,
                        "marked": marked}
 menu = "Tuning"
@@ -925,6 +999,10 @@ fig, playhead = show(sound, events)
 # - Houtsma, Rossing & Wagenaars (1987). *Auditory Demonstrations* (compact disc and booklet).
 #   Institute for Perception Research (IPO), Eindhoven, and the Acoustical Society of America.
 #   [Booklet](https://research.tue.nl/en/publications/auditory-demonstrations).
+# - Stange, Wick & Hinrichsen (2018). Playing music in just intonation: A dynamically adaptive
+#   tuning scheme. *Computer Music Journal* 42(3), 47–62.
+#   [doi:10.1162/comj_a_00478](https://doi.org/10.1162/comj_a_00478).
+#   [`tuning.adaptive_tuning`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/tuning.py#L138)
 # - ISO 16:1975. Acoustics — Standard tuning frequency (standard musical pitch).
 #   [ISO](https://www.iso.org/standard/3601.html).
 #   [`utils.note_to_freq`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/utils.py#L155)
