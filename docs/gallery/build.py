@@ -94,6 +94,8 @@ def file_name(key: str, title: str) -> str:
 #
 #   # %% [markdown]            prose: "# Title" names the page, "## Heading" starts a section
 #   # %% [about]               the description of the example that follows
+#   # %% [math] Label           prose folded away under Label until the reader opens it: the longer
+#                              definitions and derivations, so that a page reads in plain words first
 #   # %% [demo KEY] Title      code that leaves `sound`, `fig` and `playhead` (the axes the playhead follows),
 #                              or, to hear several sounds against one figure (the two talkers, say),
 #                              `sounds` and `playhead` as dicts from each sound's label to the sound and to its axes,
@@ -155,7 +157,7 @@ CELL = re.compile(r"# %%(?: \[(\w+)(?: (\w+))?\])?(?: (.*))?")
 
 @dataclass
 class Cell:
-    kind: str  # markdown, about, demo, figure, setup or code
+    kind: str  # markdown, about, math, demo, figure, setup or code
     source: str
     key: str = ""
     title: str = ""
@@ -172,7 +174,7 @@ def read_cells(path: Path) -> list[Cell]:
             raise ValueError(f"{path.name}: bad cell header {head!r}")
         kind = m.group(1) or "code"
         body = body.strip("\n")
-        if kind in ("markdown", "about"):
+        if kind in ("markdown", "about", "math"):
             body = "\n".join(re.sub(r"^# ?", "", line) for line in body.splitlines())
         cells.append(Cell(kind, body, m.group(2) or "", (m.group(3) or "").strip()))
     return cells
@@ -297,12 +299,19 @@ def example_page(path: Path) -> dict:
     os.chdir(ROOT)
     try:
         for cell in read_cells(path):
-            if cell.kind in ("markdown", "about"):
+            if cell.kind in ("markdown", "about", "math"):
                 prose = substitute(cell.source, ns)
                 if cell.kind == "about":
                     about_cell = len(cells)
                 cells.append(("markdown", prose))
                 blocks = markdown(prose)
+                if cell.kind == "math":  # one fold, closed until the reader opens it; no headings inside
+                    if any(kind in ("h1", "h2", "h3") for kind, _ in blocks):
+                        raise ValueError(f"{path.name}: a [math] cell cannot hold a heading")
+                    label = html.escape(cell.title or "Show the math")
+                    fold = f'<details class="reveal math"><summary>{label}</summary>{"".join(h for _, h in blocks)}</details>'
+                    (sections[-1]["parts"] if sections else intro).append(fold)
+                    continue
                 if cell.kind == "about":
                     about = "".join(h for _, h in blocks)
                     continue
@@ -532,6 +541,8 @@ pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
+details.math > summary { margin: 0.5rem 0; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
