@@ -53,6 +53,20 @@ h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
@@ -70,9 +84,17 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
+details.math > summary { margin: 0.5rem 0; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -575,26 +597,25 @@ fig, playhead = events_fig(sound)</code></pre></details>
 </section>
 <section aria-labelledby="h-how-big-the-pops-are">
 <h2 id="h-how-big-the-pops-are">How big the pops are</h2>
-<p>A fire's pops come in every size. Write <span class="tex">A</span> for the size of a pop, say the largest envelope value
-in a short bin. A power-law (Pareto) tail means</p>
-<div class="tex display">P(A &gt; x) = (x / x_0)^{-\alpha}, \qquad x \ge x_0,</div>
-<p>so a pop ten times bigger is <span class="tex">10^{\alpha}</span> times rarer. The moments of such a tail are</p>
-<div class="tex display">E[A^n] = \frac{\alpha}{\alpha - n}\, x_0^n \quad \text{for } n &lt; \alpha,</div>
-<p>and infinite for <span class="tex">n \ge \alpha</span>: the variance needs <span class="tex">\alpha &gt; 2</span> and the kurtosis <span class="tex">\alpha &gt; 4</span>.
-Below that, a moment measured on a recording keeps growing with the recording's length, because
-a longer recording catches rarer, bigger pops: over 1 s pieces of the fire recording the
-envelope kurtosis is about 220, over all 20 s about 1900. The texture model describes each band
-by such moments, so for a sound like this it matches numbers that belong to the excerpt more
-than to the sound. The exponent does not drift. From the <span class="tex">k</span> largest values,
-<span class="tex">x_{(1)} \ge x_{(2)} \ge \dots \ge x_{(k+1)}</span>, the Hill estimator is</p>
-<div class="tex display">\hat\alpha = \frac{k}{\sum_{i=1}^{k} \ln\bigl(x_{(i)} / x_{(k+1)}\bigr)},</div>
-<p>with a standard error of about <span class="tex">\hat\alpha / \sqrt{k}</span>. <code>so.envelope_peaks</code> applies it to the
-largest envelope value in each 5 ms bin of the sound high-passed at 300 Hz and at 2 kHz,
-fitting the largest 5%. Below about 2 a sound is made of pops; of the recordings on <a href="textures.html">Sound
-textures</a>, the stream gives about 3, the rain about 5, and the crickets about
-10. The design notes give the measurement, how far to trust it, and a survey of the 168
+<p>A fire's pops come in every size, and a pop ten times bigger is rarer by a fixed factor. That
+kind of size distribution is a power-law (Pareto) tail, and its exponent <span class="tex">\alpha</span> says how fast
+the big pops thin out: a pop ten times bigger is <span class="tex">10^{\alpha}</span> times rarer. When <span class="tex">\alpha</span> is
+small, averages such as the variance and the kurtosis of the pop sizes do not settle down. A
+moment measured on a recording keeps growing with the recording's length, because a longer
+recording catches rarer, bigger pops: over 1 s pieces of the fire recording the envelope
+kurtosis is about 220, over all 20 s about 1900. The texture model describes each band by such
+moments, so for a sound like this it matches numbers that belong to the excerpt more than to the
+sound. The exponent does not drift, and <code>so.envelope_peaks</code> measures it. It applies the Hill
+estimator to the largest envelope value in each 5 ms bin of the sound high-passed at 300 Hz and
+at 2 kHz, fitting the largest 5%. Below about 2 a sound is made of pops; of the recordings on
+<a href="textures.html">Sound textures</a>, the stream gives about 3, the rain about 5, and the crickets
+about 10. The design notes give the measurement, how far to trust it, and a survey of the 168
 recordings of McDermott &amp; Simoncelli (2011):
 <a href="https://github.com/choyun1/sonore/blob/main/docs/design/views/envelope-peaks.md" target="_blank" rel="noopener">envelope-peaks.md</a>.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Write <span class="tex">A</span> for the size of a pop, say the largest envelope value in a short bin. A power-law tail
+means</p><div class="tex display">P(A &gt; x) = (x / x_0)^{-\alpha}, \qquad x \ge x_0.</div><p>The moments of such a tail are</p><div class="tex display">E[A^n] = \frac{\alpha}{\alpha - n}\, x_0^n \quad \text{for } n &lt; \alpha,</div><p>and infinite for <span class="tex">n \ge \alpha</span>: the variance needs <span class="tex">\alpha &gt; 2</span> and the kurtosis <span class="tex">\alpha &gt; 4</span>.
+From the <span class="tex">k</span> largest values, <span class="tex">x_{(1)} \ge x_{(2)} \ge \dots \ge x_{(k+1)}</span>, the Hill estimator
+is</p><div class="tex display">\hat\alpha = \frac{k}{\sum_{i=1}^{k} \ln\bigl(x_{(i)} / x_{(k+1)}\bigr)},</div><p>with a standard error of about <span class="tex">\hat\alpha / \sqrt{k}</span>.</p></details>
 
 <article class="still" id="d-tp0">
   <div class="about">
@@ -825,10 +846,10 @@ fig, playhead = pops_fig(sound)</code></pre></details>
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -836,6 +857,10 @@ fig, playhead = pops_fig(sound)</code></pre></details>
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -979,10 +1004,97 @@ fig, playhead = pops_fig(sound)</code></pre></details>
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -1018,6 +1130,40 @@ fig, playhead = pops_fig(sound)</code></pre></details>
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label];
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+      });
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      if (item.score) markScore(item.score, c.marked);
+      own.forEach(draw);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).

@@ -93,6 +93,8 @@ pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
+details.math > summary { margin: 0.5rem 0; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -372,13 +374,15 @@ fig, playhead = show_bands(sweep)</code></pre></details>
 <h2 id="h-resynthesis-from-every-frame">Resynthesis from every frame</h2>
 <p>The cosine filterbank is one <em>frame</em>, a set of analysis functions whose coefficients determine
 the signal, so that synthesis recovers it. The short-time Fourier transform (STFT) is another.
-For the STFT with window <span class="tex">w</span> and hop <span class="tex">H</span>, overlap-adding the windowed inverse transforms of the
-coefficients gives back the signal multiplied by</p>
-<div class="tex display">s(t) = K \sum_q \bigl|w(t - qH)\bigr|^2,</div>
-<p>with <span class="tex">K</span> the FFT length, so synthesis divides by <span class="tex">s(t)</span>, which works wherever the windows leave
-no gap. A filterbank's analogue is <span class="tex">s(f) = \sum_k |H_k(f)|^2</span>, divided out in frequency, and for
-the cosine filterbank above it is 1. The time-varying windows of a pitch-adaptive frame work the
-same way, each with its own <span class="tex">w_q</span>.</p>
+For the STFT, overlap-adding the inverse transforms of the time windows gives back the signal
+multiplied by the overlapping windows' summed power, so synthesis divides that out, which works
+wherever the windows leave no gap. A filterbank works the same way in frequency, and for the
+cosine filterbank above there is nothing to divide out. The time-varying windows of a
+pitch-adaptive frame work the same way, each with its own window.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>For the STFT with window <span class="tex">w</span> and hop <span class="tex">H</span>, overlap-adding the windowed inverse transforms of the
+coefficients gives back the signal multiplied by</p><div class="tex display">s(t) = K \sum_q \bigl|w(t - qH)\bigr|^2,</div><p>with <span class="tex">K</span> the FFT length, so synthesis divides by <span class="tex">s(t)</span>. A filterbank's analogue is
+<span class="tex">s(f) = \sum_k |H_k(f)|^2</span>, divided out in frequency, and for the cosine filterbank above it is
+1. A pitch-adaptive frame uses its own window <span class="tex">w_q</span> at each time <span class="tex">q</span>.</p></details>
 <p>The <a href="speech.html">Seeing speech</a> page draws one sentence through many analyses, with pictures
 that differ a great deal. The cells below load that sentence, read by each of the <a href="whatisavoice.html#h-the-two-talkers">two
 talkers</a>, and take each recording through each of those
@@ -602,17 +606,16 @@ is no way back to a sound. The two analyses below sharpen the picture and can st
 back into a sound.</p>
 <p><strong>The synchrosqueezed STFT</strong> (Oberlin, Meignen &amp; Perrier, 2015) takes an STFT with a hop of one
 sample and moves each coefficient, within its own time window, to the bin nearest its
-reassigned frequency <span class="tex">\hat f</span>. Only the frequency changes, so the coefficients of a time window
-still add up to its center sample:</p>
-<div class="tex display">x(t) = \frac{1}{K\,w(0)} \sum_k c_k\, V(t, k),</div>
-<p>with <span class="tex">V</span> the coefficients, <span class="tex">c_k</span> the bin weights (2, and 1 at 0 Hz and Nyquist), <span class="tex">K</span> the FFT
-length, and <span class="tex">w(0)</span> the window's middle sample. Summing every bin gives the sound back exactly.
+reassigned frequency. Only the frequency changes, so the coefficients of a time window still add
+up to its center sample, and summing every bin gives the sound back exactly.
 Summing only the bins of a band gives the part of the sound in that band, and because the
 picture is sharp, a narrow band can hold one component almost alone. The synchrosqueezed STFT is
 not a frame, because where each coefficient goes depends on the sound. An edited picture
 therefore goes back as the sum of what is left, not as the least-squares sound of the section
 above. A hop of one sample also costs memory, about 66 MB per second of sound at 16 kHz with a
 512-sample window.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>With <span class="tex">V(t, k)</span> the synchrosqueezed coefficients, <span class="tex">c_k</span> the bin weights (2, and 1 at 0 Hz and
+Nyquist), <span class="tex">K</span> the FFT length, and <span class="tex">w(0)</span> the window's middle sample,</p><div class="tex display">x(t) = \frac{1}{K\,w(0)} \sum_k c_k\, V(t, k).</div></details>
 <p><strong>Partials</strong> (McAulay &amp; Quatieri, 1986) are the peaks of each time window's spectrum, linked to
 the nearest peak in frequency in the next time window, and played back by one sinusoid each.
 Fitz &amp; Haken (2002) read each peak's frequency and time by reassignment, with a Kaiser window

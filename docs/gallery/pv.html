@@ -93,6 +93,8 @@ pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
+details.math > summary { margin: 0.5rem 0; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -292,20 +294,22 @@ example leaves the phases unlocked, to show the smearing that phase locking (Lar
 <section aria-labelledby="h-how-it-works">
 <h2 id="h-how-it-works">How it works</h2>
 <p>The analysis is a short-time Fourier transform with Hann windows 46 ms long, one every quarter
-window, <span class="tex">H_a</span> samples apart. Each bin <span class="tex">k</span> of the transform is a bandpass filter centered on
-<span class="tex">\omega_k = 2\pi k / N</span> radians per sample, and its output is a slowly varying sinusoid with a
-magnitude and a phase <span class="tex">\varphi_k(m)</span> in time window <span class="tex">m</span>.</p>
-<p>The bins are <span class="tex">f_s/N</span> apart, about 22 Hz here, which is far too coarse to say where a partial
-lies. The phase says it precisely. A partial at exactly <span class="tex">\omega_k</span> advances the phase by
-<span class="tex">\omega_k H_a</span> from one time window to the next, and any extra advance, wrapped into <span class="tex">(-\pi,
-\pi]</span>, is the partial's offset from the bin center:</p>
-<div class="tex display">\hat\omega_k(m) = \omega_k + \frac{\operatorname{wrap}\bigl(\varphi_k(m) - \varphi_k(m-1) -
-\omega_k H_a\bigr)}{H_a}.</div>
-<p>The wrap is unambiguous only while the offset stays within <span class="tex">\pm\pi/H_a</span>, which is why the hop is
+window. Each frequency bin of the transform is a bandpass filter, and its output is a slowly
+varying sinusoid with a magnitude and a phase in each time window.</p>
+<p>The bins are about 22 Hz apart here, which is far too coarse to say where a partial lies. The
+phase says it precisely. A partial at exactly the bin's center frequency turns the phase by a
+known amount from one time window to the next, and any extra turn tells how far the partial lies
+from the bin center. Every bin near a partial reports that partial's frequency, the
+<em>instantaneous frequency</em>, and with magnitudes and instantaneous frequencies the sound can be
+rebuilt differently. <code>so.pv_analyze</code> returns all three.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>The windows are <span class="tex">H_a</span> samples apart. Bin <span class="tex">k</span> is centered on <span class="tex">\omega_k = 2\pi k / N</span> radians per
+sample, and its phase in time window <span class="tex">m</span> is <span class="tex">\varphi_k(m)</span>. The bins are <span class="tex">f_s/N</span> apart. A
+partial at exactly <span class="tex">\omega_k</span> advances the phase by <span class="tex">\omega_k H_a</span> from one time window to the
+next, and any extra advance, wrapped into <span class="tex">(-\pi, \pi]</span>, is the partial's offset from the bin
+center:</p><div class="tex display">\hat\omega_k(m) = \omega_k + \frac{\operatorname{wrap}\bigl(\varphi_k(m) - \varphi_k(m-1) -
+\omega_k H_a\bigr)}{H_a}.</div><p>The wrap is unambiguous only while the offset stays within <span class="tex">\pm\pi/H_a</span>, which is why the hop is
 a quarter window, because the bins that a Hann window's main lobe reaches are then all close
-enough. Every bin near a partial reports that partial's frequency, the <em>instantaneous
-frequency</em>, and with magnitudes and instantaneous frequencies the sound can be rebuilt
-differently. <code>so.pv_analyze</code> returns all three.</p>
+enough.</p></details>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
 
@@ -422,12 +426,12 @@ for ax in (ax_m, ax_f):
 </section>
 <section aria-labelledby="h-changing-duration">
 <h2 id="h-changing-duration">Changing duration</h2>
-<p>To make a sound twice as long, <code>so.time_stretch</code> reads time windows every <span class="tex">H_a</span> samples and
-writes them out every <span class="tex">H_s = 2H_a</span>. Magnitudes are copied as they are, but phases cannot be,
-because a partial now has <span class="tex">H_s</span> samples instead of <span class="tex">H_a</span> to get from one time window to the
-next. Each synthesis phase is therefore the previous one advanced by the instantaneous frequency
-times the new hop,</p>
-<div class="tex display">\psi_k(m) = \psi_k(m-1) + \hat\omega_k(m)\, H_s.</div>
+<p>To make a sound twice as long, <code>so.time_stretch</code> reads time windows a quarter window apart and
+writes them out half a window apart. Magnitudes are copied as they are, but phases cannot be,
+because a partial now has twice as long to get from one time window to the next. Each synthesis
+phase is therefore the previous one advanced by the instantaneous frequency times the new hop.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>With <span class="tex">H_a</span> the analysis hop and <span class="tex">H_s = 2H_a</span> the synthesis hop, the synthesis phase of bin <span class="tex">k</span>
+in time window <span class="tex">m</span> is</p><div class="tex display">\psi_k(m) = \psi_k(m-1) + \hat\omega_k(m)\, H_s.</div></details>
 <p>Overlap-adding the time windows then gives a sound twice as long whose partials have the same
 frequencies. Every bin advances its own phase independently, though, and the bins that make up
 one partial slowly drift out of step with each other. This smears the sound, a fault known as
