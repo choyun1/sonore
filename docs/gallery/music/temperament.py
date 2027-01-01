@@ -20,14 +20,16 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #
 # This page shows why twelve notes cannot keep every fifth and third just, plays one tune and then a
 # Bach chorale in equal temperament, just intonation, Pythagorean tuning, and quarter-comma
-# meantone, and plays the tune at A4 = 440 Hz and at 432 Hz. It draws each pair of notes as a
+# meantone, plays the chorale again with stretched partials and a stretched scale, and plays the
+# tune at A4 = 440 Hz and at 432 Hz. It draws each pair of notes as a
 # Lissajous figure, which stands still when the ratio is exact and turns when it is not.
 
 # %% [markdown]
 # ## Code the examples share
 #
 # Every note is a harmonic complex tone of eight partials with amplitudes falling as $1/n^{1.5}$, a
-# round tone whose partials are still strong enough for two notes' partials to meet and beat. It
+# round tone whose partials are still strong enough for two notes' partials to meet and beat
+# (the section on stretched partials uses the brighter tone of the demonstration it reproduces). It
 # fades in over 60 ms and out over 120 ms, so notes start and stop softly. The sounds are at 22.05
 # kHz. An interval is measured in cents, 1200 to the octave: $1200 \log_2 r$ for a frequency ratio
 # $r$ (`so.ratio_to_cents`). A tuning here is a keyboard: a table of its twelve notes as ratios to
@@ -160,9 +162,11 @@ def figure_notes(chords, label=None):
     return rows
 
 
-def show(snd, events, fmin=80, fmax=3000, reference=440.0):
+def show(snd, events, fmin=80, fmax=3000, reference=440.0, ylim=(-36, 26), written=None):
     """Spectrogram on a log frequency axis, and each note's distance in cents from equal
-    temperament at A4 = ``reference``. Returns the figure and the panels the playhead follows."""
+    temperament at A4 = ``reference``: from the nearest equal-tempered note, or, given
+    ``written``, from each event's written note's frequency in equal temperament [Hz]. Returns the
+    figure and the panels the playhead follows."""
     fig, (ax_s, ax_c) = plt.subplots(
         2, 1, figsize=(10, 5.4), sharex=True, height_ratios=[1.7, 1], layout="constrained"
     )
@@ -172,15 +176,15 @@ def show(snd, events, fmin=80, fmax=3000, reference=440.0):
     ax_s.pcolormesh(stft.t, stft.f[keep], level, vmin=level.max() - 70, vmax=level.max(), cmap="magma")
     so.plotting.log_frequency_axis(ax_s)
     ax_s.set(ylabel="Frequency [Hz]", title="Spectrogram (Hann 80 ms)")
-    for start, duration, f0, *_ in events:
+    for index, (start, duration, f0, *_) in enumerate(events):
         steps = 12 * np.log2(f0 / reference) + 69  # MIDI note number, equal temperament at A4 = 440
-        offset = 100 * (steps - np.round(steps))
+        offset = 100 * (steps - np.round(steps)) if written is None else 1200 * np.log2(f0 / written[index])
         span = [LEAD + start, LEAD + start + duration]
         ax_c.plot(span, [offset, offset], lw=3, solid_capstyle="butt", color="C0")
     ax_c.axhline(0, color="0.5", lw=0.8)
     ax_c.set(
         xlim=(0, snd.duration),
-        ylim=(-36, 26),
+        ylim=ylim,
         xlabel="Time [s]",
         ylabel="Cents",
         title="Each note against equal temperament, A4 = 440 Hz",
@@ -697,6 +701,169 @@ sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "Pythagorean")
 sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, "quarter-comma meantone")
 
 # %% [markdown]
+# ## Stretched partials and a stretched scale
+#
+# The examples in this section are sonore's reproduction of Demonstration 31, "Tones and tuning
+# with stretched partials", from the Acoustical Society of America's *Auditory Demonstrations*
+# (Houtsma, Rossing & Wagenaars, 1987), the compact disc made at the Institute for Perception
+# Research (IPO) in Eindhoven. The demonstration, its design, and what it shows are its authors'
+# work, after Slaymaker (1970) and Mathews & Pierce (1980). Their booklet is published by the
+# Eindhoven University of Technology
+# ([TU/e](https://research.tue.nl/en/publications/auditory-demonstrations)).
+#
+# The chords above beat where the partials of two notes nearly, but not exactly, meet. The
+# demonstration separates the two things that decide whether they meet: the partials of each tone
+# and the scale the notes are tuned to. A tone's partials are *stretched* when each one is placed
+# as a harmonic would be on a logarithmic frequency axis that has been stretched about the
+# fundamental: partial $n$ of a tone with fundamental $f_0$ is at $f_0 \, n^{\log_2 s}$, where
+# $s$ is the frequency ratio of the stretched "octave". With $s = 2$ the partials are harmonics.
+# With $s = 2.1$, as on the disc, the second partial is at 2.1 times the fundamental, the fourth
+# at $2.1^2 = 4.41$ times, and the ninth at 10.5 times instead of 9. A scale is stretched in the
+# same way when each of its twelve steps is a ratio of $s^{1/12}$ instead of $2^{1/12}$. When the
+# tones and the scale are stretched alike, the partials of notes a stretched octave or fifth apart
+# fall on one another again.
+#
+# The demonstration plays one chorale four times: with harmonic tones on an ordinary
+# equal-tempered scale, with both stretched to $s = 2.1$, with only the scale stretched, and with
+# only the partials stretched. The booklet reports that the second version has no beats but may
+# sound less consonant than the first, and that its voices are hard to count; that the third
+# beats but its four voices can be heard again, as on an out-of-tune instrument; and that the
+# fourth beats and its voices are again hard to count. This section tests whether sonore can
+# rebuild the four versions from the booklet's description. It does not measure what a listener
+# hears.
+#
+# As in the booklet, each note has 9 partials with amplitudes falling as $1/n$ and dies away
+# exponentially, like a struck string. That is brighter than the rounder tone used everywhere else
+# on this page, whose ninth partial is 9.5 dB weaker, and it is kept here because the
+# demonstration is about where the upper partials fall. The reproduction departs from the disc in
+# three ways. The disc played Bach's chorale "Als der gütige Gott"; this page plays the St.
+# Matthew Passion chorale of the section above, with the same tempo and phrasing. The booklet does
+# not give how fast a note dies away; here its amplitude falls by a factor of $e$ every 0.5 s,
+# about 17 dB a second, a value chosen for the page. The booklet also does not say which note a
+# stretched scale keeps in place; here it is F3, the F below middle C, which lies near the middle
+# of the chorale's range, so the soprano rises by up to 134 cents and the bass falls by up to 84.
+#
+# The figure below shows the partials of two tones an octave apart, F3 and F4. With harmonic tones
+# on the ordinary scale, and with stretched tones on the stretched scale, every partial of the
+# upper tone lies on a partial of the lower one. With harmonic tones on the stretched scale, the
+# upper tone's partials miss the lower tone's by 17 Hz at the lowest and by more the higher they
+# are.
+
+# %%
+OCTAVE_STRETCHED = 2.1  # the stretched "octave": frequency ratio of the second partial, and of 12 scale steps
+STRETCH_CENTER = so.note_to_freq("F3")  # the one note a stretched scale keeps in place [Hz]
+BOOKLET_PARTIALS = np.arange(1, 10)
+DECAY = 0.5  # time for a note's amplitude to fall by a factor of e [s], the page's own choice
+
+
+def partial_frequencies(f0, octave):
+    """The nine partials of a tone on ``f0``, stretched so that the second is ``octave`` times f0."""
+    return f0 * BOOKLET_PARTIALS ** np.log2(octave)
+
+
+def stretched_scale(frequency, octave):
+    """A note of the equal-tempered scale moved onto a scale whose twelve steps make ``octave``:
+    its number of equal-tempered steps from STRETCH_CENTER is kept, and each step becomes
+    ``octave``**(1/12)."""
+    steps = 12 * np.log2(frequency / STRETCH_CENTER)
+    return STRETCH_CENTER * octave ** (steps / 12)
+
+
+def struck(f0, duration, octave, fall=LEGATO):
+    """One note as in the booklet: nine partials stretched to ``octave``, with amplitudes falling
+    as 1/n, starting over 10 ms and dying away exponentially (by a factor of e every DECAY
+    seconds). Its last ``fall`` seconds fade out, as the page's notes do: quickly within a line,
+    more slowly at a line's end."""
+    partials = BOOKLET_PARTIALS ** np.log2(octave)
+    note = so.harmonic_complex(duration, FS, f0, harmonics=partials, amplitudes=1 / BOOKLET_PARTIALS, ramp=0)
+    times = np.arange(note.n_samples) / FS
+    envelope = np.exp(-times / DECAY)
+    n_attack, n_tail = int(10e-3 * FS), int(fall * FS)
+    envelope[:n_attack] *= 0.5 - 0.5 * np.cos(np.pi * np.arange(n_attack) / n_attack)
+    position = np.arange(n_tail) / n_tail
+    if fall == LEGATO:
+        envelope[note.n_samples - n_tail :] *= 0.5 + 0.5 * np.cos(np.pi * position)
+    else:
+        envelope[note.n_samples - n_tail :] *= 10 ** (-45 * position**2 * (3 - 2 * position) / 20)
+    return note * envelope[:, None]
+
+
+def stretched_chorale(voices, scale_octave, partial_octave):
+    """The chorale above with the booklet's tone, on a scale stretched to ``scale_octave`` and
+    with partials stretched to ``partial_octave`` (2.0 for either means not stretched)."""
+    events, _ = chorale(voices, "equal temperament")
+    falls = {sigh: SIGH, last_sigh: FINAL_SIGH}
+    stretched, written = [], []
+    for start, duration, f0, *how in events:
+        fall = falls[how[0]] if how else LEGATO
+
+        def note(f0, duration, fall=fall):
+            return struck(f0, duration, partial_octave, fall)
+
+        stretched.append((start, duration, stretched_scale(f0, scale_octave), note))
+        written.append(f0)
+    total = max(start + duration for start, duration, *_ in stretched)
+    sound = finish(play(stretched, total + 0.3))
+    fig, playhead = show(sound, stretched, fmax=6000, ylim=(-100, 150), written=written)
+    return sound, fig, playhead
+
+
+# %% [figure tt14] The partials of F3 and F4, harmonic and stretched
+fig, axes = plt.subplots(1, 3, figsize=(10, 2.8), sharey=True, layout="constrained")
+cases = [
+    ("Harmonic tones, ordinary scale", 2.0, 2.0),
+    ("Stretched tones, stretched scale", OCTAVE_STRETCHED, OCTAVE_STRETCHED),
+    ("Harmonic tones, stretched scale", 2.0, OCTAVE_STRETCHED),
+]
+for ax, (title, partial_octave, scale_octave) in zip(axes, cases, strict=True):
+    low = stretched_scale(so.note_to_freq("F3"), scale_octave)
+    high = stretched_scale(so.note_to_freq("F4"), scale_octave)
+    ax.vlines(partial_frequencies(low, partial_octave), 0, 1, color="C0", lw=2)
+    ax.vlines(partial_frequencies(high, partial_octave), 1.2, 2.2, color="C1", lw=2)
+    ax.set(xlim=(150, 4500), ylim=(-0.1, 2.3), yticks=[0.5, 1.7], yticklabels=["F3", "F4"], title=title)
+    ax.set_xlabel("Frequency [Hz]")
+    so.plotting.log_frequency_axis(ax, axis="x")
+
+# %% [about]
+# **Listen for** how the chords sound and how many voices you hear, to compare with the three
+# versions after it. This is the first version, with harmonic tones on the ordinary
+# equal-tempered scale: the same tuning as the equal-temperament chorale above, played with the
+# booklet's brighter, dying tone. Every note in the lower panel sits on the zero line. The
+# Lissajous figure is left out of this section, because the ratio of two fundamentals no longer
+# tells whether the partials meet.
+
+# %% [demo tt15] The chorale with harmonic tones on the ordinary scale
+sound, fig, playhead = stretched_chorale(ICH_BINS, 2.0, 2.0)
+
+# %% [about]
+# **Listen for** whether the chords beat, and whether you can still hear four separate voices.
+# The booklet reports no beats in this version, but harmonies that may sound less consonant than
+# in the first, and voices that are hard to count. Both the partials and the scale are stretched
+# to an "octave" of 2.1. In the lower panel the notes fan out from F3: the higher a note, the
+# sharper it is than equal temperament, and the lower, the flatter. On the spectrogram the
+# partials of each note are spaced a little wider at the top than a harmonic tone's.
+
+# %% [demo tt16] The chorale with partials and scale both stretched
+sound, fig, playhead = stretched_chorale(ICH_BINS, OCTAVE_STRETCHED, OCTAVE_STRETCHED)
+
+# %% [about]
+# **Listen for** beats, and for four voices that are easier to tell apart than in the version
+# before. The booklet reports disturbing beats here, as on an out-of-tune instrument, with the
+# four voices heard again. The tones are harmonic, and only the scale is stretched, as in the
+# lower panel of the version before.
+
+# %% [demo tt17] The chorale with only the scale stretched
+sound, fig, playhead = stretched_chorale(ICH_BINS, OCTAVE_STRETCHED, 2.0)
+
+# %% [about]
+# **Listen for** beats, and for voices that are hard to count again. The booklet reports both in
+# this version. Only the partials are stretched, and the scale is the ordinary one, so every note
+# in the lower panel is back on the zero line.
+
+# %% [demo tt18] The chorale with only the partials stretched
+sound, fig, playhead = stretched_chorale(ICH_BINS, 2.0, OCTAVE_STRETCHED)
+
+# %% [markdown]
 # ## Choosing a reference pitch
 #
 # All of the above is about the ratios between notes. Which frequency the A above middle C gets is
@@ -744,7 +911,14 @@ fig, playhead = show(sound, events)
 # - Episcopal Church (1985). *The Hymnal 1982*. Church Hymnal Corporation. No. 309, "O Food to
 #   pilgrims given". [Hymnary.org](https://hymnary.org/hymn/EH1982/309).
 # - Haynes (2002). *A History of Performing Pitch: The Story of "A"*. Scarecrow Press.
+# - Houtsma, Rossing & Wagenaars (1987). *Auditory Demonstrations* (compact disc and booklet).
+#   Institute for Perception Research (IPO), Eindhoven, and the Acoustical Society of America.
+#   [Booklet](https://research.tue.nl/en/publications/auditory-demonstrations).
 # - ISO 16:1975. Acoustics — Standard tuning frequency (standard musical pitch).
 #   [ISO](https://www.iso.org/standard/3601.html).
 #   [`utils.note_to_freq`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/utils.py#L155)
 #   [`utils.ratio_to_cents`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/utils.py#L138)
+# - Mathews & Pierce (1980). Harmony and nonharmonic partials. *JASA* 68(5), 1252–1257.
+#   [doi:10.1121/1.385116](https://doi.org/10.1121/1.385116).
+# - Slaymaker (1970). Chords from tones having stretched partials. *JASA* 47(6B), 1569–1571.
+#   [doi:10.1121/1.1912089](https://doi.org/10.1121/1.1912089).

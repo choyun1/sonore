@@ -13,6 +13,11 @@ version (0.x.y) only fixes bugs.
   the page now uses a rounder tone, harmonics falling as 1/n^1.5 instead of 1/n, so
   the 5th harmonic is 21 dB below the fundamental instead of 14 dB.
 
+- Gallery, Tuning and temperament: a reproduction of Demonstration 31 of the ASA
+  *Auditory Demonstrations* disc (Houtsma, Rossing & Wagenaars, 1987), the chorale
+  with partials, scale, both, or neither stretched to an "octave" of 2.1. New
+  sounds only; the page's other sounds are unchanged.
+
 - `snd.ramp(onset, offset)` fades the two ends by different amounts, for
   example a 5 ms onset with a 200 ms decay, and either may be 0 to fade one
   end only. With one duration it fades both ends alike, and its output is
