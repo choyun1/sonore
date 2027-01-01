@@ -108,8 +108,10 @@ def file_name(key: str, title: str) -> str:
 #
 # Every code cell is shown on the page exactly as it ran, so a reader can paste the cells into a notebook
 # and get the same sounds and figures; each page is also written out as a notebook, in NOTEBOOKS. Prose may use $TeX$, $$display TeX$$,
-# `code`, **bold**, *italic*, [links](url), "- " lists, and {{ expression }}, which is evaluated
-# where the cell stands. The scripts run from the repository root.
+# `code`, **bold**, *italic*, [links](url), "- " lists, "| a | b |" tables, and {{ expression }}, which is
+# evaluated where the cell stands. Numbers a reader needs go into the prose this way, and a comparison goes
+# into a table made by {{ markdown_table(header, rows) }}, so both come from the code and cannot go out of
+# date. What a code cell prints is still shown under it. The scripts run from the repository root.
 EXAMPLE_PAGES = [
     "whatisavoice",
     "speech",
@@ -211,6 +213,8 @@ def markdown(text: str) -> list[tuple[str, str]]:
             blocks.append((f"h{len(m.group(1))}", inline(m.group(2).strip())))
         elif block.startswith("$$") and block.endswith("$$"):
             blocks.append(("p", f'<div class="tex display">{html.escape(block[2:-2].strip())}</div>'))
+        elif all(line.startswith("|") for line in lines) and len(lines) > 2:
+            blocks.append(("p", table_html(lines)))
         elif lines[0].startswith("- "):
             items = re.split(r"(?m)^- ", block)[1:]
             lis = "".join(f"<li>{inline(' '.join(i.split()))}</li>" for i in items)
@@ -220,8 +224,35 @@ def markdown(text: str) -> list[tuple[str, str]]:
     return blocks
 
 
+def table_html(lines: list[str]) -> str:
+    """A table written as Markdown pipe rows: a header, a rule such as |:--|--:| whose colons
+    set each column's alignment, then the body."""
+    rows = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
+    header, rule, body = rows[0], rows[1], rows[2:]
+    align = ["right" if cell.endswith(":") else "left" for cell in rule]
+
+    def row(cells, tag):
+        return "<tr>" + "".join(f'<{tag} class="{a}">{inline(c)}</{tag}>' for c, a in zip(cells, align, strict=True)) + "</tr>"
+
+    head = f"<thead>{row(header, 'th')}</thead>"
+    return f'<div class="table"><table>{head}<tbody>{"".join(row(r, "td") for r in body)}</tbody></table></div>'
+
+
+def markdown_table(header: list[str], rows: list[list], digits: int = 1) -> str:
+    """Rows of values as a Markdown pipe table, for prose to fill in with {{ markdown_table(...) }}
+    so the numbers on the page are the ones the code above computed. Numbers are rounded to
+    ``digits`` places, and a column whose body is all numbers is right-aligned."""
+    def text(value):
+        return value if isinstance(value, str) else f"{value:.{digits}f}"
+
+    numeric = [all(not isinstance(r[i], str) for r in rows) for i in range(len(header))]
+    lines = ["| " + " | ".join(header) + " |", "|" + "|".join("--:" if n else ":--" for n in numeric) + "|"]
+    lines += ["| " + " | ".join(text(value) for value in r) + " |" for r in rows]
+    return "\n".join(lines)
+
+
 def substitute(text: str, ns: dict) -> str:
-    return re.sub(r"\{\{(.+?)\}\}", lambda m: str(eval(m.group(1), ns)), text)  # noqa: S307
+    return re.sub(r"\{\{(.+?)\}\}", lambda m: str(eval(m.group(1).strip(), ns)), text, flags=re.S)  # noqa: S307
 
 
 def code_block(source: str) -> str:
@@ -231,7 +262,8 @@ def code_block(source: str) -> str:
 def example_page(path: Path) -> dict:
     """Run a page script cell by cell. Returns its title, intro and sections, where each
     part is either HTML or an example (a dict with the media to write)."""
-    ns: dict = {"__name__": "__gallery__", "__file__": str(path)}
+    # markdown_table is for the prose only: a code cell that used it would not run in the notebook.
+    ns: dict = {"__name__": "__gallery__", "__file__": str(path), "markdown_table": markdown_table}
     title, intro, sections, about, about_cell = "", [], [], "", 0
     cells = []  # the page as a notebook: (kind, source) with kind "markdown" or "code"
     cwd = Path.cwd()
@@ -462,6 +494,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }

@@ -201,21 +201,25 @@ def show(snd, events, fmin=80, fmax=3000, reference=440.0, ylim=(-36, 26), writt
 # {{ f"{so.ratio_to_cents(3 / 2) - 700:.2f}" }} cents narrower than 3:2, and its major third
 # {{ f"{400 - so.ratio_to_cents(5 / 4):.2f}" }} cents wider than 5:4. Near-coinciding partials
 # beat at the difference of their frequencies ([Beats and
-# roughness](classic.html#h-beats-and-roughness) plays this with two pure tones), which the cell
-# prints for intervals above A3 = 220 Hz. Two pure tones a just major third apart have no partials
-# to beat and sound smooth, as on the [Tones and noises](classic.html#d-b3) page.
+# roughness](classic.html#h-beats-and-roughness) plays this with two pure tones). Two pure tones a
+# just major third apart have no partials to beat and sound smooth, as on the [Tones and
+# noises](classic.html#d-b3) page. The cell works out the beat rates of the two tempered intervals
+# above A3 = 220 Hz.
 
 # %%
 A3 = 220.0
-for name, steps, just_ratio, low_n, high_n in [
-    ("fifth", 7, 3 / 2, 3, 2),
-    ("major third", 4, 5 / 4, 5, 4),
-]:
-    upper = A3 * 2 ** (steps / 12)
-    detune = 100 * steps - so.ratio_to_cents(just_ratio)
-    beat = abs(high_n * upper - low_n * A3)
-    print(f"equal {name}: {upper:.2f} Hz, {detune:+.2f} cents from just {just_ratio:.4g}")
-    print(f"    partial {low_n} of A3 and partial {high_n} of the upper note beat at {beat:.2f} Hz")
+equal_fifth = A3 * 2 ** (7 / 12)  # E4
+equal_third = A3 * 2 ** (4 / 12)  # C#4
+fifth_beat = abs(2 * equal_fifth - 3 * A3)  # partial 2 of E4 against partial 3 of A3
+third_beat = abs(4 * equal_third - 5 * A3)  # partial 4 of C#4 against partial 5 of A3
+
+# %% [markdown]
+# The equal-tempered fifth above A3 is E4, at {{ f"{equal_fifth:.2f}" }} Hz. Its second partial,
+# at {{ f"{2 * equal_fifth:.2f}" }} Hz, sits just below the third partial of A3, at 660 Hz, so the
+# two beat {{ f"{fifth_beat:.2f}" }} times a second. The equal-tempered major third above A3 is
+# C♯4, at {{ f"{equal_third:.2f}" }} Hz. Its fourth partial, at {{ f"{4 * equal_third:.2f}" }} Hz,
+# sits above the fifth partial of A3, at 1100 Hz, so those two beat
+# {{ f"{third_beat:.2f}" }} times a second.
 
 # %% [markdown]
 # Drawn as a Lissajous figure, a pair of notes shows the same thing. When the frequencies stand at
@@ -270,20 +274,28 @@ lissajous = {
 # Pythagorean comma, $3^{12}/2^{19}$, or {{ f"{so.ratio_to_cents(3**12 / 2**19):.2f}" }} cents.
 # Four just fifths stacked as C–G–D–A–E give an E that overshoots a just major third two octaves
 # up by the syntonic comma, 81:80, or {{ f"{so.ratio_to_cents(81 / 80):.2f}" }} cents. Each tuning
-# decides where those commas go, and the cell prints the result for the four tunings of this page:
-# the fifths and major thirds of C major's three main chords, and the fifth and minor third of D
-# minor.
+# decides where those commas go. The cell measures, in each of the four tunings of this page, the
+# fifths C–G, F–C, and G–D and the major thirds C–E, F–A, and G–B of C major's three main chords,
+# and the fifth D–A and the minor third D–F of D minor.
 
 # %%
 intervals = [("C", "G"), ("F", "C"), ("G", "D"), ("D", "A"), ("C", "E"), ("F", "A"), ("G", "B"), ("D", "F")]
-print(f"{'cents':24s}" + "".join(f"{low + '-' + high:>6s}" for low, high in intervals))
+sizes = {}  # cents of each interval, by tuning
 for tuning, table in TUNINGS.items():
     ratios = [table[STEPS[high]] / table[STEPS[low]] for low, high in intervals]
     ratios = [ratio * 2 if ratio < 1 else ratio for ratio in ratios]  # upward, within the octave
-    sizes = so.ratio_to_cents(ratios)
-    print(f"{tuning:24s}" + "".join(f"{size:6.1f}" for size in sizes))
+    sizes[tuning] = so.ratio_to_cents(ratios)
 just_sizes = so.ratio_to_cents([3 / 2] * 4 + [5 / 4] * 3 + [6 / 5])
-print(f"{'just intervals':24s}" + "".join(f"{size:6.1f}" for size in just_sizes))
+
+# %% [markdown]
+# The table gives each interval's size in cents, one tuning to a row, and its last row gives the
+# size of the just interval for comparison. Wherever a tuning's size differs from the last row,
+# that interval is tempered, and its nearest partials beat.
+#
+# {{ markdown_table(
+#     ["Tuning"] + [f"{low}–{high}" for low, high in intervals],
+#     [[tuning, *row] for tuning, row in sizes.items()] + [["just interval", *just_sizes]],
+# ) }}
 
 # %% [markdown]
 # Equal temperament spreads the Pythagorean comma evenly, so every fifth is 700 cents and every
@@ -301,8 +313,8 @@ print(f"{'just intervals':24s}" + "".join(f"{size:6.1f}" for size in just_sizes)
 # G♯, and B♭ as its black keys, each reached by meantone fifths from C (up for the sharps, down for
 # the flats). Eleven of its twelve fifths are then the narrow meantone fifth, and the twelfth,
 # from G♯ up to E♭, takes up what is left of the seven octaves. It is wider than a just fifth by
-# more than a third of a semitone. The cell prints the two fifths and how fast the nearest
-# partials beat, over G♯3 and over C4.
+# more than a third of a semitone. The cell works out how fast the nearest partials of each fifth
+# beat, the third partial of the lower note against the second of the upper.
 
 # %%
 def meantone(note):
@@ -310,11 +322,12 @@ def meantone(note):
     return pitch(note, "quarter-comma meantone")
 
 
-for low, high in [("C4", "G4"), ("G#3", "Eb4")]:
-    lower, upper = meantone(low), meantone(high)
-    beat = abs(2 * upper - 3 * lower)
-    print(f"meantone {low[:-1]}-{high[:-1]}: {so.ratio_to_cents(upper / lower):6.1f} cents,", end=" ")
-    print(f"partial 3 of {low} and partial 2 of {high} beat at {beat:5.2f} Hz")
+meantone_fifth_beat = abs(2 * meantone("G4") - 3 * meantone("C4"))
+wolf_beat = abs(2 * meantone("Eb4") - 3 * meantone("G#3"))
+
+# %% [markdown]
+# The partials of the meantone fifth C4–G4 beat {{ f"{meantone_fifth_beat:.2f}" }} times a second,
+# and those of the wolf G♯3–E♭4 beat {{ f"{wolf_beat:.2f}" }} times a second.
 
 # %% [about]
 # This plays three fifths: C4–G4 in meantone, then G♯3–E♭4 on the same meantone keyboard, which is

@@ -260,3 +260,22 @@ def test_what_came_of_it_names_still_exist():
         "These names, cited in a dated 'What came of it' line, no longer exist. Add a new dated "
         "line saying what replaced them (philosophy.md, 'Writing'):\n" + "\n".join(stale)
     )
+
+
+def test_gallery_prose_tables_come_from_values():
+    """A comparison on a gallery page is a table filled from the code's values, so the prose can
+    write {{ markdown_table(header, rows) }}: the numbers are rounded as asked, a column of
+    numbers is right-aligned and a column of words is left-aligned."""
+    import importlib.util
+    import sys
+
+    spec = importlib.util.spec_from_file_location("gallery_build", GALLERY / "build.py")
+    build = importlib.util.module_from_spec(spec)
+    sys.modules["gallery_build"] = build
+    spec.loader.exec_module(build)
+    prose = "Before.\n\n{{ markdown_table(['Tuning', 'C–G'],\n  [['equal', 700.0], ['just', 701.955]]) }}"
+    blocks = build.markdown(build.substitute(prose, {"markdown_table": build.markdown_table}))
+    assert blocks[0] == ("p", "<p>Before.</p>")
+    table = blocks[1][1]
+    assert '<th class="left">Tuning</th><th class="right">C–G</th>' in table
+    assert '<td class="left">just</td><td class="right">702.0</td>' in table
