@@ -93,6 +93,8 @@ pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
+details.math > summary { margin: 0.5rem 0; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -287,7 +289,8 @@ Time-Frequency Analysis</em> (2001). The page shows how it looks in sonore, with
 <p>The page also separates three sources of the rules. Some come from sound itself: pressure
 waves from two sources add, and a room acts on a sound by convolution. Some come from
 representing a sound by a finite list of samples. The rest are choices sonore made about how
-to write an operation and what to refuse. The last section sorts the rules by source.</p>
+to write an operation and what to refuse. The last section sorts the rules by source. Longer
+derivations are folded away under "Show mathematical detail".</p>
 <p>The rules stated on this page are checked numerically by <code>tools/check_sound_algebra.py</code>. It
 checks what sonore does by calling sonore, and checks the Fourier and time-frequency facts with
 NumPy alone. Two general facts, that the product of two tones has only the sum and difference
@@ -533,23 +536,25 @@ impulse response <span class="tex">h</span> is what the room does to a single cl
 <span class="tex">a * (b + c) = a * b + a * c</span>, and a one-sample click of amplitude 1 changes nothing. Delaying
 by <span class="tex">j</span> whole samples is convolving with a click at sample <span class="tex">j</span>; <code>a.delay(25 / fs)</code> and
 <code>a.convolve</code> with such a click agree within rounding.</p>
-<p>Polynomials give a compact way to state these rules. Read the sound <span class="tex">a[0], a[1], \ldots, a[n-1]</span>
-as the polynomial <span class="tex">a[0] + a[1] z + \cdots + a[n-1] z^{n-1}</span>, where <span class="tex">z</span> stands for a delay of one
-sample. (Signal-processing texts, Oppenheim &amp; Schafer's among them, write the delay as <span class="tex">z^{-1}</span>
-instead, in the <span class="tex">z</span>-transform <span class="tex">\sum_n a[n] z^{-n}</span>; the algebra is the same.) Convolving two
-sounds is then multiplying their polynomials, and adding two sounds is adding polynomials, after
-padding the shorter with silence at the end. Sounds of any length, with these two operations,
-behave as polynomials do (the <em>ring</em> of polynomials), once sounds that differ only by silence at
-the end are counted as the same. sonore does not count them as the same: a sound with one more
-sample of silence at the end has a different length, and <code>+</code> refuses to add sounds of different
-lengths. Two consequences follow that differ from the product sample by sample. First, two
-sounds that are not silent never convolve to silence, because the product of two nonzero
-polynomials is nonzero. Second, a finite sound has a finite convolution inverse only if it is a
+<p>Two consequences differ from the product sample by sample. Two sounds that are not silent never
+convolve to silence. And a convolution can be undone exactly by another finite convolution only
+when the sound convolved with is a single scaled click at time 0. This is why undoing a room's
+effect exactly with a finite filter is not possible, and inverse filters are approximations.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Read the sound <span class="tex">a[0], a[1], \ldots, a[n-1]</span> as the polynomial <span class="tex">a[0] + a[1] z + \cdots + a[n-1]
+z^{n-1}</span>, where <span class="tex">z</span> stands for a delay of one sample. (Signal-processing texts, Oppenheim &amp;
+Schafer's among them, write the delay as <span class="tex">z^{-1}</span> instead, in the <span class="tex">z</span>-transform <span class="tex">\sum_n a[n]
+z^{-n}</span>; the algebra is the same.) Convolving two sounds is then multiplying their polynomials,
+and adding two sounds is adding polynomials, after padding the shorter with silence at the end.
+Sounds of any length, with these two operations, behave as polynomials do (the <em>ring</em> of
+polynomials), once sounds that differ only by silence at the end are counted as the same. sonore
+does not count them as the same: a sound with one more sample of silence at the end has a
+different length, and <code>+</code> refuses to add sounds of different lengths. Two sounds that are not
+silent never convolve to silence because the product of two nonzero polynomials is nonzero. A
+finite sound has a finite convolution inverse only if its polynomial is a nonzero constant, a
 single scaled click at sample 0. A delayed click cannot be undone either, because undoing a
 delay needs an advance, which would start before time 0. The sound <span class="tex">1, -0.9</span> (a click followed
 by a weaker, inverted one) has the inverse <span class="tex">1, 0.9, 0.81, 0.729, \ldots</span>, which never ends, and
-cutting it off after <span class="tex">K</span> samples leaves an error of <span class="tex">0.9^K</span>. This is why undoing a room's effect
-exactly with a finite filter is not possible, and inverse filters are approximations.</p>
+cutting it off after <span class="tex">K</span> samples leaves an error of <span class="tex">0.9^K</span>.</p></details>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">room = so.synth_ir(0.8, fs, rng=2)</code></pre></details></div>
 
 <article class="sound pair" id="d-al4">
@@ -622,16 +627,18 @@ the sound by <span class="tex">e^{i 2\pi f t}</span>. For a real sound the shift
 part is kept. Unlike changing the pitch, a frequency shift adds the same number of hertz to every
 component, so a harmonic sound becomes inharmonic. sonore has no function for it, so the page
 defines <code>shift_up</code> below.</p>
-<p>The two shifts almost commute. For a complex signal <span class="tex">a</span>, such as an analytic signal, delaying
+<p>Delaying and shifting in frequency give the same sound in either order, except for a constant
+phase, <span class="tex">e^{-i 2\pi f \tau}</span> for a shift of <span class="tex">f</span> Hz and a delay of <span class="tex">\tau</span> seconds. When <span class="tex">f\tau =
+1/2</span>, the phase is <span class="tex">-1</span>, and the two orders give the same sound with opposite polarity, as the
+example below does. The same rule is what makes a spectrogram of a delayed sound the spectrogram
+of the sound, moved later.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>For a complex signal <span class="tex">a</span>, such as an analytic signal, delaying
 and then shifting gives <span class="tex">e^{i 2\pi f t} a(t - \tau)</span>, and shifting and then delaying gives
 <span class="tex">e^{i 2\pi f (t - \tau)} a(t - \tau)</span>. The two differ only by the constant phase
-<span class="tex">e^{-i 2\pi f \tau}</span>:</p>
-<div class="tex display">T_\tau M_f = e^{-i 2\pi f \tau}\, M_f T_\tau .</div>
-<p>For a real sound, the phase multiplies the analytic signal, not the sound. The real parts of the
+<span class="tex">e^{-i 2\pi f \tau}</span>:</p><div class="tex display">T_\tau M_f = e^{-i 2\pi f \tau}\, M_f T_\tau .</div><p>For a real sound, the phase multiplies the analytic signal, not the sound. The real parts of the
 two orders are then simple multiples of each other only when the phase is <span class="tex">1</span> or <span class="tex">-1</span>; for a
 phase of <span class="tex">-i</span>, for example, one is the Hilbert transform of the other. The example below picks
-<span class="tex">f\tau = 1/2</span>, where the phase is <span class="tex">-1</span>.</p>
-<p>All the operators of the form <span class="tex">c\, T_\tau M_f</span>, with <span class="tex">|c| = 1</span>, form a group under composition,
+<span class="tex">f\tau = 1/2</span>, where the phase is <span class="tex">-1</span>.</p><p>All the operators of the form <span class="tex">c\, T_\tau M_f</span>, with <span class="tex">|c| = 1</span>, form a group under composition,
 the <em>Heisenberg group</em> (Gröchenig, 2001). The short-time Fourier
 transform is built from it. Its coefficient at time <span class="tex">\tau</span> and frequency <span class="tex">f</span> is the inner
 product of the sound with one window <span class="tex">w</span>, shifted by <span class="tex">T_\tau</span> and <span class="tex">M_f</span>:
@@ -640,7 +647,7 @@ is this family of shifted windows on a grid of times and frequencies. The rule a
 consequence that every spectrogram relies on: the STFT of a delayed sound is the STFT of the
 sound moved later in time, with a phase factor that drops out of the magnitude. The checker
 delays noise by three hops and finds the magnitudes moved by three time windows, equal to the
-last bit.</p>
+last bit.</p></details>
 
 <article class="sound pair" id="d-al5">
   <div class="about">

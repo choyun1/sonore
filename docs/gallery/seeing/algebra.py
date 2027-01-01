@@ -26,7 +26,8 @@ page are checked by tools/check_sound_algebra.py.
 # The page also separates three sources of the rules. Some come from sound itself: pressure
 # waves from two sources add, and a room acts on a sound by convolution. Some come from
 # representing a sound by a finite list of samples. The rest are choices sonore made about how
-# to write an operation and what to refuse. The last section sorts the rules by source.
+# to write an operation and what to refuse. The last section sorts the rules by source. Longer
+# derivations are folded away under "Show mathematical detail".
 #
 # The rules stated on this page are checked numerically by `tools/check_sound_algebra.py`. It
 # checks what sonore does by calling sonore, and checks the Fourier and time-frequency facts with
@@ -255,23 +256,27 @@ fig, playhead = spectrograms(sounds, fmax=2000)
 # by $j$ whole samples is convolving with a click at sample $j$; `a.delay(25 / fs)` and
 # `a.convolve` with such a click agree within rounding.
 #
-# Polynomials give a compact way to state these rules. Read the sound $a[0], a[1], \ldots, a[n-1]$
-# as the polynomial $a[0] + a[1] z + \cdots + a[n-1] z^{n-1}$, where $z$ stands for a delay of one
-# sample. (Signal-processing texts, Oppenheim & Schafer's among them, write the delay as $z^{-1}$
-# instead, in the $z$-transform $\sum_n a[n] z^{-n}$; the algebra is the same.) Convolving two
-# sounds is then multiplying their polynomials, and adding two sounds is adding polynomials, after
-# padding the shorter with silence at the end. Sounds of any length, with these two operations,
-# behave as polynomials do (the *ring* of polynomials), once sounds that differ only by silence at
-# the end are counted as the same. sonore does not count them as the same: a sound with one more
-# sample of silence at the end has a different length, and `+` refuses to add sounds of different
-# lengths. Two consequences follow that differ from the product sample by sample. First, two
-# sounds that are not silent never convolve to silence, because the product of two nonzero
-# polynomials is nonzero. Second, a finite sound has a finite convolution inverse only if it is a
+# Two consequences differ from the product sample by sample. Two sounds that are not silent never
+# convolve to silence. And a convolution can be undone exactly by another finite convolution only
+# when the sound convolved with is a single scaled click at time 0. This is why undoing a room's
+# effect exactly with a finite filter is not possible, and inverse filters are approximations.
+
+# %% [math]
+# Read the sound $a[0], a[1], \ldots, a[n-1]$ as the polynomial $a[0] + a[1] z + \cdots + a[n-1]
+# z^{n-1}$, where $z$ stands for a delay of one sample. (Signal-processing texts, Oppenheim &
+# Schafer's among them, write the delay as $z^{-1}$ instead, in the $z$-transform $\sum_n a[n]
+# z^{-n}$; the algebra is the same.) Convolving two sounds is then multiplying their polynomials,
+# and adding two sounds is adding polynomials, after padding the shorter with silence at the end.
+# Sounds of any length, with these two operations, behave as polynomials do (the *ring* of
+# polynomials), once sounds that differ only by silence at the end are counted as the same. sonore
+# does not count them as the same: a sound with one more sample of silence at the end has a
+# different length, and `+` refuses to add sounds of different lengths. Two sounds that are not
+# silent never convolve to silence because the product of two nonzero polynomials is nonzero. A
+# finite sound has a finite convolution inverse only if its polynomial is a nonzero constant, a
 # single scaled click at sample 0. A delayed click cannot be undone either, because undoing a
 # delay needs an advance, which would start before time 0. The sound $1, -0.9$ (a click followed
 # by a weaker, inverted one) has the inverse $1, 0.9, 0.81, 0.729, \ldots$, which never ends, and
-# cutting it off after $K$ samples leaves an error of $0.9^K$. This is why undoing a room's effect
-# exactly with a finite filter is not possible, and inverse filters are approximations.
+# cutting it off after $K$ samples leaves an error of $0.9^K$.
 
 # %%
 room = so.synth_ir(0.8, fs, rng=2)
@@ -338,7 +343,14 @@ fig, playhead = spectrograms(sounds)
 # component, so a harmonic sound becomes inharmonic. sonore has no function for it, so the page
 # defines `shift_up` below.
 #
-# The two shifts almost commute. For a complex signal $a$, such as an analytic signal, delaying
+# Delaying and shifting in frequency give the same sound in either order, except for a constant
+# phase, $e^{-i 2\pi f \tau}$ for a shift of $f$ Hz and a delay of $\tau$ seconds. When $f\tau =
+# 1/2$, the phase is $-1$, and the two orders give the same sound with opposite polarity, as the
+# example below does. The same rule is what makes a spectrogram of a delayed sound the spectrogram
+# of the sound, moved later.
+
+# %% [math]
+# For a complex signal $a$, such as an analytic signal, delaying
 # and then shifting gives $e^{i 2\pi f t} a(t - \tau)$, and shifting and then delaying gives
 # $e^{i 2\pi f (t - \tau)} a(t - \tau)$. The two differ only by the constant phase
 # $e^{-i 2\pi f \tau}$:
