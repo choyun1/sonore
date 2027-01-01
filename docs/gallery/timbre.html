@@ -503,6 +503,9 @@ energy sits on the frequency axis. This section plays five tones with the same a
 with the slope of their partials going from <span class="tex">s = 3</span>, where the fundamental dominates, to <span class="tex">s =
 0.5</span>, where the high partials are almost as strong. The cell measures each one's median centroid
 over the power spectrum (the default) and over the magnitude spectrum.</p>
+<p>The <a href="https://choyun1.github.io/sonore-sketch/#tab=draw-harmonics">Draw harmonics</a> tab of
+sonore-sketch, a separate browser app built on sonore, sets the level of each harmonic of a
+steady tone with a mouse, so a slope like these, or any other, can be drawn and heard.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">SLOPES = [3.0, 2.0, 1.5, 1.0, 0.5]
 bright_tones = [tone(slope=slope) for slope in SLOPES]
 centroid_rows = []  # slope, power centroid [Hz], the same in multiples of F0, magnitude centroid [Hz]

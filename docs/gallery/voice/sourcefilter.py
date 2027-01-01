@@ -326,6 +326,10 @@ for column, (label, snd) in zip(fig.subfigures(1, 2), sounds.items(), strict=Tru
 # and frication are noise, and the formants are the resonators above. Every parameter is a number
 # or a track of `(times, values)`, so the sounds below are written down rather than recorded,
 # and any cue can be changed while the others stay put.
+#
+# The [Draw speech](https://choyun1.github.io/sonore-sketch/#tab=draw-speech) tab of
+# sonore-sketch, a separate browser app built on sonore, draws these tracks with a mouse and plays
+# what `so.klatt_synthesize` makes of them.
 
 # %% [about]
 # This is the vowel of "hod" from `so.klatt_synthesize`, with the voicing switched on and off over

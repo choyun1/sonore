@@ -139,6 +139,10 @@ def texture_fig(snd, original, synthetic=False):
 # long-term spectrum is the event's own at every rate. What the rate changes is how many events
 # overlap, and with it the statistics beyond the spectrum. The design notes measure both
 # ([event-texture.md](https://github.com/choyun1/sonore/blob/main/docs/design/sources/event-texture.md)).
+#
+# The [Scatter events](https://choyun1.github.io/sonore-sketch/#tab=scatter-events) tab of
+# sonore-sketch, a separate browser app built on sonore, draws the rate over time with a mouse and
+# plays the event train `so.event_train` makes of a chirp, a tone pip, a noise burst or an impact.
 
 # %%
 from scipy import stats

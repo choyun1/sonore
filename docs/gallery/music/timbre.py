@@ -217,6 +217,10 @@ fig, playhead = show(sound, attack_tones, starts, [f"{1000 * a:.0f} ms" for a in
 # with the slope of their partials going from $s = 3$, where the fundamental dominates, to $s =
 # 0.5$, where the high partials are almost as strong. The cell measures each one's median centroid
 # over the power spectrum (the default) and over the magnitude spectrum.
+#
+# The [Draw harmonics](https://choyun1.github.io/sonore-sketch/#tab=draw-harmonics) tab of
+# sonore-sketch, a separate browser app built on sonore, sets the level of each harmonic of a
+# steady tone with a mouse, so a slope like these, or any other, can be drawn and heard.
 
 # %%
 SLOPES = [3.0, 2.0, 1.5, 1.0, 0.5]

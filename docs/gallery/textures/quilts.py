@@ -91,6 +91,10 @@ def finish_together(sounds):
 # The kept 30 ms windows, joined with 10 ms cross-fades and no shifts, give back the passage
 # exactly except at the cuts. The paper also band-limited its sources and faded out each quilt,
 # and that is not done here.
+#
+# The [Quilt a sound](https://choyun1.github.io/sonore-sketch/#tab=quilt-a-sound) tab of
+# sonore-sketch, a separate browser app built on sonore, quilts a syllable train, a recording of
+# your own or a sound drawn on another tab, with segments from 30 to 960 ms.
 
 # %%
 # A male and a female LibriSpeech reader (docs/speech/SOURCES.md), at 16 kHz.
