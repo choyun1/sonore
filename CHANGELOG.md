@@ -15,6 +15,11 @@ version (0.x.y) only fixes bugs.
   (#330). Quilts without `reuse` are unchanged; the error for a quilt
   that does not fit now names the option.
 
+- The site's front page (choyun1.github.io/sonore) carries the gallery's
+  menus: the sidebar on a wide screen and the group menus along the top on
+  a narrower one (not on a phone). `docs/landing/build.py --menu` writes them
+  from the gallery's `build.py`, so the two stay the same.
+
 - `docs/examples/psychopy_ripple_detection.py`: a complete PsychoPy
   experiment (ripple detection with a 2-down 1-up staircase) whose stimuli
   come from sonore, linked from `docs/psychopy.md`.

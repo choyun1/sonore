@@ -371,6 +371,16 @@ since `tests/test_docs.py` checks anchors on gallery pages only.
 checks the groups against `TOPICS`, and `test_front_page_anchor_links_have_targets` checks the
 in-page links. The sound model's code block is run by `test_sound_model_code_runs`.
 
+*What came of it (2027-01-01):* at Cho's request the page now carries the gallery's
+menus, the sidebar on a wide screen and the row of group menus on a narrower one, so
+a reader can go straight to any gallery page. They are not copied into the page by
+hand: `docs/landing/build.py --menu` writes them from the gallery's own `sidebar`,
+`nav`, and `MENU_CSS`, and `test_gallery_menus_on_the_page_are_current` fails when the
+two differ. Below 40rem (a phone) the row of group menus is left out: on a 390 by 844
+pixel screen in headless Chromium it wraps to four lines above the logo and moves the
+introduction down by 148 pixels. The page's gallery button and its list of every
+gallery page stay.
+
 **R7. The page does not repeat the README's lists.** The README keeps the
 full feature list, conventions and module tour; the page links to them. The
 README's own opening is a separate step after this page, as agreed in the
