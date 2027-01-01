@@ -58,7 +58,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -377,7 +376,6 @@ and 3000 Hz, and each starts and ends at a zero crossing of a sine, with no ramp
 are that the bursts start 0.6 s apart, that 1 s separates the series, and that each series plays
 once where the disc plays it twice.</p></div>
     <audio controls preload="metadata" src="audio/pk1_tone_bursts_from_one_period_to_128.flac"></audio>
-    <p class="file">pk1_tone_bursts_from_one_period_to_128.flac, 15.8 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk1_tone_bursts_from_one_period_to_128.png" width="1000" height="320" alt="Plots of the tone bursts from one period to 128 sound" loading="lazy">
@@ -404,7 +402,6 @@ in the booklet, a 500 Hz tone lasting 1 s alternates with a 1 s tone that steps 
 Hz in 5 Hz steps. Our choices are equal levels, 20 ms ramps, 0.2 s between the tones of a pair,
 0.5 s between pairs, and one pass where the disc plays two.</p></div>
     <audio controls preload="metadata" src="audio/pk2_matching_an_octave.flac"></audio>
-    <p class="file">pk2_matching_an_octave.flac, 29.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk2_matching_an_octave.png" width="1000" height="320" alt="Plots of the matching an octave sound" loading="lazy">
@@ -435,7 +432,6 @@ choices are ours. The steps continue until only harmonics 7 to 10 are left. The 
 long, 1.2 s apart, in sine phase with 20 ms ramps. The noise's -10 dB is taken relative to the
 full ten-harmonic tone.</p></div>
     <audio controls preload="metadata" src="audio/pk3_harmonics_removed_from_the_bottom.flac"></audio>
-    <p class="file">pk3_harmonics_removed_from_the_bottom.flac, 8.4 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk3_harmonics_removed_from_the_bottom.png" width="1000" height="320" alt="Plots of the harmonics removed from the bottom sound" loading="lazy">
@@ -461,7 +457,6 @@ a third rising pitch may be heard as well. A difference tone made by distortion 
 up in ten steps of 20 Hz. Our choices are 20 ms ramps, a 0.25 s pause between tones, and one
 pass where the disc plays two.</p></div>
     <audio controls preload="metadata" src="audio/pk4_three_partials_shifted_off_the_harmonic_series.flac"></audio>
-    <p class="file">pk4_three_partials_shifted_off_the_harmonic_series.flac, 8.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk4_three_partials_shifted_off_the_harmonic_series.png" width="1000" height="320" alt="Plots of the three partials shifted off the harmonic series sound" loading="lazy">
@@ -484,7 +479,6 @@ fundamentals are the booklet's. Our choices are that the matching tones have har
 at equal amplitude, that every tone is 0.5 s long, and that the pauses are 0.25 s within a pair
 and 0.75 s between pairs.</p></div>
     <audio controls preload="metadata" src="audio/pk4b_matching_the_shifted_pitch.flac"></audio>
-    <p class="file">pk4b_matching_the_shifted_pitch.flac, 3.3 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk4b_matching_the_shifted_pitch.png" width="1000" height="320" alt="Plots of the matching the shifted pitch sound" loading="lazy">
@@ -511,7 +505,6 @@ noise plays behind them.</p><p>This reproduces Houtsma, Rossing &amp; Wagenaars'
 s long with 20 ms ramps and 0.1 s apart, one pair every 1.5 s, and noise from 100 to 5000 Hz at
 20 dB below one tone.</p></div>
     <audio controls preload="metadata" src="audio/pk5_up_or_down.flac"></audio>
-    <p class="file">pk5_up_or_down.flac, 6.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk5_up_or_down.png" width="1000" height="320" alt="Plots of the up or down sound" loading="lazy">
@@ -545,7 +538,6 @@ temperament (247 to 415 Hz). Each tone is 0.4 s long with 20 ms ramps, the tones
 0.1 s apart, and a pair starts every 1.1 s. The complex tones have the same RMS as the pure
 tones.</p></div>
     <audio controls preload="metadata" src="audio/pk6_a_tune_in_pure_tones_and_in_high_harmonics.flac"></audio>
-    <p class="file">pk6_a_tune_in_pure_tones_and_in_high_harmonics.flac, 8.8 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk6_a_tune_in_pure_tones_and_in_high_harmonics.png" width="1000" height="320" alt="Plots of the a tune in pure tones and in high harmonics sound" loading="lazy">
@@ -582,7 +574,6 @@ added. The booklet does not describe the noise. Here it runs from 20 to 600 Hz, 
 harmonic of the complex tones (988 Hz), at 15 dB above a pure tone's RMS, and these values are
 ours.</p></div>
     <audio controls preload="metadata" src="audio/pk6b_the_tune_under_low_noise.flac"></audio>
-    <p class="file">pk6b_the_tune_under_low_noise.flac, 8.8 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk6b_the_tune_under_low_noise.png" width="1000" height="320" alt="Plots of the the tune under low noise sound" loading="lazy">
@@ -601,7 +592,6 @@ tones. The booklet reports that the pure-tone melody is still heard.</p><p>This 
 added. Our noise runs from 800 to 5000 Hz, above the highest pure tone, at 20 dB above a pure
 tone's RMS.</p></div>
     <audio controls preload="metadata" src="audio/pk6c_the_tune_under_high_noise.flac"></audio>
-    <p class="file">pk6c_the_tune_under_high_noise.flac, 8.8 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk6c_the_tune_under_high_noise.png" width="1000" height="320" alt="Plots of the the tune under high noise sound" loading="lazy">
@@ -624,7 +614,6 @@ As in the booklet, each note is made of three successive harmonics with harmonic
 the equal amplitudes, and the 20 ms ramps are ours.</p><p>The three figures share one frequency axis. Above each note are its harmonic numbers, and the
 dashed line is its fundamental, which is not in the sound.</p></div>
     <audio controls preload="metadata" src="audio/pk7_the_tune_on_random_low_harmonics.flac"></audio>
-    <p class="file">pk7_the_tune_on_random_low_harmonics.flac, 3.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk7_the_tune_on_random_low_harmonics.png" width="1000" height="320" alt="Plots of the the tune on random low harmonics sound" loading="lazy">
@@ -669,7 +658,6 @@ fig, playhead = show_harmonics(sound, firsts)</code></pre></details>
     <div class="desc"><p><strong>Listen for</strong> the tune again, with harmonics drawn from the fifth to the ninth.</p><p>This is the second part of Houtsma, Rossing &amp; Wagenaars's Demonstration 23, with harmonic
 numbers between 5 and 9. Our choices are the same as before, with seed 232.</p></div>
     <audio controls preload="metadata" src="audio/pk7b_the_tune_on_random_middle_harmonics.flac"></audio>
-    <p class="file">pk7b_the_tune_on_random_middle_harmonics.flac, 3.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk7b_the_tune_on_random_middle_harmonics.png" width="1000" height="320" alt="Plots of the the tune on random middle harmonics sound" loading="lazy">
@@ -687,7 +675,6 @@ fig, playhead = show_harmonics(sound, firsts)</code></pre></details>
 are the highest and most closely spaced of the three sets.</p><p>This is the third part of Houtsma, Rossing &amp; Wagenaars's Demonstration 23, with harmonic numbers
 between 8 and 12. Our choices are the same as before, with seed 233.</p></div>
     <audio controls preload="metadata" src="audio/pk7c_the_tune_on_random_high_harmonics.flac"></audio>
-    <p class="file">pk7c_the_tune_on_random_high_harmonics.flac, 3.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk7c_the_tune_on_random_high_harmonics.png" width="1000" height="320" alt="Plots of the the tune on random high harmonics sound" loading="lazy">
@@ -717,7 +704,6 @@ temperament. The pairs repeat regularly at 25 a second, which is too slow to giv
 own. Each note lasts 0.25 s. The clicks are band-limited, so that delays that fall between
 samples are exact.</p></div>
     <audio controls preload="metadata" src="audio/pk8_a_scale_of_click_pairs.flac"></audio>
-    <p class="file">pk8_a_scale_of_click_pairs.flac, 9.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk8_a_scale_of_click_pairs.png" width="1000" height="320" alt="Plots of the a scale of click pairs sound" loading="lazy">
@@ -765,7 +751,6 @@ four octaves is played with pairs that start at the times of a Poisson process, 
 goes from 15 ms to 15/16 = 0.94 ms (the booklet gives 0.95 ms). Our choices are an average of
 100 pairs a second and notes of 0.25 s.</p></div>
     <audio controls preload="metadata" src="audio/pk8b_a_scale_of_click_pairs_at_random_times.flac"></audio>
-    <p class="file">pk8b_a_scale_of_click_pairs_at_random_times.flac, 7.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk8b_a_scale_of_click_pairs_at_random_times.png" width="1000" height="320" alt="Plots of the a scale of click pairs at random times sound" loading="lazy">
@@ -785,7 +770,6 @@ itself delayed by the same amounts.</p><p>This is the third part of Houtsma, Ros
 white noise echoed 15 ms to 0.94 ms later. Our choices are 0.25 s bursts with 10 ms ramps and a
 delay made exact by a phase shift in the frequency domain.</p></div>
     <audio controls preload="metadata" src="audio/pk8c_a_scale_of_echoed_noise.flac"></audio>
-    <p class="file">pk8c_a_scale_of_echoed_noise.flac, 7.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk8c_a_scale_of_echoed_noise.png" width="1000" height="320" alt="Plots of the a scale of echoed noise sound" loading="lazy">
@@ -821,7 +805,6 @@ pure tones of 1000 and 1004 Hz play first separately and then together, which gi
 Hz. Our choices are equal levels, 2 s for each tone alone and 4 s together, 20 ms ramps, 0.5 s
 pauses, and one pass where the disc plays two.</p></div>
     <audio controls preload="metadata" src="audio/pk9_primary_beats.flac"></audio>
-    <p class="file">pk9_primary_beats.flac, 9.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk9_primary_beats.png" width="1000" height="320" alt="Plots of the primary beats sound" loading="lazy">
@@ -842,7 +825,6 @@ beats are with those of the first part, where the two tones were 4 Hz apart.</p>
 3/2, and 4/3 so that the second-order beats come 4 times a second. Our choices are equal levels,
 2.7 s for each pair, 20 ms ramps and 0.5 s pauses.</p></div>
     <audio controls preload="metadata" src="audio/pk9b_beats_of_mistuned_consonances.flac"></audio>
-    <p class="file">pk9b_beats_of_mistuned_consonances.flac, 9.1 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk9b_beats_of_mistuned_consonances.png" width="1000" height="320" alt="Plots of the beats of mistuned consonances sound" loading="lazy">
@@ -866,7 +848,6 @@ booklet's text calls 800 Hz the quadratic difference tone, but it is the cubic o
 The quadratic one, f2 - f1, is at 200 Hz. Our choices are equal levels for the two tones, the
 probe 20 dB below them, 2 s of the two tones before the probe joins for 4 s, and 20 ms ramps.</p></div>
     <audio controls preload="metadata" src="audio/pk10_a_probe_beating_with_a_tone_that_is_not_there.flac"></audio>
-    <p class="file">pk10_a_probe_beating_with_a_tone_that_is_not_there.flac, 6.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk10_a_probe_beating_with_a_tone_that_is_not_there.png" width="1000" height="320" alt="Plots of the a probe beating with a tone that is not there sound" loading="lazy">
@@ -890,7 +871,6 @@ steady 1000 Hz tone plays with a second tone gliding from 1200 to 1600 Hz and ba
 says only that the glide is slow. Our choices are 8 s up and 8 s down in a straight line, equal
 levels, and 20 ms ramps.</p></div>
     <audio controls preload="metadata" src="audio/pk10b_combination_tones_moving.flac"></audio>
-    <p class="file">pk10b_combination_tones_moving.flac, 16.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk10b_combination_tones_moving.png" width="1000" height="320" alt="Plots of the combination tones moving sound" loading="lazy">
