@@ -74,8 +74,9 @@ noise + (tone - 5*dB)  # the tone at -5 dB signal-to-noise ratio""",
         "contains only harmonics 3 to 10, so it has no energy at 200 Hz.",
         listen_for="whether the two sounds have the same pitch.",
         code="""\
-full = so.harmonic_complex(0.8, fs, 200, harmonics=range(1, 11))
-no_fundamental = so.harmonic_complex(0.8, fs, 200, harmonics=range(3, 11))
+# Each tone fades in and out over 10 ms, so it starts and stops without a click.
+full = so.harmonic_complex(0.8, fs, 200, harmonics=range(1, 11)).ramp(10e-3)
+no_fundamental = so.harmonic_complex(0.8, fs, 200, harmonics=range(3, 11)).ramp(10e-3)
 gap = so.silence(0.3, fs)
 so.concat([full, gap, no_fundamental]) - 25*dB""",
         figure="spectrogram",
