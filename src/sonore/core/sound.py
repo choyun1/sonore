@@ -39,6 +39,15 @@ __all__ = ["Sound", "load"]
 _MAX_CHANNELS = 64
 
 
+def _ramp_up(n_ramp: int, shape: str) -> np.ndarray:
+    """A rise from 0 to 1 over ``n_ramp`` samples, sampled at each sample's
+    center, so the first and last samples are neither 0 nor 1."""
+    phase = np.linspace(0, 1, n_ramp, endpoint=False) + 0.5 / max(n_ramp, 1)
+    if shape == "cosine":
+        return (1 - np.cos(np.pi * phase)) / 2
+    return phase
+
+
 class Sound:
     """A sampled sound.
 
@@ -328,27 +337,37 @@ class Sound:
         """Remove each channel's own mean (DC offset)."""
         return Sound(self._data - self._data.mean(axis=0), self.fs)
 
-    def ramp(self, duration: float, *, shape: Literal["cosine", "linear"] = "cosine") -> Sound:
-        """Apply onset and offset ramps of ``duration`` seconds.
+    def ramp(
+        self,
+        onset: float,
+        offset: float | None = None,
+        *,
+        shape: Literal["cosine", "linear"] = "cosine",
+    ) -> Sound:
+        """Fade in over ``onset`` seconds and out over ``offset`` seconds.
+
+        With one duration both ends fade by the same amount, so
+        ``snd.ramp(10e-3)`` is ``snd.ramp(10e-3, 10e-3)``. Either duration may
+        be 0, which leaves that end untouched: ``snd.ramp(0, 50e-3)`` fades
+        only the end. The offset ramp is the onset curve played backward.
 
         ``shape`` is ``"cosine"`` (raised cosine) or ``"linear"``.
         """
-        n_ramp = n_samples(duration, self.fs)
-        if n_ramp == 0:
-            return self
-        if 2 * n_ramp > self.n_samples:
+        if offset is None:
+            offset = onset
+        if onset < 0 or offset < 0:
+            raise ValueError("ramp durations must be non-negative")
+        if shape not in ("cosine", "linear"):
+            raise ValueError("shape must be 'cosine' or 'linear'")
+        n_onset, n_offset = n_samples(onset, self.fs), n_samples(offset, self.fs)
+        if n_onset + n_offset > self.n_samples:
             raise ValueError("ramps are longer than the sound")
-        phase = np.linspace(0, 1, n_ramp, endpoint=False) + 0.5 / n_ramp
-        match shape:
-            case "cosine":
-                ramp_up = (1 - np.cos(np.pi * phase)) / 2
-            case "linear":
-                ramp_up = phase
-            case _:
-                raise ValueError("shape must be 'cosine' or 'linear'")
+        if n_onset == n_offset == 0:
+            return self
         gain = np.ones(self.n_samples)
-        gain[:n_ramp] = ramp_up
-        gain[-n_ramp:] = ramp_up[::-1]
+        gain[:n_onset] = _ramp_up(n_onset, shape)
+        # Index from the start: gain[-0:] would select the whole sound.
+        gain[self.n_samples - n_offset :] = _ramp_up(n_offset, shape)[::-1]
         return self * gain
 
     def pad(self, before: float = 0.0, after: float = 0.0) -> Sound:
