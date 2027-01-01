@@ -381,6 +381,14 @@ pixel screen in headless Chromium it wraps to four lines above the logo and move
 introduction down by 148 pixels. The page's gallery button and its list of every
 gallery page stay.
 
+*What came of it (2027-01-01, later):* Cho found no way back from the gallery to this
+page except the GitHub link. On every gallery page sonore's logo now leads here (in the
+sidebar, the folded strip, and the top menu), while the "Listening gallery" title still
+leads to the gallery index. Because a reader may not think to click a logo, the sidebar's
+foot and the narrow-screen footer also carry a link named "sonore home page"
+(`test_gallery_pages_link_to_the_front_page`). The API reference's sidebar lists the
+same link under "Elsewhere".
+
 **R7. The page does not repeat the README's lists.** The README keeps the
 full feature list, conventions and module tour; the page links to them. The
 README's own opening is a separate step after this page, as agreed in the

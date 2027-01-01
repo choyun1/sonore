@@ -35,5 +35,6 @@ these objects at work.
 .. toctree::
    :caption: Elsewhere
 
+   sonore home page <https://choyun1.github.io/sonore/>
    Listening gallery <https://choyun1.github.io/sonore/gallery/>
    sonore on GitHub <https://github.com/choyun1/sonore>
