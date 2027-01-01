@@ -200,6 +200,16 @@ version (0.x.y) only fixes bugs.
 
 ### Changed
 
+- Gallery, Rebuilding and changing a voice: each comparison is one panel with a
+  menu: pitch and formants one at a time, the rebuild against the phase vocoder,
+  the pitch ranges, the aperiodicity kept or warped, the steps toward the other
+  talker, and the cepstral-MFCC mixture unchanged or changed. Each panel starts
+  with the version it is compared with. The sounds are the committed files byte
+  for byte under new names (rebuilt here, the female talker's resyntheses differ
+  from them by at most one 16-bit step, about −108 dB, so the committed files were
+  kept), the printed measurements are unchanged, and the old anchors land on the
+  panels.
+
 - Gallery, Vocoder: the band counts (original, 1, 4, 8, and 16 bands), noise or
   tones, noise or harmonics, 50 or 300 Hz envelopes, and the melody's three
   versions are each one panel with a menu; each comparison panel starts with the

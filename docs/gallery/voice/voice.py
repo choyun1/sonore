@@ -236,48 +236,49 @@ changed["nothing changed"] = (sounds, tracks)
 # ratio of 1.2), and both, for each talker.
 
 # %% [about]
-# Here the pitch is multiplied by 1.5 and the envelope is left as it was. The harmonics are half
-# as far apart again, and the dark bands of the formants stay at the same frequencies.
+# The menu plays the resynthesis with nothing changed and then each change.
+#
+# **Nothing changed.** This is [the resynthesis](#d-vc2) from the section above, for comparison.
+#
+# **Higher pitch.** Here the pitch is multiplied by 1.5 and the envelope is left as it was. The
+# harmonics are half as far apart again, and the dark bands of the formants stay at the same
+# frequencies.
+#
+# **Higher formants.** Here the formants are multiplied by 1.2 and the pitch is left as it was.
+# The harmonics are where they were, and the formants sit 20% higher in frequency.
+#
+# **Higher pitch and formants.** Here both change: the pitch is multiplied by 1.5 and the formants
+# by 1.2.
 
-# %% [demo vc3] Higher pitch
+# %% [demo vc3] Pitch and formants, one at a time
 higher = {label: so.scale_f0(track, 1.5) for label, track in tracks.items()}
-sounds = {
-    label: finish(so.source_filter_synthesize(higher[label], envelopes[label], aperiodicities[label], rng=1))
-    for label in talkers
+changes = {
+    "F0 × 1.5": (higher, envelopes, "F0 × 1.5, formants kept"),
+    "formants × 1.2": (
+        tracks,
+        {label: so.warp_frequency(view, 1.2) for label, view in envelopes.items()},
+        "formants × 1.2, F0 kept",
+    ),
+    "both": (
+        higher,
+        {label: so.warp_frequency(view, 1.2) for label, view in envelopes.items()},
+        "F0 × 1.5, formants × 1.2",
+    ),
 }
-fig, playhead = show_pair(sounds, "F0 × 1.5, formants kept", higher)
-changed["F0 × 1.5"] = (sounds, higher)
-
-# %% [about]
-# Here the formants are multiplied by 1.2 and the pitch is left as it was. The harmonics are where
-# they were, and the formants sit 20% higher in frequency.
-
-# %% [demo vc4] Higher formants
-sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            tracks[label], so.warp_frequency(envelopes[label], 1.2), aperiodicities[label], rng=1
-        )
-    )
-    for label in talkers
-}
-fig, playhead = show_pair(sounds, "formants × 1.2, F0 kept", tracks)
-changed["formants × 1.2"] = (sounds, tracks)
-
-# %% [about]
-# Here both change: the pitch is multiplied by 1.5 and the formants by 1.2.
-
-# %% [demo vc5] Higher pitch and formants
-sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            higher[label], so.warp_frequency(envelopes[label], 1.2), aperiodicities[label], rng=1
-        )
-    )
-    for label in talkers
-}
-fig, playhead = show_pair(sounds, "F0 × 1.5, formants × 1.2", higher)
-changed["both"] = (sounds, higher)
+choices = {}
+fig, playhead = show_pair(changed["nothing changed"][0], "so.source_filter_synthesize", tracks)
+choices["nothing changed"] = {"sounds": changed["nothing changed"][0], "fig": fig, "playhead": playhead}
+for (name, (contours, views, title)), label in zip(
+    changes.items(), ("higher pitch", "higher formants", "higher pitch and formants"), strict=True
+):
+    sounds = {
+        talker: finish(so.source_filter_synthesize(contours[talker], views[talker], aperiodicities[talker], rng=1))
+        for talker in talkers
+    }
+    fig, playhead = show_pair(sounds, title, contours)
+    choices[label] = {"sounds": sounds, "fig": fig, "playhead": playhead}
+    changed[name] = (sounds, contours)
+menu = "Change"
 
 # %% [markdown]
 # The cell measures, on each output, the pitch ratio and the fitted warp of its envelope against
@@ -326,12 +327,21 @@ for ax, (label, envelope) in zip(axes, envelopes.items(), strict=True):
 # measurement shows it.
 
 # %% [about]
-# Here each sentence is raised a fifth by `so.pitch_shift`, with a time stretch and resampling.
+# **Rebuilt, pitch alone.** This is [the higher pitch](#d-vc3) of the section above, for
+# comparison: the source-filter rebuild with the pitch multiplied by 1.5 and the envelope kept.
+#
+# **Phase vocoder.** Here each sentence is raised a fifth by `so.pitch_shift`, with a time stretch
+# and resampling.
 
-# %% [demo vc7] Phase vocoder, a fifth up
+# %% [demo vc7] A fifth up, rebuilt or by the phase vocoder
 sounds = {label: finish(so.pitch_shift(snd, 12 * np.log2(1.5))) for label, snd in talkers.items()}
-fig, playhead = show_pair(sounds, "so.pitch_shift, a fifth up")
 changed["so.pitch_shift, a fifth up"] = (sounds, higher)
+choices = {}
+fig, playhead = show_pair(changed["F0 × 1.5"][0], "F0 × 1.5, formants kept", higher)
+choices["rebuilt, pitch alone"] = {"sounds": changed["F0 × 1.5"][0], "fig": fig, "playhead": playhead}
+fig, playhead = show_pair(sounds, "so.pitch_shift, a fifth up")
+choices["phase vocoder"] = {"sounds": sounds, "fig": fig, "playhead": playhead}
+menu = "Method"
 
 # %% [markdown]
 # The cell measures it as above, beside [Higher pitch](#d-vc3).
@@ -395,27 +405,29 @@ axes[0].set_ylabel("F0 (Hz), log scale")
 fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncols=4, fontsize=8)
 
 # %% [about]
-# This is a monotone, with every voiced time window at the talker's median F0. The words are all
-# there, without the rises and falls that mark the stressed syllables.
+# **Range 1.** This is [the resynthesis](#d-vc2) on the talker's own contour, for comparison.
+#
+# **Monotone.** This is a monotone, with every voiced time window at the talker's median F0. The
+# words are all there, without the rises and falls that mark the stressed syllables.
+#
+# **Twice the range.** Here the range is doubled, so every rise and fall around the median is
+# twice as large, in musical intervals.
+#
+# **The contour flipped.** Here the contour is flipped around the median on a log scale.
 
-# %% [demo vc9] Monotone
-sounds = on_contours(ranges["range 0"])
-fig, playhead = show_pair(sounds, "range 0, a monotone", ranges["range 0"])
-
-# %% [about]
-# Here the range is doubled, so every rise and fall around the median is twice as large, in
-# musical intervals.
-
-# %% [demo vc10] Twice the range
-sounds = on_contours(ranges["range 2"])
-fig, playhead = show_pair(sounds, "range 2, intervals doubled", ranges["range 2"])
-
-# %% [about]
-# Here the contour is flipped around the median on a log scale.
-
-# %% [demo hm3] The contour flipped
-sounds = on_contours(ranges["flipped"])
-fig, playhead = show_pair(sounds, "contour flipped around the median", ranges["flipped"])
+# %% [demo vc9] Three pitch ranges and a flipped contour
+choices = {}
+fig, playhead = show_pair(changed["nothing changed"][0], "range 1, the talker's own", tracks)
+choices["range 1"] = {"sounds": changed["nothing changed"][0], "fig": fig, "playhead": playhead}
+for name, label, title in (
+    ("range 0", "monotone", "range 0, a monotone"),
+    ("range 2", "twice the range", "range 2, intervals doubled"),
+    ("flipped", "the contour flipped", "contour flipped around the median"),
+):
+    sounds = on_contours(ranges[name])
+    fig, playhead = show_pair(sounds, title, ranges[name])
+    choices[label] = {"sounds": sounds, "fig": fig, "playhead": playhead}
+menu = "Contour"
 
 # %% [markdown]
 # ## The aperiodicity
@@ -444,10 +456,13 @@ for ax, label in zip(axes, talkers, strict=True):
 axes[0].set_ylabel("Share of noise (dB)")
 
 # %% [about]
-# Here the formants are multiplied by 1.2 with the aperiodicity warped too. The other formant
-# changes on this page keep it in place. Compare [Higher formants](#d-vc4).
+# **Aperiodicity kept.** This is [the higher formants](#d-vc3) of the section above, with the
+# aperiodicity kept in place, as in every other formant change on this page.
+#
+# **Aperiodicity warped.** Here the formants are multiplied by 1.2 with the aperiodicity warped
+# too.
 
-# %% [demo vc12] Higher formants, aperiodicity warped
+# %% [demo vc12] Higher formants, aperiodicity kept or warped
 sounds = {
     label: finish(
         so.source_filter_synthesize(
@@ -456,7 +471,12 @@ sounds = {
     )
     for label in talkers
 }
+choices = {}
+fig, playhead = show_pair(changed["formants × 1.2"][0], "formants × 1.2, F0 kept", tracks)
+choices["aperiodicity kept"] = {"sounds": changed["formants × 1.2"][0], "fig": fig, "playhead": playhead}
 fig, playhead = show_pair(sounds, "formants and aperiodicity × 1.2", tracks)
+choices["aperiodicity warped"] = {"sounds": sounds, "fig": fig, "playhead": playhead}
+menu = "Aperiodicity"
 
 # %% [about]
 # This is a whisper, with no harmonics at all. Instead of an aperiodicity set to all noise, it
@@ -505,48 +525,42 @@ def tilted(view, ratio, tilt):
 moved = {label: so.scale_f0(tracks[label], pitch_ratios[label]) for label in talkers}
 
 # %% [about]
-# Here each talker is moved to the other talker's median pitch, with the formants as they were.
-# Compare the originals in [The sentence](#d-vc1).
+# The menu moves each talker toward the other one step at a time.
+#
+# **Original.** These are the two readings as recorded, as in [The sentence](#d-vc1).
+#
+# **Pitch.** Here each talker is moved to the other talker's median pitch, with the formants as
+# they were.
+#
+# **Pitch and formants.** This adds the formants moved by the fitted ratio.
+#
+# **Pitch, formants and tilt.** This adds the fitted tilt as well.
 
-# %% [demo vc14] Each at the other pitch
-sounds = on_contours(moved)
-fig, playhead = show_pair(sounds, {label: f"F0 × {pitch_ratios[label]:.2f}" for label in talkers}, moved)
-changed["pitch"] = (sounds, moved)
-
-# %% [about]
-# This adds the formants moved by the fitted ratio.
-
-# %% [demo vc15] Each at the other pitch and formants
-sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            moved[label], so.warp_frequency(envelopes[label], warps[label]), aperiodicities[label], rng=1
-        )
-    )
-    for label in talkers
+# %% [demo vc14] Each toward the other talker
+steps = {
+    "pitch": (envelopes, lambda label: f"F0 × {pitch_ratios[label]:.2f}"),
+    "pitch and formants": (
+        {label: so.warp_frequency(envelopes[label], warps[label]) for label in talkers},
+        lambda label: f"F0 × {pitch_ratios[label]:.2f}, formants × {warps[label]:.2f}",
+    ),
+    "pitch, formants and tilt": (
+        {label: tilted(envelopes[label], warps[label], tilts[label]) for label in talkers},
+        lambda label: f"F0 × {pitch_ratios[label]:.2f}, formants × {warps[label]:.2f}, "
+        f"tilt {tilts[label]:+.1f} dB/oct",
+    ),
 }
-titles = {label: f"F0 × {pitch_ratios[label]:.2f}, formants × {warps[label]:.2f}" for label in talkers}
-fig, playhead = show_pair(sounds, titles, moved)
-changed["pitch and formants"] = (sounds, moved)
-
-# %% [about]
-# This adds the fitted tilt as well.
-
-# %% [demo vc19] Each at the other pitch, formants and tilt
-sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            moved[label], tilted(envelopes[label], warps[label], tilts[label]), aperiodicities[label], rng=1
-        )
-    )
-    for label in talkers
-}
-titles = {
-    label: f"F0 × {pitch_ratios[label]:.2f}, formants × {warps[label]:.2f}, tilt {tilts[label]:+.1f} dB/oct"
-    for label in talkers
-}
-fig, playhead = show_pair(sounds, titles, moved)
-changed["pitch, formants and tilt"] = (sounds, moved)
+choices = {}
+fig, playhead = show_pair(talkers, "the sentence", tracks)
+choices["original"] = {"sounds": talkers, "fig": fig, "playhead": playhead}
+for name, (views, title) in steps.items():
+    sounds = {
+        label: finish(so.source_filter_synthesize(moved[label], views[label], aperiodicities[label], rng=1))
+        for label in talkers
+    }
+    fig, playhead = show_pair(sounds, {label: title(label) for label in talkers}, moved)
+    choices[name] = {"sounds": sounds, "fig": fig, "playhead": playhead}
+    changed[name] = (sounds, moved)
+menu = "Step"
 
 # %% [markdown]
 # The cell measures each step's pitch ratio and fitted warp against the talker's own original, as
@@ -555,7 +569,7 @@ changed["pitch, formants and tilt"] = (sounds, moved)
 # starting from the originals.
 
 # %%
-steps = ["pitch", "pitch and formants", "pitch, formants and tilt"]
+steps = list(steps)
 report({name: changed[name] for name in steps})
 
 
@@ -689,43 +703,38 @@ for label in talkers:
 # at its own times.
 
 # %% [about]
-# Here the pitch comes from the cepstrum and the envelope from the MFCCs (area 1). Only the
-# aperiodicity is D4C's.
+# **Unchanged.** Here the pitch comes from the cepstrum and the envelope from the MFCCs (area 1).
+# Only the aperiodicity is D4C's.
+#
+# **Both changed.** This is the same mixture with both changes, the cepstral pitch times 1.5 and
+# the MFCC envelope times 1.2.
 
-# %% [demo vc17] Cepstral pitch, MFCC envelope
-sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            pitch_tracks[label]["cepstral"],
-            mixed_envelopes[label]["MFCC, area"],
-            mixed_aperiodicities[label]["cepstral"],
-            rng=1,
-        )
-    )
-    for label in talkers
-}
+# %% [demo vc17] Cepstral pitch and MFCC envelope
 cepstral_tracks = {label: pitch_tracks[label]["cepstral"] for label in talkers}
-fig, playhead = show_pair(sounds, "cepstral F0, MFCC envelope", cepstral_tracks)
-
-# %% [about]
-# This is the same mixture with both changes, the cepstral pitch times 1.5 and the MFCC envelope
-# times 1.2.
-
-# %% [demo vc18] Cepstral pitch and MFCC envelope, both changed
 changed_tracks = {label: so.scale_f0(track, 1.5) for label, track in cepstral_tracks.items()}
-sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            changed_tracks[label],
-            so.warp_frequency(mixed_envelopes[label]["MFCC, area"], 1.2),
-            mixed_aperiodicities[label]["cepstral"],
-            rng=1,
-        )
-    )
-    for label in talkers
+mixtures = {
+    "unchanged": (cepstral_tracks, 1.0, "cepstral F0, MFCC envelope"),
+    "both changed": (changed_tracks, 1.2, "cepstral F0 × 1.5, MFCC envelope × 1.2"),
 }
-fig, playhead = show_pair(sounds, "cepstral F0 × 1.5, MFCC envelope × 1.2", changed_tracks)
+choices = {}
+for label, (contours, ratio, title) in mixtures.items():
+    sounds = {
+        talker: finish(
+            so.source_filter_synthesize(
+                contours[talker],
+                so.warp_frequency(mixed_envelopes[talker]["MFCC, area"], ratio)
+                if ratio != 1.0
+                else mixed_envelopes[talker]["MFCC, area"],
+                mixed_aperiodicities[talker]["cepstral"],
+                rng=1,
+            )
+        )
+        for talker in talkers
+    }
+    fig, playhead = show_pair(sounds, title, contours)
+    choices[label] = {"sounds": sounds, "fig": fig, "playhead": playhead}
 changed["cepstral F0 × 1.5, MFCC × 1.2"] = (sounds, higher)
+menu = "Pitch and envelope"
 
 # %%
 report({"cepstral F0 × 1.5, MFCC × 1.2": changed["cepstral F0 × 1.5, MFCC × 1.2"]})
