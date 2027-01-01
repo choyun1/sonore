@@ -111,6 +111,13 @@ nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem)
   padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
 nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
+/* With a mouse, the top menu's title, groups and pages light up under the pointer (Cho 2027-01-01).
+   The padding is taken back by the margin, so the highlight does not move the menu. */
+nav.pages > a.home, nav.pages summary { padding: 0.15rem 0.45rem; margin: -0.15rem -0.45rem; border-radius: 4px; }
+@media (hover: hover) {
+  nav.pages > a.home:hover, nav.pages summary:hover, nav.pages details li a:hover {
+    background: var(--rule); color: var(--ink); text-decoration: none; }
+}
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
 .links a { display: inline-flex; align-items: center; gap: 0.45rem; }
 .links svg { width: 1.15rem; height: 1.15rem; }
@@ -177,7 +184,7 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
 }
 .side a { text-decoration: none; }
 .side a:hover { text-decoration: underline; }
-.side a[aria-current] { color: var(--ink); font-weight: 700; }
+.side a[aria-current="page"] { color: var(--ink); font-weight: 700; }
 .side-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin: 0 0 1.25rem; }
 .side .home { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--ink);
   letter-spacing: -0.01em; padding-bottom: 0.9rem; border-bottom: 2px solid var(--accent); }
@@ -207,6 +214,11 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side ul ul { margin: 0.25rem 0 0.5rem 0.2rem; padding-left: 0.75rem; border-left: 2px solid var(--rule); }
 .side ul ul a { color: var(--muted); font-size: 0.85rem; }
 .side ul ul a:hover { color: var(--ink); }
+/* The section being read (SIDE_JS): ink instead of gray, and the list's rule turns accent beside it.
+   Not bold, which would widen the words and could rewrap the menu. */
+.side ul ul a.reading { color: var(--ink); position: relative; }
+.side ul ul a.reading::before { content: ""; position: absolute; left: calc(-0.75rem - 2px); top: 0.15rem; bottom: 0.15rem;
+  width: 2px; background: var(--accent); }
 </style>
 </head>
 <body>
@@ -222,7 +234,7 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
   // page's sections below it are in view; a long menu would otherwise leave them below the
   // screen (Cho 2027-01-01). This runs as the sidebar is parsed, before the first paint, and
   // again when the folded sidebar opens. The order of the pages is unchanged.
-  const toCurrent = () => { const here = side.querySelector(".side-body a[aria-current]");
+  const toCurrent = () => { const here = side.querySelector(".side-body a[aria-current='page']");
     if (!here || root.classList.contains("side-closed")) return;
     side.scrollTop += here.getBoundingClientRect().top - side.getBoundingClientRect().top - 16; };
   toCurrent();
@@ -244,6 +256,36 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
     // Going back to a page can restore it as it was left; open its sections then too.
     addEventListener("pageshow", (event) => { if (event.persisted) showSections(true); });
     sectionsToggle.addEventListener("click", () => showSections(!sections.classList.contains("open"))); }
+  // The section being read is marked in the menu (Cho 2027-01-01): the last one whose heading has
+  // reached the top quarter of the screen, or the last section once the page is scrolled to its end.
+  // If the marked link is out of view in a long menu, the menu scrolls to it, but not within two
+  // seconds of the reader scrolling the menu themselves, so it never pulls the menu from under them.
+  // The menu comes before the page's text, so the headings are looked up once the page is parsed.
+  const sectionLinks = [...side.querySelectorAll(".sections a[href^='#']")];
+  const spy = () => { const headings = sectionLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (!sectionLinks.length || !headings.every(Boolean)) return;
+    let marked = null, pending = false, readerScrolled = 0, ours = false;
+    ["wheel", "touchmove", "keydown", "pointerdown"].forEach((type) =>
+      side.addEventListener(type, () => { readerScrolled = Date.now(); }, { passive: true }));
+    side.addEventListener("scroll", () => { if (ours) ours = false; else readerScrolled = Date.now(); }, { passive: true });
+    const follow = (link) => {
+      if (root.classList.contains("side-closed") || Date.now() - readerScrolled < 2000) return;
+      const box = side.getBoundingClientRect(), at = link.getBoundingClientRect();
+      const shift = at.top < box.top + 16 ? at.top - box.top - 16 : at.bottom > box.bottom - 16 ? at.bottom - box.bottom + 16 : 0;
+      if (shift) { ours = true; side.scrollTop += shift; } };
+    const mark = () => { pending = false;
+      const line = innerHeight / 4, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      let k = -1;
+      headings.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) k = i; });
+      if (end) k = headings.length - 1;
+      const link = k >= 0 ? sectionLinks[k] : null;
+      if (link === marked) return;
+      if (marked) { marked.classList.remove("reading"); marked.removeAttribute("aria-current"); }
+      marked = link;
+      if (link) { link.classList.add("reading"); link.setAttribute("aria-current", "location"); follow(link); } };
+    const soon = () => { if (!pending) { pending = true; requestAnimationFrame(mark); } };
+    addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); mark(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", spy); else spy();
   // Only the group of the page being read starts open; groups opened on another page do not stay open.
   addEventListener("pageshow", (event) => { if (event.persisted)
     groups.forEach((group) => { group.open = group.classList.contains("here"); }); });
