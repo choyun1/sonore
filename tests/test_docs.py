@@ -284,3 +284,10 @@ def test_gallery_prose_tables_come_from_values():
         ["Stop", "Harmonic", "Hz"], [["16′", 0.5, 130.81], ["8′", 1.0, 261.63]], [0, None, 1]
     )
     assert rows.splitlines()[2:] == ["| 16′ | 0.5 | 130.8 |", "| 8′ | 1 | 261.6 |"]
+    # a missing value (NaN) is a dash and leaves its column right-aligned
+    assert build.markdown_table(["Glide [s]"], [[0.27], [float("nan")]], 2).splitlines()[1:] == [
+        "|--:|",
+        "| 0.27 |",
+        "| – |",
+    ]
+    assert build.scientific(3.7e-16) == r"$3.7 \times 10^{-16}$"

@@ -56,7 +56,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   period, need the instant each pulse arrives. Only short windows, or reassignment, show it
 #   sharply, and the higher the pitch, the closer together the pulses and the shorter the window
 #   has to be.
-# - **Change.** Each talker's pitch moves throughout the sentence (the ranges are printed below
+# - **Change.** Each talker's pitch moves throughout the sentence (the ranges are given below
 #   and compared on [What is a voice](whatisavoice.html#h-pitch)), and the formants sweep at every boundary
 #   between consonant and vowel. A fixed window long enough to resolve the harmonics at the lowest
 #   pitch smears them wherever the pitch moves, and a window that suits one talker does not suit

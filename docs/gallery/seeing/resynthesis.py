@@ -21,7 +21,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # envelope from its source.
 #
 # Every analysis in the first sections is a frame, so synthesis gives the analyzed sound back, and
-# each figure prints the largest difference, which is at the level of floating-point rounding. A
+# the page gives the largest difference, which is at the level of floating-point rounding. A
 # decimated constant-Q transform keeps about two numbers per sample and still gives the sentence
 # back, and keeping only its largest coefficients shows how few of them carry most of the
 # sentence. Changed coefficients give the sound whose analysis is closest to them in the
