@@ -1991,6 +1991,11 @@ MOVED = {
                 "background-plus-pops",
             )
         },
+        # Each texture's versions became one panel with a menu (2027-01-01): the original and
+        # its syntheses (t00a, t00b, ...) and the syntheses from fewer statistics (u00, ...).
+        **{f"d-t0{i}{v}": f"textures.html#d-t0{i}" for i in range(7) for v in "abc"},
+        **{f"d-u{i}{j}": f"textures.html#d-t0{(3, 1, 4)[i]}" for i in range(3) for j in range(2)},
+        "h-what-the-statistics-do": "textures.html#h-originals-and-syntheses",
     },
 }
 

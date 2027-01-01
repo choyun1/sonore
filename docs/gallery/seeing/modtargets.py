@@ -538,7 +538,7 @@ fig, playhead = show(sound, f_lo=125)
 # A band-by-band twin therefore keeps a steady texture such as crickets, but not the sparse events
 # of a fire. McDermott & Simoncelli's statistics also include each band's envelope skew and
 # kurtosis, which measure sparseness, and correlations between bands, which measure how events
-# line up across them. [What the statistics do](textures.html#h-what-the-statistics-do) plays a
+# line up across them. [Sound textures](textures.html#d-t04) plays a
 # fire synthesized with some of them left out.
 
 # %% [markdown]

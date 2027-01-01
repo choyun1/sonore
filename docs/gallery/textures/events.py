@@ -377,7 +377,7 @@ fig, playhead = pops_fig(sound)
 # too close to the biggest. The median bin is 35 dB below the biggest pops in the synthesis and 43
 # dB below them in the original. A synthesis as long as the original does no better, though one
 # started from noise that already has pops does ([Fire, synthesized from a pop
-# start](textures.html#d-t04c) on Sound textures). Before that start existed, the approach that
+# start](textures.html#d-t04) on Sound textures). Before that start existed, the approach that
 # sounded closer to the original by ear was to take the pops out, synthesize the rest, and put
 # pops back with `so.event_train`, in three steps:
 #
@@ -485,7 +485,7 @@ fig, playhead = pops_fig(sound)
 
 # %% [about]
 # This is the synthesized background, 3 dB down, with the recording's own pops added back at
-# power-law sizes. Compare it with [the original and the synthesis](textures.html#d-t04a) on Sound
+# power-law sizes. Compare it with [the original and the synthesis](textures.html#d-t04) on Sound
 # textures.
 
 # %% [demo tp6] Background plus pops

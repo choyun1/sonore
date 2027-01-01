@@ -181,6 +181,13 @@ version (0.x.y) only fixes bugs.
 
 ### Changed
 
+- Gallery, Sound textures: each texture's versions (the recording, its synthesis,
+  the fire's synthesis from a pop start, and the syntheses from fewer statistics of
+  the applause, stream, and fire) are one panel with a menu, so they can be compared
+  in place; "What the statistics do" joined "Originals and syntheses". The sounds
+  are the same files byte for byte under new names (t00_rain_original.flac, ...),
+  and links to the old anchors (#d-t04c, #d-u21, ...) land on the texture's panel.
+
 - `ModulationSpectrogram.valid` now stops a band's rates where its filter
   passes a modulation at a tenth (−20 dB) of its depth, read from the
   filter's sideband gains, instead of at the band's −3 dB width. For a

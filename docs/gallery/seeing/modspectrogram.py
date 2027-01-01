@@ -430,8 +430,8 @@ fig, playhead = show_pair(sounds, marks, moments)
 # ## Three textures
 #
 # This section uses 3.5 s each of crickets, applause, and rain, from the recordings on the [Sound
-# textures](textures.html) page ([crickets](textures.html#d-t02a),
-# [applause](textures.html#d-t03a), [rain](textures.html#d-t00a)). A texture is a sound whose
+# textures](textures.html) page ([crickets](textures.html#d-t02),
+# [applause](textures.html#d-t03), [rain](textures.html#d-t00)). A texture is a sound whose
 # statistics stay the same over time, so its modulation spectrogram should hold still while each
 # texture lasts and change at the joins.
 
