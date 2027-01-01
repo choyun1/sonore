@@ -714,10 +714,11 @@ def voice_frequencies(parts, tuning, keynote="F4", a4=440.0):
     and every other note is tuned just above the bass note sounding when it starts. A note held
     while the bass moves keeps its tuning. Tuned together, so.adaptive_tuning tunes each chord as
     it comes, pulling every pair of voices toward just while each voice's steps stay near
-    equal temperament and the bass holds the key."""
+    equal temperament, and the bass and every note of the keynote hold the key."""
     if tuning == TUNED_TOGETHER:
         plain = {voice: [(name, length) for name, length, _ in notes] for voice, notes in parts.items()}
-        return {voice: list(values) for voice, values in so.adaptive_tuning(plain, a4=a4).items()}
+        tuned = so.adaptive_tuning(plain, a4=a4, keynote=keynote.rstrip("0123456789"))
+        return {voice: list(values) for voice, values in tuned.items()}
     if tuning != TUNED_TO_BASS:
         return {
             voice: [pitch(note[0], tuning, keynote, a4) for note in part] for voice, part in parts.items()
@@ -807,7 +808,7 @@ def far_from_just(voices, tuning, limit=10.0):
     aims at just chords. There, distance from equal temperament says little: a just minor third
     is already 15.6 cents from it, so chords within a cent of just would be marked and chords
     that beat would not. On this chorale every chord on a beat has its worst such pair either
-    within 7.5 cents of just or more than 10 cents from it."""
+    within 7.7 cents of just or more than 10 cents from it."""
     parts = {name: read_voice(text) for name, text in voices.items()}
     rows = []
     for beat, pairs in outer_pairs_on_beats(parts, tuning):
@@ -911,19 +912,20 @@ def chorale_demo(voices, tuning):
 # `so.adaptive_tuning`, which tunes each chord as it starts by weighted least squares, after
 # Stange, Wick & Hinrichsen (2018). It pulls every pair of voices sounding together toward its
 # just size, pulls each voice's steps toward their equal-tempered sizes (leaps, and half steps
-# between two letters such as A–B♭, toward their just sizes), and holds the bass near equal
-# temperament so the key does not drift. A note held while others move keeps its tuning. The
-# strength of each pull was chosen by ear on this chorale. The same written note still moves from
-# chord to chord: the upper voices' Cs range from 1 to 18.5 cents above equal temperament. For
+# between two letters such as A–B♭, toward their just sizes), and holds the bass and every F, the
+# keynote, near equal temperament so the key does not drift. A note held while others move keeps
+# its tuning. The strength of each pull was chosen by ear on this chorale. The same written note
+# still moves from chord to chord: the upper voices' Cs range from 0.4 cents below to 15.8 cents
+# above equal temperament. For
 # this choice the colored notes follow a different rule from the others: they mark the chords on
 # a beat where the soprano or the bass and another voice lie more than 10 cents from their just
 # size. Distance from equal temperament would say little here, because a just minor third is
-# already 15.6 cents from it: the 16-cent rule would color 4 chords whose pairs are within 1 cent
-# of just and none of the chords that beat. The 5 colored chords are four dominant seventh
+# already 15.6 cents from it: the 16-cent rule would color 3 chords whose pairs are within 1.3
+# cents of just and none of the chords that beat. The 5 colored chords are four dominant seventh
 # chords (bar 2, beat 2; bar 4, beat 4; bar 7, beat 4; bar 9, beat 3) and the diminished chord
 # B–D–F of bar 4, beat 2. None of them can be just in every pair at once, and each keeps a pair
-# 10 to 15 cents from just. In every other chord on a beat, no pair with an outer voice is more
-# than 7.5 cents from just.
+# 10 to 14 cents from just. In every other chord on a beat, no pair with an outer voice is more
+# than 7.7 cents from just.
 
 # %% [demo tt10] The chorale in six tunings
 choices = {}

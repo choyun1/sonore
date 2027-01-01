@@ -426,11 +426,11 @@ does not help choose one. Not recommended now.
   samples in this note's pull request and answers D3.
   *What came of it (2027-01-01):* built after PR #397 merged, as "just, with the voices tuned
   together", in a pull request after this one. The page's usual rule, a pair with an outer
-  voice more than 16 cents from its equal-tempered size, would have colored 4 of its chords,
-  each with a pair within 1 cent of just, and none of the chords that beat. For this choice
+  voice more than 16 cents from its equal-tempered size, would have colored 3 of its chords,
+  each with a pair within 1.3 cents of just, and none of the chords that beat. For this choice
   alone the page colors instead the chords on a beat with such a pair more than 10 cents from
   just: 5 chords (four dominant sevenths and B–D–F), while no other chord on a beat has one
-  more than 7.5 cents from just. The other choices keep the rule Cho set by ear.
+  more than 7.7 cents from just (take 14). The other choices keep the rule Cho set by ear.
   `tools/check_chorale_claims.py` checks both rules. The section's heading became "Tuning a
   Bach chorale", and the old anchor forwards to it.
 - **D9. Out of scope for now.** Real-time or MIDI use; the paper's continuous drift

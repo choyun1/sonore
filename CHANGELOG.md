@@ -28,7 +28,7 @@ version (0.x.y) only fixes bugs.
   new title, "The chorale in six tunings". For the new choice the score colors the
   chords on a beat where an outer voice and another voice are more than 10 cents
   from just, since distance from equal temperament would mark chords that are
-  within a cent of just. The section is renamed "Tuning a Bach chorale"; links to
+  within 1.3 cents of just. The section is renamed "Tuning a Bach chorale"; links to
   its old anchor forward to it.
 
 - On the gallery pages and the front page, starting a sound pauses any
