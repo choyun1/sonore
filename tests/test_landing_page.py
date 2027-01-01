@@ -190,6 +190,24 @@ def test_gallery_menu_links_have_targets(landing_build):
         assert (target / "index.html" if href.endswith("/") else target).exists(), href
 
 
+def test_live_page_carries_the_gallery_menus(landing_build):
+    """The live microphone page is written by hand outside the gallery folder, so the same script
+    writes the gallery's menus into it, with that page marked as the one being read."""
+    page = landing_build.LIVE_PAGE.read_text()
+    blocks = landing_build.live_menus()
+    for name, block in blocks.items():
+        assert block in page, f"{name}: rerun python docs/landing/build.py --menu"
+    assert '<a href="../live/" aria-current="page">' in blocks["sidebar"]
+    live = landing_build.LIVE_PAGE.parent
+    built_on_deploy = {"../api/": PAGE.parent / "api" / "source"}
+    for href in re.findall(r'href="([^"#:]+)"', blocks["sidebar"] + blocks["top menu"]):
+        if href in built_on_deploy:
+            assert built_on_deploy[href].exists(), href
+            continue
+        target = (live / href).resolve()
+        assert (target / "index.html" if href.endswith("/") else target).exists(), href
+
+
 def test_featured_examples_run_in_the_cell(runner, landing_build):
     """The page's button puts an example's code in the live cell; there it plays its sound."""
     for example in landing_build.EXAMPLES:

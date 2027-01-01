@@ -14,7 +14,9 @@ The page also carries the gallery's menus: the sidebar on a wide screen and the
 dropdowns along the top on a narrow one. They come from the gallery's own
 build.py, so a page added to the gallery appears here when this script runs
 again. `python docs/landing/build.py --menu` rewrites only the menus, without
-rendering the examples.
+rendering the examples. It writes the same menus into the live microphone page,
+docs/live/index.html, which is written by hand and sits outside the gallery
+folder, with that page marked as the current one.
 
 tests/test_landing_page.py runs every snippet again and checks that its sound
 matches the saved FLAC. Figures are not compared: matplotlib draws them a
@@ -37,6 +39,8 @@ DOCS = HERE.parent
 PAGE = DOCS / "index.html"
 NOTEBOOK = DOCS / "notebooks" / "start.ipynb"
 GALLERY = "gallery/"  # the path from this page to the gallery, which the menus' links are relative to
+LIVE_PAGE = DOCS / "live" / "index.html"
+LIVE = "../live/"  # the live page's entry in the gallery's menus (gallery build.py, TITLES)
 
 
 @dataclass(frozen=True)
@@ -191,31 +195,38 @@ def gallery_build():
     return build
 
 
-def menus() -> dict[str, str]:
-    """The gallery's menus as this page carries them, by the name of their markers in docs/index.html.
-    No gallery page is current here, and every link starts from this page's folder."""
+def menus(current: str | None = None, base: str = GALLERY) -> dict[str, str]:
+    """The gallery's menus as a page outside the gallery carries them, by the name of their markers.
+    On the front page no gallery page is current and every link starts from docs/; the live page
+    passes itself as current and the path from docs/live/ to the gallery."""
     gallery = gallery_build()
     return {
         "menu style": f"<script>{gallery.SIDE_HEAD_JS}</script>\n<script>{gallery.ONE_SOUND_JS}</script>\n"
         f"<style>{gallery.MENU_CSS}</style>",
         # The GitHub link opens in a new tab, as it does in the gallery (gallery build.py, outside_links).
-        "sidebar": gallery.outside_links(gallery.sidebar(None, "", base=GALLERY)),
-        "top menu": gallery.nav(None, base=GALLERY),
+        "sidebar": gallery.outside_links(gallery.sidebar(current, "", base=base)),
+        "top menu": gallery.nav(current, base=base),
     }
+
+
+def live_menus() -> dict[str, str]:
+    """The menus as the live microphone page carries them."""
+    return menus(LIVE, "../gallery/")
 
 
 def replace_between(page: str, name: str, block: str) -> str:
     begin, end = f"<!-- {name}: begin (docs/landing/build.py) -->", f"<!-- {name}: end -->"
     pattern = re.compile(re.escape(begin) + ".*?" + re.escape(end), re.DOTALL)
-    assert pattern.search(page), f"docs/index.html has its {name} markers"
+    assert pattern.search(page), f"the page has its {name} markers"
     return pattern.sub(lambda _: f"{begin}\n{block}\n{end}", page)
 
 
 def write_menus() -> None:
-    page = PAGE.read_text()
-    for name, block in menus().items():
-        page = replace_between(page, name, block)
-    PAGE.write_text(page)
+    for path, blocks in ((PAGE, menus()), (LIVE_PAGE, live_menus())):
+        page = path.read_text()
+        for name, block in blocks.items():
+            page = replace_between(page, name, block)
+        path.write_text(page)
 
 
 def main() -> None:
