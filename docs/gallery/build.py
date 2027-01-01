@@ -120,6 +120,7 @@ EXAMPLE_PAGES = [
     "voice",
     "modspectrogram",
     "modtargets",
+    "algebra",
     "resynthesis",
     "pv",
     "ripples",
@@ -1031,6 +1032,7 @@ TITLES = {
     "modtargets.html": "Hearing a modulation spectrum",
     "../live/": "Live, on your microphone",  # docs/live/, written by hand (docs/design/live-page.md)
     "pv.html": "Phase vocoder",
+    "algebra.html": "The algebra of sounds",
     "whatisavoice.html": "What is a voice",
     "sourcefilter.html": "The source-filter model",
     "richer.html": "A richer source-filter model",
@@ -1129,6 +1131,11 @@ TOPICS = [
                 "../live/",
                 "sonore's streams on your microphone, in the browser: a cochleagram and an F0 track as you"
                 " sing or speak.",
+            ),
+            (
+                "algebra.html",
+                "which rules of arithmetic mixing, level changes, products, convolution, and shifts in time"
+                " and frequency follow.",
             ),
         ],
     ),
