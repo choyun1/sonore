@@ -83,6 +83,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
@@ -314,8 +320,6 @@ for label, speaker in SPEAKERS.items():
         fetch(f&quot;docs/speech/{speaker}_arctic_a0131_f0.csv&quot;), delimiter=&quot;,&quot;, skiprows=2
     ).T
     harvest[label] = (harvest_times, harvest_f0)
-for label, f0 in medians.items():
-    print(f&quot;{label}: median F0 {f0:.1f} Hz&quot;)
 
 FS = 16000
 DUR = 1.0
@@ -424,8 +428,10 @@ vowels = {label: formants(buzz + hiss, HOD[label]) for label, (buzz, hiss) in so
 window_times = np.arange(0, DUR, 0.005)
 exact = {label: (window_times, np.full(len(window_times), f0)) for label, f0 in medians.items()}  # every 5 ms
 inside = (window_times &gt; 0.1) &amp; (window_times &lt; 0.9)  # time windows away from the ends
-pitch_names = {label: f&quot;the {label.lower()}&#x27;s pitch, {f0:.0f} Hz&quot; for label, f0 in medians.items()}</code></pre></details><pre class="out">Male talker: median F0 119.5 Hz
-Female talker: median F0 182.7 Hz</pre></div>
+pitch_names = {label: f&quot;the {label.lower()}&#x27;s pitch, {f0:.0f} Hz&quot; for label, f0 in medians.items()}</code></pre></details></div>
+<p>The median pitches of the recordings, and so the pitches of the synthetic vowel, are
+119.5 Hz for the male talker and
+182.7 Hz for the female talker.</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/richer.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/richer.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
@@ -446,7 +452,7 @@ holds a different part of the period at each position, and the power at every fr
 and falls with period <span class="tex">1/F_0</span> as the window slides. A window several periods long holds the same
 amount of the sound wherever it is, so the power is steady over time, but it resolves the
 harmonics, and the spectrum ripples across frequency, high at each harmonic and low between. The
-cell measures both on the vowel's buzz alone (harmonics, no noise) at each talker's pitch, for
+table below measures both on the vowel's buzz alone (harmonics, no noise) at each talker's pitch, for
 Hann windows of one to six periods. Across frequency it measures the standard deviation of the
 spectrum's distance from the true envelope from 200 Hz to 4 kHz. Over time it measures the
 standard deviation of each frequency's level as the window slides over one period, and takes the
@@ -494,23 +500,16 @@ def ripples(label, periods, shape=&quot;hann&quot;, pair=False):
     return levels, across, over_time
 
 
-print(f&quot;{&#x27;[dB]&#x27;:&lt;34}{&#x27;off the envelope&#x27;:&gt;18}{&#x27;flicker&#x27;:&gt;12}&quot;)
 ripple = {}
+ripple_rows = []  # window, departure from the envelope across frequency, flicker over time [dB]
 for label in talkers:
     for periods in (1, 2, 3, 6):
         ripple[label, periods] = ripples(label, periods)
         _, across, over_time = ripple[label, periods]
-        print(
-            f&quot;{label + f&#x27;, Hann {periods} period&#x27; + &#x27;s&#x27; * (periods &gt; 1):&lt;34}{across:&gt;18.1f}{over_time:&gt;12.2f}&quot;
-        )</code></pre></details><pre class="out">[dB]                                off the envelope     flicker
-Male talker, Hann 1 period                       3.4        7.58
-Male talker, Hann 2 periods                      1.9        1.06
-Male talker, Hann 3 periods                      4.2        0.14
-Male talker, Hann 6 periods                     16.6        0.10
-Female talker, Hann 1 period                     4.7        6.00
-Female talker, Hann 2 periods                    3.2        1.07
-Female talker, Hann 3 periods                    4.9        0.17
-Female talker, Hann 6 periods                   16.7        0.11</pre></div>
+        ripple_rows.append([f&quot;{label}, Hann {periods} period&quot; + &quot;s&quot; * (periods &gt; 1), across, over_time])</code></pre></details></div>
+<p>As the window grows from one period to six, its departure from the envelope across frequency
+first falls and then rises, while its flicker over time falls at every step.</p>
+<div class="table"><table><thead><tr><th class="left">Window</th><th class="right">Off the envelope [dB]</th><th class="right">Flicker over time [dB]</th></tr></thead><tbody><tr><td class="left">Male talker, Hann 1 period</td><td class="right">3.4</td><td class="right">7.58</td></tr><tr><td class="left">Male talker, Hann 2 periods</td><td class="right">1.9</td><td class="right">1.06</td></tr><tr><td class="left">Male talker, Hann 3 periods</td><td class="right">4.2</td><td class="right">0.14</td></tr><tr><td class="left">Male talker, Hann 6 periods</td><td class="right">16.6</td><td class="right">0.10</td></tr><tr><td class="left">Female talker, Hann 1 period</td><td class="right">4.7</td><td class="right">6.00</td></tr><tr><td class="left">Female talker, Hann 2 periods</td><td class="right">3.2</td><td class="right">1.07</td></tr><tr><td class="left">Female talker, Hann 3 periods</td><td class="right">4.9</td><td class="right">0.17</td></tr><tr><td class="left">Female talker, Hann 6 periods</td><td class="right">16.7</td><td class="right">0.11</td></tr></tbody></table></div>
 
 <article class="still" id="d-ev1">
   <div class="about">
@@ -588,16 +587,15 @@ a window's power repeats once a period, so at two positions half a period apart 
 fundamental is in opposite phase, and their average cancels it:</p>
 <div class="tex display">P_{\text{TANDEM}}(t, f) = \tfrac12\bigl(P(t - T_0/4, f) + P(t + T_0/4, f)\bigr),</div>
 <p>with Blackman windows 2.5 periods long. <a href="speech.html#h-following-the-pitch">Seeing speech</a> draws
-this power spectrogram, as <code>so.tandem_power</code>. The cell measures the flicker of one Blackman
+this power spectrogram, as <code>so.tandem_power</code>. The table below gives the flicker of one Blackman
 window and of TANDEM's pair, on the same buzz.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">print(f&quot;{&#x27;Ripple over time [dB]&#x27;:&lt;34}{&#x27;one window&#x27;:&gt;12}{&#x27;TANDEM pair&#x27;:&gt;13}&quot;)
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">tandem_rows = []  # talker, flicker over time of one Blackman window and of TANDEM&#x27;s pair [dB]
 for label in talkers:
     single, pair = ripples(label, 2.5, &quot;blackman&quot;)[2], ripples(label, 2.5, &quot;blackman&quot;, pair=True)[2]
-    print(f&quot;{label + &#x27;, Blackman 2.5 periods&#x27;:&lt;34}{single:&gt;12.2f}{pair:&gt;13.2f}&quot;)</code></pre></details><pre class="out">Ripple over time [dB]               one window  TANDEM pair
-Male talker, Blackman 2.5 periods         0.96         0.01
-Female talker, Blackman 2.5 periods        1.03         0.02</pre></div>
-<p>One Blackman window flickers by about 1 dB at both pitches, and TANDEM's pair brings that to a
-few hundredths of a decibel (the printout above, measured as in the first table).</p>
+    tandem_rows.append([label, single, pair])</code></pre></details></div>
+<p>One Blackman window 2.5 periods long flickers by about 1 dB at both pitches, and TANDEM's pair
+brings that to a few hundredths of a decibel, measured as in the first table.</p>
+<div class="table"><table><thead><tr><th class="left">Talker</th><th class="right">One window, flicker [dB]</th><th class="right">TANDEM pair, flicker [dB]</th></tr></thead><tbody><tr><td class="left">Male talker</td><td class="right">0.96</td><td class="right">0.01</td></tr><tr><td class="left">Female talker</td><td class="right">1.03</td><td class="right">0.02</td></tr></tbody></table></div>
 <h3 class="sub" id="h-cheaptrick-step-by-step">CheapTrick, step by step</h3>
 <p>CheapTrick (Morise, 2015), <code>so.pitch_adaptive_envelope</code> in sonore, keeps TANDEM's idea of a
 window steady over time, in its simplest form, and replaces STRAIGHT's smoothing by three short
@@ -651,24 +649,16 @@ steps = {
 library = so.pitch_adaptive_envelope(buzz_vowels[label], exact[label])
 library_db = 10 * np.log10(library(np.array([0.5]), spectrum_freqs)[0, :, 0])
 below_7k = spectrum_freqs &lt; 7000
-print(
-    f&quot;largest difference from so.pitch_adaptive_envelope below 7 kHz: &quot;
-    f&quot;{np.max(np.abs(10 * np.log10(steps[&#x27;3. liftered, q1 = −0.09&#x27;]) - library_db)[below_7k]):.2f} dB&quot;
-)
+library_difference = np.max(np.abs(10 * np.log10(steps[&quot;3. liftered, q1 = −0.09&quot;]) - library_db)[below_7k])
 truth = true_envelope_db(spectrum_freqs, label)
-for name, step in steps.items():
-    print(
-        f&quot;{name:&lt;28} distance from the true envelope (SD, 200 Hz to 4 kHz): &quot;
-        f&quot;{np.std((10 * np.log10(step + 1e-12) - truth)[band]):.1f} dB&quot;
-    )</code></pre></details><pre class="out">largest difference from so.pitch_adaptive_envelope below 7 kHz: 0.14 dB
-1. Hann, three periods       distance from the true envelope (SD, 200 Hz to 4 kHz): 5.0 dB
-2. smoothed over 2 F0 / 3    distance from the true envelope (SD, 200 Hz to 4 kHz): 2.1 dB
-3. liftered, q1 = −0.09      distance from the true envelope (SD, 200 Hz to 4 kHz): 1.6 dB</pre></div>
-<p>The steps as written here differ from the library's by at most 0.14 dB below 7 kHz, because the
-library takes the moving average as an exact integral rather than on a finer grid. Each step
-brings the curve closer to the true envelope: the standard deviation of the difference from
-200 Hz to 4 kHz is 5.0 dB for the window's power, 2.1 dB after the moving average and 1.6 dB
-after the lifters.</p>
+# each step&#x27;s distance from the true envelope: the SD of the difference from 200 Hz to 4 kHz [dB]
+step_distances = [np.std((10 * np.log10(step + 1e-12) - truth)[band]) for step in steps.values()]</code></pre></details></div>
+<p>The steps as written here differ from the library's by at most
+0.14 dB below 7 kHz, because the library takes the moving average
+as an exact integral rather than on a finer grid. Each step brings the curve closer to the true
+envelope: the standard deviation of the difference from 200 Hz to 4 kHz is
+5.0 dB for the window's power, 2.1 dB
+after the moving average, and 1.6 dB after the lifters.</p>
 
 <article class="still" id="d-ev2">
   <div class="about">
@@ -693,8 +683,8 @@ axes[-1].set(xlim=(0, 5000), xlabel=&quot;Frequency [Hz]&quot;)</code></pre></de
 </article>
 <h3 class="sub" id="h-the-recovery-lifter-s-q1">The recovery lifter's <code>q1</code></h3>
 <p>With <code>q1</code> = 0 the recovery lifter is 1 and the envelope's peaks come out lower than the true
-ones, flattened by the two moving averages. More negative values sharpen them again. The cell
-measures how far each formant's peak lies from the true one's, after the curve is shifted onto
+ones, flattened by the two moving averages. More negative values sharpen them again. The table
+below gives how far each formant's peak lies from the true one's, after the curve is shifted onto
 the true envelope, at each talker's pitch. (WORLD's code later used <span class="tex">-0.15</span> in place of the
 paper's value.)</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">Q1 = (0.0, -0.09, -0.15)
@@ -705,7 +695,7 @@ for label in talkers:
         envelope = so.pitch_adaptive_envelope(buzz_vowels[label], exact[label], q1=q1)
         envelope_freqs = envelope.f
         q1_envelopes[label, q1] = 10 * np.log10(envelope.data[0][:, inside].mean(axis=1))
-print(f&quot;{&#x27;Peak re the true peak [dB]&#x27;:&lt;38}{&#x27;F1&#x27;:&gt;7}{&#x27;F2&#x27;:&gt;7}{&#x27;F3&#x27;:&gt;7}&quot;)
+q1_rows = []  # talker and q1, then each of F1 to F3&#x27;s peak re the true peak [dB]
 for label in talkers:
     truth = true_envelope_db(envelope_freqs, label)
     in_band = (envelope_freqs &gt; 200) &amp; (envelope_freqs &lt; 4000)
@@ -716,13 +706,7 @@ for label in talkers:
         for formant, _ in HOD[label][:3]:
             near = np.abs(envelope_freqs - formant) &lt; 0.15 * formant
             heights.append(shifted[near].max() - truth[near].max())
-        print(f&quot;{label + f&#x27;, q1 = {q1:g}&#x27;:&lt;38}&quot; + &quot;&quot;.join(f&quot;{height:&gt;7.1f}&quot; for height in heights))</code></pre></details><pre class="out">Peak re the true peak [dB]                 F1     F2     F3
-Male talker, q1 = 0                      -1.4   -0.6   -1.5
-Male talker, q1 = -0.09                   0.4    0.7   -0.9
-Male talker, q1 = -0.15                   1.6    1.6   -0.4
-Female talker, q1 = 0                    -7.1   -3.4   -2.8
-Female talker, q1 = -0.09                -5.9   -3.1   -1.8
-Female talker, q1 = -0.15                -5.2   -2.9   -1.1</pre></div>
+        q1_rows.append([f&quot;{label}, q1 = {q1:g}&quot;, *heights])</code></pre></details></div>
 <p>At the male talker's pitch <code>q1</code> = 0 leaves F1 to F3 0.6 to 1.5 dB low, the paper's <span class="tex">-0.09</span> puts
 them within 0.9 dB of the true peaks, and <span class="tex">-0.15</span> puts F1 and F2 1.6 dB too high. That
 is why <code>so.pitch_adaptive_envelope</code> keeps the paper's value as its default. At the female
@@ -731,6 +715,7 @@ the paper's value). The formants' bandwidths, 60 to 150 Hz, are narrower than th
 harmonic spacing of 183 Hz, so a true peak can fall between two harmonics, where the spectrum
 has no power to measure. <code>q1</code> sharpens the peaks the harmonics sampled, but it cannot raise one
 that no harmonic sampled.</p>
+<div class="table"><table><thead><tr><th class="left">Pitch and q1</th><th class="right">F1 re true peak [dB]</th><th class="right">F2 re true peak [dB]</th><th class="right">F3 re true peak [dB]</th></tr></thead><tbody><tr><td class="left">Male talker, q1 = 0</td><td class="right">-1.4</td><td class="right">-0.6</td><td class="right">-1.5</td></tr><tr><td class="left">Male talker, q1 = -0.09</td><td class="right">0.4</td><td class="right">0.7</td><td class="right">-0.9</td></tr><tr><td class="left">Male talker, q1 = -0.15</td><td class="right">1.6</td><td class="right">1.6</td><td class="right">-0.4</td></tr><tr><td class="left">Female talker, q1 = 0</td><td class="right">-7.1</td><td class="right">-3.4</td><td class="right">-2.8</td></tr><tr><td class="left">Female talker, q1 = -0.09</td><td class="right">-5.9</td><td class="right">-3.1</td><td class="right">-1.8</td></tr><tr><td class="left">Female talker, q1 = -0.15</td><td class="right">-5.2</td><td class="right">-2.9</td><td class="right">-1.1</td></tr></tbody></table></div>
 
 <article class="still" id="d-ev3">
   <div class="about">
@@ -770,7 +755,7 @@ ax.grid(ls=&quot;:&quot;)</code></pre></details>
 <p>On the recordings there is no true envelope, but CheapTrick can be set beside the cepstral
 lifter of <a href="sourcefilter.html#h-one-time-window">One time window</a>. The lifter keeps the
 quefrencies below half a period of the log spectrum itself, so it averages the harmonic peaks
-with the dips between them, and its envelope runs under the peaks. The cell measures how far
+with the dips between them, and its envelope runs under the peaks. Below the figure is how far
 above each envelope the harmonic peaks up to 4 kHz rise, in one time window of a vowel of each
 sentence: the median, and how much that varies from harmonic to harmonic. CheapTrick's window
 has unit energy, so its level is not comparable with the STFT's; only its spread is.</p>
@@ -798,17 +783,14 @@ def above_envelope(label, envelope_db):
 
 
 lifted, cheaptrick_db = {}, {}
+peak_heights = {}  # (talker, envelope): the median and SD of the harmonic peaks above it [dB]
 for label, cep in cepstra.items():
     w = window[label]
     lifted[label] = 20 * np.log10(cep.lifter(w[&quot;cutoff&quot;]).envelope()[0, :, w[&quot;i&quot;]])
     cheaptrick_db[label] = 10 * np.log10(envelopes[label](np.array([w[&quot;t&quot;]]), stfts[label].f)[0, :, 0])
     for name, envelope_db in ((&quot;lifter&quot;, lifted[label]), (&quot;CheapTrick&quot;, cheaptrick_db[label])):
         gaps = above_envelope(label, envelope_db)
-        level = f&quot;median {np.median(gaps):5.1f} dB above, &quot; if name == &quot;lifter&quot; else &quot; &quot; * 21
-        print(f&quot;{label:14} {name:11}: {level}spread (SD) {np.std(gaps):.1f} dB&quot;)</code></pre></details><pre class="out">Male talker    lifter     : median   7.4 dB above, spread (SD) 3.7 dB
-Male talker    CheapTrick :                      spread (SD) 1.8 dB
-Female talker  lifter     : median  15.6 dB above, spread (SD) 5.1 dB
-Female talker  CheapTrick :                      spread (SD) 1.5 dB</pre></div>
+        peak_heights[label, name] = np.median(gaps), np.std(gaps)</code></pre></details></div>
 
 <article class="still" id="d-ev4">
   <div class="about">
@@ -834,12 +816,16 @@ for ax, label in zip(fig.subplots(1, 2), talkers, strict=True):
     ax.legend(loc=&quot;upper right&quot;, fontsize=7)
     ax.grid(ls=&quot;:&quot;)</code></pre></details>
 </article>
-<p>The harmonic peaks rise above the lifter's envelope by a median of 7.4 dB for the male talker
-and 15.6 dB for the female talker. How evenly an envelope follows the peaks is the spread of
-those heights across harmonics: 3.7 dB for the lifter and 1.8 dB for CheapTrick (male talker),
-5.1 dB and 1.5 dB (female talker). So CheapTrick's envelope follows the peaks two to three and a half
-times more evenly, and the lifter falls farther behind for the higher voice. The rest of this
-page uses CheapTrick's envelope.</p>
+<p>The harmonic peaks rise above the lifter's envelope by a median of
+7.4 dB for the male talker and
+15.6 dB for the female talker. How evenly
+an envelope follows the peaks is the spread (standard deviation) of those heights across
+harmonics: 3.7 dB for the lifter and
+1.8 dB for CheapTrick (male talker),
+5.1 dB and
+1.5 dB (female talker). So CheapTrick's
+envelope follows the peaks two to three and a half times more evenly, and the lifter falls
+farther behind for the higher voice. The rest of this page uses CheapTrick's envelope.</p>
 </section>
 <section aria-labelledby="h-a-source-that-is-partly-noise">
 <h2 id="h-a-source-that-is-partly-noise">A source that is partly noise</h2>
@@ -960,15 +946,15 @@ segment = vowel.data[center + offsets, 0]
 root_window = np.sqrt(fit_window)  # weighted least squares: minimize the windowed residual
 weights, *_ = np.linalg.lstsq(columns * root_window[:, None], segment * root_window, rcond=None)
 residual = segment - columns @ weights
-print(f&quot;{columns.shape[1]} columns fitted to {len(offsets)} samples&quot;)
-residual_power, signal_power = np.sum((fit_window * residual) ** 2), np.sum((fit_window * segment) ** 2)
-print(f&quot;windowed residual power over windowed signal power: {residual_power / signal_power:.3f}&quot;)</code></pre></details><pre class="out">265 columns fitted to 537 samples
-windowed residual power over windowed signal power: 0.011</pre></div>
+residual_power, signal_power = np.sum((fit_window * residual) ** 2), np.sum((fit_window * segment) ** 2)</code></pre></details></div>
 
 <article class="still" id="d-ap5">
   <div class="about">
     <h3>One time window, before and after the harmonics are taken away</h3>
-    <div class="desc"><p>The figure shows the time window's spectrum and the spectrum of what is left after the fit. The
+    <div class="desc"><p>The fit has 265 columns for 537 samples, and what is left
+after it holds 1.1% of the time window's
+windowed power. The figure shows the time window's spectrum and the spectrum of what is left
+after the fit. The
 harmonic peaks are gone from the residual, and what remains is the noise between and under them.
 Where the noise was below the harmonics (low frequencies) the residual lies far below the time
 window's spectrum, and above 4 kHz the two are close. Their ratio, read across frequency, is the
@@ -995,17 +981,21 @@ harmonic frequency, so the residual is a little too small there. How much is kno
 the fit itself (it is what the fit would do to white noise), and is divided out. The shares are
 then summed over cells two harmonics wide and put on the frequency grid of the envelope.</p>
 <p>At the female talker's pitch the same window, four periods long, is shorter, and the vowel has
-fewer harmonics to fit:</p>
+fewer harmonics to fit.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">residual_shares = {label: so.harmonic_aperiodicity(vowels[label], exact[label]) for label in vowels}
+residual_errors = {}  # talker: the lowest and highest measured minus truth, 300 to 7000 Hz [dB]
+residual_rows = []  # pitch, harmonics below 7.2 kHz, window [ms], then residual_errors
 for label, f0 in medians.items():
     share = residual_shares[label]
     error_db = 10 * np.log10(share.share[0][:, inside].mean(axis=1) / true_aperiodicity(share.f))
-    low, high = np.percentile(error_db[(share.f &gt;= 300) &amp; (share.f &lt;= 7000)], [0, 100])
-    print(f&quot;{pitch_names[label]}: {int(0.45 * FS / f0)} harmonics below 7.2 kHz, window {4000 / f0:.1f} ms&quot;)
-    print(f&quot;  measured minus truth, 300 to 7000 Hz: {low:+.1f} to {high:+.1f} dB&quot;)</code></pre></details><pre class="out">the male talker&#x27;s pitch, 120 Hz: 60 harmonics below 7.2 kHz, window 33.5 ms
-  measured minus truth, 300 to 7000 Hz: -3.1 to +1.1 dB
-the female talker&#x27;s pitch, 183 Hz: 39 harmonics below 7.2 kHz, window 21.9 ms
-  measured minus truth, 300 to 7000 Hz: -2.0 to +3.4 dB</pre></div>
+    residual_errors[label] = np.percentile(error_db[(share.f &gt;= 300) &amp; (share.f &lt;= 7000)], [0, 100])
+    residual_rows.append(
+        [f&quot;{label}&#x27;s pitch, {f0:.0f} Hz&quot;, int(0.45 * FS / f0), 4000 / f0, *residual_errors[label]]
+    )</code></pre></details></div>
+<p>The table gives, at each pitch, the number of harmonics below 7.2 kHz, the window's length, and
+the lowest and highest values of the measured share of noise minus the truth from 300 Hz to
+7 kHz.</p>
+<div class="table"><table><thead><tr><th class="left">Pitch</th><th class="right">Harmonics</th><th class="right">Window [ms]</th><th class="right">Lowest error [dB]</th><th class="right">Highest error [dB]</th></tr></thead><tbody><tr><td class="left">Male talker's pitch, 120 Hz</td><td class="right">60</td><td class="right">33.5</td><td class="right">-3.1</td><td class="right">1.1</td></tr><tr><td class="left">Female talker's pitch, 183 Hz</td><td class="right">39</td><td class="right">21.9</td><td class="right">-2.0</td><td class="right">3.4</td></tr></tbody></table></div>
 
 <article class="still" id="d-ap6">
   <div class="about">
@@ -1031,11 +1021,13 @@ ax.set(xlabel=&quot;Frequency (Hz)&quot;, ylabel=&quot;Share of noise (dB)&quot;
 ax.set_title(&quot;The harmonic residual reads the vowel&#x27;s aperiodicity (mean over time windows)&quot;)
 ax.legend(loc=&quot;lower right&quot;, fontsize=8)</code></pre></details>
 </article>
-<p>From 300 Hz to 7 kHz the measure minus the truth stays between −3.1 and +1.1 dB at the male
-talker's pitch and between −2.0 and +3.4 dB at the female talker's (the printout above). At the
-female talker's pitch the cells, two harmonics wide, are wider in hertz, so the curve is
-coarser. It reads too much noise around 1.2 kHz, where at the male talker's pitch it reads too
-little.</p>
+<p>From 300 Hz to 7 kHz the measure minus the truth stays between
+-3.1 and
++1.1 dB at the male talker's pitch and between
+-2.0 and
++3.4 dB at the female talker's. At the
+female talker's pitch the cells, two harmonics wide, are wider in hertz, so the curve is coarser.
+It reads too much noise around 1.2 kHz, where at the male talker's pitch it reads too little.</p>
 <p>The harmonic residual computes the definition of <span class="tex">A(f)</span> directly, so it can be checked against a
 vowel whose noise is known, as here. It has one weakness: it needs the pitch to about a tenth of
 a percent (its docstring gives the reason). A harmonic whose frequency is
@@ -1081,11 +1073,11 @@ ax.legend(loc=&quot;lower right&quot;, fontsize=8, ncol=2)</code></pre></details
 <p>The harmonic residual reports the share of noise. D4C reports a value tuned so that WORLD's
 synthesis sounds natural. Below 2 kHz it reads 26 to 31 dB less noise than the vowel has, at
 both pitches (the table below), and its curve hardly changes with the pitch. In exchange, D4C
-does not depend on the pitch being exact. The cell below averages both over bands and time
+does not depend on the pitch being exact. The table below averages both over bands and time
 windows, at each talker's pitch, with the exact pitch track and with one 1% too high.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">band_edges = [0, 1000, 2000, 4000, 7000]
-bands = &quot;&quot;.join(f&quot;{f&#x27;{low}-{high}&#x27;:&gt;11}&quot; for low, high in zip(band_edges[:-1], band_edges[1:], strict=True))
-print(f&quot;{&#x27;Share of noise [dB], band [Hz]&#x27;:&lt;34}{bands}&quot;)
+band_names = [f&quot;{low} to {high} Hz&quot; for low, high in zip(band_edges[:-1], band_edges[1:], strict=True)]
+band_rows = []  # pitch and measure, then the share of noise in each band [dB]
 for label, vowel in vowels.items():
     track = exact[label]
     envelope = so.pitch_adaptive_envelope(vowel, track)
@@ -1097,26 +1089,15 @@ for label, vowel in vowels.items():
         in_band = (envelope.f &gt;= low) &amp; (envelope.f &lt; high)
         share = np.sum(true_aperiodicity(envelope.f[in_band]) * weights[in_band]) / np.sum(weights[in_band])
         truth_db.append(10 * np.log10(share))
-    print(f&quot;{label.lower()}&#x27;s pitch, {medians[label]:.0f} Hz&quot;)
-    print(f&quot;{&#x27;  truth&#x27;:&lt;34}&quot; + &quot;&quot;.join(f&quot;{value:&gt;11.1f}&quot; for value in truth_db))
+    pitch_name = f&quot;{label}&#x27;s pitch&quot;
+    band_rows.append([f&quot;{pitch_name}, truth&quot;, *truth_db])
     wrong_track = (window_times, track[1] * 1.01)
     for name, measure in [(&quot;harmonic residual&quot;, so.harmonic_aperiodicity), (&quot;D4C&quot;, so.band_aperiodicity)]:
         for f0_name, f0 in [(&quot;exact F0&quot;, track), (&quot;F0 1% high&quot;, wrong_track)]:
             shares = measure(vowel, f0).bands(band_edges, envelope=envelope)[0][:, inside].mean(axis=1)
-            row = f&quot;  {name}, {f0_name}&quot;
-            print(f&quot;{row:&lt;34}&quot; + &quot;&quot;.join(f&quot;{value:&gt;11.1f}&quot; for value in 10 * np.log10(shares)))</code></pre></details><pre class="out">Share of noise [dB], band [Hz]         0-1000  1000-2000  2000-4000  4000-7000
-male talker&#x27;s pitch, 120 Hz
-  truth                                 -14.2      -10.8       -5.2       -2.8
-  harmonic residual, exact F0           -17.1      -12.5       -4.9       -3.2
-  harmonic residual, F0 1% high         -16.5      -11.4       -2.7       -0.2
-  D4C, exact F0                         -45.5      -38.2       -8.4       -0.5
-  D4C, F0 1% high                       -45.5      -38.2       -8.4       -0.5
-female talker&#x27;s pitch, 183 Hz
-  truth                                 -13.1      -10.3       -4.6       -2.8
-  harmonic residual, exact F0           -11.1       -7.8       -4.8       -2.9
-  harmonic residual, F0 1% high         -10.7       -7.3       -3.9       -1.7
-  D4C, exact F0                         -43.4      -36.8       -5.1       -1.3
-  D4C, F0 1% high                       -43.4      -36.8       -5.1       -1.3</pre></div>
+            band_rows.append([f&quot;{pitch_name}, {name}, {f0_name}&quot;, *10 * np.log10(shares)])</code></pre></details></div>
+<p>Each entry is a band's share of noise in dB, where 0 dB is all noise.</p>
+<div class="table"><table><thead><tr><th class="left">Pitch and measure</th><th class="right">0 to 1000 Hz</th><th class="right">1000 to 2000 Hz</th><th class="right">2000 to 4000 Hz</th><th class="right">4000 to 7000 Hz</th></tr></thead><tbody><tr><td class="left">Male talker's pitch, truth</td><td class="right">-14.2</td><td class="right">-10.8</td><td class="right">-5.2</td><td class="right">-2.8</td></tr><tr><td class="left">Male talker's pitch, harmonic residual, exact F0</td><td class="right">-17.1</td><td class="right">-12.5</td><td class="right">-4.9</td><td class="right">-3.2</td></tr><tr><td class="left">Male talker's pitch, harmonic residual, F0 1% high</td><td class="right">-16.5</td><td class="right">-11.4</td><td class="right">-2.7</td><td class="right">-0.2</td></tr><tr><td class="left">Male talker's pitch, D4C, exact F0</td><td class="right">-45.5</td><td class="right">-38.2</td><td class="right">-8.4</td><td class="right">-0.5</td></tr><tr><td class="left">Male talker's pitch, D4C, F0 1% high</td><td class="right">-45.5</td><td class="right">-38.2</td><td class="right">-8.4</td><td class="right">-0.5</td></tr><tr><td class="left">Female talker's pitch, truth</td><td class="right">-13.1</td><td class="right">-10.3</td><td class="right">-4.6</td><td class="right">-2.8</td></tr><tr><td class="left">Female talker's pitch, harmonic residual, exact F0</td><td class="right">-11.1</td><td class="right">-7.8</td><td class="right">-4.8</td><td class="right">-2.9</td></tr><tr><td class="left">Female talker's pitch, harmonic residual, F0 1% high</td><td class="right">-10.7</td><td class="right">-7.3</td><td class="right">-3.9</td><td class="right">-1.7</td></tr><tr><td class="left">Female talker's pitch, D4C, exact F0</td><td class="right">-43.4</td><td class="right">-36.8</td><td class="right">-5.1</td><td class="right">-1.3</td></tr><tr><td class="left">Female talker's pitch, D4C, F0 1% high</td><td class="right">-43.4</td><td class="right">-36.8</td><td class="right">-5.1</td><td class="right">-1.3</td></tr></tbody></table></div>
 <p>With the pitch 1% high, the harmonic residual's band from 4 to 7 kHz moves from −3.2 to −0.2 dB
 at the male talker's pitch (0 dB is all noise), as the high harmonics drift out of phase with
 the fit. D4C's numbers do not change in any band. At the female talker's pitch the same band
@@ -1126,28 +1107,24 @@ harmonic.</p>
 <h3 class="sub" id="h-a-sentence">A sentence</h3>
 <p>On the recorded sentences, with Harvest's tracks, there is no truth to compare with, but the two
 maps can be set side by side. Both are 1 (0 dB, all noise) where the track says unvoiced. The
-cell prints, for each talker, the median share of noise over the voiced time windows in each
-band.</p>
+table below gives, for each talker, the median share of noise over the voiced time windows in
+each band.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">harvest_envelopes = {label: so.pitch_adaptive_envelope(talkers[label], harvest[label]) for label in talkers}
 d4c_maps = {label: so.band_aperiodicity(talkers[label], harvest[label]) for label in talkers}
 residual_maps = {label: so.harmonic_aperiodicity(talkers[label], harvest[label]) for label in talkers}
 
-print(f&quot;{&#x27;Median share of noise [dB], band [Hz]&#x27;:&lt;44}{bands}&quot;)
+map_rows = []  # talker and measure, then the median share of noise in each band [dB]
 for label in talkers:
     voiced = np.interp(d4c_maps[label].t, *harvest[label]) &gt; 0
     for name, maps in [(&quot;D4C&quot;, d4c_maps), (&quot;harmonic residual&quot;, residual_maps)]:
         shares = maps[label].bands(band_edges, envelope=harvest_envelopes[label])[0][:, voiced]
-        row = f&quot;{label}, {name}&quot;
-        print(f&quot;{row:&lt;44}&quot; + &quot;&quot;.join(f&quot;{value:&gt;11.1f}&quot; for value in 10 * np.log10(np.median(shares, axis=1))))</code></pre></details><pre class="out">Median share of noise [dB], band [Hz]            0-1000  1000-2000  2000-4000  4000-7000
-Male talker, D4C                                  -53.3      -30.5       -2.8        0.0
-Male talker, harmonic residual                    -17.6       -5.1       -1.9       -1.2
-Female talker, D4C                                -53.1      -29.0       -2.8        0.0
-Female talker, harmonic residual                  -24.6       -7.3       -2.1       -1.1</pre></div>
+        map_rows.append([f&quot;{label}, {name}&quot;, *10 * np.log10(np.median(shares, axis=1))])</code></pre></details></div>
 <p>For both talkers, in voiced time windows the harmonic residual is lowest below 1 kHz (−17.6 dB
 for the male talker, −24.6 dB for the female talker), where the harmonics are strong, and within
 2.1 dB of 0 dB (all noise) above 2 kHz. D4C has the same shape in every voiced time window, a
 single bend at 3 kHz, and reads about 30 dB less noise below 1 kHz (−53 dB for both). With no
 truth for a recording, these numbers say how far apart the two measures are, not which is right.</p>
+<div class="table"><table><thead><tr><th class="left">Talker and measure</th><th class="right">0 to 1000 Hz</th><th class="right">1000 to 2000 Hz</th><th class="right">2000 to 4000 Hz</th><th class="right">4000 to 7000 Hz</th></tr></thead><tbody><tr><td class="left">Male talker, D4C</td><td class="right">-53.3</td><td class="right">-30.5</td><td class="right">-2.8</td><td class="right">0.0</td></tr><tr><td class="left">Male talker, harmonic residual</td><td class="right">-17.6</td><td class="right">-5.1</td><td class="right">-1.9</td><td class="right">-1.2</td></tr><tr><td class="left">Female talker, D4C</td><td class="right">-53.1</td><td class="right">-29.0</td><td class="right">-2.8</td><td class="right">0.0</td></tr><tr><td class="left">Female talker, harmonic residual</td><td class="right">-24.6</td><td class="right">-7.3</td><td class="right">-2.1</td><td class="right">-1.1</td></tr></tbody></table></div>
 
 <article class="still" id="d-ap8">
   <div class="about">
@@ -1192,20 +1169,19 @@ buzzes = {
     }
     for name, phases in PHASES.items()
 }
-for name, pair in buzzes.items():
-    print(
-        f&quot;{name:9}: crest factor &quot;
-        + &quot;, &quot;.join(f&quot;{snd.peak / snd.rms:.1f} ({label})&quot; for label, snd in pair.items())
-    )</code></pre></details><pre class="out">cosine   : crest factor 16.4 (Male talker), 12.4 (Female talker)
-Schroeder: crest factor 2.4 (Male talker), 2.4 (Female talker)
-random   : crest factor 3.9 (Male talker), 3.9 (Female talker)</pre></div>
+crest = {name: {label: snd.peak / snd.rms for label, snd in pair.items()} for name, pair in buzzes.items()}</code></pre></details></div>
 
 <article class="still" id="d-hf0">
   <div class="about">
     <h3>Three phase choices, one spectrum</h3>
     <div class="desc"><p>The figure shows thirty milliseconds of each, from 0.50 s, where both talkers are voiced. In
-each column the three have the same spectrum, and only the waveform differs. The crest factor is
-the peak over the RMS of the whole sentence.</p></div>
+each column the three have the same spectrum, and only the waveform differs. The crest factor,
+the peak over the RMS of the whole sentence, is 16.4
+for the male talker and 12.4 for the female talker
+in cosine phase, 2.4 and
+2.4 in Schroeder phase, and
+3.9 and 3.9
+in random phase.</p></div>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/hf0_three_phase_choices_one_spectrum.png" width="1000" height="480" alt="Three phase choices, one spectrum" loading="lazy">
@@ -1425,7 +1401,7 @@ fig, playhead = show_pair(sounds, titled(&quot;with A = 1&quot;), fmax=8000)</co
 <code>so.f0_track</code>'s track and the liftered cepstral envelope, with no aperiodicity, and its noise
 came out too loud against its voiced stretches. The cell rebuilds each sentence from the same
 track four ways: that simple rebuild, CheapTrick's envelope with no aperiodicity, and CheapTrick's
-envelope with each aperiodicity. It prints, for each, the unvoiced stretches' level relative to
+envelope with each aperiodicity. The table below gives, for each, the unvoiced stretches' level relative to
 the voiced ones, against the recording's, and the distance from the recording: the RMS
 difference in dB between their 40-band log mel spectrograms (the power in 40 bands spaced
 evenly on the mel scale, in dB, as in <a href="sourcefilter.html#h-mfccs-a-cepstrum-on-the-mel-scale">MFCCs: a cepstrum on the mel
@@ -1474,26 +1450,15 @@ for label, snd in talkers.items():
         ),
     }
 comparison = {}
-print(f&quot;{&#x27;&#x27;:&lt;50}{&#x27;unvoiced re voiced&#x27;:&gt;19}{&#x27;distance, voiced&#x27;:&gt;18}{&#x27;unvoiced&#x27;:&gt;10}&quot;)
+rebuild_rows = []  # sentence, unvoiced re voiced, distance over voiced and unvoiced windows [dB]
 for label, snd in talkers.items():
-    print(f&quot;{label + &#x27;, the recording&#x27;:&lt;50}{unvoiced_re_voiced(snd, tracks[label]):&gt;16.1f} dB&quot;)
+    rebuild_rows.append([f&quot;{label}, the recording&quot;, unvoiced_re_voiced(snd, tracks[label]), np.nan, np.nan])
     for name, rebuilt in rebuilds[label].items():
         balance = unvoiced_re_voiced(rebuilt, tracks[label])
         comparison[label, name] = (balance, *distances(rebuilt, label))
-        print(
-            f&quot;{&#x27;  &#x27; + name:&lt;50}{balance:&gt;16.1f} dB&quot;
-            + &quot;&quot;.join(f&quot;{d:&gt;15.2f} dB&quot; for d in comparison[label, name][1:])
-        )</code></pre></details><pre class="out">                                                   unvoiced re voiced  distance, voiced  unvoiced
-Male talker, the recording                                   -15.4 dB
-  simple (page 2)                                            -10.5 dB           3.75 dB           3.50 dB
-  CheapTrick, no aperiodicity                                -15.7 dB           2.42 dB           4.17 dB
-  CheapTrick and D4C                                         -15.7 dB           1.76 dB           4.18 dB
-  CheapTrick and harmonic residual                           -15.6 dB           1.95 dB           4.20 dB
-Female talker, the recording                                 -17.0 dB
-  simple (page 2)                                             -8.0 dB           5.40 dB           3.34 dB
-  CheapTrick, no aperiodicity                                -18.9 dB           1.79 dB           4.20 dB
-  CheapTrick and D4C                                         -18.9 dB           1.82 dB           4.20 dB
-  CheapTrick and harmonic residual                           -18.8 dB           1.97 dB           4.20 dB</pre></div>
+        rebuild_rows.append([f&quot;{label}, {name}&quot;, *comparison[label, name]])</code></pre></details></div>
+<p>The recordings have no distance in the table, since the distances are measured from them.</p>
+<div class="table"><table><thead><tr><th class="left">Sentence</th><th class="right">Unvoiced re voiced [dB]</th><th class="right">Distance, voiced [dB]</th><th class="right">Distance, unvoiced [dB]</th></tr></thead><tbody><tr><td class="left">Male talker, the recording</td><td class="right">-15.4</td><td class="right">–</td><td class="right">–</td></tr><tr><td class="left">Male talker, simple (page 2)</td><td class="right">-10.5</td><td class="right">3.75</td><td class="right">3.50</td></tr><tr><td class="left">Male talker, CheapTrick, no aperiodicity</td><td class="right">-15.7</td><td class="right">2.42</td><td class="right">4.17</td></tr><tr><td class="left">Male talker, CheapTrick and D4C</td><td class="right">-15.7</td><td class="right">1.76</td><td class="right">4.18</td></tr><tr><td class="left">Male talker, CheapTrick and harmonic residual</td><td class="right">-15.6</td><td class="right">1.95</td><td class="right">4.20</td></tr><tr><td class="left">Female talker, the recording</td><td class="right">-17.0</td><td class="right">–</td><td class="right">–</td></tr><tr><td class="left">Female talker, simple (page 2)</td><td class="right">-8.0</td><td class="right">5.40</td><td class="right">3.34</td></tr><tr><td class="left">Female talker, CheapTrick, no aperiodicity</td><td class="right">-18.9</td><td class="right">1.79</td><td class="right">4.20</td></tr><tr><td class="left">Female talker, CheapTrick and D4C</td><td class="right">-18.9</td><td class="right">1.82</td><td class="right">4.20</td></tr><tr><td class="left">Female talker, CheapTrick and harmonic residual</td><td class="right">-18.8</td><td class="right">1.97</td><td class="right">4.20</td></tr></tbody></table></div>
 <p>CheapTrick's envelope is what fixes the balance. With it the unvoiced stretches sit 0.3 dB (male
 talker) and 1.9 dB (female talker) from the recording's level relative to the voiced ones, where
 the simple rebuild had them 4.9 and 9.0 dB too loud, and the voiced distance falls from
@@ -1867,27 +1832,32 @@ they are not separate arrays.</p>
   // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
   // Lissajous notes, description and colored chords, and keeps the place in the music.
   document.querySelectorAll(".sound.choice").forEach((el) => {
-    const item = items.find((o) => o.el === el), choices = JSON.parse(el.dataset.choices);
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
     const select = el.querySelector("select"), img = el.querySelector(".plate img");
     const notation = el.querySelector(".notation");
     if (notation) setupScore(item, notation);
     const show = (label) => {
-      const c = choices[label], playing = !item.audio.paused, t = item.audio.currentTime;
-      item.audio.pause();
-      if (!item.audio.src.endsWith(c.audio)) {
-        item.audio.src = c.audio;
-        item.audio.addEventListener("loadedmetadata", () => {
-          if (item.audio.currentTime === 0) item.audio.currentTime = t;  // unless the reader moved it meanwhile
-          if (playing) item.audio.play();
-        }, { once: true });
-      }
+      const c = choices[label];
       img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
-      item.lines.forEach((l) => l.remove());
-      item.regions = c.regions; item.lines = makeLines(el, c.regions);
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+      });
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
       if (item.score) markScore(item.score, c.marked);
-      draw(item);
+      own.forEach(draw);
     };
     select.addEventListener("change", () => show(select.value));
     show(select.value);
