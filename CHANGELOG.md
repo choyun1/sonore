@@ -20,8 +20,8 @@ version (0.x.y) only fixes bugs.
   The chorale is one demo with a menu of the four tunings: its score, engraved in F
   from the notes the page plays (`tools/engrave_chorale.py`), sits on top with a
   marker that follows the sound. Equal temperament is the baseline: the score colors
-  the pairs of notes more than 10 cents farther from just than in equal temperament,
-  which only just intonation has (`tools/check_chorale_claims.py` measures them). The gallery builder has
+  the pairs of notes, of any interval, more than 16 cents wider or narrower apart than
+  in equal temperament (`tools/check_chorale_claims.py` measures them). The gallery builder has
   this as a general demo type: a script that leaves `choices` gets one panel with a
   menu, and the score and Lissajous figure are optional parts of it.
 

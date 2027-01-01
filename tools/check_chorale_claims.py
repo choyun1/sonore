@@ -8,8 +8,8 @@ page's code cells that define the tunings and the chorale (not its demos), then 
 chord again with its own interval arithmetic: for each beat on which a note starts, every pair
 of sounding notes whose size rounds to a third, fourth, fifth, or sixth (octaves folded away)
 is compared with the just interval of that size. It prints the numbers the page quotes, and
-checks which chords the page colors: those with a pair of notes more than 10 cents farther from
-just than the same pair in equal temperament.
+checks which chords the page colors: those with a pair of notes, of any interval, more than 16
+cents wider or narrower apart than in equal temperament.
 """
 
 import math
@@ -107,20 +107,28 @@ def main():
         if tuning == "equal temperament":
             kinds = {steps: round(100 * steps - 1200 * math.log2(ratio), 1) for steps, ratio in JUST.items()}
             print(f"  equal minus just, by semitones: {kinds}")
-    # The colored notes: pairs more than 10 cents farther from just than in equal temperament.
+    # The colored notes: pairs of any interval more than 16 cents wider or narrower apart than
+    # in equal temperament.
     for tuning in TUNINGS:
-        worse = []
+        far = []
         for beat, s in all_chords:
-            here = {(low, high): dev for dev, low, high in deviations(page, s, tuning)}
-            base = {(low, high): dev for dev, low, high in deviations(page, s, "equal temperament")}
-            pairs = [pair for pair, dev in here.items() if dev - base.get(pair, dev) > 10]
+            names = sorted(s.values(), key=lambda n: page["pitch"](n, "equal temperament", "F4"))
+            pairs = []
+            for i, low in enumerate(names):
+                for high in names[i + 1 :]:
+                    size = {
+                        how: 1200 * math.log2(page["pitch"](high, how, "F4") / page["pitch"](low, how, "F4"))
+                        for how in (tuning, "equal temperament")
+                    }
+                    if abs(size[tuning] - size["equal temperament"]) > 16:
+                        pairs.append(f"{low}-{high} {size[tuning] - size['equal temperament']:+.1f}")
             if pairs:
-                worse.append((beat, pairs))
-        page_rows = page["worse_than_equal"](page["ICH_BINS"], tuning)
-        assert [b for b, _ in page_rows] == [b for b, _ in worse], (tuning, page_rows, worse)
-        print(f"{tuning}: chords with a pair 10+ cents farther from just than in equal: {len(worse)}")
-        for beat, pairs in worse:
-            print(f"  beat {beat:5}: {pairs}")
+                far.append((beat, pairs))
+        page_rows = page["far_from_equal"](page["ICH_BINS"], tuning)
+        assert [b for b, _ in page_rows] == [b for b, _ in far], (tuning, page_rows, far)
+        print(f"{tuning}: chords with a pair more than 16 cents from its equal-tempered size: {len(far)}")
+        for beat, pairs in far:
+            print(f"  beat {beat:5}: {', '.join(pairs)}")
     print("ok")
 
 

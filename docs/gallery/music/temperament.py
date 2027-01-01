@@ -643,23 +643,12 @@ def chorale_timeline(voices):
     return rows + [(LEAD + beat_seconds(end, holds, starting=False) + BEAT * holds[end], end)]
 
 
-# The just intervals that a chord's thirds, fourths, fifths, and sixths are measured against,
-# by their size in equal-tempered semitones with octaves folded away.
-JUST_INTERVALS = {3: 6 / 5, 4: 5 / 4, 5: 4 / 3, 7: 3 / 2, 8: 8 / 5, 9: 5 / 3}
-
-
-def cents_from_just(low, high):
-    """How far the interval between two frequencies is from the just interval of its size
-    [cents], octaves folded away; None for a second, a tritone, a seventh, or a unison."""
-    size = so.ratio_to_cents(max(low, high) / min(low, high)) % 1200
-    steps = round(size / 100) % 12
-    return abs(size - so.ratio_to_cents(JUST_INTERVALS[steps])) if steps in JUST_INTERVALS else None
-
-
-def worse_than_equal(voices, tuning, limit=10.0):
-    """Rows (beat, voices) for each chord that has an interval more than ``limit`` cents
-    farther from just than the same interval in equal temperament, the page's baseline: the
-    beat on which the chord starts, and the voices that sing those notes."""
+def far_from_equal(voices, tuning, limit=16.0):
+    """Rows (beat, voices) for each chord in which two notes are more than ``limit`` cents
+    wider or narrower apart than in equal temperament, the page's baseline: the beat on which
+    the chord starts, and the voices that sing those notes. Every interval counts, sevenths and
+    tritones too. The default, 16 cents, is a little more than a just third or sixth differs
+    from equal temperament's (15.6 cents), so only comma-sized differences are marked."""
     parts = {name: read_voice(text) for name, text in voices.items()}
     rows = []
     for beat in chord_onsets(parts):
@@ -670,18 +659,18 @@ def worse_than_equal(voices, tuning, limit=10.0):
                 if onset <= beat + 1e-9 < onset + length:
                     sounding[voice] = name
                 onset += length
-        worse = set()
+        far = set()
         names = list(sounding)
         for i, low in enumerate(names):
             for high in names[i + 1 :]:
                 here, equal = (
-                    cents_from_just(pitch(sounding[low], how, "F4"), pitch(sounding[high], how, "F4"))
+                    so.ratio_to_cents(pitch(sounding[high], how, "F4") / pitch(sounding[low], how, "F4"))
                     for how in (tuning, "equal temperament")
                 )
-                if here is not None and here - equal > limit:
-                    worse |= {low, high}
-        if worse:
-            rows.append((beat, sorted(worse)))
+                if abs(here - equal) > limit:
+                    far |= {low, high}
+        if far:
+            rows.append((beat, sorted(far)))
     return rows
 
 
@@ -750,38 +739,43 @@ def chorale_demo(voices, tuning):
 
 # %% [about]
 # Choose a tuning from the menu. The marker on the score follows the sound. Equal temperament is
-# the baseline: in each other tuning, the notes colored on the score are the pairs that are more
-# than 10 cents farther from a just interval than they are in equal temperament. The lower panel
-# of the figure shows each note's distance in cents from equal temperament, and the Lissajous
-# figure draws the bass against the soprano.
+# the baseline, the tuning most listeners are used to. In each other tuning, the notes colored on
+# the score are pairs that lie more than 16 cents wider or narrower apart than in equal
+# temperament: a little more than a just third differs from an equal-tempered one, so only
+# comma-sized differences are colored. The lower panel of the figure shows each note's distance in
+# cents from equal temperament, and the Lissajous figure draws the bass against the soprano.
 #
 # **Equal temperament.** Every note sits on the zero line of the lower panel, by definition. No
-# interval is more than 16 cents from just: the fifths are 2 cents narrow, the major thirds 14
-# cents wide, and the minor thirds 16 cents narrow. The thirds beat more than ten times faster
-# than the fifths. Nothing is colored, because this is the tuning the others are compared with.
+# third, fourth, fifth, or sixth is more than 16 cents from just: the fifths are 2 cents narrow,
+# the major thirds 14 cents wide, and the minor thirds 16 cents narrow. The thirds beat more than
+# ten times faster than the fifths. Nothing is colored, because this is the tuning the others are
+# compared with.
 #
 # **Just intonation.** This is 5-limit just intonation on F. The chords on F, C, and B♭ are
-# exactly just, and so are the minor chords on D and A. The fifth G–D is not: it is a syntonic
-# comma (21.5 cents) narrow, as D–A is on C in the section above, where equal temperament's is
-# 2 cents narrow. The 8 chords with G and D a fifth or fourth apart are colored. They beat where
-# their neighbors are still.
+# exactly just, and so are the minor chords on D and A. Chords that lean toward other keys are
+# not, and 19 of the 76 are colored. The fifth G–D is a syntonic comma (21.5 cents) narrow, as D–A
+# is on C in the section above. The minor sevenths D–C and A–G are 9:5, 18 cents wider than equal
+# temperament's, and the whole steps C–D and G–A are 10:9, 18 cents narrower. In bar 7, beat 4,
+# the chord D major with C, the soprano's C lies 31 cents farther above the bass F♯ than in equal
+# temperament, because F♯ is tuned 29 cents low.
 #
 # **Pythagorean.** Every fifth is pure, so the figure stands still whenever the bass and soprano
-# are a fifth or octave apart. Every third and sixth is 21.5 cents from just, 8 cents farther than
-# in equal temperament (the major thirds are 408 cents against 400). No chord is much worse than
-# the rest, so nothing is colored: every chord with a third beats a little faster than in equal
-# temperament.
+# are a fifth or octave apart. Every third and sixth is 21.5 cents from just, but only 8 cents
+# from equal temperament's (the major thirds are 408 cents against 400), so nothing is colored:
+# every chord with a third beats a little faster than in equal temperament.
 #
 # **Quarter-comma meantone.** The major thirds are just, and every fifth is 5.4 cents narrower
-# than just (3.4 narrower than equal temperament's). In F the chorale never meets the wolf: no
-# interval in it is more than 5.4 cents from just, so nothing is colored. The thirds are calmer
-# than in equal temperament and the fifths beat a little faster.
+# than just (3.4 narrower than equal temperament's). In F the chorale never meets the wolf. The
+# colored pairs, in 23 of the 76 chords, are half steps and tritones: meantone's half steps
+# between different letters, such as E–F and A–B♭, are 117 cents, 17 wider than equal
+# temperament's, so a seventh such as F–E is 17 cents narrow, and the tritones B♭–E and F–B are
+# 20.5 cents from equal temperament's.
 
 # %% [demo tt10] The chorale in four tunings
 choices = {}
 for tuning in ("equal temperament", "just intonation", "Pythagorean", "quarter-comma meantone"):
     sound, fig, playhead, lissajous = chorale_demo(ICH_BINS, tuning)
-    marked = worse_than_equal(ICH_BINS, tuning)
+    marked = far_from_equal(ICH_BINS, tuning)
     choices[tuning] = {"sound": sound, "fig": fig, "playhead": playhead, "lissajous": lissajous,
                        "marked": marked}
 menu = "Tuning"
