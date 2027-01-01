@@ -1,6 +1,6 @@
 # Instrument tones rebuilt from recorded notes
 
-Status: **proposed; waiting on Cho's answers to D1 to D11.** Ticket:
+Status: **D1 to D11 accepted by Cho on 2027-01-01, as recommended.** Ticket:
 [#388](https://github.com/choyun1/sonore/issues/388). No library or gallery code has changed yet.
 A prototype (about 250 lines of NumPy on top of `so.partial_tracks`, `so.f0_track`,
 `so.synth_ir` and `so.Sound`, kept in the project's notes, not in this repository) made four
