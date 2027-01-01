@@ -1184,6 +1184,14 @@ SIDE_JS = """(() => { const root = document.documentElement, side = document.cur
     const label = closed ? "Show the menu" : "Hide the menu"; toggle.setAttribute("aria-label", label); toggle.title = label;
     toggle.innerHTML = closed ? "&raquo;" : "&laquo;"; };
   show(root.classList.contains("side-closed"));
+  // The menu scrolls itself, not the page, so the current page's title sits at its top and the
+  // page's sections below it are in view; a long menu would otherwise leave them below the
+  // screen (Cho 2027-01-01). This runs as the sidebar is parsed, before the first paint, and
+  // again when the folded sidebar opens. The order of the pages is unchanged.
+  const toCurrent = () => { const here = side.querySelector(".side-body a[aria-current]");
+    if (!here || root.classList.contains("side-closed")) return;
+    side.scrollTop += here.getBoundingClientRect().top - side.getBoundingClientRect().top - 16; };
+  toCurrent();
   // Opening widens the strip as the menu slides in; closing fades the menu out, then narrows the strip.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const after = (ms, then) => (still ? then() : setTimeout(then, ms));
@@ -1191,7 +1199,7 @@ SIDE_JS = """(() => { const root = document.documentElement, side = document.cur
     save("sonore-side", closed ? "closed" : "open");
     if (closed) { root.classList.add("side-closing");
       after(150, () => { root.classList.remove("side-closing"); show(true); }); }
-    else { show(false); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
+    else { show(false); toCurrent(); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
   // The page's own sections fold under its title, open on every page load.
   const sectionsToggle = side.querySelector(".sections-toggle"), sections = side.querySelector(".sections");
   if (sectionsToggle) { const showSections = (open) => { sections.classList.toggle("open", open);
