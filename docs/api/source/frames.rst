@@ -13,14 +13,15 @@ part of a sound, such as a spectrogram without its phases, are in
 :doc:`views`.
 
 The examples on this page assume that these lines have been run first. The
-sound in them is a harmonic complex whose F0 falls from 200 to 150 Hz.
+sound in them, named ``glide``, is a harmonic complex whose F0 falls from 200
+to 150 Hz.
 
 .. code-block:: python
 
    import numpy as np
    import sonore as so
    fs = 44100  # sampling rate [Hz]
-   voice = so.harmonic_complex(1.0, fs, ([0, 1], [200, 150]))
+   glide = so.harmonic_complex(1.0, fs, ([0, 1], [200, 150]))
 
 What every Frame does
 ---------------------
@@ -79,7 +80,8 @@ window, not a frame, as :doc:`conventions` explains.
 The STFT
 --------
 
-``so.STFT(voice)`` is the STFT of a sound, with 20 ms time windows by default.
+``so.STFT(glide)`` is the STFT of the sound ``glide``, with 20 ms time
+windows by default.
 Its ``data`` array has shape ``(n_channels, n_frequencies, n_windows)``, and
 its ``f`` and ``t`` hold the frequencies [Hz] and the window center times [s].
 The ``Frame`` behind it is a ``so.GaborFrame``, which holds the window length,
@@ -89,13 +91,13 @@ described in :doc:`core`.
 
 .. code-block:: python
 
-   stft = so.STFT(voice, win_dur=0.02)
+   stft = so.STFT(glide, win_dur=0.02)
    print(stft.data.shape)  # (1, 442, 205): 1 channel, 442 frequencies, 205 time windows
    back = stft.to_sound()
-   print(np.max(np.abs(back.data - voice.data)))  # about 5e-15
+   print(np.max(np.abs(back.data - glide.data)))  # about 5e-15
 
    gabor_frame = so.GaborFrame(0.02)  # the same 20 ms windows
-   print(np.array_equal(gabor_frame.analyze(voice).data, stft.data))  # True
+   print(np.array_equal(gabor_frame.analyze(glide).data, stft.data))  # True
 
 ``so.TVGaborFrame`` is a ``GaborFrame`` whose window length changes over time,
 for example short windows at an onset and long ones where the sound is
@@ -125,14 +127,14 @@ The product of the two is the subbands again.
 .. code-block:: python
 
    bank = so.gammatone_filterbank(32, 100, 8000)  # 32 bands from 100 to 8000 Hz
-   subbands = bank.analyze(voice)
+   subbands = bank.analyze(glide)
    print(len(subbands.cfs))  # 34, with the lowpass and highpass bands
    back = subbands.to_sound()
    envelopes = subbands.envelopes()
 
 The envelopes of one sound and the fine structure of another make a vocoded
-sound, as in the example below, where the voice's envelopes are imposed on
-the fine structure of a noise:
+sound, as in the example below, where the envelopes of ``glide`` are imposed
+on the fine structure of a noise:
 
 .. code-block:: python
 
