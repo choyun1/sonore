@@ -102,6 +102,14 @@ What came of it (2027-01-02, round 12): Cho heard the 0.3 s fade at the end of e
 bit long. Of fades over 0.3, 0.15, and 0.08 s on the baritone's scale, Cho chose 0.15 s ("12b
 seems best"), and every synthetic sound on the page now ends that way.
 
+What came of it (2027-01-02, page rebuilt around the chart demos): Cho found that the vowel chart
+with the four voice types covered much of what other sections showed. Cho chose to center the
+page on those demos, so the "ee" and "oo" on C4, C5, and C6 (and its picture of harmonics against
+each vowel's resonances), the phrase at two pitches with two tract lengths, the three demos of
+Bozeman's strategies after the turn, and the recorded baritone's scale were cut, with their points
+kept as text. Vibrato and phonation each became one demo with a menu, and the one-note demo now
+offers three notes and five vowels. The page has eight demos.
+
 ## How it compares with trained singers
 
 VocalSet (Wilkins, Seetharaman, Wahl & Pardo, 2018) has 20 trained singers, CC BY 4.0. The

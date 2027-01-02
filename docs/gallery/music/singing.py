@@ -271,118 +271,21 @@ playhead = [ax]
 # piano keyboard and a soprano singing C6 only four (2013, p. 7), and that once a singer is above
 # a vowel's first formant, no harmonic is left to carry it (p. 20).
 #
-# This section sings "ee" and "oo" on C4, C5, and C6 with a synthetic soprano, with the formants
-# of each vowel held fixed at the averages Peterson and Barney (1952) measured for women's speech.
-# Real sopranos change their vowels on high notes, as the next section describes; here nothing
-# changes but the pitch.
-
-# %%
-SOPRANO = dict(F4=4200, B4=200, F5=5400, B5=250)  # F4 and F5 of a 14.6 cm tube (estimates)
-VOWELS = {
-    "ee": dict(F1=310, B1=60, F2=2790, B2=90, F3=3310, B3=150) | SOPRANO,
-    "oo": dict(F1=370, B1=60, F2=950, B2=90, F3=2670, B3=150) | SOPRANO,
-}
-HIGH_NOTES = ["C4", "C5", "C6"]
-vowel_notes = [
-    # Breath 44 dB below the voice, not the usual 24: on C5 and C6 no harmonic lies near F1, and
-    # Cho heard the breath noise there, shaped by F1, as a noise below the pitch (rounds 13-15).
-    (vowel, note, sing([note], VOWELS[vowel], last=1.2, tract_length=0.146, breath_db=-44))
-    for note in HIGH_NOTES
-    for vowel in VOWELS
-]
-vowel_rows = []  # note, f0, harmonics below 4.2 kHz, harmonics at or below each vowel's F1
-for note in HIGH_NOTES:
-    f0 = so.note_to_freq(note)
-    below_f1 = [int(VOWELS[vowel]["F1"] // f0) for vowel in ("ee", "oo")]
-    vowel_rows.append([note, f0, int(4200 // f0), *below_f1])
-
-# %% [markdown]
-# The table counts two things for each note. The first is the harmonics below 4.2 kHz, the top of
-# the piano keyboard, which Bozeman takes as roughly the range that matters most for a voice's
-# timbre (2013, p. 7): the fewer there are, the more coarsely they trace the formants. The second
-# is the harmonics at or below each vowel's F1 (310 Hz for "ee", 370 Hz for "oo"). Once the pitch
-# is above F1 that count is zero, and no harmonic marks where F1 is; the first harmonic only comes
-# through more or less strongly depending on how far above F1 it lies.
-#
-# {{ markdown_table(
-#     ["Note", "Pitch [Hz]", "Harmonics below 4.2 kHz", "At or below F1 of ee", "At or below F1 of oo"],
-#     vowel_rows,
-#     digits=[None, 0, 0, 0, 0],
-# ) }}
-#
-# At C4 one harmonic lies below each vowel's F1, and more than a dozen outline F2, which is where
-# "ee" (2.79 kHz) and "oo" (950 Hz) differ most. At C5 the pitch is already above both first
-# formants, but the second harmonic, at 1.05 kHz, still lies near the F2 of "oo", and the fifth,
-# at 2.6 kHz, near that of "ee". At C6 the harmonics at 1.0, 2.1, 3.1, and 4.2 kHz fall on
-# neither vowel's second formant, so the two vowels differ only in how strongly those few
-# harmonics come through.
-
-# %% [about]
-# This plays "ee" then "oo" on C4, then on C5, then on C6. On C4 the two vowels are clearly
-# different. Listen for how much of that difference is left on C6, and for whether "ee" on C6
-# sounds higher than "oo" on the same note. In this "ee" the strongest harmonic is the third, at
-# 3.1 kHz near its F2 and F3, with the first 32 dB below it; in the "oo" the first is strongest.
-
-# %% [demo sv2] Ee and oo on C4, C5, and C6
-sound, starts = sequence([snd for _, _, snd in vowel_notes])
-fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
-spectrogram(ax, sound)
-label_parts(ax, starts, [f"{v} {n}" for v, n, _ in vowel_notes], 7000)
-ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
-playhead = [ax]
-
-# %% [figure sv3] Harmonics against the resonances of each vowel
-resonance = {}  # each vowel's resonance curve: breath noise alone through its formants
-for vowel, formants in VOWELS.items():
-    noise = so.klatt_synthesize(
-        4.0, FS, dict(formants, F0=0, AV=0, AH=60), rng=2, higher_resonances=True, tract_length=0.146
-    )
-    spectrum = so.STFT(noise, win_dur=40e-3, hop_dur=20e-3)
-    resonance[vowel] = (spectrum.f, 10 * np.log10(np.mean(np.abs(spectrum.data[0]) ** 2, axis=1)))
-fig, axes = plt.subplots(2, 3, figsize=(10, 5.2), sharex=True, sharey=True, layout="constrained")
-for row, (color, vowel) in enumerate(zip(["C0", "C1"], VOWELS, strict=True)):
-    freqs, curve = resonance[vowel]
-    for ax, note in zip(axes[row], HIGH_NOTES, strict=True):
-        f0 = so.note_to_freq(note)
-        snd = next(s for v, n, s in vowel_notes if v == vowel and n == note)
-        count = int(5000 // f0)
-        levels = harmonic_levels(snd, f0, count)
-        levels = levels - levels.max()
-        ax.plot(freqs, curve - curve.max(), color=color, lw=1)
-        ax.vlines(f0 * np.arange(1, count + 1), -60, levels, color="0.3", lw=1.2)
-        ax.plot(f0 * np.arange(1, count + 1), levels, "o", color="0.3", ms=3)
-        ax.vlines(f0, -60, levels[0], color="C3", lw=2)  # the first harmonic, at the sung pitch
-        ax.annotate("H1", (f0, levels[0]), xytext=(3, 4), textcoords="offset points", color="C3", fontsize=8)
-        ax.axvline(VOWELS[vowel]["F1"], color=color, ls="--", lw=0.8)
-        so.plotting.log_frequency_axis(ax, "x")
-        ax.set(xlim=(200, 5000), ylim=(-60, 5))
-        ax.grid(ls=":")
-        if row == 0:
-            ax.set_title(f"{note} ({f0:.0f} Hz)")
-        else:
-            ax.set_xlabel("Frequency [Hz]")
-    axes[row, 0].set_ylabel(f'"{vowel}": level re strongest [dB]')
-
-# %% [markdown]
-# The figure has one row for each vowel and one column for each note. The colored curve is the
-# vowel's resonance curve, the tract's response to breath noise alone, and the dashed line marks its
-# F1. Each gray stem is a harmonic of the sung note, as tall as that harmonic is strong, with the
-# strongest drawn at 0 dB; the red stem is the first harmonic, H1, at the sung pitch. On C4 the
-# stem tops trace the curve's peaks and valleys. They do not sit on it, because the two are scaled
-# separately and the voice's harmonics already weaken with frequency before the tract shapes them.
-# On C6 there are four stems below 5 kHz, H1 already lies above
-# F1, and in "oo" the second formant at 950 Hz lies below H1.
+# Counted up to 4.2 kHz, the top of the keyboard, C4 has {{ int(4200 // so.note_to_freq("C4")) }}
+# harmonics, C5 has {{ int(4200 // so.note_to_freq("C5")) }}, and C6 has
+# {{ int(4200 // so.note_to_freq("C6")) }}. The scales further down let you hear this on
+# five vowels in four voices, with a picture of where each harmonic falls against the formants.
 #
 # The two recordings below are trained singers from VocalSet holding "oo" with a straight tone, a
 # bass on C3 and a mezzo-soprano on C5 (523 Hz). To Cho's ear the bass is clearly "oo" and the
-# mezzo-soprano's vowel is ambiguous; C5 lies above the first formant of "oo" in the averages above,
-# but the singer's own formants were not measured for this page.
+# mezzo-soprano's vowel is ambiguous. C5 lies above the 460 Hz first formant of "oo" in women's
+# speech (Hillenbrand et al., 1995), but the singer's own formants were not measured for this page.
 
 # %% [about]
 # This plays the bass on C3, then the mezzo-soprano on C5, both holding "oo" (VocalSet singers
 # male8 and female5, CC BY 4.0). Listen for whether the second still sounds like "oo".
 
-# %% [demo sv4] Two singers holding oo, a bass on C3 and a mezzo-soprano on C5
+# %% [demo sv2] Two singers holding oo, a bass on C3 and a mezzo-soprano on C5
 bass = so.load(fetch("docs/singing/m8_oo_C3.flac")).mono()
 mezzo = so.load(fetch("docs/singing/f5_oo_C5.flac")).mono()
 sound, starts = sequence([bass, mezzo])
@@ -443,7 +346,7 @@ crossing_rows = [
 # marks where H2 crosses that F1, the turn, and a filled one where H1 crosses it, whoop. Reading
 # across, a note sung on a vowel lies below its turn while H2 is still under F1.
 
-# %% [figure sv5] Where H2 and H1 cross the first formant of each vowel
+# %% [figure sv3] Where H2 and H1 cross the first formant of each vowel
 fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True, layout="constrained")
 ranges = {"men": ("C2", "C5"), "women": ("C3", "C6")}
 for ax, (voice, vowels) in zip(axes, VOWEL_FORMANTS.items(), strict=True):
@@ -544,6 +447,10 @@ def range_label(voice):
     return f"{voice.capitalize()} ({notes[0]}–{notes[-1]})"
 
 
+# F4 and F5 of a 14.6 cm tube (estimates), the upper resonances of the women's voices
+SOPRANO = dict(F4=4200, B4=200, F5=5400, B5=250)
+
+
 def vowel_formants(group, vowel, strategy):
     """Formants for one vowel, with F1 set by ``strategy`` from the written pitch, and F2 raised
     to stay a quarter above F1."""
@@ -587,7 +494,7 @@ for voice, (bottom, group, length) in SATB.items():
 # where H2, and then H1, reaches F1 in the held scale, and listen for the change in color there; in
 # the other two, see where F1 leaves its place.
 
-# %% [demo sv6] Four voices singing scales on five vowels, tract held and tuned
+# %% [demo sv4] Four voices singing scales on five vowels, tract held and tuned
 choices = {}
 RESONANCE_STEP = 0.02  # spacing of the rows the page animates from [s]
 
@@ -665,6 +572,9 @@ chooser = {  # voice buttons and a vowel chart in place of the menu, each vowel 
 # extent neutraliz[es] vowel timbre" (2013, p. 33). A held scale on one vowel makes this harder than
 # in a song, which has consonants and vowel changes to help a listener.
 
+# %%
+SHORT = 0.146  # [m], the shorter tract, also used for the women's voices in the scales above
+
 # %% [markdown]
 # ## Higher and lower voices
 #
@@ -678,57 +588,12 @@ chooser = {  # voice buttons and a vowel chart in place of the menu, each vowel 
 # roughly G4 to G5 and basses' C4 to C5 (pp. 26, 124-125). The types overlap: a high baritone may
 # have higher formants than a heavy tenor (p. 124).
 #
-# This section separates the two. The phrase is sung at two pitches, where it was and a fifth
-# higher (D4 to A4), and by two tracts: the baritone's 17.5 cm, and one 14.6 cm long, with every
-# formant of the same "ah" raised by the ratio of the lengths. The four versions are a long tract
-# low, as a baritone; a long tract high, as a tenor; a short tract low, as an alto; and a short
-# tract high, as a mezzo-soprano. Nothing else changes: the same glottal source, vibrato, and
-# breath.
-
-# %%
-SHORT = 0.146  # [m], the shorter tract, as for the soprano above
-scale_by = 0.175 / SHORT
-SHORT_AH = {name: value * scale_by if name.startswith("F") else value
-            for name, value in BARITONE_AH.items()}
-LINE_UP = ["D4", "E4", "F#4", "G4", "A4", "G4", "F#4", "E4", "D4"]  # the phrase a fifth higher
-VOICE_TYPES = {
-    "long tract, low": sing(LINE),
-    "long tract, high": sing(LINE_UP),
-    "short tract, low": sing(LINE, SHORT_AH, tract_length=SHORT),
-    "short tract, high": sing(LINE_UP, SHORT_AH, tract_length=SHORT),
-}
-semitones = 12 * np.log2(scale_by)
-type_rows = [
-    [f"{length * 100:.1f} cm", *[formants[f"F{k}"] for k in range(1, 6)], formants["F1"] / 2,
-     nearest_note(formants["F1"] / 2)]
-    for length, formants in [(0.175, BARITONE_AH), (SHORT, SHORT_AH)]
-]
-
-# %% [markdown]
-# The table gives the formants of "ah" for each tract and the pitch at which the second harmonic
-# meets F1, where "ah" turns over. Shortening the tract by {{ f"{100 * (1 - SHORT / 0.175):.0f}" }}%
-# raises every formant by {{ f"{semitones:.1f}" }} semitones, less than the fourth or fifth between
-# neighboring categories in Bozeman's chart. Scaled this simply, tract length accounts for only
-# part of the difference between the types that his chart shows.
+# A simple way to see how much tract length alone does is to scale every formant by the ratio of
+# two lengths. A 14.6 cm tract against the baritone's 17.5 cm raises every formant by
+# {{ f"{12 * np.log2(0.175 / SHORT):.1f}" }} semitones, less than the fourth or fifth between
+# neighboring categories in Bozeman's chart, so scaled this simply, tract length accounts for only
+# part of the difference between the types.
 #
-# {{ markdown_table(["Tract", "F1 [Hz]", "F2 [Hz]", "F3 [Hz]", "F4 [Hz]", "F5 [Hz]",
-#                    "Turning pitch [Hz]", "Nearest note"], type_rows,
-#                   digits=[None, 0, 0, 0, 0, 0, 0, None]) }}
-
-# %% [about]
-# This plays the phrase four times: long tract low, long tract high, short tract low, and short
-# tract high. Listen for how the short tract changes the voice at the same pitch, and for which
-# of the two differences, pitch or tract, does more to make the voice sound like a higher type.
-
-# %% [demo sv7] One phrase at two pitches and with two tract lengths
-sound, starts = sequence(list(VOICE_TYPES.values()))
-fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
-spectrogram(ax, sound, fmax=6000)
-label_parts(ax, starts, list(VOICE_TYPES), 5600)
-ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
-playhead = [ax]
-
-# %% [markdown]
 # The two can also change separately in one person. Thirty trans men who had taken testosterone
 # for at least nine months spoke with an average pitch of 116.8 Hz, close to the 110.6 Hz of cis
 # men and far from the 192.5 Hz of cis women, while their vocal tract length, estimated from their
@@ -771,7 +636,7 @@ one_notes = {
 # them shows the harmonics against each tract's resonances as in the scales above. Listen for the
 # difference in color at the same pitch.
 
-# %% [demo sv8] One note with a long and a short tract
+# %% [demo sv5] One note with a long and a short tract
 choices = {}
 for (note, vowel), versions in one_notes.items():
     played = {name: finish(snd) for name, (snd, params) in versions.items()}
@@ -877,7 +742,7 @@ carry_rows = [[f"{c:.0f}", levels["singer's formant"][i] - levels["orchestra"][i
 # singer's formant, the voice 6 dB below the orchestra each time. Listen for which voice you can
 # follow through the noise.
 
-# %% [demo sv9] A voice over orchestra noise with two settings of its upper formants
+# %% [demo sv6] A voice over orchestra noise with two settings of its upper formants
 sound, starts = sequence([orchestra, orchestra + speaker, orchestra + singer])
 fig, (ax_s, ax_b) = plt.subplots(1, 2, figsize=(10, 3.4), width_ratios=[2.2, 1], layout="constrained")
 spectrogram(ax_s, sound)
@@ -954,7 +819,7 @@ def show_vibrato(names):
 # vibrato compares with the synthetic one, and whether the straight tone is as steady as the
 # synthetic straight tone.
 
-# %% [demo sv10] Synthetic vibrato changed one setting at a time, and a recorded singer
+# %% [demo sv7] Synthetic vibrato changed one setting at a time, and a recorded singer
 choices = {}
 for label, names in {
     "Drift": ["straight", "5.5 Hz, ±80 cents", "the same, no drift"],
@@ -1050,7 +915,7 @@ for name, (rd, breath) in MODES.items():
 # **Modes.** This holds "ah" on G3 pressed, in flow, and breathy. Listen for the pressed note's
 # buzz, and for the breathy note's hiss over a softer, rounder tone.
 
-# %% [demo sv11] Breathy, balanced, and hard onsets, and pressed, flow, and breathy notes
+# %% [demo sv8] Breathy, balanced, and hard onsets, and pressed, flow, and breathy notes
 choices = {}
 for label, (parts, names) in {
     "Onsets": (onsets, ["breathy", "balanced", "hard"]),
@@ -1096,8 +961,6 @@ menu = "Compare"
 #   [doi:10.1038/s41598-021-82134-2](https://doi.org/10.1038/s41598-021-82134-2).
 # - Klatt, D. H. (1980). Software for a cascade/parallel formant synthesizer. *J. Acoust. Soc. Am.*
 #   67(3), 971-995. [doi:10.1121/1.383940](https://doi.org/10.1121/1.383940).
-# - Peterson, G. E. & Barney, H. L. (1952). Control methods used in a study of the vowels. *J.
-#   Acoust. Soc. Am.* 24(2), 175-184. [doi:10.1121/1.1906875](https://doi.org/10.1121/1.1906875).
 # - Sundberg, J. (1995). The singer's formant revisited. *STL-QPSR* 36(2-3), 83-96.
 # - Titze, I. R., Baken, R. J., Bozeman, K. W., Granqvist, S., Henrich, N., Herbst, C. T., et al.
 #   (2015). Toward a consensus on symbolic notation of harmonics, resonances, and formants in
