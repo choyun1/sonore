@@ -196,8 +196,8 @@ def harmonic_levels(snd, f0, n, window=0.5):
 #
 # The synthetic sounds on this page start from one voice, a baritone singing "ah", made with
 # sonore's Klatt formant synthesizer; the later sections change one thing in it at a time. Cho,
-# sonore's author, chose its settings by ear. The phrase below climbs a fifth from G3 to D4 and comes back down the same way. It is played dry first,
-# then in a synthesized room.
+# sonore's author, chose its settings by ear. The phrase below climbs a fifth from G3 to D4 and
+# comes back down the same way. It is played dry first, then in a synthesized room.
 
 # %% [math] Details about the voice
 # The synthesizer is `so.klatt_synthesize` with a Liljencrants-Fant glottal source (Fant's
