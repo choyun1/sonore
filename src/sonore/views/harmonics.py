@@ -237,9 +237,19 @@ class HarmonicTracks(View):
             tail_hops = int(round((end - tail_start) / self.hop)) + 1
             head_hops = want - tail_hops + fade_hops
             head_needed_end = skip + (head_hops - 1) * self.hop
-            if head_needed_end < head_end_min or stop - start < 3 * crossfade:
-                # Too short to reach the steady part (or no steady part to repeat): cut.
+            head_min_hops = int(round((head_end_min - skip) / self.hop)) + 1
+            if stop - start < 3 * crossfade or want < head_min_hops + 2 * fade_hops:
+                # No steady part to join from, or too short even for the attack and a
+                # crossfade: cut, and end with the release fade.
                 pieces = [(skip, want)]
+                cut = True
+            elif head_needed_end < head_end_min:
+                # Shorter than the attack plus the whole recorded ending: the attack, a
+                # crossfade into the ending, and the ending cut short with the release
+                # fade. Cho heard a 1 s cello cut in its steady part, with only an 80 ms
+                # fade, as clipped; the recorded ending has already fallen by 10 to 17 dB
+                # within 0.2 to 0.5 s of where it starts (cello C3, TinySOL).
+                pieces = [(skip, head_min_hops), (tail_start, want - head_min_hops + fade_hops)]
                 cut = True
             else:
                 pieces, cut = [], False
