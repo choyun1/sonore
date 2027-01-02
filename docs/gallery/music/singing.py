@@ -554,7 +554,8 @@ for voice, (bottom, group, length) in SATB.items():
 # that moment, drawn from the synthesizer's settings; the stems are the harmonics, H1 in red, placed
 # on the curve less 6 dB per octave for the source, so they show the balance the resonances give
 # them rather than a measurement; and the dashed line is F1. The three spectrograms below show the
-# three versions in the same order. In each, the dashed lines are H1 and H2 of the written notes and the white line is F1.
+# three versions in the same order. In each, the dashed lines are H1 and H2 of the written notes
+# and the white line is F1.
 # Watch where H2, and then H1, reaches F1 in the held scale, and listen for the change in color
 # there; in the other two, see where F1 leaves its place.
 
