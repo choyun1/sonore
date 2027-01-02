@@ -28,26 +28,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # two, three times the sung pitch $f_0$, and **F1, F2, ...** are the formants, numbered from the
 # lowest.
 
-# %% [markdown]
-# The synthetic singer is sonore's Klatt formant synthesizer (`so.klatt_synthesize`) with a
-# Liljencrants-Fant glottal source. Its settings were chosen by ear over eleven rounds of test
-# sounds by Cho, sonore's author; the design note
-# `docs/design/music/singing-page.md` records each round. The voice is a baritone on "ah": F1 at
-# 600 Hz and F2 at 1 kHz, a dark "ah", with F3, F4, and F5 drawn together at 2.5, 3.0, and
-# 3.5 kHz to make the peak that singers call the singer's formant (Sundberg, 1995). Its
-# vibrato is 5.5 times a second, 80 cents either side of the note, with rate and width drifting
-# by about 8%. Each note starts with the voice and its breath noise rising together over 60 ms
-# and the pitch sliding up into the note from 50 cents below.
-#
-# The synthesizer runs with `higher_resonances=True`. A real vocal tract has a resonance about
-# every kilohertz, not only the five a Klatt synthesizer sets, and without the ones above F5 the
-# synthetic voice had almost nothing above 4 kHz
-# (`docs/design/sources/klatt-higher-poles.md`). Measured the same way as six VocalSet singers'
-# loud long tones, its strongest band between 2 and 4 kHz is 14.5 dB below its strongest band
-# below 1.5 kHz, at the soft edge of the singers' 6 to 14.4 dB, and its bands at 5, 6.3, and
-# 8 kHz are 40 to 43 dB below, within the singers' 26 to 43 dB (`tools/measure_singing.py`, which
-# needs a copy of VocalSet).
-
 # %% [setup]
 import os
 import urllib.request
@@ -214,11 +194,33 @@ def harmonic_levels(snd, f0, n, window=0.5):
 # %% [markdown]
 # ## The voice
 #
-# The phrase climbs a fifth from G3 to D4 and comes back down the same way. Cho chose each part
-# of it by ear: the note lengths, the slide into the first note, the vibrato's width, the way it
-# fades at the end, and the room. It is played dry first, then in a synthesized room whose
-# reverberation lasts about 0.8 s at middle frequencies (`so.synth_ir(0.7, fs, drr_db=8)`, with
-# the direct sound 8 dB above the reverberation).
+# The synthetic sounds on this page start from one voice, a baritone singing "ah", made with
+# sonore's Klatt formant synthesizer; the later sections change one thing in it at a time. Cho,
+# sonore's author, chose its settings by ear. The phrase below climbs a fifth from G3 to D4 and comes back down the same way. It is played dry first,
+# then in a synthesized room.
+
+# %% [math] Details about the voice
+# The synthesizer is `so.klatt_synthesize` with a Liljencrants-Fant glottal source (Fant's
+# $R_d$ = 0.3). Its settings were chosen over eleven rounds of test sounds, which the design note
+# `docs/design/music/singing-page.md` records. F1 is at 600 Hz and F2 at 1 kHz, a dark "ah", and
+# F3, F4, and F5 are drawn together at 2.5, 3.0, and 3.5 kHz to make the peak that singers call
+# the singer's formant (Sundberg, 1995). The vibrato is 5.5 times a second, 80 cents either side
+# of the note, with rate and width drifting by about 8%; it fades over the last 0.2 s of the
+# phrase. Each note starts with the voice and its breath noise, 24 dB below the voice, rising
+# together over 60 ms, and the pitch sliding up into the note from 50 cents below. Each note of
+# the phrase lasts 0.55 s, except the last, which lasts 1.6 s.
+#
+# The synthesizer runs with `higher_resonances=True`. A real vocal tract has a resonance about
+# every kilohertz, not only the five a Klatt synthesizer sets, and without the ones above F5 the
+# synthetic voice had almost nothing above 4 kHz
+# (`docs/design/sources/klatt-higher-poles.md`). Measured the same way as six VocalSet singers'
+# loud long tones, its strongest band between 2 and 4 kHz is 14.5 dB below its strongest band
+# below 1.5 kHz, at the soft edge of the singers' 6 to 14.4 dB, and its bands at 5, 6.3, and
+# 8 kHz are 40 to 43 dB below, within the singers' 26 to 43 dB (`tools/measure_singing.py`, which
+# needs a copy of VocalSet).
+#
+# The room's reverberation lasts about 0.8 s at middle frequencies
+# (`so.synth_ir(0.7, fs, drr_db=8)`, with the direct sound 8 dB above the reverberation).
 
 # %%
 phrase = sing(LINE)
