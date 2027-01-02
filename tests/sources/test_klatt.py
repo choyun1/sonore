@@ -272,3 +272,93 @@ def test_continuum_refusals():
     for bad in ("ab", ([0, 1], [1, 2, 3]), ([[0, 1]], [[1, 2]])):
         with pytest.raises(ValueError, match="number or a"):
             so.klatt_continuum({"F1": bad}, {}, 3)
+
+
+# ------------------------------------------------- higher resonances (klatt-higher-poles.md)
+NEUTRAL = {f"F{k}": 500.0 * (2 * k - 1) for k in range(1, 6)}
+
+
+def _third_octave_db(sound, fs, lo=125.0, hi=6300.0):
+    """Band levels of a long noise response, in dB, third-octave bands lo..hi."""
+    from scipy.signal import welch
+
+    f, p = welch(sound.data[:, 0], fs, nperseg=4096)
+    centers = 1000 * 2 ** (np.arange(-10, 9) / 3)
+    centers = centers[(centers >= lo) & (centers <= hi)]
+    in_band = [(f >= c * 2 ** -(1 / 6)) & (f < c * 2 ** (1 / 6)) for c in centers]
+    return np.array([10 * np.log10(np.mean(p[band])) for band in in_band])
+
+
+def _analog_tube_db(fs, spacing, bandwidths=(60, 90, 150, 200, 250), n=4000):
+    """Third-octave band levels of analog resonators (gain 1 at 0 Hz) at every
+    odd multiple of ``spacing``: a lossy uniform tube, written out here from
+    the damped oscillator's response, not from the library."""
+    f = np.linspace(0, fs / 2, 4096 // 2 + 1)
+    w = 2 * np.pi * f
+    total = np.zeros_like(f)
+    for k in range(1, n + 1):
+        sigma = np.pi * bandwidths[min(k, len(bandwidths)) - 1]
+        pole = (2 * np.pi * spacing * (2 * k - 1)) ** 2 + sigma**2
+        total += 10 * np.log10(pole**2 / ((pole - w**2) ** 2 + (2 * sigma * w) ** 2))
+    centers = 1000 * 2 ** (np.arange(-10, 9) / 3)
+    centers = centers[(centers >= 125) & (centers <= 6300)]
+    power = 10 ** (total / 10)
+    in_band = [(f >= c * 2 ** -(1 / 6)) & (f < c * 2 ** (1 / 6)) for c in centers]
+    return np.array([10 * np.log10(np.mean(power[band])) for band in in_band])
+
+
+@pytest.mark.parametrize(
+    ("fs", "tract_length"), [(16000, 0.175), (22050, 0.175), (44100, 0.175), (16000, 350 / 2400)]
+)
+def test_higher_resonances_match_a_lossy_tube(fs, tract_length):
+    # Aspiration alone through the cascade is white noise shaped by it, so its
+    # spectrum is the cascade's gain; with the tube's own F1-F5 it should follow
+    # an analog tube to within the noise of the estimate (table 2 of the note).
+    spacing = 350 / (4 * tract_length)
+    formants = {f"F{k}": spacing * (2 * k - 1) for k in range(1, 6)}
+    y = so.klatt_synthesize(
+        10.0, fs, F0=0, AV=0, AH=60, rng=3, higher_resonances=True, tract_length=tract_length, **formants
+    )
+    difference = _third_octave_db(y, fs) - _analog_tube_db(fs, spacing)
+    assert np.ptp(difference) < 1.0  # the estimate of a 125 Hz band varies by a few tenths of a dB
+
+
+def test_without_higher_resonances_the_cascade_falls_short():
+    # The gap the option closes: at 44.1 kHz the plain cascade is far below
+    # the tube at 4-6 kHz once the two are matched at low frequencies.
+    y = so.klatt_synthesize(10.0, 44100, F0=0, AV=0, AH=60, rng=3, **NEUTRAL)
+    difference = _third_octave_db(y, 44100) - _analog_tube_db(44100, 500.0)
+    assert difference[-1] - difference[0] < -20
+
+
+def test_higher_resonances_sound_the_same_at_any_rate():
+    levels = [
+        _third_octave_db(so.klatt_synthesize(10.0, fs, F0=0, AV=0, AH=60, rng=3, higher_resonances=True), fs)
+        for fs in (16000, 44100)
+    ]
+    assert np.ptp(levels[0] - levels[1]) < 0.8
+
+
+def test_higher_resonances_off_by_default():
+    a = so.klatt_synthesize(0.3, FS, F0=120, rng=1)
+    b = so.klatt_synthesize(0.3, FS, F0=120, rng=1, higher_resonances=False, tract_length=0.15)
+    np.testing.assert_array_equal(a.data, b.data)
+
+
+def test_a_resonance_near_a_moving_f5_changes_only_while_near():
+    # F5 steps up to within a bandwidth of the 5.5 kHz resonance at 0.5 s;
+    # before that the sound is the one with F5 held at 4.5 kHz (up to the
+    # overall level, which is normalized over the whole sound).
+    params = dict(F0=0, AV=0, AH=60, rng=2, higher_resonances=True, **NEUTRAL)
+    held = so.klatt_synthesize(1.0, FS, **params).data[:, 0]
+    params["F5"] = ([0.0, 0.5, 0.501, 1.0], [4500.0, 4500.0, 5400.0, 5400.0])
+    moving = so.klatt_synthesize(1.0, FS, **params).data[:, 0]
+    early = slice(0, int(0.4 * FS))
+    scale = np.dot(moving[early], held[early]) / np.dot(held[early], held[early])
+    np.testing.assert_allclose(moving[early], scale * held[early], atol=1e-9)
+    assert not np.allclose(moving[int(0.6 * FS) :], scale * held[int(0.6 * FS) :])
+
+
+def test_tract_length_in_meters():
+    with pytest.raises(ValueError, match="meters"):
+        so.klatt_synthesize(0.1, FS, higher_resonances=True, tract_length=17.5)

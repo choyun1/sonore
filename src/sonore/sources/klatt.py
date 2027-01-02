@@ -11,12 +11,15 @@ it, are in ``docs/design/sources/klatt.md``.
 
 from __future__ import annotations
 
+import math
 import numbers
 from collections.abc import Mapping
+from fractions import Fraction
 from types import MappingProxyType
 from typing import cast
 
 import numpy as np
+from scipy.signal import firwin, resample_poly
 
 from sonore.core.processing import (
     Track,
@@ -73,6 +76,15 @@ KLATT_DEFAULTS = MappingProxyType(
 _CASCADE = (1, 2, 3, 4, 5)
 _PARALLEL = (2, 3, 4, 5, 6)
 
+#: Speed of sound in the vocal tract [m/s], for the resonances of a uniform
+#: tube. Warm, moist air in the tract is faster than room air (343 m/s); 350
+#: makes the default 17.5 cm tube's resonances odd multiples of exactly
+#: 500 Hz, the frequencies of KLATT_DEFAULTS' neutral vowel.
+_TRACT_SPEED_OF_SOUND = 350.0
+#: How long an added resonance takes to fade in or out when a moving top
+#: formant comes within a bandwidth of it [s]; switching it at once would click.
+_HIGHER_RESONANCE_FADE = 0.005
+
 
 def _gain(level_db):
     """dB (60 = unit) to a linear gain; 0 dB or less is silence."""
@@ -100,6 +112,8 @@ def klatt_synthesize(
     params: Mapping[str, Track | F0Contour] | None = None,
     *,
     rng: RNG = None,
+    higher_resonances: bool = False,
+    tract_length: float = 0.175,
     **kwargs: Track | F0Contour,
 ) -> Sound:
     """Speech from Klatt's (1980) parameters, as a cascade/parallel formant synthesizer.
@@ -162,6 +176,29 @@ def klatt_synthesize(
     included.
 
     ``rng`` seeds the noise, so a call can be repeated exactly.
+
+    **Higher resonances** (``higher_resonances=True``; off by default, so
+    existing sounds do not change). A real vocal tract has resonances above
+    F5, about every 1 kHz, and each one raises the spectrum below it. Klatt
+    ran his five-formant cascade at 10 kHz, where the digital response's
+    repeats happen to stand in for them (Gold & Rabiner, 1968); at higher
+    rates they are missing, and for the neutral vowel the cascade at
+    44.1 kHz is 31 dB below Klatt's own at 4 kHz. With this option the
+    cascade also holds a uniform tube's resonances above the top formant,
+    at its sixth and higher resonances, odd multiples of
+    ``c / (4 * tract_length)`` (``tract_length`` in meters, ``c`` = 350 m/s;
+    5.5, 6.5, 7.5 kHz and so on for the default 17.5 cm), with ``B5``'s
+    bandwidth; F1 to F5 stand for the first five. The whole synthesizer runs at an internal rate that
+    is a whole multiple of four times that spacing and at least ``fs``, with the
+    resonances built up to its Nyquist, and the result is resampled to
+    ``fs``: at such a rate the response's repeats fall on the tube's own
+    resonances, so the cascade matches a lossy analog tube at any ``fs`` and
+    any tract length (``docs/design/sources/klatt-higher-poles.md``, tables
+    1 and 2, and H1). An added resonance less than one bandwidth above the
+    top formant would merge with it and raise its level, so it is left out
+    while the top formant (F5, or the highest one present) is that close,
+    fading in and out over 5 ms. The noise then comes out differently for
+    the same ``rng``, since it is drawn at the internal rate.
     """
     settings: dict[str, Track] = dict(KLATT_DEFAULTS)
     given = dict(params or {}) | kwargs
@@ -179,9 +216,49 @@ def klatt_synthesize(
         raise ValueError(f"SS must be 1 (impulses) or 3 (LF pulses), got {source_switch!r}")
     if source_switch == 2:
         raise ValueError("SS = 2 (the KLGLOTT88 source) is not implemented; use 1 or 3")
+    rng = as_rng(rng)
+    if not higher_resonances:
+        return _finish(_synthesize(duration, fs, settings, given, rng, None), fs)
+    if not (isinstance(tract_length, numbers.Real) and 0.05 <= tract_length <= 0.3):
+        raise ValueError(f"tract_length is in meters, from 0.05 to 0.3; got {tract_length!r}")
+    # An internal rate that is a whole multiple of twice the tube's spacing,
+    # so that the resonances' repeats above Nyquist land on the tube's own
+    # (klatt-higher-poles.md, table 2). It is a multiple of four times the
+    # spacing, so that Nyquist falls between two resonances: one exactly at
+    # Nyquist cannot be built, and leaving it out tilts the spectrum by
+    # about 1 dB below 7 kHz. The spacing is moved by at most a few parts
+    # per million so that the rate is a simple fraction of fs.
+    spacing = _TRACT_SPEED_OF_SOUND / (4 * tract_length)
+    multiple = math.ceil(fs / (4 * spacing))
+    ratio = Fraction(fs / (4 * multiple * spacing)).limit_denominator(1000)
+    internal_fs = fs * ratio.denominator / ratio.numerator
+    out = _synthesize(duration, internal_fs, settings, given, rng, internal_fs / (4 * multiple))
+    if ratio != 1:
+        # SciPy's default anti-aliasing filter is already 0.8 dB down at
+        # 10 kHz when going from 23 to 22.05 kHz; a longer one that passes up
+        # to 95% of the lower Nyquist keeps more of the band flat.
+        up, down = ratio.numerator, ratio.denominator
+        taps = firwin(2 * 64 * max(up, down) + 1, 0.95 / max(up, down), window=("kaiser", 8.0))
+        out = resample_poly(out, up, down, window=up * taps)
+    length = n_samples(duration, fs)
+    out = np.concatenate([out[:length], np.zeros(max(0, length - len(out)))])
+    return _finish(out, fs)
+
+
+def _synthesize(
+    duration: float,
+    fs: float,
+    settings: dict[str, Track],
+    given: Mapping[str, object],
+    rng: np.random.Generator,
+    spacing: float | None,
+) -> np.ndarray:
+    """The synthesizer at rate ``fs``, before normalization. With ``spacing``
+    (Hz), a uniform tube's resonances at odd multiples of it, above the top
+    formant and below Nyquist, are added to the cascade."""
+    source_switch = settings["SS"]
     length = n_samples(duration, fs)
     t = time_axis(length, fs)
-    rng = as_rng(rng)
 
     def track(name):
         return np.broadcast_to(_track(settings[name], t, name), t.shape)
@@ -220,11 +297,15 @@ def klatt_synthesize(
     cascade = Sound(voice + _gain(track("AH")) * noise, fs)
     cascade = resonator(cascade, settings["FNP"], settings["BNP"])
     cascade = antiresonator(cascade, settings["FNZ"], settings["BNZ"])
+    present = []
     for k in _CASCADE:
         formant_pair = formant(k)
         if formant_pair is not None:
             cascade = resonator(cascade, *formant_pair)
+            present.append(k)
     out = cascade.data[:, 0]
+    if spacing is not None and present:
+        out = _add_higher_resonances(out, fs, spacing, track(f"F{present[-1]}"), settings["B5"], track("B5"))
 
     # --- parallel: frication
     # In Klatt's (1980) listing, formants 2-4 get "fric noise plus first-diff.
@@ -252,7 +333,34 @@ def klatt_synthesize(
             out = out + (-1) ** (k + 1) * a_k / peak * formant_out
         out = out - _gain(track("AB")) * frication
 
-    return _finish(out, fs)
+    return out
+
+
+def _add_higher_resonances(x: np.ndarray, fs: float, spacing: float, top, bandwidth: Track, bandwidth_values):
+    """``x`` through resonators at the tube's sixth and higher resonances
+    (odd multiples of ``spacing``, from 11 times it) below Nyquist that lie
+    more than a bandwidth above the top formant ``top`` (per sample). They
+    start at the sixth because F1 to F5 stand for the first five: a tube has
+    one resonance per twice the spacing, so adding the fourth or fifth again
+    after a singer's low F3-F5 cluster would give the tract more resonances
+    below 5 kHz than it has, and raise the cluster's level. A resonance that
+    is that far above only some of the time is cross-faded with its input
+    over _HIGHER_RESONANCE_FADE, so it comes and goes without a click."""
+    fade_length = max(1, round(_HIGHER_RESONANCE_FADE * fs))
+    fade_kernel = np.ones(fade_length) / fade_length
+    frequency = 11 * spacing
+    while frequency < fs / 2:
+        clear = frequency > np.asarray(top) + np.asarray(bandwidth_values)
+        if np.all(clear):
+            x = resonator(Sound(x, fs), frequency, bandwidth).data[:, 0]
+        elif np.any(clear):
+            # Edge values are held so the fade does not pull the ends toward 0.
+            padded = np.pad(clear.astype(float), fade_length, mode="edge")
+            weight = np.convolve(padded, fade_kernel, mode="same")[fade_length:-fade_length]
+            resonated = resonator(Sound(x, fs), frequency, bandwidth).data[:, 0]
+            x = weight * resonated + (1 - weight) * x
+        frequency += 2 * spacing
+    return x
 
 
 def klatt_continuum(

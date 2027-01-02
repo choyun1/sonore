@@ -159,6 +159,19 @@ sound made with it; (c) a separate function. Recommended: (a). Every existing ga
 sonore-sketch document stays the same until someone turns it on, and the docstring says why one
 would.
 
+*What came of it (2027-01-02):* built as `klatt_synthesize(higher_resonances=True,
+tract_length=0.175)`, with H1 (d), H2 (b), and H3 (a). Three details were settled while
+building it. (1) The internal rate is a multiple of four times the spacing, not two: at a
+multiple of two, a resonance falls exactly at Nyquist (23 and 45 kHz for 17.5 cm), where a
+resonator cannot be built, and leaving it out tilted the spectrum by about 1 dB below 7 kHz at
+22.05 kHz. (2) The added resonances start at the tube's sixth (5.5 kHz for 17.5 cm), because
+F1 to F5 stand for the first five; starting just above F5 would give a singer's low F3-F5
+cluster (top at 2.95 kHz) two extra resonances below 5 kHz. (3) The rule for a moving F5 was
+built as a cross-fade over 5 ms. With the tube's own F1 to F5, noise through the cascade follows
+a lossy analog tube in every third-octave band from 125 Hz to 6.3 kHz within 1 dB at 16, 22.05,
+and 44.1 kHz, and for a 14.6 cm tract at 16 kHz (`tests/sources/test_klatt.py`; a 40 s
+estimate in the project notes put the spread at 0.2 dB).
+
 **H4. Where to turn it on later** (each a separate choice for Cho, each a change in what people
 hear, with a CHANGELOG entry and, in sonore-sketch, new fingerprints):
 
