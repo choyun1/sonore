@@ -37,6 +37,7 @@ STRINGS = {  # name: (TinySOL folder, file prefix, lowest and highest MIDI note 
     "violin": ("Violin", "Vn", 55, 84),
 }
 WINDS = {  # name: (TinySOL folder, file prefix, lowest and highest MIDI note kept)
+    "flute": ("Flute", "Fl", 59, 84),
     "oboe": ("Oboe", "Ob", 58, 84),
     "clarinet": ("Clarinet_Bb", "ClBb", 50, 79),
     "bassoon": ("Bassoon", "Bn", 34, 67),

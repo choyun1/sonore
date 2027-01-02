@@ -1042,8 +1042,22 @@ def with_vibrato(tracks, cents, rate, seed, ease=0.3):
     return dataclasses.replace(tracks, contour=tracks.contour * 2 ** (wobble / 1200))
 
 
-WIND_VIBRATO = {"oboe": 12.0, "bassoon": 12.0}  # +-cents; the clarinet plays straight, as is usual
+def quiet_attack_noise(tracks, over_db=6.0):
+    """The note with the noise in its attack held to at most ``over_db`` above the median noise
+    of its steady part. The bassoon's attacks left a noise burst up to 35 dB above its steady
+    noise once the harmonics were subtracted, which Cho heard as a transient at a phrase start."""
+    start = int(tracks.steady[0] / tracks.hop)
+    ceiling = np.median(tracks.noise_level[start:]) * 10 ** (over_db / 20)
+    level = tracks.noise_level.copy()
+    level[:start] = np.minimum(level[:start], ceiling)
+    return dataclasses.replace(tracks, noise_level=level)
+
+
+# +-cents: flute, oboe and bassoon players usually use vibrato; a clarinet's pitch only wavers a
+# little (Cho heard it dead straight as odd).
+WIND_VIBRATO = {"flute": 12.0, "oboe": 12.0, "bassoon": 12.0, "clarinet": 3.0}
 WINDS = smooth_across_notes(load_tones("winds")[0])
+WINDS = {key: quiet_attack_noise(tracks) for key, tracks in WINDS.items()}
 WINDS = {key: with_vibrato(tracks, WIND_VIBRATO[key.split("/")[0]], 5.2, seed)
          if key.split("/")[0] in WIND_VIBRATO else tracks
          for seed, (key, tracks) in enumerate(WINDS.items())}
@@ -1053,9 +1067,9 @@ VOICE_JOIN = "recorded"  # how a vocal quartet singer joins notes: "recorded" or
 BOW_CHANGE = (8.0, 0.08)  # depth [dB] and width [s] of the dip at a repeated string note (None: a new attack)
 VIOLIN2_SKIP = 0.4  # seconds into its recording the second violin starts each note
 QUARTET = {"bass": "cello", "tenor": "viola", "alto": "violin", "soprano": "violin"}
-# The parts' ranges in TinySOL: the oboe goes down to B-flat 3 and the clarinet to D3, so the alto
-# (down to G3) is the clarinet and the tenor (down to C3) a second bassoon.
-WIND_QUARTET = {"bass": "bassoon", "tenor": "bassoon", "alto": "clarinet", "soprano": "oboe"}
+# The parts' ranges in TinySOL: the flute and oboe go down to B3 and B-flat 3 and the clarinet to D3,
+# so the alto (down to G3) is the clarinet and the tenor (down to C3) a second bassoon.
+WIND_QUARTET = {"bass": "bassoon", "tenor": "bassoon", "alto": "clarinet", "soprano": "flute"}
 CHOIR = {  # the singers of each part, as in the listening rounds
     "bass": ["male8", "male6", "male4"],
     "tenor": ["male6", "male8", "male4"],
@@ -1156,7 +1170,7 @@ def line_events(line, notes_of, how, seed, scale=1.0, fade_in=0.0):
     sound = so.harmonic_line(
         [(tracks, f, gap, keep, skip)
          for (_, gap, f, _, _), (tracks, keep, skip) in zip(line, notes_of, strict=True)],
-        join=0.06, glide=how, fade_in=fade_in, ending=fall is None, seed=seed,
+        join=max(0.06, how), glide=how, fade_in=fade_in, ending=fall is None, seed=seed,
     )
     if fall is not None:
         sound = die_away(sound, fall)
