@@ -156,6 +156,10 @@ def texture_fig(snd, original, synthetic=False):
 # band's subband signal by conjugate gradient until its statistics match, band by band, over
 # several passes. The cell below is the call `tools/make_texture_synths.py` makes. It takes about
 # 2 s per iteration for 5 s of sound, so the gallery's syntheses are computed once and stored.
+#
+# The [Match a texture](https://choyun1.github.io/sonore-sketch/#tab=match-a-texture) tab of
+# sonore-sketch, a separate browser app built on sonore, measures these statistics on a sound, a
+# recording of your own included, and lets you choose which classes the noise is pushed to match.
 
 # %%
 from sonore.texture import PAPER_CLASSES  # noqa: E402

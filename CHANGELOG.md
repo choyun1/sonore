@@ -15,10 +15,19 @@ version (0.x.y) only fixes bugs.
   above 4 kHz (#415). With the option, a uniform tube's sixth and higher
   resonances are added, the synthesizer runs at an internal rate that is a
   multiple of four times their spacing, and the result is resampled, so the
-  cascade follows a lossy analog tube within a few tenths of a dB from 125 Hz
+  cascade follows a lossy analog tube within 1 dB in third-octave bands from 125 Hz
   to 6.3 kHz at 16, 22.05, and 44.1 kHz (tests in
   `tests/sources/test_klatt.py`). Off by default: no existing sound changes.
   Design: docs/design/sources/klatt-higher-poles.md.
+- `so.harmonic_tracks`: one recorded note measured as harmonics of one pitch
+  contour (from `so.partial_tracks`), with the noise left over, as a
+  `HarmonicTracks` view. `HarmonicTracks.to_sound` rebuilds the note at any
+  frequency and length: "as played" with its recorded vibrato and level changes,
+  or "steady"; `keep="envelope"` holds a voice's formants in place when it moves;
+  `settled()` finds where a singer's entrance has settled. Design, and the
+  listening rounds with Cho that set its defaults:
+  docs/design/music/instrument-tones.md; checked by
+  `tools/check_instrument_tone_claims.py` (C13 to C15). No existing output changes.
 - `so.adaptive_tuning`: a frequency for every note of a score, tuned chord by
   chord the way singers and string players tune. Each chord is pulled toward
   spelled 5-limit just intervals, each voice's steps stay near their

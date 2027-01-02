@@ -78,6 +78,11 @@ One-way analyses, each saying what it drops: spectra and spectrograms (with the 
 
 .. automodule:: sonore.views.partials
 
+``sonore.views.harmonics``
+--------------------------
+
+.. automodule:: sonore.views.harmonics
+
 ``sonore.views.periods``
 ------------------------
 

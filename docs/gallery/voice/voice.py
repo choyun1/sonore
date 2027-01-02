@@ -234,6 +234,11 @@ changed["nothing changed"] = (sounds, tracks)
 #
 # This section raises the pitch by half (a ratio of 1.5, a musical fifth), the formants by 20% (a
 # ratio of 1.2), and both, for each talker.
+#
+# The [Draw a voice](https://choyun1.github.io/sonore-sketch/#tab=draw-a-voice) tab of
+# sonore-sketch, a separate browser app built on sonore, draws the pitch and the spectral envelope
+# separately with a mouse and plays them through `so.source_filter_synthesize`, so either can be
+# changed while the other stays as it was.
 
 # %% [about]
 # The menu plays the resynthesis with nothing changed and then each change.

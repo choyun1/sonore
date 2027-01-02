@@ -50,6 +50,10 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # spectrum](modtargets.html) goes the other way, from a drawn modulation spectrum to a sound,
 # and [Modulation spectrogram](modspectrogram.html) measures it in a window that slides along a
 # sound.
+#
+# The [Draw spectrogram](https://choyun1.github.io/sonore-sketch/#tab=draw-spectrogram) tab of
+# sonore-sketch, a separate browser app built on sonore, paints an envelope on the time-frequency
+# plane with a mouse, a ripple or any other pattern, and plays it through `so.ripple_sound`.
 
 # %% [setup]
 import os

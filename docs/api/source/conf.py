@@ -72,6 +72,10 @@ html_css_files = [
     "&family=Spectral:wght@400;500;600&display=swap",
     "sonore.css",
 ]
+# The site's visitor counter, docs/count.js, shared with the gallery and the front page. It is
+# named by its full address because the reference is built into docs/api at several depths; it
+# sends nothing from a copy built or opened locally.
+html_js_files = [("https://choyun1.github.io/sonore/count.js", {"defer": "defer"})]
 html_title = f"sonore {version}"
 html_copy_source = False
 html_show_sphinx = False

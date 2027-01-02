@@ -362,6 +362,11 @@ menu = "Distance"
 # shows only what natural rooms would do. The three profiles that change how decay time depends on
 # frequency do not all keep the natural room's median RT60. The cell finds the median of each
 # over `so.synth_ir`'s bands, and then builds the rooms.
+#
+# The [Draw a room](https://choyun1.github.io/sonore-sketch/#tab=draw-a-room) tab of
+# sonore-sketch, a separate browser app built on sonore, draws how RT60 depends on frequency with
+# a mouse, a natural profile or any other, and plays a sound in the room `so.synth_ir` makes of
+# it.
 
 # %%
 median_rt60s = {

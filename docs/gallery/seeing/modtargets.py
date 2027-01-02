@@ -215,6 +215,10 @@ for label, snd in talkers.items():
 # random-phase field is close to Gaussian, whose peaks lie several standard deviations from its
 # mean, while a single ripple's peak is only $\sqrt{2}$ of them away. A drawn target that would
 # need clipping is refused, with the largest depth that fits.
+#
+# The [Draw modulation](https://choyun1.github.io/sonore-sketch/#tab=draw-modulation) tab of
+# sonore-sketch, a separate browser app built on sonore, places blobs like these with a mouse and
+# plays the sound `from_blobs` makes of them.
 
 # %% [about]
 # This target is a set of downward sweeps around 4 Hz and half a cycle per octave, on steady tones
@@ -361,6 +365,10 @@ fig, playhead = show_spectrograms(env, sound)
 # speech's spectrogram in a similar way to find which modulations intelligibility needs. With the
 # sentence itself as carrier, its own modulation phase and fine structure go back under the
 # edited magnitudes, so wherever the gain is 1 the timing is kept.
+#
+# The [Erase modulation](https://choyun1.github.io/sonore-sketch/#tab=erase-modulation) tab of
+# sonore-sketch, a separate browser app built on sonore, paints out parts of a sound's measured
+# modulation spectrum with a mouse, a recording of your own included, and plays what is left.
 
 # %% [about]
 # Here the edit is put straight back on each sentence. The measured spectrum keeps some power
