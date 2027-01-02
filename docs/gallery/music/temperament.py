@@ -1013,21 +1013,42 @@ def speaking_time(tracks):
     if id(tracks) not in _SPEAK:
         x = tracks.to_sound(tracks.f0, duration=1.5, noise=False).data[:, 0]
         h = int(0.005 * FS)
-        db = 20 * np.log10(np.array([np.sqrt(np.mean(x[j : j + h] ** 2)) for j in range(0, len(x) - h, h)]) + 1e-12)
+        levels = np.array([np.sqrt(np.mean(x[j : j + h] ** 2)) for j in range(0, len(x) - h, h)])
+        db = 20 * np.log10(levels + 1e-12)
         ref = np.median(db[int(tracks.steady[0] / 0.005) : int(min(1.2, tracks.steady[0] + 0.5) / 0.005)])
         _SPEAK[id(tracks)] = np.argmax(db > ref - 6) * 0.005
     return _SPEAK[id(tracks)]
 
 
 ALIGN = True  # start attacked notes early by their speaking time
-JITTER = 0.008  # standard deviation [s] of a random offset on each attacked note, as a player's hands or bow (Cho chose it 2027-01-02)
+# Standard deviation [s] of a random offset on each attacked note, as a player's hands or bow
+# would give (Cho chose it 2027-01-02).
+JITTER = 0.008
 SMOOTH = True  # move each note's spectrum toward its neighbors' (smooth_across_notes)
 ORGAN, _ = load_tones("organ")
 STRINGS, _ = load_tones("strings")
 RAW_ORGAN, RAW_STRINGS = ORGAN, STRINGS
 ORGAN, STRINGS = smooth_across_notes(ORGAN), smooth_across_notes(STRINGS)
+def with_vibrato(tracks, cents, rate, seed, ease=0.3):
+    """The note with a vibrato of +-``cents`` at ``rate`` [Hz] added to its pitch contour,
+    easing in over ``ease`` seconds from the start of its steady part. TinySOL's winds were
+    recorded without vibrato (their pitch moves by 0.4 to 1.3 cents at the median, the violins'
+    by 5.6), and Cho asked for vibrato on the oboe and bassoons, which players usually give."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(len(tracks.contour)) * tracks.hop
+    depth = cents * np.clip((t - tracks.steady[0]) / ease, 0, 1)
+    this_rate = rate * (1 + 0.05 * rng.standard_normal())  # players' rates differ a little
+    wobble = depth * np.sin(2 * np.pi * this_rate * t + rng.uniform(0, 2 * np.pi))
+    return dataclasses.replace(tracks, contour=tracks.contour * 2 ** (wobble / 1200))
+
+
+WIND_VIBRATO = {"oboe": 12.0, "bassoon": 12.0}  # +-cents; the clarinet plays straight, as is usual
 WINDS = smooth_across_notes(load_tones("winds")[0])
+WINDS = {key: with_vibrato(tracks, WIND_VIBRATO[key.split("/")[0]], 5.2, seed)
+         if key.split("/")[0] in WIND_VIBRATO else tracks
+         for seed, (key, tracks) in enumerate(WINDS.items())}
 VOICES, SETTLED = load_tones("voices")
+VOICE_FADE = 0.1  # seconds a sung note fades after the next entrance, with VOICE_JOIN "crossfade"
 VOICE_JOIN = "recorded"  # how a vocal quartet singer joins notes: "recorded" or a glide [s]
 BOW_CHANGE = (8.0, 0.08)  # depth [dB] and width [s] of the dip at a repeated string note (None: a new attack)
 VIOLIN2_SKIP = 0.4  # seconds into its recording the second violin starts each note
@@ -1093,7 +1114,9 @@ def chorale_lines(parts, frequencies):
     return lines
 
 
-TAIL = 0.06  # seconds of fade after a note's written end, the room giving the decay (None: its recorded ending, which masked the next note)
+# Seconds of fade after a note's written end, the room giving the decay (None: its recorded
+# ending, which masked the next note).
+TAIL = 0.06
 OVERLAP = 0.03  # seconds a note is held at full level past the next onset
 
 
@@ -1101,13 +1124,16 @@ def one_note(tracks, f0, duration, fall, tail_after, seed, keep="harmonics", ski
     """One note held to the end of its written time. At a line end it dies away as the page's
     notes do; elsewhere, if ``tail_after``, its recorded ending follows over the next note."""
     if fall is not None:
-        sound = tracks.to_sound(f0, duration=duration, ending=False, keep=keep, skip=skip, fade_in=fade_in, seed=seed)
+        sound = tracks.to_sound(f0, duration=duration, ending=False, keep=keep, skip=skip, fade_in=fade_in,
+                                seed=seed)
         return die_away(sound, fall)
     if TAIL is None:  # the whole recorded ending, hall included
         tail = tracks.times[-1] - tracks.steady[1] if tail_after else 0.0
-        return tracks.to_sound(f0, duration=duration - LEGATO + tail, keep=keep, skip=skip, fade_in=fade_in, seed=seed)
+        return tracks.to_sound(f0, duration=duration - LEGATO + tail, keep=keep, skip=skip, fade_in=fade_in,
+                               seed=seed)
     # Held to the end of the overlap, then a fade of TAIL seconds: the room supplies the decay.
-    sound = tracks.to_sound(f0, duration=duration - LEGATO + OVERLAP + TAIL, ending=False, keep=keep, skip=skip, fade_in=fade_in, seed=seed)
+    held = duration - LEGATO + OVERLAP + TAIL
+    sound = tracks.to_sound(f0, duration=held, ending=False, keep=keep, skip=skip, fade_in=fade_in, seed=seed)
     x = sound.data[:, 0].copy()
     n_fade = int(TAIL * FS)
     x[len(x) - n_fade :] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, n_fade))
@@ -1119,7 +1145,8 @@ def line_events(line, notes_of, how, seed, scale=1.0, fade_in=0.0):
     recorded ending over the next note, as the organ) or a glide time [s] for so.harmonic_line."""
     events = []
     if how == "overlap":
-        for j, ((start, gap, f, name, fall), (tracks, keep, skip)) in enumerate(zip(line, notes_of)):
+        pairs = zip(line, notes_of, strict=True)
+        for j, ((start, gap, f, _, fall), (tracks, keep, skip)) in enumerate(pairs):
             length = gap + LEGATO if fall is None else gap
             sound = one_note(tracks, f, length, fall, True, seed + j, keep, skip, fade_in)
             events.append((start, length, f, (lambda s: lambda f0, d: s * scale)(sound)))
@@ -1127,7 +1154,8 @@ def line_events(line, notes_of, how, seed, scale=1.0, fade_in=0.0):
     start, fall = line[0][0], line[-1][4]
     total = sum(gap for _, gap, *_ in line)
     sound = so.harmonic_line(
-        [(tracks, f, gap, keep, skip) for (_, gap, f, _, _), (tracks, keep, skip) in zip(line, notes_of)],
+        [(tracks, f, gap, keep, skip)
+         for (_, gap, f, _, _), (tracks, keep, skip) in zip(line, notes_of, strict=True)],
         join=0.06, glide=how, fade_in=fade_in, ending=fall is None, seed=seed,
     )
     if fall is not None:
@@ -1139,6 +1167,7 @@ def ensemble_chorale(voices, tuning, ensemble, how="overlap", keynote="F4", a4=4
     """Events for play(): the chorale in ``tuning`` played by ``ensemble`` (organ, string
     quartet, choir), joined within each line by ``how`` (see line_events; the organ always
     overlaps, as pipes cannot glide)."""
+    global TAIL, OVERLAP  # the vocal quartet changes how its notes end, and sets them back
     parts = {name: read_voice(text) for name, text in voices.items()}
     frequencies = voice_frequencies(parts, tuning, keynote, a4)
     events = []
@@ -1165,13 +1194,14 @@ def ensemble_chorale(voices, tuning, ensemble, how="overlap", keynote="F4", a4=4
                     continue
                 merged_from[voice] = None
             if ensemble == "organ":
-                for j, (start, gap, f, name, fall) in enumerate(line):
+                for start, gap, f, name, fall in line:
                     shared = onsets[(round(start, 3), name)]
                     length = gap + LEGATO if fall is None else gap
                     seed = int(round(start * 100)) * 128 + midi_number(name)
                     tracks = ORGAN[midi_name(midi_number(name))]
                     sound = one_note(tracks, f, length, fall, True, seed) * (1 / shared)
-                    early = (speaking_time(tracks) if ALIGN else 0.0) - JITTER * np.random.default_rng(seed).standard_normal()
+                    spread = JITTER * np.random.default_rng(seed).standard_normal()
+                    early = (speaking_time(tracks) if ALIGN else 0.0) - spread
                     events.append((start - early, length, f, (lambda s: lambda f0, d: s)(sound)))
                 continue
             if ensemble in ("string quartet", "wind quartet"):
@@ -1180,7 +1210,8 @@ def ensemble_chorale(voices, tuning, ensemble, how="overlap", keynote="F4", a4=4
                     # lines split there are played as one line with a brief dip (Cho heard a
                     # new recorded attack there as far too much rearticulation).
                     k = i
-                    while lines[k][-1][4] is None and k + 1 < len(lines) and lines[k + 1][0][3] == lines[k][-1][3]:
+                    while (lines[k][-1][4] is None and k + 1 < len(lines)
+                           and lines[k + 1][0][3] == lines[k][-1][3]):
                         k += 1
                     skip_until = k
                     bows = [lines[m][0][0] for m in range(i + 1, k + 1)]
@@ -1188,20 +1219,23 @@ def ensemble_chorale(voices, tuning, ensemble, how="overlap", keynote="F4", a4=4
                     # A split line's last note carries its written duration, not the time to
                     # the next note; re-time every note to the next one's start so the merged
                     # line stays on the beat.
-                    line = [(n[0], nxt[0] - n[0], *n[2:]) for n, nxt in zip(line, line[1:])] + [line[-1]]
+                    line = [(n[0], nxt[0] - n[0], *n[2:])
+                            for n, nxt in zip(line, line[1:], strict=False)] + [line[-1]]
                 notes_of = []
                 for j, (_, _, _, n, _) in enumerate(line):
-                    tones, players = (STRINGS, QUARTET) if ensemble == "string quartet" else (WINDS, WIND_QUARTET)
+                    strings = ensemble == "string quartet"
+                    tones, players = (STRINGS, QUARTET) if strings else (WINDS, WIND_QUARTET)
                     tracks = tones[f"{players[voice]}/{midi_name(midi_number(n))}"]
                     # Past the line's first note a note starts in its steady part; the second
                     # violin starts VIOLIN2_SKIP further in.
-                    skip = tracks.steady[0] + VIOLIN2_SKIP if ensemble == "string quartet" and voice == "alto" and j > 0 else 0.0
+                    skip = tracks.steady[0] + VIOLIN2_SKIP if strings and voice == "alto" and j > 0 else 0.0
                     notes_of.append((tracks, "harmonics", skip))
                 # Lines that start on one note together get the same phases, so they add.
                 seed = int(round(line[0][0] * 100)) * 128 + midi_number(line[0][3])
                 # The first note starts early by its speaking time and is longer by as much,
                 # so the later notes still change at their written times.
-                early = (speaking_time(notes_of[0][0]) if ALIGN else 0.0) - JITTER * np.random.default_rng(seed + 7).standard_normal()
+                spread = JITTER * np.random.default_rng(seed + 7).standard_normal()
+                early = (speaking_time(notes_of[0][0]) if ALIGN else 0.0) - spread
                 first_start, first_gap, *rest = line[0]
                 line = [(first_start - early, first_gap + early, *rest)] + line[1:]
                 new = line_events(line, notes_of, how, seed=seed)
@@ -1236,13 +1270,20 @@ def ensemble_chorale(voices, tuning, ensemble, how="overlap", keynote="F4", a4=4
                     if run and (choice is None or choice[0] != run_singer):
                         sub = [n for n, _ in run]
                         notes_of = [(VOICES[key], "envelope", SETTLED[key]) for _, key in run]
-                        if VOICE_JOIN == "recorded":  # each note with its entrance and its recorded ending
-                            global TAIL
+                        if VOICE_JOIN == "crossfade":  # held past the next entrance, then faded out
+                            kept = TAIL, OVERLAP
+                            TAIL, OVERLAP = VOICE_FADE, 0.06
+                            events += line_events(sub, notes_of, "overlap", seed=1000 * i + 10 * len(events),
+                                                  fade_in=0.06)
+                            TAIL, OVERLAP = kept
+                        elif VOICE_JOIN == "recorded":  # each note with its entrance and its recorded ending
                             kept, TAIL = TAIL, None
-                            events += line_events(sub, notes_of, "overlap", seed=1000 * i + 10 * len(events), fade_in=0.06)
+                            events += line_events(sub, notes_of, "overlap", seed=1000 * i + 10 * len(events),
+                                                  fade_in=0.06)
                             TAIL = kept
                         else:  # one sound per singer's stretch of the line, gliding VOICE_JOIN seconds
-                            events += line_events(sub, notes_of, VOICE_JOIN, seed=1000 * i + 10 * len(events), fade_in=0.06)
+                            events += line_events(sub, notes_of, VOICE_JOIN, seed=1000 * i + 10 * len(events),
+                                                  fade_in=0.06)
                         run = []
                     if choice is not None:
                         run.append((note, choice[1]))
