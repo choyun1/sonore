@@ -268,26 +268,32 @@ vowel_notes = [
     for note in HIGH_NOTES
     for vowel in VOWELS
 ]
-vowel_rows = []  # note, f0, harmonics below 4.2 kHz, H1 against each vowel's F1
+vowel_rows = []  # note, f0, harmonics below 4.2 kHz, harmonics at or below each vowel's F1
 for note in HIGH_NOTES:
     f0 = so.note_to_freq(note)
-    vowel_rows.append([note, f0, int(4200 // f0), f0 / VOWELS["ee"]["F1"], f0 / VOWELS["oo"]["F1"]])
+    below_f1 = [int(VOWELS[vowel]["F1"] // f0) for vowel in ("ee", "oo")]
+    vowel_rows.append([note, f0, int(4200 // f0), *below_f1])
 
 # %% [markdown]
-# The table counts the harmonics below 4.2 kHz, where Bozeman puts the upper end of the range that
-# matters most for timbre (2013, p. 7), and gives how far the pitch is above each vowel's F1.
+# The table counts two things for each note. The first is the harmonics below 4.2 kHz, the top of
+# the piano keyboard, which Bozeman takes as roughly the range that matters most for a voice's
+# timbre (2013, p. 7): the fewer there are, the more coarsely they trace the formants. The second
+# is the harmonics at or below each vowel's F1 (310 Hz for "ee", 370 Hz for "oo"). Once the pitch
+# is above F1 that count is zero, and no harmonic marks where F1 is; the first harmonic only comes
+# through more or less strongly depending on how far above F1 it lies.
 #
 # {{ markdown_table(
-#     ["Note", "Pitch [Hz]", "Harmonics below 4.2 kHz", "Pitch / F1 of ee", "Pitch / F1 of oo"],
+#     ["Note", "Pitch [Hz]", "Harmonics below 4.2 kHz", "At or below F1 of ee", "At or below F1 of oo"],
 #     vowel_rows,
-#     digits=[None, 0, 0, 2, 2],
+#     digits=[None, 0, 0, 0, 0],
 # ) }}
 #
-# At C4 both vowels' first formants lie above the pitch, and more than a dozen harmonics outline
-# F2, which is where "ee" (2.79 kHz) and "oo" (950 Hz) differ most. At C6 the pitch is almost
-# three times the F1 of "oo" and more than three times that of "ee", and the harmonics at 1.0, 2.1,
-# 3.1, and 4.2 kHz fall on neither vowel's second formant, so the two
-# vowels differ only in how strongly those few harmonics come through.
+# At C4 one harmonic lies below each vowel's F1, and more than a dozen outline F2, which is where
+# "ee" (2.79 kHz) and "oo" (950 Hz) differ most. At C5 the pitch is already above both first
+# formants, but the second harmonic, at 1.05 kHz, still lies near the F2 of "oo", and the fifth,
+# at 2.6 kHz, near that of "ee". At C6 the harmonics at 1.0, 2.1, 3.1, and 4.2 kHz fall on
+# neither vowel's second formant, so the two vowels differ only in how strongly those few
+# harmonics come through.
 
 # %% [about]
 # This plays "ee" then "oo" on C4, then on C5, then on C6. On C4 the two vowels are clearly
