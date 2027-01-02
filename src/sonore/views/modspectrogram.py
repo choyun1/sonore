@@ -301,6 +301,59 @@ class ModulationSpectrogram(View):
                 raise ValueError("kind must be 'depth' or 'power'")
 
 
+# Where a band stops passing a modulation, as the sidebands' mean gain over the
+# center's gain: at a tenth (-20 dB) a modulation in the sound barely reaches the
+# band's envelope (modulation-spectrogram.md, D10).
+SIDEBAND_GAIN_LIMIT = 0.1
+
+
+@lru_cache(maxsize=16)
+def _modulation_limits(fb) -> np.ndarray:
+    """Fastest modulation rate [Hz] each filter of ``fb`` passes: the first
+    rate f at which (|H(fc + f)| + |H(fc - f)|) / (2 |H(fc)|) falls to
+    SIDEBAND_GAIN_LIMIT, from the filter's own magnitude response (computed
+    once per filterbank, read-only; infinite if it never falls that low
+    within eight -3 dB widths)."""
+    cfs = np.asarray(fb.cfs, float)
+    freqs = np.geomspace(max(cfs.min(), 1.0) / 4, 2.0 * cfs.max(), 20001)
+    magnitude = np.abs(np.asarray(fb.response(freqs)))  # (F, n_filters)
+    widths = _band_widths(fb)
+    limits = np.full(len(cfs), np.inf)
+    steps = np.linspace(0.0, 8.0, 8001)  # rates in -3 dB widths, steps of 0.001
+    for index, (center, width) in enumerate(zip(cfs, widths, strict=True)):
+        rates = steps * width
+        gain = magnitude[:, index]
+        center_gain = np.interp(center, freqs, gain)
+        # below the grid the response is taken as zero
+        sidebands = np.interp(center + rates, freqs, gain, right=0.0) + np.interp(
+            center - rates, freqs, gain, left=0.0
+        )
+        ratio = sidebands / (2 * center_gain)
+        below = np.nonzero(ratio <= SIDEBAND_GAIN_LIMIT)[0]
+        if len(below):
+            first = below[0]
+            # linear between the grid rates on either side of the crossing
+            before, after = ratio[first - 1], ratio[first]
+            fraction = (before - SIDEBAND_GAIN_LIMIT) / (before - after)
+            limits[index] = rates[first - 1] + fraction * (rates[first] - rates[first - 1])
+    limits.flags.writeable = False
+    return limits
+
+
+@lru_cache(maxsize=16)
+def _band_widths(fb) -> np.ndarray:
+    """-3 dB width [Hz] of every filter of ``fb``, from its own responses
+    (computed once per filterbank, read-only)."""
+    cfs = np.asarray(fb.cfs, float)
+    # a log-spaced grid: fine steps (0.03%) at every center frequency
+    freqs = np.geomspace(max(cfs.min(), 1.0) / 4, 2.0 * cfs.max(), 20001)
+    freq_step = np.gradient(freqs)
+    magnitude = np.abs(np.asarray(fb.response(freqs)))  # (F, n_filters)
+    widths = np.sum((magnitude >= magnitude.max(axis=0) / np.sqrt(2)) * freq_step[:, None], axis=0)
+    widths.flags.writeable = False
+    return widths
+
+
 @dataclass(frozen=True)
 class ModulationSpectrogramStream:
     """The causal :class:`ModulationSpectrogram` (``align="causal"``), a
@@ -530,56 +583,3 @@ def _sliding_sums(bank: HannModulationFilterbank, fs: float) -> _SlidingSumLayou
 def _kept_bands(filterbank) -> slice:
     """The bands a modulation spectrogram keeps: all of them, or all but the edge filters."""
     return slice(None) if getattr(filterbank, "edges", True) is False else slice(1, -1)
-
-
-# Where a band stops passing a modulation, as the sidebands' mean gain over the
-# center's gain: at a tenth (-20 dB) a modulation in the sound barely reaches the
-# band's envelope (modulation-spectrogram.md, D10).
-SIDEBAND_GAIN_LIMIT = 0.1
-
-
-@lru_cache(maxsize=16)
-def _modulation_limits(fb) -> np.ndarray:
-    """Fastest modulation rate [Hz] each filter of ``fb`` passes: the first
-    rate f at which (|H(fc + f)| + |H(fc - f)|) / (2 |H(fc)|) falls to
-    SIDEBAND_GAIN_LIMIT, from the filter's own magnitude response (computed
-    once per filterbank, read-only; infinite if it never falls that low
-    within eight -3 dB widths)."""
-    cfs = np.asarray(fb.cfs, float)
-    freqs = np.geomspace(max(cfs.min(), 1.0) / 4, 2.0 * cfs.max(), 20001)
-    magnitude = np.abs(np.asarray(fb.response(freqs)))  # (F, n_filters)
-    widths = _band_widths(fb)
-    limits = np.full(len(cfs), np.inf)
-    steps = np.linspace(0.0, 8.0, 8001)  # rates in -3 dB widths, steps of 0.001
-    for index, (center, width) in enumerate(zip(cfs, widths, strict=True)):
-        rates = steps * width
-        gain = magnitude[:, index]
-        center_gain = np.interp(center, freqs, gain)
-        # below the grid the response is taken as zero
-        sidebands = np.interp(center + rates, freqs, gain, right=0.0) + np.interp(
-            center - rates, freqs, gain, left=0.0
-        )
-        ratio = sidebands / (2 * center_gain)
-        below = np.nonzero(ratio <= SIDEBAND_GAIN_LIMIT)[0]
-        if len(below):
-            first = below[0]
-            # linear between the grid rates on either side of the crossing
-            before, after = ratio[first - 1], ratio[first]
-            fraction = (before - SIDEBAND_GAIN_LIMIT) / (before - after)
-            limits[index] = rates[first - 1] + fraction * (rates[first] - rates[first - 1])
-    limits.flags.writeable = False
-    return limits
-
-
-@lru_cache(maxsize=16)
-def _band_widths(fb) -> np.ndarray:
-    """-3 dB width [Hz] of every filter of ``fb``, from its own responses
-    (computed once per filterbank, read-only)."""
-    cfs = np.asarray(fb.cfs, float)
-    # a log-spaced grid: fine steps (0.03%) at every center frequency
-    freqs = np.geomspace(max(cfs.min(), 1.0) / 4, 2.0 * cfs.max(), 20001)
-    freq_step = np.gradient(freqs)
-    magnitude = np.abs(np.asarray(fb.response(freqs)))  # (F, n_filters)
-    widths = np.sum((magnitude >= magnitude.max(axis=0) / np.sqrt(2)) * freq_step[:, None], axis=0)
-    widths.flags.writeable = False
-    return widths

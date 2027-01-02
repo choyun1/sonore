@@ -563,6 +563,94 @@ def _centered(rows, in_window, length):
     return (rows - (rows.sum(axis=1) / length)[:, None]) * in_window
 
 
+# ------------------------------------------------------------ the cheapest path
+# The Viterbi pass that chooses among the candidates: f0_track runs it whole, and
+# F0TrackStream runs its steps as time windows arrive.
+def _viterbi(cand, score, threshold, octave_cost, switch_cost, subharmonic_margin, lag=None):
+    """Cheapest path through (unvoiced, candidates...) per time window. With
+    ``lag`` (in time windows), time window i takes the state the cheapest
+    path to time window ``i + lag`` passes through, as a stream that decides
+    ``lag`` time windows late does; the last ``lag`` take the whole path."""
+    n_windows = len(cand)
+    if not n_windows:  # an empty sound
+        return np.zeros(0), np.zeros(0)
+    f_states, local_cost = _local_costs(cand, score, threshold, subharmonic_margin)
+    backpointer = np.zeros(f_states.shape, int)
+    cost = local_cost[0].copy()
+    cheapest_end = np.zeros(n_windows, int)
+    cheapest_end[0] = int(np.argmin(cost))
+    for i in range(1, n_windows):
+        cost, backpointer[i] = _viterbi_step(
+            cost, f_states[i - 1], f_states[i], local_cost[i], octave_cost, switch_cost
+        )
+        cheapest_end[i] = int(np.argmin(cost))
+    path = np.zeros(n_windows, int)
+    path[-1] = cheapest_end[-1]
+    for i in range(n_windows - 1, 0, -1):
+        path[i - 1] = backpointer[i][path[i]]
+    if lag is not None:
+        for i in range(n_windows - lag - 1):
+            last = i + lag
+            path[i] = _trace_back(backpointer[last:i:-1], cheapest_end[last])[-1] if lag else cheapest_end[i]
+    rows = np.arange(n_windows)
+    f0 = np.where(path > 0, f_states[rows, path], 0.0)
+    chosen_score = np.where(path > 0, np.nan_to_num(score, nan=0.0)[rows, np.maximum(path - 1, 0)], 0.0)
+    return f0, chosen_score
+
+
+def _local_costs(cand, score, threshold, subharmonic_margin):
+    """Each time window's states (0 for unvoiced, then the candidates, -1
+    where missing) and what being in each costs, both ``(n_windows, 1 +
+    MAX_CANDIDATES)``. A row depends on its own time window only."""
+    n_windows = len(cand)
+    f_states = np.concatenate([np.zeros((n_windows, 1)), np.nan_to_num(cand, nan=-1.0)], axis=1)
+    local_cost = np.concatenate(
+        [np.full((n_windows, 1), 1 - threshold), 1 - np.nan_to_num(score, nan=0.0)], axis=1
+    )
+    if subharmonic_margin is not None:
+        # A candidate with another at a whole multiple of its frequency (2, 3,
+        # ...), scoring nearly as well, is a subharmonic (anything periodic
+        # at T is periodic at 2T, 3T, ...), so it is never chosen. Octaves
+        # alone are not enough for very regular voices: on a steady 300 Hz
+        # vowel the candidates at 100 and 60 Hz have none an octave above.
+        cand_f0 = np.nan_to_num(cand, nan=-1.0)
+        cand_score = np.nan_to_num(score, nan=-np.inf)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            ratio = cand_f0[:, None, :] / np.where(cand_f0 > 0, cand_f0, np.nan)[:, :, None]
+            multiple = np.round(ratio)
+            at_multiple = (multiple >= 2) & (np.abs(ratio / multiple - 1) < 0.05)
+        scores_nearly_as_well = cand_score[:, None, :] >= cand_score[:, :, None] - subharmonic_margin
+        is_subharmonic = np.any(at_multiple & scores_nearly_as_well, axis=2)
+        local_cost[:, 1:] = np.where(is_subharmonic, np.inf, local_cost[:, 1:])
+    local_cost[f_states < 0] = np.inf  # missing candidates
+    return f_states, local_cost
+
+
+def _viterbi_step(cost, f_from, f_to, local_cost, octave_cost, switch_cost):
+    """The cheapest cost of reaching each state of a time window (states
+    ``f_to``, own costs ``local_cost``) from the one before (states
+    ``f_from``, path costs ``cost``), and which state each comes from."""
+    voiced_to, voiced_from = (f_to > 0)[:, None], (f_from > 0)[None, :]
+    f_to, f_from = f_to[:, None], f_from[None, :]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        jump = octave_cost * np.abs(np.log2(np.where(voiced_to & voiced_from, f_to / f_from, 1.0)))
+    path_cost = np.where(voiced_to == voiced_from, jump, switch_cost) + cost[None, :]
+    backpointer = np.argmin(path_cost, axis=1)
+    return path_cost[np.arange(path_cost.shape[0]), backpointer] + local_cost, backpointer
+
+
+def _trace_back(backpointers, state):
+    """The states of the time windows before a path's last one, last first:
+    from ``state`` back through ``backpointers`` (the last time window's
+    first)."""
+    states = []
+    for backpointer in backpointers:
+        state = int(backpointer[state])
+        states.append(state)
+    return states
+
+
+# ------------------------------------------------------------ tracking as sound arrives
 @dataclass(frozen=True)
 class F0TrackStream:
     """:func:`f0_track` a block of sound at a time, deciding each time window
@@ -811,90 +899,6 @@ def _reach(fs: float, f_lo: float, f_hi: float) -> tuple[int, int]:
     before = max(n_window // 2, refine_half, score_length + int(period) + SINC_HALF) + 4
     after = max(n_span - n_window // 2, refine_half, score_row + int(period) + SINC_HALF) + 4
     return before, after
-
-
-def _local_costs(cand, score, threshold, subharmonic_margin):
-    """Each time window's states (0 for unvoiced, then the candidates, -1
-    where missing) and what being in each costs, both ``(n_windows, 1 +
-    MAX_CANDIDATES)``. A row depends on its own time window only."""
-    n_windows = len(cand)
-    f_states = np.concatenate([np.zeros((n_windows, 1)), np.nan_to_num(cand, nan=-1.0)], axis=1)
-    local_cost = np.concatenate(
-        [np.full((n_windows, 1), 1 - threshold), 1 - np.nan_to_num(score, nan=0.0)], axis=1
-    )
-    if subharmonic_margin is not None:
-        # A candidate with another at a whole multiple of its frequency (2, 3,
-        # ...), scoring nearly as well, is a subharmonic (anything periodic
-        # at T is periodic at 2T, 3T, ...), so it is never chosen. Octaves
-        # alone are not enough for very regular voices: on a steady 300 Hz
-        # vowel the candidates at 100 and 60 Hz have none an octave above.
-        cand_f0 = np.nan_to_num(cand, nan=-1.0)
-        cand_score = np.nan_to_num(score, nan=-np.inf)
-        with np.errstate(invalid="ignore", divide="ignore"):
-            ratio = cand_f0[:, None, :] / np.where(cand_f0 > 0, cand_f0, np.nan)[:, :, None]
-            multiple = np.round(ratio)
-            at_multiple = (multiple >= 2) & (np.abs(ratio / multiple - 1) < 0.05)
-        scores_nearly_as_well = cand_score[:, None, :] >= cand_score[:, :, None] - subharmonic_margin
-        is_subharmonic = np.any(at_multiple & scores_nearly_as_well, axis=2)
-        local_cost[:, 1:] = np.where(is_subharmonic, np.inf, local_cost[:, 1:])
-    local_cost[f_states < 0] = np.inf  # missing candidates
-    return f_states, local_cost
-
-
-def _viterbi_step(cost, f_from, f_to, local_cost, octave_cost, switch_cost):
-    """The cheapest cost of reaching each state of a time window (states
-    ``f_to``, own costs ``local_cost``) from the one before (states
-    ``f_from``, path costs ``cost``), and which state each comes from."""
-    voiced_to, voiced_from = (f_to > 0)[:, None], (f_from > 0)[None, :]
-    f_to, f_from = f_to[:, None], f_from[None, :]
-    with np.errstate(divide="ignore", invalid="ignore"):
-        jump = octave_cost * np.abs(np.log2(np.where(voiced_to & voiced_from, f_to / f_from, 1.0)))
-    path_cost = np.where(voiced_to == voiced_from, jump, switch_cost) + cost[None, :]
-    backpointer = np.argmin(path_cost, axis=1)
-    return path_cost[np.arange(path_cost.shape[0]), backpointer] + local_cost, backpointer
-
-
-def _trace_back(backpointers, state):
-    """The states of the time windows before a path's last one, last first:
-    from ``state`` back through ``backpointers`` (the last time window's
-    first)."""
-    states = []
-    for backpointer in backpointers:
-        state = int(backpointer[state])
-        states.append(state)
-    return states
-
-
-def _viterbi(cand, score, threshold, octave_cost, switch_cost, subharmonic_margin, lag=None):
-    """Cheapest path through (unvoiced, candidates...) per time window. With
-    ``lag`` (in time windows), time window i takes the state the cheapest
-    path to time window ``i + lag`` passes through, as a stream that decides
-    ``lag`` time windows late does; the last ``lag`` take the whole path."""
-    n_windows = len(cand)
-    if not n_windows:  # an empty sound
-        return np.zeros(0), np.zeros(0)
-    f_states, local_cost = _local_costs(cand, score, threshold, subharmonic_margin)
-    backpointer = np.zeros(f_states.shape, int)
-    cost = local_cost[0].copy()
-    cheapest_end = np.zeros(n_windows, int)
-    cheapest_end[0] = int(np.argmin(cost))
-    for i in range(1, n_windows):
-        cost, backpointer[i] = _viterbi_step(
-            cost, f_states[i - 1], f_states[i], local_cost[i], octave_cost, switch_cost
-        )
-        cheapest_end[i] = int(np.argmin(cost))
-    path = np.zeros(n_windows, int)
-    path[-1] = cheapest_end[-1]
-    for i in range(n_windows - 1, 0, -1):
-        path[i - 1] = backpointer[i][path[i]]
-    if lag is not None:
-        for i in range(n_windows - lag - 1):
-            last = i + lag
-            path[i] = _trace_back(backpointer[last:i:-1], cheapest_end[last])[-1] if lag else cheapest_end[i]
-    rows = np.arange(n_windows)
-    f0 = np.where(path > 0, f_states[rows, path], 0.0)
-    chosen_score = np.where(path > 0, np.nan_to_num(score, nan=0.0)[rows, np.maximum(path - 1, 0)], 0.0)
-    return f0, chosen_score
 
 
 # ------------------------------------------------------------ the pitch

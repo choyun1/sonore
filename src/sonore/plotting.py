@@ -235,12 +235,6 @@ def _frequency_unit(top: float) -> tuple[float, str]:
     return (1000.0, "kHz") if top >= 10000 else (1.0, "Hz")
 
 
-def _axis_frequency_scale(ax: Axes) -> float:
-    """The divisor an axis drawn by this module uses for frequency: 1000 if its
-    label says kHz, otherwise 1 (Hz)."""
-    return 1000.0 if "[kHz]" in ax.get_ylabel() else 1.0
-
-
 def _interior(stft: STFT) -> slice:
     """Time windows that lie entirely inside the signal (edge time windows are
     zero-padded, which looks like a click)."""
@@ -914,6 +908,12 @@ def _scatter_candidates(ax: Axes, t: np.ndarray, freqs: np.ndarray, bandwidths: 
         linewidths=0,
         zorder=2,
     )
+
+
+def _axis_frequency_scale(ax: Axes) -> float:
+    """The divisor an axis drawn by this module uses for frequency: 1000 if its
+    label says kHz, otherwise 1 (Hz)."""
+    return 1000.0 if "[kHz]" in ax.get_ylabel() else 1.0
 
 
 def plot_formant_track(

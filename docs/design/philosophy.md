@@ -172,6 +172,14 @@ meant to be readable without them.
   accepts.** A string option is a `Literal` (`Literal["linear", "db"]`), not
   `str`, so an editor offers its values and a checker catches a typo. The
   package passes mypy with the settings in `pyproject.toml`.
+- **A private helper sits next to the code it serves** (Cho, 2027-01-02),
+  so that a reviewer reading a function finds its helpers without scrolling
+  far. A new helper goes just below the first function or class that uses
+  it, with that code's other helpers. A helper shared by two sections, or
+  imported by another module, sits under a `# ----` ruler whose comment
+  names who uses it. Files that already put their helpers above their users
+  keep that order: reordering a whole file only to change direction is not
+  worth the churn.
 - **American spelling throughout:** "behavior", "color", "center",
   "analyze", "normalize", "gray", "modeling", "labeled", "license". This
   covers prose, docstrings, comments and names. Outside text keeps its own
