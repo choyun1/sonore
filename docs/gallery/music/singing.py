@@ -264,7 +264,9 @@ VOWELS = {
 }
 HIGH_NOTES = ["C4", "C5", "C6"]
 vowel_notes = [
-    (vowel, note, sing([note], VOWELS[vowel], last=1.2, tract_length=0.146))
+    # Breath 34 dB below the voice, not the usual 24: on C5 and C6 no harmonic lies near F1, and
+    # Cho heard the breath noise there, shaped by F1, as a noise below the pitch (round 13).
+    (vowel, note, sing([note], VOWELS[vowel], last=1.2, tract_length=0.146, breath_db=-34))
     for note in HIGH_NOTES
     for vowel in VOWELS
 ]
@@ -297,7 +299,9 @@ for note in HIGH_NOTES:
 
 # %% [about]
 # This plays "ee" then "oo" on C4, then on C5, then on C6. On C4 the two vowels are clearly
-# different. Listen for how much of that difference is left on C6.
+# different. Listen for how much of that difference is left on C6, and for whether "ee" on C6
+# sounds higher than "oo" on the same note. In this "ee" the strongest harmonic is the third, at
+# 3.1 kHz near its F2 and F3, with the first 32 dB below it; in the "oo" the first is strongest.
 
 # %% [demo sv2] Ee and oo on C4, C5, and C6
 sound, starts = sequence([snd for _, _, snd in vowel_notes])
