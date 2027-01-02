@@ -145,6 +145,7 @@ EXAMPLE_PAGES = [
     "reverb",
     "vocoder",
     "timbre",
+    "singing",
     "temperament",
     "chroma",
     "organ",
@@ -1093,6 +1094,7 @@ TITLES = {
     "moving.html": "Moving talkers",
     "cocktail.html": 'A "cocktail party"',
     "timbre.html": "Timbre",
+    "singing.html": "The singing voice",
     "temperament.html": "Tuning and temperament",
     "chroma.html": "Pitch class and height",
     "organ.html": "The pipe organ",
@@ -1249,6 +1251,10 @@ TOPICS = [
         "Music",
         [
             ("timbre.html", "attack time, brightness and spectral flux, heard and measured."),
+            (
+                "singing.html",
+                "vowels on high notes, turning over, the singer's formant, vibrato, and breathy to pressed voice.",
+            ),
             (
                 "temperament.html",
                 "just intonation, equal temperament and others, heard and drawn as Lissajous figures.",

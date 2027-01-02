@@ -84,6 +84,14 @@ first 0.2 s. Breath noise follows the voice 24 dB below it. F1 and F2 are 600 an
 to F5 are 2500, 2700, and 2950 Hz. These are hand-set estimates for a dark "ah", not values
 fitted to a singer.
 
+What came of it (2027-01-02): two more rounds changed the voice the page uses. Round 10 rebuilt
+the voice with `klatt_synthesize(higher_resonances=True)` (klatt-higher-poles.md) in four
+versions; Cho said "all 4 could be fine, just different voice sounds", and the page uses 10d:
+F3 to F5 at 2500, 3000, and 3500 Hz with bandwidths 100, 120, and 150 Hz, and Rd 0.3. Measured
+as in table 1, its strongest band from 2 to 4 kHz is 14.5 dB below its strongest below 1.5 kHz,
+at the soft edge of the singers' 6 to 14.4 dB. Round 11 made the way down mirror the way up,
+G3 A3 B3 C4 D4 C4 B3 A3 G3, on Cho's ask; Cho: "Yes that works".
+
 ## How it compares with trained singers
 
 VocalSet (Wilkins, Seetharaman, Wahl & Pardo, 2018) has 20 trained singers, CC BY 4.0. The

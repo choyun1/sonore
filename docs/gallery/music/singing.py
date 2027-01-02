@@ -1,0 +1,780 @@
+"""The singing voice: what a trained voice does with its harmonics and resonances, heard on a
+synthetic singer.
+
+This script is the gallery page https://choyun1.github.io/sonore/gallery/singing.html:
+docs/gallery/build.py runs it cell by cell from the repository root and shows each
+cell's code beside what it made. Run it yourself from the repository root,
+
+    python docs/gallery/music/singing.py
+
+or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
+"""
+
+# %% [markdown]
+# # The singing voice
+#
+# A sung note is made the way a spoken vowel is. The vocal folds give a buzz with harmonics at
+# whole multiples of the pitch, and the throat and mouth, the vocal tract, pass some of those
+# harmonics more strongly than others at its resonances, the formants. What changes in singing
+# is that the pitch is held, moves over a wide range, and is often high enough that only a few
+# harmonics are left for the formants to work on. Voice teachers describe much of trained
+# singing as managing where the harmonics fall against the formants. This page follows the
+# account of Kenneth Bozeman's *Practical Vocal Acoustics* (2013), and plays each idea on a
+# synthetic voice that changes one thing at a time, beside a few short recordings of trained
+# singers from the VocalSet collection (Wilkins et al., 2018).
+#
+# The pages [What is a voice?](whatisavoice.html) and [The source-filter model](sourcefilter.html)
+# explain the buzz and the formants for speech. Here, **H1, H2, H3, ...** are the harmonics, at one,
+# two, three times the sung pitch $f_0$, and **F1, F2, ...** are the formants, numbered from the
+# lowest.
+
+# %% [markdown]
+# The synthetic singer is sonore's Klatt formant synthesizer (`so.klatt_synthesize`) with a
+# Liljencrants-Fant glottal source. Its settings were chosen by ear over eleven rounds of test
+# sounds by Cho, sonore's author; the design note
+# `docs/design/music/singing-page.md` records each round. The voice is a baritone on "ah": F1 at
+# 600 Hz and F2 at 1 kHz, a dark "ah", with F3, F4, and F5 drawn together at 2.5, 3.0, and
+# 3.5 kHz to make the peak that singers call the singer's formant (Sundberg, 1995). Its
+# vibrato is 5.5 times a second, 80 cents either side of the note, with rate and width drifting
+# by about 8%. Each note starts with the voice and its breath noise rising together over 60 ms
+# and the pitch sliding up into the note from 50 cents below.
+#
+# The synthesizer runs with `higher_resonances=True`. A real vocal tract has a resonance about
+# every kilohertz, not only the five a Klatt synthesizer sets, and without the ones above F5 the
+# synthetic voice had almost nothing above 4 kHz
+# (`docs/design/sources/klatt-higher-poles.md`). Measured the same way as six VocalSet singers'
+# loud long tones, its strongest band between 2 and 4 kHz is 14.5 dB below its strongest band
+# below 1.5 kHz, at the soft edge of the singers' 6 to 14.4 dB, and its bands at 5, 6.3, and
+# 8 kHz are 40 to 43 dB below, within the singers' 26 to 43 dB (`tools/measure_singing.py`, which
+# needs a copy of VocalSet).
+
+# %% [setup]
+import os
+import urllib.request
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+import sonore as so
+
+plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "figure.dpi": 100})
+
+
+def fetch(path):
+    """A file from the sonore repository, by its path there: the local copy when this runs from
+    the repository root, otherwise downloaded from GitHub to the same relative path."""
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/choyun1/sonore/main/" + path, path)
+    return path
+
+
+def finish(snd):
+    """How every sound in the gallery is played: 5 ms ramps, RMS 0.1, peak at most 0.95."""
+    snd = snd.ramp(5e-3).normalize(rms=0.1)
+    return snd.normalize(peak=0.95) if snd.peak > 0.95 else snd
+
+
+# %%
+FS = 44100
+STEP = 0.002  # spacing of the synthesizer's control points [s]
+GAP = 0.4  # silence before and between sounds [s]
+
+# The chosen baritone "ah" (listening round 10, take d): formant frequencies and bandwidths [Hz].
+BARITONE_AH = dict(F1=600, B1=70, F2=1000, B2=80, F3=2500, B3=100, F4=3000, B4=120, F5=3500, B5=150)
+RD = 0.3  # the LF source's shape: 0.3 is pressed, 2.7 lax; Cho chose 0.3 by ear
+LINE = ["G3", "A3", "B3", "C4", "D4", "C4", "B3", "A3", "G3"]  # Cho's phrase (round 11)
+
+
+def midi(note):
+    """A note name as a MIDI number (60 = C4), so pitch glides are straight lines in semitones."""
+    return 69 + 12 * np.log2(so.note_to_freq(note) / 440)
+
+
+def wander(n, generator):
+    """Slowly wandering noise with standard deviation 1, correlated over about 0.4 s: the drift
+    of a sung vibrato's rate and width."""
+    width = int(0.4 / STEP)
+    white = generator.standard_normal(n + 4 * width)
+    slow = np.convolve(white, np.hanning(2 * width + 1), mode="same")[2 * width : 2 * width + n]
+    return slow / slow.std()
+
+
+def sing(
+    notes,
+    formants=BARITONE_AH,
+    rd=RD,
+    vibrato_rate=5.5,
+    vibrato_extent=80,
+    drift=0.08,
+    onset="scoop",
+    breath_db=-24,
+    tract_length=0.175,
+    last=1.6,
+    length=0.55,
+):
+    """A legato line on one vowel.
+
+    ``notes`` are note names, each ``length`` seconds long except the last, which lasts ``last``
+    seconds. Between notes the pitch glides over 70 ms. A formant in ``formants`` may be a
+    function of the note's frequency, without the vibrato, to make it follow the pitch.
+    ``vibrato_extent`` is in cents either side of the note; the vibrato grows in over 0.2 s,
+    narrows to nothing over the last 0.2 s, and its rate and width drift by ``drift`` (a
+    fraction). ``onset`` is "scoop" (voice and breath rise together over 60 ms and the pitch
+    slides up from 50 cents below), "balanced" (the same, on pitch), "breathy" (breath noise for
+    100 ms before the voice), or "hard" (the voice switches on in 8 ms). ``breath_db`` is the
+    level of the breath noise against the voice.
+    """
+    durations = [length] * (len(notes) - 1) + [last]
+    duration = sum(durations)
+    t = np.arange(0, duration + STEP, STEP)
+    starts = np.cumsum([0.0] + durations[:-1])
+    pitch = np.full_like(t, midi(notes[0]))
+    for note, start in zip(notes[1:], starts[1:], strict=True):
+        ramp = 0.5 - 0.5 * np.cos(np.pi * np.clip((t - start + 0.035) / 0.07, 0, 1))
+        pitch = np.where(t >= start - 0.035, pitch + ramp * (midi(note) - pitch), pitch)
+    note_hz = 440 * 2 ** ((pitch - 69) / 12)  # the written notes, which formants may follow
+    if onset == "scoop":
+        pitch = pitch - 0.5 * np.exp(-t / 0.035)
+    voice_start = 0.1 if onset == "breathy" else 0.0
+    generator = np.random.default_rng(11)  # the same vibrato in every version
+    rate = vibrato_rate * (1 + drift * wander(len(t), generator))
+    extent = vibrato_extent * (1 + drift * wander(len(t), generator))
+    vibrato = extent * np.sin(2 * np.pi * np.cumsum(rate) * STEP)
+    vibrato *= np.clip((t - voice_start) / 0.2, 0, 1) * np.clip((duration - t) / 0.2, 0, 1)
+    f0 = 440 * 2 ** ((pitch - 69) / 12 + vibrato / 1200)
+    rise = 0.008 if onset == "hard" else 0.06 if onset != "breathy" else 0.08
+    attack = 0.5 - 0.5 * np.cos(np.pi * np.clip((t - voice_start) / rise, 0, 1))
+    ending = np.sqrt(np.clip((duration - t) / 0.3, 0, 1))
+    swell = 10 ** (-4 * (2 * t / duration - 1) ** 2 / 20)  # a 4 dB swell to the middle of the line
+    voicing = attack * ending * swell
+    breath = 10 ** (breath_db / 20) * voicing
+    if onset == "breathy":  # breath first, then falling back as the voice comes in
+        breath = 0.25 * np.clip(t / 0.06, 0, 1) * np.clip(1 - (t - 0.1) / 0.15, 0.25, 1) * ending * swell
+
+    def decibels(linear):  # the synthesizer's level scale: 60 is full level, 0 or less is off
+        return np.maximum(60 + 20 * np.log10(np.maximum(linear, 1e-6)), 0.0)
+
+    params = dict(SS=3, RD=rd, F0=(t, f0), AV=(t, decibels(voicing)), AH=(t, decibels(breath)))
+    for name, value in formants.items():
+        params[name] = (t, value(note_hz)) if callable(value) else value
+    return so.klatt_synthesize(
+        duration, FS, params, rng=1, higher_resonances=True, tract_length=tract_length
+    )
+
+
+def sequence(sounds):
+    """Sounds one after another at the same RMS, with GAP seconds of silence before each.
+    Returns the sound and each part's start time."""
+    parts, starts, t = [], [], 0.0
+    for snd in sounds:
+        parts += [so.silence(GAP, FS), snd.normalize(rms=0.1)]
+        starts.append(t + GAP)
+        t += GAP + snd.duration
+    return finish(so.concat(parts + [so.silence(0.2, FS)])), starts
+
+
+def spectrogram(ax, snd, fmax=8000, floor=70):
+    """A spectrogram on a log-frequency axis, 30 ms windows every 5 ms."""
+    stft = so.STFT(snd, win_dur=30e-3, hop_dur=5e-3)
+    keep = (stft.f >= 80) & (stft.f <= fmax)
+    level = stft.db[0][keep]
+    ax.pcolormesh(stft.t, stft.f[keep], level, vmin=level.max() - floor, vmax=level.max(), cmap="magma")
+    so.plotting.log_frequency_axis(ax)
+    ax.set(ylim=(80, fmax), ylabel="Frequency [Hz]")
+
+
+def label_parts(ax, starts, labels, y):
+    for start, label in zip(starts, labels, strict=True):
+        ax.text(start + 0.03, y, label, color="w", fontsize=8, va="top")
+
+
+def band_levels(snd, centers):
+    """Power in third-octave bands at ``centers`` [Hz], in dB, over the whole sound."""
+    x = snd.data[:, 0]
+    spectrum = np.abs(np.fft.rfft(x * np.hanning(len(x)))) ** 2
+    freqs = np.fft.rfftfreq(len(x), 1 / snd.fs)
+    return np.array(
+        [10 * np.log10(spectrum[(freqs >= c * 2 ** (-1 / 6)) & (freqs < c * 2 ** (1 / 6))].sum())
+         for c in centers]
+    )
+
+
+def harmonic_levels(snd, f0, n, window=0.5):
+    """Levels [dB] of harmonics 1..n of a steady tone at ``f0``, from the middle ``window``
+    seconds with a Hann window, each the strongest bin within 3% of k*f0."""
+    middle = len(snd) // 2
+    x = snd.data[middle - int(window * FS / 2) : middle + int(window * FS / 2), 0]
+    spectrum = np.abs(np.fft.rfft(x * np.hanning(len(x))))
+    freqs = np.fft.rfftfreq(len(x), 1 / FS)
+    levels = [spectrum[np.abs(freqs - k * f0) < 0.03 * k * f0].max() for k in range(1, n + 1)]
+    return 20 * np.log10(np.array(levels))
+
+
+# %% [markdown]
+# ## The voice
+#
+# The phrase climbs a fifth from G3 to D4 and comes back down the same way. Cho chose each part
+# of it by ear: the note lengths, the slide into the first note, the vibrato's width, the way it
+# fades at the end, and the room. It is played dry first, then in a synthesized room whose
+# reverberation lasts about 0.8 s at middle frequencies (`so.synth_ir(0.7, fs, drr_db=8)`, with
+# the direct sound 8 dB above the reverberation).
+
+# %%
+phrase = sing(LINE)
+room = so.synth_ir(0.7, FS, drr_db=8, rng=3)
+
+# %% [about]
+# This plays the phrase dry, then in the room. The stripes in the spectrogram are the harmonics,
+# each wobbling with the vibrato, and the band of energy near 3 kHz is the singer's formant.
+
+# %% [demo sv1] The voice, dry and in a room
+sound, starts = sequence([phrase, phrase.convolve(room)])
+fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
+spectrogram(ax, sound)
+label_parts(ax, starts, ["dry", "in the room"], 7000)
+ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+playhead = [ax]
+
+# %% [markdown]
+# ## Vowels lose their identity on high notes
+#
+# A vowel is heard from the shape of the spectrum, and the spectrum of a sung note is sampled
+# only at its harmonics. On a low note the harmonics are close together and trace out the
+# formants. On a high note they are far apart, and a formant that falls between two of them is
+# not heard at all. Bozeman notes that a man singing C3 has 32 harmonics within the range of the
+# piano keyboard and a soprano singing C6 only four (2013, p. 7), and that once a singer is above
+# a vowel's first formant, no harmonic is left to carry it (p. 20).
+#
+# This section sings "ee" and "oo" on C4, C5, and C6 with a synthetic soprano, with the formants
+# of each vowel held fixed at the averages Peterson and Barney (1952) measured for women's speech.
+# Real sopranos change their vowels on high notes, as the next section describes; here nothing
+# changes but the pitch.
+
+# %%
+SOPRANO = dict(F4=4200, B4=200, F5=5400, B5=250)  # F4 and F5 of a 14.6 cm tube (estimates)
+VOWELS = {
+    "ee": dict(F1=310, B1=60, F2=2790, B2=90, F3=3310, B3=150) | SOPRANO,
+    "oo": dict(F1=370, B1=60, F2=950, B2=90, F3=2670, B3=150) | SOPRANO,
+}
+HIGH_NOTES = ["C4", "C5", "C6"]
+vowel_notes = [
+    (vowel, note, sing([note], VOWELS[vowel], last=1.2, tract_length=0.146))
+    for note in HIGH_NOTES
+    for vowel in VOWELS
+]
+vowel_rows = []  # note, f0, harmonics below 4.2 kHz, H1 against each vowel's F1
+for note in HIGH_NOTES:
+    f0 = so.note_to_freq(note)
+    vowel_rows.append([note, f0, int(4200 // f0), f0 / VOWELS["ee"]["F1"], f0 / VOWELS["oo"]["F1"]])
+
+# %% [markdown]
+# The table counts the harmonics below 4.2 kHz, where Bozeman puts the upper end of the range that
+# matters most for timbre (2013, p. 7), and gives how far the pitch is above each vowel's F1.
+#
+# {{ markdown_table(
+#     ["Note", "Pitch [Hz]", "Harmonics below 4.2 kHz", "Pitch / F1 of ee", "Pitch / F1 of oo"],
+#     vowel_rows,
+#     digits=[None, 0, 0, 2, 2],
+# ) }}
+#
+# At C4 both vowels' first formants lie above the pitch, and more than a dozen harmonics outline
+# F2, which is where "ee" (2.79 kHz) and "oo" (950 Hz) differ most. At C6 the pitch is almost
+# three times the F1 of "oo" and more than three times that of "ee", and the harmonics at 1.0, 2.1,
+# 3.1, and 4.2 kHz fall on neither vowel's second formant, so the two
+# vowels differ only in how strongly those few harmonics come through.
+
+# %% [about]
+# This plays "ee" then "oo" on C4, then on C5, then on C6. On C4 the two vowels are clearly
+# different. Listen for how much of that difference is left on C6.
+
+# %% [demo sv2] Ee and oo on C4, C5, and C6
+sound, starts = sequence([snd for _, _, snd in vowel_notes])
+fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
+spectrogram(ax, sound)
+label_parts(ax, starts, [f"{v} {n}" for v, n, _ in vowel_notes], 7000)
+ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+playhead = [ax]
+
+# %% [figure sv3] Harmonics against the resonances of each vowel
+resonance = {}  # each vowel's resonance curve: breath noise alone through its formants
+for vowel, formants in VOWELS.items():
+    noise = so.klatt_synthesize(
+        4.0, FS, dict(formants, F0=0, AV=0, AH=60), rng=2, higher_resonances=True, tract_length=0.146
+    )
+    spectrum = so.STFT(noise, win_dur=40e-3, hop_dur=20e-3)
+    resonance[vowel] = (spectrum.f, 10 * np.log10(np.mean(np.abs(spectrum.data[0]) ** 2, axis=1)))
+fig, axes = plt.subplots(1, 3, figsize=(10, 3.2), sharey=True, layout="constrained")
+for ax, note in zip(axes, HIGH_NOTES, strict=True):
+    f0 = so.note_to_freq(note)
+    for color, vowel in zip(["C0", "C1"], VOWELS, strict=True):
+        freqs, curve = resonance[vowel]
+        ax.plot(freqs, curve - curve.max(), color=color, lw=1, label=f"{vowel} resonances")
+        snd = next(s for v, n, s in vowel_notes if v == vowel and n == note)
+        count = int(5000 // f0)
+        levels = harmonic_levels(snd, f0, count)
+        ax.plot(f0 * np.arange(1, count + 1), levels - levels.max(), "o", color=color, ms=4)
+    so.plotting.log_frequency_axis(ax, "x")
+    ax.set(xlim=(200, 5000), ylim=(-60, 5), title=f"{note} ({f0:.0f} Hz)", xlabel="Frequency [Hz]")
+    ax.grid(ls=":")
+axes[0].set_ylabel("Level re strongest [dB]")
+axes[0].legend(fontsize=7, loc="lower left")
+
+# %% [markdown]
+# In the figure, the lines are each vowel's resonance curve, the tract's response to breath noise
+# alone, and the dots are the harmonics of the sung note, each set drawn with its strongest at
+# 0 dB. On C4 the dots follow each line closely. On C6 there are four dots below 5 kHz for each
+# vowel, and the second formant of "oo" at 950 Hz lies below the first of them.
+#
+# The two recordings below are trained singers from VocalSet holding "oo" with a straight tone, a
+# bass on C3 and a mezzo-soprano on C5 (523 Hz). To Cho's ear the bass is clearly "oo" and the
+# mezzo-soprano's vowel is ambiguous; C5 lies above the first formant of "oo" in the averages above,
+# but the singer's own formants were not measured for this page.
+
+# %% [about]
+# This plays the bass on C3, then the mezzo-soprano on C5, both holding "oo" (VocalSet singers
+# male8 and female5, CC BY 4.0). Listen for whether the second still sounds like "oo".
+
+# %% [demo sv4] Two singers holding oo, a bass on C3 and a mezzo-soprano on C5
+bass = so.load(fetch("docs/singing/m8_oo_C3.flac")).mono()
+mezzo = so.load(fetch("docs/singing/f5_oo_C5.flac")).mono()
+sound, starts = sequence([bass, mezzo])
+fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
+spectrogram(ax, sound)
+label_parts(ax, starts, ["bass, C3", "mezzo-soprano, C5"], 7000)
+ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+playhead = [ax]
+
+# %% [markdown]
+# ## Turning over
+#
+# Bozeman describes the color of a sung vowel by where its harmonics fall against F1 (2013,
+# pp. 20-25). With two or more harmonics at or below F1 the timbre is *open*. When the second
+# harmonic rises above F1, which happens a little less than an octave below F1, the timbre
+# *closes*, or *turns over*, which he calls "the primary acoustic registration event of male
+# voices" (p. 23). When the first harmonic reaches F1, the timbre is *whoop*. Which pitch turns
+# over depends on the vowel, because each vowel has its own F1. For the baritone's "ah", with F1
+# at 600 Hz, H2 meets F1 when the pitch is 300 Hz, between D4 (294 Hz) and E4 (330 Hz).
+#
+# Bozeman describes what singers do with F1 as they go higher (pp. 21, 27-31). A singer can hold
+# the vowel still and let H2 pass F1. A singer can raise F1 with H2 to keep the open color, which is
+# a yell, avoided in classical singing. Trained men, he writes, tend instead to open the vowel
+# somewhat above the turn, raising F1 enough to keep it above the pitch but below H2. This
+# section sings a scale from A3 to F4 on "ah" in the first two ways, then the opening on "ee",
+# whose F1 the pitch reaches much sooner.
+
+# %%
+SCALE = ["A3", "B3", "C4", "D4", "E4", "F4"]
+held = sing(SCALE, last=1.0)
+yell = sing(SCALE, BARITONE_AH | dict(F1=lambda f: np.maximum(600, 2 * f)), last=1.0)
+turn_rows = [[note, so.note_to_freq(note), 2 * so.note_to_freq(note), max(600, 2 * so.note_to_freq(note))]
+             for note in SCALE]
+
+# %% [markdown]
+# In the table, H2 passes the held F1 between D4 and E4. In the yell, F1 follows H2 from there up.
+# Only F1 moves here; in a real yell, Bozeman writes, the larynx rises, which raises every formant,
+# and the voice presses (p. 22), and neither is in this synthesizer.
+#
+# {{ markdown_table(["Note", "Pitch [Hz]", "H2 [Hz]", "F1 in the yell [Hz]"], turn_rows,
+#                   digits=[None, 0, 0, 0]) }}
+
+# %% [about]
+# This plays the scale with F1 held at 600 Hz, then with F1 rising with H2 from E4 up. Listen for
+# the change in color between D4 and E4 in the first, and how the second stays bright and open.
+
+# %% [demo sv5] A scale through the turn, F1 held and then following H2
+sound, starts = sequence([held, yell])
+fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
+spectrogram(ax, sound, fmax=4000)
+for start, version in zip(starts, [held, yell], strict=True):
+    t = np.arange(0, version.duration, STEP)
+    notes_hz = np.array([so.note_to_freq(SCALE[min(int(x // 0.55), len(SCALE) - 1)]) for x in t])
+    ax.plot(start + t, 2 * notes_hz, color="c", lw=1, ls="--")
+label_parts(ax, starts, ["F1 held at 600 Hz", "F1 follows H2 (yell)"], 3800)
+ax.axhline(600, color="w", lw=0.8, ls=":")
+ax.set(xlabel="Time [s]", title="Spectrogram; dashed: H2 of the written note; dotted: 600 Hz")
+playhead = [ax]
+
+# %% [markdown]
+# The opening is shown on "ee", whose F1 in men's speech is about 270 Hz (Peterson and Barney,
+# 1952), below every note of the scale D4 to A4. Bozeman writes that men use this tuning of F1 to
+# the first harmonic only for close vowels such as "ee" and "oo", whose F1 lies in their range,
+# about E4 to G4, and that untrained men who do not open the vowel there sound thin (2013, p. 31).
+# In the first version F1 stays at 270 Hz and the pitch runs above it; in the second F1 rises to
+# stay a quarter above the pitch, a ratio chosen for this demonstration.
+
+# %%
+HIGH_SCALE = ["D4", "E4", "F#4", "G4", "A4"]
+BARITONE_EE = BARITONE_AH | dict(F1=270, B1=60, F2=2290, B2=90)
+ee_held = sing(HIGH_SCALE, BARITONE_EE, last=1.0)
+ee_opened = sing(HIGH_SCALE, BARITONE_EE | dict(F1=lambda f: np.maximum(270, 1.25 * f)), last=1.0)
+
+# %% [about]
+# This plays "ee" from D4 to A4 with F1 held at 270 Hz, then with F1 kept above the pitch. Listen
+# for the first growing thin as it rises, and the second keeping more body.
+
+# %% [demo sv6] Ee above its first formant, held and then opened
+sound, starts = sequence([ee_held, ee_opened])
+fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
+spectrogram(ax, sound, fmax=4000)
+label_parts(ax, starts, ["F1 held at 270 Hz", "F1 a quarter above the pitch"], 3800)
+ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+playhead = [ax]
+
+# %% [markdown]
+# Sopranos meet the same problem on every vowel. Women's first formants lie within the treble
+# staff, and Bozeman writes that Western classical sopranos sing in whoop timbre much of the
+# time, tuning F1 to the first harmonic (2013, pp. 24, 30-33): a closer vowel lowers F1 to meet
+# the pitch sooner, and, higher up, opening the vowel raises F1 to keep up with it, up to about
+# B♭5 (p. 34). This scale on "ah", from E5 to A5, is sung with F1 held at 850 Hz, the average of
+# women's "ah" in Peterson and Barney (1952), and then with F1 following the pitch: lowered below
+# 850 Hz on the first notes and raised above it on A5.
+
+# %%
+TREBLE_SCALE = ["E5", "F#5", "G#5", "A5"]
+SOPRANO_AH = dict(F1=850, B1=80, F2=1220, B2=90, F3=2810, B3=150) | SOPRANO
+ah_held = sing(TREBLE_SCALE, SOPRANO_AH, last=1.0, tract_length=0.146)
+ah_tuned = sing(TREBLE_SCALE, SOPRANO_AH | dict(F1=lambda f: f), last=1.0, tract_length=0.146)
+treble_rows = []  # note, pitch, H1 and whole-note level with F1 tuned, against F1 held [dB]
+for i, note in enumerate(TREBLE_SCALE):
+    f0 = so.note_to_freq(note)
+    middle = slice(int((0.55 * i + 0.12) * FS), int((0.55 * i + 0.42) * FS))  # 0.3 s in each note
+    held_part, tuned_part = so.Sound(ah_held.data[middle], FS), so.Sound(ah_tuned.data[middle], FS)
+    h1_change = harmonic_levels(tuned_part, f0, 1, 0.3)[0] - harmonic_levels(held_part, f0, 1, 0.3)[0]
+    level_change = 10 * np.log10(np.mean(tuned_part.data ** 2) / np.mean(held_part.data ** 2))
+    treble_rows.append([note, f0, 850 - f0, h1_change, level_change])
+
+# %% [markdown]
+# The table compares the two versions over 0.3 s in the middle of each note, made with the same
+# source level: how far F1 moves, the change in the first harmonic's level, and the change in the
+# level of the whole note.
+#
+# {{ markdown_table(
+#     ["Note", "Pitch [Hz]", "F1 moved down by [Hz]", "H1, tuned re held [dB]",
+#      "Whole note, tuned re held [dB]"],
+#     treble_rows,
+#     digits=[None, 0, 0, 1, 1],
+# ) }}
+#
+# Tuning F1 to the pitch raises the first harmonic most where F1 moves furthest, on E5 (on A5 it
+# moves up 30 Hz instead of down). The whole
+# note does not always get louder, because moving F1 down also takes it away from the second
+# harmonic. What changes is the balance: with F1 on the pitch the first harmonic dominates, which
+# is the "hootier", fuller sound Bozeman describes for whoop timbre (2013, pp. 23-24).
+
+# %% [about]
+# This plays a scale from E5 to A5 on "ah" with F1 held at 850 Hz, then with F1 tuned to the
+# pitch. The two are played at the same RMS, so listen for the color, fuller and rounder in the
+# second, rather than the level.
+
+# %% [demo sv7] A soprano scale, F1 held and then tuned to the pitch
+sound, starts = sequence([ah_held, ah_tuned])
+fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
+spectrogram(ax, sound)
+label_parts(ax, starts, ["F1 held at 850 Hz", "F1 on the pitch"], 7000)
+ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+playhead = [ax]
+
+# %% [markdown]
+# For comparison, a VocalSet baritone (male6) sings a scale on "ah" from C3 up to D4 and back with
+# a straight tone. It reaches D4, just below where the synthetic "ah" turns, and the recording
+# itself says nothing about where this singer's F1 lies.
+
+# %% [about]
+# This plays a baritone's scale on "ah" from C3 to D4 and back (VocalSet, male6, CC BY 4.0).
+
+# %% [demo sv8] A baritone singing a scale on ah
+sound, starts = sequence([so.load(fetch("docs/singing/m6_scale_ah_straight.flac")).mono()])
+fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
+spectrogram(ax, sound)
+ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+playhead = [ax]
+
+# %% [markdown]
+# ## Carrying over an orchestra
+#
+# An opera singer is heard over an orchestra without a microphone. Sundberg (1995) reviews the
+# account that ties this to the singer's formant, a peak near 3 kHz where the third, fourth, and
+# fifth formants lie close together, and Bozeman calls it "most characteristic of male voices",
+# and of women only below about D5, above which the voice depends more on F1 and the first
+# harmonic (2013, pp. 17, 32). An orchestra's sound is strongest a few hundred hertz up and weaker
+# by 3 kHz, so a voice with energy there stands out.
+#
+# This section measures the orchestra with `tools/measure_orchestra_spectrum.py`, which averages
+# the spectrum of the loud passages of a public-domain recording of the first movement of
+# Beethoven's Fifth Symphony (performed for Musopen), and plays noise with that spectrum. The
+# baritone then sings the phrase over it twice: with the singer's formant, and with F3, F4, and F5
+# spread out at 2.5, 3.5, and 4.5 kHz as in speech (Sundberg, 1995), the rest unchanged. The
+# orchestra is set 6 dB above the voice in RMS, a level chosen for this demonstration.
+
+# %%
+# Third-octave band levels of the orchestra's loud passages [dB re the strongest band], printed
+# by tools/measure_orchestra_spectrum.py from the Musopen recording named above.
+ORCHESTRA_BANDS = {
+    39: -36.5, 50: -32.6, 62: -22.3, 79: -27.3, 99: -14.5, 125: -15.9, 157: -14.5, 198: -10.1,
+    250: -13.6, 315: -5.3, 397: 0.0, 500: -10.4, 630: -9.6, 794: -9.8, 1000: -11.6, 1260: -9.7,
+    1587: -10.1, 2000: -16.0, 2520: -15.7, 3175: -17.8, 4000: -21.8, 5040: -26.9, 6350: -33.0,
+    8000: -41.1, 10079: -46.4,
+}
+
+
+def orchestra_noise(duration, rng=4):
+    """White noise given the orchestra's long-term spectrum: each FFT bin scaled by the band
+    levels, interpolated on a log-frequency axis (a third-octave band holds more bins the higher
+    it is, so the level per bin is the band's level less 10 log10 of its width)."""
+    n = int(duration * FS)
+    spectrum = np.fft.rfft(np.random.default_rng(rng).standard_normal(n))
+    freqs = np.fft.rfftfreq(n, 1 / FS)
+    centers = np.array(list(ORCHESTRA_BANDS))
+    widths = centers * (2 ** (1 / 6) - 2 ** (-1 / 6))
+    per_hz = np.array(list(ORCHESTRA_BANDS.values())) - 10 * np.log10(widths)
+    level = np.interp(np.log(np.maximum(freqs, 1)), np.log(centers), per_hz, left=-80, right=-80)
+    return so.Sound(np.fft.irfft(spectrum * 10 ** (level / 20), n), FS)
+
+
+SPEECH_LIKE = BARITONE_AH | dict(F3=2500, B3=150, F4=3500, B4=200, F5=4500, B5=250)
+singer = sing(LINE).normalize(rms=0.1)
+speaker = sing(LINE, SPEECH_LIKE).normalize(rms=0.1)
+orchestra = orchestra_noise(singer.duration).normalize(rms=0.1 * 10 ** (6 / 20))
+BANDS = 1000 * 2 ** (np.arange(-10, 10) / 3)
+levels = {name: band_levels(snd, BANDS) for name, snd in
+          [("orchestra", orchestra), ("singer's formant", singer), ("speech-like", speaker)]}
+low = BANDS < 1500
+below = {name: (level[low] - levels["orchestra"][low]).max() for name, level in levels.items()}
+carry_rows = [[f"{c:.0f}", levels["singer's formant"][i] - levels["orchestra"][i],
+               levels["speech-like"][i] - levels["orchestra"][i]]
+              for i, c in enumerate(BANDS) if 1900 < c < 5000]
+
+# %% [markdown]
+# The table gives each voice's level against the orchestra's in the third-octave bands from 2 to
+# 4 kHz, where the singer's formant lies. Below 1.5 kHz the two voices differ little, since only F3
+# to F5 were changed, and neither is more than {{ f"{max(below.values()):.0f}" }} dB
+# above the orchestra in any band there. At 2.5 and 3.2 kHz the voice with the
+# singer's formant comes within about 2 dB of the orchestra, and the speech-like voice stays 11 to
+# 14 dB below it. At 4 kHz, where the speech-like voice has its F5, it is the stronger of the two.
+#
+# {{ markdown_table(["Band [Hz]", "Singer's formant re orchestra [dB]", "Speech-like re orchestra [dB]"],
+#                   carry_rows, digits=[None, 1, 1]) }}
+
+# %% [about]
+# This plays the orchestra noise alone, then with the voice with speech-like formants, then with the
+# singer's formant, the voice 6 dB below the orchestra each time. Listen for which voice you can
+# follow through the noise.
+
+# %% [demo sv9] A voice over orchestra noise with two settings of its upper formants
+sound, starts = sequence([orchestra, orchestra + speaker, orchestra + singer])
+fig, (ax_s, ax_b) = plt.subplots(1, 2, figsize=(10, 3.4), width_ratios=[2.2, 1], layout="constrained")
+spectrogram(ax_s, sound)
+label_parts(ax_s, starts, ["orchestra", "+ speech-like", "+ singer's formant"], 7000)
+ax_s.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+for (name, level), color in zip(levels.items(), ["0.4", "C0", "C1"], strict=True):
+    ax_b.plot(BANDS, level, color=color, label=name)
+so.plotting.log_frequency_axis(ax_b, "x")
+ax_b.set(xlabel="Frequency [Hz]", ylabel="Third-octave level [dB]", title="Long-term spectra as mixed")
+ax_b.legend(fontsize=7)
+ax_b.grid(ls=":")
+playhead = [ax_s]
+
+# %% [markdown]
+# ## Vibrato
+#
+# A trained classical voice holds a note with a regular wobble in pitch, a few times a second. In
+# six VocalSet singers' held tones, measured by `tools/measure_singing.py`, the men's vibrato ran
+# at 4.96 to 6.60 times a second and 46 to 79 cents either side of the note, and the women's at
+# 5.26 to 6.19 times a second and 66 to 98 cents. The synthetic voice sits among them, at 5.5 and
+# 80. This section holds D4 on "ah" and changes one thing at a time: no vibrato, a vibrato with no
+# drift at all, then slower and faster, narrower and wider.
+#
+# Bozeman writes that a synthesizer's uniform vibrato makes the pitch wobble "more apparent and
+# distracting than in a real voice", and that the small variations of a real voice help it keep a
+# "singleness of pitch" (2013, p. 97). The second sound below has no drift, so it is the uniform
+# vibrato he describes; whether the drift is what makes the difference is his account, and this
+# page only lets a listener compare.
+
+# %%
+VIBRATOS = {
+    "straight": dict(vibrato_extent=0),
+    "5.5 Hz, ±80 cents": dict(),
+    "the same, no drift": dict(drift=0.0),
+    "4 Hz": dict(vibrato_rate=4.0),
+    "7.5 Hz": dict(vibrato_rate=7.5),
+    "±30 cents": dict(vibrato_extent=30),
+    "±150 cents": dict(vibrato_extent=150),
+}
+vibrato_notes = {name: sing(["D4"], last=1.8, **change) for name, change in VIBRATOS.items()}
+
+
+def show_vibrato(names):
+    """The measured pitch of each held note, in cents from D4, one after another."""
+    sound, starts = sequence([vibrato_notes[name] for name in names])
+    fig, ax = plt.subplots(figsize=(10, 3.0), layout="constrained")
+    track = so.f0_track(sound, f_lo=150, f_hi=450)
+    f0 = track.f0[0]
+    cents = np.where(f0 > 0, 1200 * np.log2(np.maximum(f0, 1) / so.note_to_freq("D4")), np.nan)
+    ax.plot(track.t, cents, color="C0", lw=1)
+    for start, name in zip(starts, names, strict=True):
+        ax.text(start + 0.05, 190, name, fontsize=8, va="top")
+    ax.set(xlim=(0, sound.duration), ylim=(-200, 200), xlabel="Time [s]", ylabel="Cents from D4",
+           title="Pitch, measured from the sound (so.f0_track)")
+    ax.grid(ls=":")
+    return sound, fig, [ax]
+
+
+# %% [about]
+# This plays D4 held with no vibrato, with the chosen vibrato, and with the same vibrato made
+# perfectly regular. Listen for whether the straight tone sounds more synthetic, and whether the
+# regular wobble stands out more than the drifting one.
+
+# %% [demo sv10] No vibrato, a drifting vibrato, and a regular one
+sound, fig, playhead = show_vibrato(["straight", "5.5 Hz, ±80 cents", "the same, no drift"])
+
+# %% [about]
+# This plays the chosen vibrato at 4 Hz, 5.5 Hz, and 7.5 Hz. Listen for the slow one turning into
+# a wobble and the fast one into a bleat.
+
+# %% [demo sv11] Slower and faster
+sound, fig, playhead = show_vibrato(["4 Hz", "5.5 Hz, ±80 cents", "7.5 Hz"])
+
+# %% [about]
+# This plays the chosen vibrato 30, 80, and 150 cents either side of the note. Listen for where
+# the pitch is heard: the note in the middle of the wobble stays the same in all three.
+
+# %% [demo sv12] Narrower and wider
+sound, fig, playhead = show_vibrato(["±30 cents", "5.5 Hz, ±80 cents", "±150 cents"])
+
+# %% [math]
+# The pitch of a held note with vibrato is
+#
+# $$f_0(t) = \bar f \cdot 2^{E(t) \sin\left(2\pi \int_0^t r(\tau)\, d\tau\right) / 1200},$$
+#
+# where $\bar f$ is the note's frequency, $E(t)$ the extent in cents and $r(t)$ the rate in Hz.
+# In the synthetic voice $r(t) = 5.5\,(1 + 0.08\, w_1(t))$ and $E(t) = 80\,(1 + 0.08\, w_2(t))$,
+# where $w_1$ and $w_2$ are independent slowly wandering noises with standard deviation 1
+# (white noise smoothed by a 0.8 s Hann window), and $E$ also grows in over the first 0.2 s and
+# shrinks to nothing over the last 0.2 s. "No drift" sets both 0.08s to 0. Since $E$ is in cents,
+# the wobble spans the same musical interval at every pitch.
+
+# %% [markdown]
+# The same VocalSet baritone who sang the straight scale above sings it again with vibrato.
+
+# %% [about]
+# This plays the baritone's scale on "ah" sung with vibrato (VocalSet, male6, CC BY 4.0).
+
+# %% [demo sv13] The same scale sung with vibrato
+sound, starts = sequence([so.load(fetch("docs/singing/m6_scale_ah_vibrato.flac")).mono()])
+fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
+spectrogram(ax, sound)
+ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+playhead = [ax]
+
+# %% [markdown]
+# ## Breathy, flow, and pressed
+#
+# Bozeman describes three modes of phonation (2013, pp. 5-6). In *breathy* phonation too much air
+# flows through vocal folds that close loosely: the upper harmonics fall off steeply and breath
+# noise is heard. In *pressed* phonation the folds are squeezed together: the upper harmonics are
+# strong and the sound is metallic. *Flow* phonation is the balance, with a strong fundamental and
+# a fall of "about twelve decibels per octave" in the harmonics. The synthetic voice sets the
+# shape of each glottal pulse with one number, Fant's $R_d$, from pressed (0.3) to lax (2.7), and
+# the breath noise with another.
+#
+# The same three words describe how a note starts. This section first plays the start of the
+# phrase with a breathy onset (breath before the voice), a balanced one (both together), and a hard
+# one (the voice switching on in 8 ms, as after a closed glottis), then holds "ah" on G3 in the
+# three modes.
+
+# %%
+onsets = [sing(["G3", "A3"], last=0.8, onset=onset) for onset in ("breathy", "balanced", "hard")]
+MODES = {"pressed": (0.3, -30), "flow": (1.0, -24), "breathy": (2.5, -8)}  # Rd, breath [dB]
+mode_notes = {name: sing(["G3"], last=1.8, rd=rd, breath_db=breath) for name, (rd, breath) in MODES.items()}
+mode_rows = []
+for name, (rd, breath) in MODES.items():
+    snd = mode_notes[name]
+    levels = harmonic_levels(snd, so.note_to_freq("G3"), 2)
+    centers = 1000 * 2 ** (np.arange(-10, 10) / 3)
+    bands = band_levels(snd, centers)
+    # The glottal flow alone, before the tract and the lips: its harmonics' fall per octave,
+    # from a straight line fitted to harmonics 2 to 16 against log2 of the harmonic number.
+    flow = so.glottal_source(1.0, FS, so.note_to_freq("G3"), rd, flow=True)
+    flow_levels = harmonic_levels(flow, so.note_to_freq("G3"), 16)
+    slope = np.polyfit(np.log2(np.arange(2, 17)), flow_levels[1:], 1)[0]
+    high_re_low = bands[centers > 1900].max() - bands[centers < 1500].max()
+    mode_rows.append([name, rd, breath, levels[0] - levels[1], high_re_low, slope])
+
+# %% [markdown]
+# The table measures each held note: $H_1 - H_2$, the level of the first harmonic against the
+# second; the strongest third-octave band from 2 to 8 kHz against the strongest below 1.5 kHz;
+# and the fall per octave of the glottal flow itself, before the vocal tract, over harmonics 2 to
+# 16. The three settings follow Fant's scale, on which 0.3 is the tense end and values near 1 are
+# modal voice.
+#
+# {{ markdown_table(
+#     ["Mode", "Rd", "Breath re voice [dB]", "H1 − H2 [dB]", "2 to 8 kHz re below 1.5 kHz [dB]",
+#      "Flow's fall [dB per octave]"],
+#     mode_rows,
+#     digits=[None, 1, 0, 1, 1, 1],
+# ) }}
+#
+# $H_1 - H_2$ grows from pressed to breathy, and the flow's harmonics fall more steeply. Bozeman's
+# "about twelve decibels per octave" for flow phonation lies between the pressed and the flow
+# settings here, so the page's own voice, at $R_d = 0.3$, is as close to his figure as the flow
+# setting is. In the breathy note the 2 to 8 kHz band is strong again, but from breath noise, not
+# harmonics. These are settings of a synthesizer, not measurements of singers: Bozeman's figure is
+# a round number for teaching, and the $R_d$ of a real singer's pulses varies with pitch and
+# loudness.
+
+# %% [about]
+# This plays the start of the phrase with a breathy, a balanced, and a hard onset. Listen for
+# the "h" before the first, and the small click at the start of the last.
+
+# %% [demo sv14] Breathy, balanced, and hard onsets
+sound, starts = sequence(onsets)
+fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
+spectrogram(ax, sound)
+label_parts(ax, starts, ["breathy", "balanced", "hard"], 7000)
+ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+playhead = [ax]
+
+# %% [about]
+# This holds "ah" on G3 pressed, in flow, and breathy. Listen for the pressed note's buzz, and for
+# the breathy note's hiss over a softer, rounder tone.
+
+# %% [demo sv15] Pressed, flow, and breathy
+sound, starts = sequence(list(mode_notes.values()))
+fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
+spectrogram(ax, sound)
+label_parts(ax, starts, list(mode_notes), 7000)
+ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+playhead = [ax]
+
+# %% [markdown]
+# ## What this synthesizer leaves out
+#
+# The synthetic voice is a linear source-filter model: the glottal pulses are made first and the
+# formants only filter them, so nothing the vocal tract does changes the pulses. In a real voice
+# the two interact, and Bozeman lists the same limit for the Madde synthesizer he uses in teaching,
+# which for that reason can model pressed phonation only in part (2013, p. 97). So the yell and the
+# whoop above reproduce where the harmonics fall against F1, and not the changes in the glottal
+# pulse that Bozeman ties to them: pressing and the thicker vocal folds of chest voice in the yell,
+# and the thinner folds and freer flow of head voice in the whoop (pp. 22-24). The voice has one
+# vowel per line, no consonants, and breath noise that follows the voicing. The recordings on this
+# page are there to be compared with it.
+
+# %% [markdown]
+# ## References
+#
+# - Beethoven, L. van (1808). Symphony No. 5 in C minor, Op. 67, first movement. Performed for and
+#   released into the public domain by Musopen.
+#   [Internet Archive](https://archive.org/details/SymphonyNo.5).
+# - Bozeman, K. W. (2013). *Practical Vocal Acoustics: Pedagogic Applications for Teachers and
+#   Singers*. Pendragon Press (Vox Musicae 9).
+# - Fant, G. (1995). The LF-model revisited. Transformations and frequency domain analysis.
+#   *STL-QPSR* 36(2-3), 119-156.
+# - Klatt, D. H. (1980). Software for a cascade/parallel formant synthesizer. *J. Acoust. Soc. Am.*
+#   67(3), 971-995. [doi:10.1121/1.383940](https://doi.org/10.1121/1.383940).
+# - Peterson, G. E. & Barney, H. L. (1952). Control methods used in a study of the vowels. *J.
+#   Acoust. Soc. Am.* 24(2), 175-184. [doi:10.1121/1.1906875](https://doi.org/10.1121/1.1906875).
+# - Sundberg, J. (1995). The singer's formant revisited. *STL-QPSR* 36(2-3), 83-96.
+# - Wilkins, J., Seetharaman, P., Wahl, A. & Pardo, B. (2018). VocalSet: a singing voice dataset.
+#   *Proc. ISMIR 2018*, 468-474. Data: [doi:10.5281/zenodo.1193957](https://doi.org/10.5281/zenodo.1193957),
+#   CC BY 4.0.
