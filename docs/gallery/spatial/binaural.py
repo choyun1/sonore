@@ -34,6 +34,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # uses the whole signal. Each figure shows the waveforms, the ITD and ILD, and the two
 # correlations, all measured from the sound you hear.
 
+# %% [aside] Lateralization and localization
+# Over headphones, a sound that differs between the ears only in its ITD or ILD is usually heard
+# inside the head, on the line between the ears, nearer one ear or the other. Hearing research
+# calls this *lateralization*, and keeps *localization* for a sound heard outside the head, at a
+# place in space (Blauert, 1997). The examples on this page are lateralized. The sounds on [Moving
+# talkers](moving.html) are rendered through head-related impulse responses, which add the
+# filtering of the head and outer ears to the ITD and ILD.
+
 # %% [setup]
 import os
 import urllib.request
@@ -240,6 +248,8 @@ playhead = list(axes)
 # %% [markdown]
 # ## References
 #
+# - Blauert (1997). *Spatial Hearing: The Psychophysics of Human Sound Localization*, revised
+#   edition. MIT Press. [doi:10.7551/mitpress/6391.001.0001](https://doi.org/10.7551/mitpress/6391.001.0001).
 # - Licklider, Webster & Hedlun (1950). On the frequency limits of binaural beats. *J. Acoust.
 #   Soc. Am.* 22(4), 468–473. [doi:10.1121/1.1906629](https://doi.org/10.1121/1.1906629).
 # - Middlebrooks & Green (1991). Sound localization by human listeners. *Annu. Rev. Psychol.* 42,

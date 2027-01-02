@@ -306,6 +306,13 @@ sounds = talkers
 # and a shorter window resolves them. The two classic settings are one of each kind, between the
 # extremes above.
 
+# %% [aside] Why "wideband" and "narrowband"
+# The names describe the analysis, not the sound. The sound spectrograph built at Bell Telephone
+# Laboratories passed a recording through an analyzing filter either 300 Hz wide or 45 Hz wide, and
+# its two kinds of picture were named after the filter (Koenig, Dunn & Lacy, 1946). The two windows
+# below are chosen to have those bandwidths. A spectrogram of a pure tone, the narrowest sound
+# there is, made with the 300 Hz filter is still a wideband spectrogram.
+
 # %% [about]
 # Both spectrograms use Hann windows with a 1 ms hop. The 5 ms window, about 300 Hz wide, makes a
 # wideband spectrogram, in which each glottal pulse is a vertical striation and the formants are
@@ -627,6 +634,8 @@ sounds = talkers
 #   *IEEE Trans. ASSP* 26(1).
 #   [doi:10.1109/TASSP.1978.1163047](https://doi.org/10.1109/TASSP.1978.1163047).
 #   [`spectra.reassigned_spectrogram`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectra.py#L316)
+# - Koenig, Dunn & Lacy (1946). The sound spectrograph. *JASA* 18(1), 19–49.
+#   [doi:10.1121/1.1916342](https://doi.org/10.1121/1.1916342).
 # - Kominek & Black (2004). The CMU Arctic speech databases. *Proc. 5th ISCA Speech Synthesis
 #   Workshop*, 223–224. [ISCA Archive](https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html).
 #   The sentence, by speakers bdl and slt.

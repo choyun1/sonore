@@ -74,6 +74,8 @@ pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+aside.note { max-width: 42rem; border: 1px solid var(--rule); border-radius: 6px; padding: 0.25rem 1rem; margin: 1rem 0; background: rgba(127, 127, 127, 0.06); font-size: 0.95rem; }
+aside.note .aside-title { font-family: var(--sans); font-weight: 600; color: var(--muted); margin: 0.6rem 0 0.2rem; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -585,6 +587,12 @@ between the ears, for instance when the noise is the same in both ears and the t
 in one of them. It credits Licklider (1948) with finding this for speech and Hirsh (1948) for
 tones. Each example is a staircase, a 500 Hz tone in ten steps that get quieter, against a noise
 that stays the same. Count the steps you hear in each example.</p>
+<aside class="note"><p class="aside-title">Reading N0Sπ</p><p>Papers on masking level differences name each condition by what the noise (N) and the signal (S)
+do at the two ears. A subscript 0 means the same in both ears, π means inverted in one ear, and m
+means in one ear only. The first example below is the signal alone. The next four are NmSm (noise
+and signal in the left ear), N0Sm (noise in both ears, signal in the left), N0S0 (both the same
+in both ears), and N0Sπ (noise the same in both ears, signal inverted in the right), which is the
+condition the booklet describes.</p></aside>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">mld_rng = np.random.default_rng(38)
 MLD_BAND = (20, 10000)
 NOISE_SPECTRUM_DB = -36  # dB per Hz re a tone at RMS 1, 26 dB below the first step

@@ -62,6 +62,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # multiplies it into the same band of fresh Gaussian noise. The output has the input's RMS. Every
 # sentence figure has one column per talker, with the male talker on the left.
 
+# %% [aside] Why "vocoder"
+# The word is short for voice coder. Homer Dudley built the first vocoder at Bell Telephone
+# Laboratories to send speech over a telephone line as the slowly varying levels of ten frequency
+# bands, with a pitch, and to rebuild it at the far end (Dudley, 1939). The noise vocoder of hearing
+# research keeps his bands and their levels and leaves out the pitch. The [phase vocoder](pv.html)
+# (Flanagan & Golden, 1966) took the name for a different analysis, one that keeps each band's
+# phase as well.
+
 # %% [setup]
 import os
 import urllib.request
@@ -423,6 +431,10 @@ menu = "Version"
 #   of stimulation for signal processors using sine-wave and noise-band outputs. *J. Acoust. Soc. Am.*
 #   102(4), 2403–2411. [doi:10.1121/1.420354](https://doi.org/10.1121/1.420354).
 #   [`temporal_envelope.channel_vocode`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/temporal_envelope.py#L625)
+# - Dudley (1939). Remaking speech. *JASA* 11(2), 169–177.
+#   [doi:10.1121/1.1916020](https://doi.org/10.1121/1.1916020).
+# - Flanagan & Golden (1966). Phase vocoder. *Bell System Technical Journal* 45(9), 1493–1509.
+#   [doi:10.1002/j.1538-7305.1966.tb01706.x](https://doi.org/10.1002/j.1538-7305.1966.tb01706.x).
 # - Friesen, Shannon, Baskent & Wang (2001). Speech recognition in noise as a function of the number
 #   of spectral channels: comparison of acoustic hearing and cochlear implants. *J. Acoust. Soc. Am.*
 #   110(2), 1150–1163. [PubMed](https://pubmed.ncbi.nlm.nih.gov/11519582/).

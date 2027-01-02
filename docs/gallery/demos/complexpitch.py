@@ -188,6 +188,15 @@ fig, playhead = show(sound, fmin=300, fmax=1500)
 # The booklet reports that the pitch of a harmonic tone does not depend on its fundamental being
 # present. Hearing takes the pitch from the spacing and pattern of the harmonics that remain.
 
+# %% [aside] One pitch, many names
+# The pitch heard from harmonics without their fundamental has gathered several names, each from a
+# theory of how it arises. Schouten (1940) called it the *residue*, heard from upper harmonics that
+# the ear does not separate and whose sum repeats at the fundamental's rate. *Periodicity pitch*
+# names the idea, worked out by Licklider (1951), that the pitch is read from the timing of nerve
+# firings. Terhardt (1974) called it *virtual pitch*, worked out from the separated harmonics as a
+# pattern. *Missing fundamental* names the stimulus rather than the percept, and *low pitch* is a
+# name that takes no side. This page says virtual pitch.
+
 # %% [about]
 # **Listen for** whether the pitch changes as the tone loses its lowest harmonics, one at a time.
 # The timbre gets thinner and brighter at each step, and the booklet asks whether the pitch
@@ -586,10 +595,16 @@ fig, playhead = show(sound, fmin=800, fmax=1800, log=False, win=0.1, title="Spec
 #   [doi:10.1121/1.1910396](https://doi.org/10.1121/1.1910396).
 # - Houtsma (1984). Pitch salience of various complex sounds. *Music Perception* 1(3), 296–307.
 #   [doi:10.2307/40285262](https://doi.org/10.2307/40285262).
+# - Licklider (1951). A duplex theory of pitch perception. *Experientia* 7(4), 128–134.
+#   [doi:10.1007/BF02156143](https://doi.org/10.1007/BF02156143).
+# - Schouten (1940). The residue and the mechanism of hearing. *Proc. Kon. Ned. Akad. Wetensch.*
+#   43, 991–999.
 # - Schouten, Ritsma & Cardozo (1962). Pitch of the residue. *JASA* 34(9B), 1418–1424.
 #   [doi:10.1121/1.1918360](https://doi.org/10.1121/1.1918360).
 # - Smoorenburg (1970). Pitch perception of two-frequency stimuli. *JASA* 48(4B), 924–942.
 #   [doi:10.1121/1.1912232](https://doi.org/10.1121/1.1912232).
+# - Terhardt (1974). Pitch, consonance, and harmony. *JASA* 55(5), 1061–1069.
+#   [doi:10.1121/1.1914648](https://doi.org/10.1121/1.1914648).
 # - Ward (1954). Subjective musical pitch. *JASA* 26(3), 369–380.
 #   [doi:10.1121/1.1907344](https://doi.org/10.1121/1.1907344).
 #
