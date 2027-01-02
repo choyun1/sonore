@@ -1,6 +1,8 @@
 # The Klatt synthesizer's missing high frequencies
 
-Status: **proposed, waiting on Cho's answers to H1 to H4.** No library code yet. Ticket:
+Status: **H1 to H3 accepted by Cho on 2027-01-02, as recommended below (H1 option d, the
+internal rate).** H4 lists where the option could be turned on later; each of those is still a
+separate choice for Cho. No library code yet. Ticket:
 [#415](https://github.com/choyun1/sonore/issues/415). Found while building the singing-voice
 page (`docs/design/music/singing-page.md`, D4). Cho asked on 2027-01-01 to find the cause
 before that page is built. The cascade numbers come from `tools/measure_klatt_high_frequencies.py`

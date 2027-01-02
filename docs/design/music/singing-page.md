@@ -1,6 +1,7 @@
 # The singing voice: a gallery page for singers and voice students
 
-Status: **proposed, waiting on Cho's answers to D1 to D8.** No page or library code yet.
+Status: **D1 to D8 accepted by Cho on 2027-01-02, as recommended below, including the section
+changes made after reading Practical Vocal Acoustics.** No page yet.
 Ticket: [#413](https://github.com/choyun1/sonore/issues/413). The
 voice the page would use was chosen by Cho by ear on 2027-01-01, over nine rounds of test
 sounds on a private listening page (see "The voice Cho chose"). Every number about real singers
