@@ -13,7 +13,9 @@ version (0.x.y) only fixes bugs.
   `HarmonicTracks` view. `HarmonicTracks.to_sound` rebuilds the note at any
   frequency and length: "as played" with its recorded vibrato and level changes,
   or "steady"; `keep="envelope"` holds a voice's formants in place when it moves;
-  `settled()` finds where a singer's entrance has settled. Design, and the
+  `settled()` finds where a singer's entrance has settled. A note shorter than
+  its attack plus its recorded ending crosses into that ending instead of being
+  cut in its steady part. Design, and the
   listening rounds with Cho that set its defaults:
   docs/design/music/instrument-tones.md; checked by
   `tools/check_instrument_tone_claims.py` (C13 to C15). No existing output changes.

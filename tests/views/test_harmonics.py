@@ -16,12 +16,12 @@ LEVELS = 1 / np.arange(1, 11)  # harmonics 1..10 at 1/k
 VIBRATO_HZ, VIBRATO_CENTS = 5.0, 20.0
 
 
-def make_note(duration=1.6, f0=F0, levels=LEVELS, scoop_cents=0.0, noise=1e-4, seed=1):
+def make_note(duration=1.6, f0=F0, levels=LEVELS, scoop_cents=0.0, noise=1e-4, seed=1, release=0.1):
     t = np.arange(int(duration * FS)) / FS
     cents = VIBRATO_CENTS * np.sin(2 * np.pi * VIBRATO_HZ * t)
     cents += scoop_cents * np.exp(-t / 0.08)
     phase = np.cumsum(2 * np.pi * f0 * 2 ** (cents / 1200) / FS)
-    envelope = np.clip(t / 0.05, 0, 1) * np.clip((duration - t) / 0.1, 0, 1)
+    envelope = np.clip(t / 0.05, 0, 1) * np.clip((duration - t) / release, 0, 1)
     x = sum(a * np.cos(k * phase) for k, a in enumerate(levels, start=1)) * envelope
     x = x + noise * np.random.default_rng(seed).standard_normal(len(t))
     return so.Sound(x, FS)
@@ -96,6 +96,18 @@ def test_any_duration_without_level_jumps(tracks, duration):
     inside = rms[5:-12]  # away from the attack and the ending
     if len(inside) > 2:
         assert np.max(np.abs(np.diff(20 * np.log10(inside + 1e-12)))) < 1.0
+
+
+def test_short_notes_end_with_the_recorded_ending():
+    # A note with a 0.8 s recorded ending (a linear fall in amplitude), made 0.8 s long:
+    # shorter than its attack plus that ending, so it crosses into the ending and is cut
+    # there. 100 ms before the end, before the 80 ms fade, it has already fallen.
+    tracks = so.harmonic_tracks(make_note(duration=2.5, release=0.8))
+    x = tracks.to_sound(duration=0.8, noise=False).data[:, 0]
+    block = int(0.02 * FS)
+    rms = np.array([np.sqrt(np.mean(x[i : i + block] ** 2)) for i in range(0, len(x) - block, block)])
+    assert abs(len(x) / FS - 0.8) < 0.01
+    assert 20 * np.log10(rms[-6] / rms.max()) < -3
 
 
 def test_steady_mode_holds_pitch_and_levels(tracks):
