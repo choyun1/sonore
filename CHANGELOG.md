@@ -8,6 +8,17 @@ version (0.x.y) only fixes bugs.
 
 ### Added
 
+- `so.klatt_synthesize(..., higher_resonances=True, tract_length=0.175)`: the
+  vocal tract's resonances above F5. Run above Klatt's 10 kHz, the five-formant
+  cascade loses their effect: for the neutral vowel at 44.1 kHz it is 31 dB
+  below Klatt's own at 4 kHz, which is why sung vowels had almost nothing
+  above 4 kHz (#415). With the option, a uniform tube's sixth and higher
+  resonances are added, the synthesizer runs at an internal rate that is a
+  multiple of four times their spacing, and the result is resampled, so the
+  cascade follows a lossy analog tube within 1 dB in third-octave bands from 125 Hz
+  to 6.3 kHz at 16, 22.05, and 44.1 kHz (tests in
+  `tests/sources/test_klatt.py`). Off by default: no existing sound changes.
+  Design: docs/design/sources/klatt-higher-poles.md.
 - `so.harmonic_tracks`: one recorded note measured as harmonics of one pitch
   contour (from `so.partial_tracks`), with the noise left over, as a
   `HarmonicTracks` view. `HarmonicTracks.to_sound` rebuilds the note at any

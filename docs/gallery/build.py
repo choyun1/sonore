@@ -97,6 +97,8 @@ def file_name(key: str, title: str) -> str:
 #   # %% [math]                prose folded away under "Show mathematical detail" (or under a label given
 #                              after the brackets) until the reader opens it: the longer definitions and
 #                              derivations, so that a page reads in plain words first
+#   # %% [aside] Title         a box set apart from the text, as a textbook does, for a side remark the
+#                              page's argument does not need (a note on terms, say); no headings inside
 #   # %% [demo KEY] Title      code that leaves `sound`, `fig` and `playhead` (the axes the playhead follows),
 #                              or, to hear several sounds against one figure (the two talkers, say),
 #                              `sounds` and `playhead` as dicts from each sound's label to the sound and to its axes,
@@ -145,6 +147,7 @@ EXAMPLE_PAGES = [
     "reverb",
     "vocoder",
     "timbre",
+    "singing",
     "temperament",
     "chroma",
     "organ",
@@ -175,7 +178,7 @@ def read_cells(path: Path) -> list[Cell]:
             raise ValueError(f"{path.name}: bad cell header {head!r}")
         kind = m.group(1) or "code"
         body = body.strip("\n")
-        if kind in ("markdown", "about", "math"):
+        if kind in ("markdown", "about", "math", "aside"):
             body = "\n".join(re.sub(r"^# ?", "", line) for line in body.splitlines())
         cells.append(Cell(kind, body, m.group(2) or "", (m.group(3) or "").strip()))
     return cells
@@ -306,7 +309,7 @@ def example_page(path: Path) -> dict:
     os.chdir(ROOT)
     try:
         for cell in read_cells(path):
-            if cell.kind in ("markdown", "about", "math"):
+            if cell.kind in ("markdown", "about", "math", "aside"):
                 prose = substitute(cell.source, ns)
                 if cell.kind == "about":
                     about_cell = len(cells)
@@ -318,6 +321,13 @@ def example_page(path: Path) -> dict:
                     label = html.escape(cell.title or "Show mathematical detail")
                     fold = f'<details class="reveal math"><summary>{label}</summary>{"".join(h for _, h in blocks)}</details>'
                     (sections[-1]["parts"] if sections else intro).append(fold)
+                    continue
+                if cell.kind == "aside":  # a boxed side remark, always open; no headings inside
+                    if any(kind in ("h1", "h2", "h3") for kind, _ in blocks):
+                        raise ValueError(f"{path.name}: an [aside] cell cannot hold a heading")
+                    label = f'<p class="aside-title">{html.escape(cell.title)}</p>' if cell.title else ""
+                    box = f'<aside class="note">{label}{"".join(h for _, h in blocks)}</aside>'
+                    (sections[-1]["parts"] if sections else intro).append(box)
                     continue
                 if cell.kind == "about":
                     about = "".join(h for _, h in blocks)
@@ -394,27 +404,43 @@ def choice_part(ns: dict, about: str) -> dict:
     """A demo that offers several versions of one example, to be picked from a menu: the script
     leaves ``choices``, a dict by label of dicts with ``sound`` (or ``sounds``, several by label,
     with ``playhead`` then a dict by the same labels), ``fig``, ``playhead`` and
-    optionally ``lissajous`` and ``marked``, and optionally ``score``, a dict with ``svg``, the
+    optionally ``lissajous``, ``marked`` and ``resonance`` (by the same labels as ``sounds``, see
+    resonance_json), or ``figs`` in place of ``fig``, a figure for each of ``sounds``, the page
+    showing the one whose sound plays; and optionally ``score``, a dict with ``svg``, the
     path of a score engraved by tools/engrave_chorale.py, and ``timeline``, rows (time [s],
     beat) that tie the sound to the score's beats. A paragraph of the description that starts
     with a choice's label in bold ("**Just intonation.** ...") is shown only with that choice;
     the rest is shown with all of them. ``marked`` lists rows (beat, voices): the score colors
-    those voices' notes sounding on that beat while that choice is shown, and ``menu``, if the script sets it, names the menu."""
+    those voices' notes sounding on that beat while that choice is shown, and ``menu``, if the script sets it, names the menu.
+    ``chooser``, if the script sets it, replaces the menu with buttons and a vowel chart for
+    choices labeled "row, vowel": ``rows`` maps each row to {vowel: (F1, F2)} [Hz], ``symbols``
+    gives each vowel's IPA symbol, and ``words`` a word with that vowel."""
     choices = {}
     for label, choice in ns.pop("choices").items():
-        png, regions, size = encode_figure(choice["fig"], choice["playhead"])
+        pngs, sizes = None, None
+        if "figs" in choice:  # a figure for each sound, the page showing the one that plays
+            encoded = {k: encode_figure(f, choice["playhead"][k]) for k, f in choice["figs"].items()}
+            pngs = {k: e[0] for k, e in encoded.items()}
+            sizes = {k: e[2] for k, e in encoded.items()}
+            regions = {k: e[1] for k, e in encoded.items()}
+            png, size = next(iter(pngs.values())), next(iter(sizes.values()))
+        else:
+            png, regions, size = encode_figure(choice["fig"], choice["playhead"])
         # A choice has one sound, or several (``sounds``, by label) against one figure, as a pair has.
         snd = choice["sounds"] if "sounds" in choice else choice["sound"]
         choices[label] = {
             "sound": snd,
             "audio": {k: flac_bytes(v) for k, v in snd.items()} if isinstance(snd, dict) else flac_bytes(snd),
             "png": png,
+            "pngs": pngs,
+            "sizes": sizes,
             "regions": regions,
             "size": size,
             "lissajous": lissajous_json(choice["lissajous"]) if "lissajous" in choice else None,
             "marked": [[float(beat), list(voices)] for beat, voices in choice.get("marked", [])],
+            "resonance": {k: resonance_json(v) for k, v in choice["resonance"].items()} if "resonance" in choice else None,
         }
-    for name in ("sound", "sounds", "fig", "playhead", "lissajous"):
+    for name in ("sound", "sounds", "fig", "figs", "playhead", "lissajous", "resonance"):
         ns.pop(name, None)
     shared, own = [], {label: [] for label in choices}
     for block in re.findall(r"<p>.*?</p>|<ul>.*?</ul>|<div.*?</div>", about, flags=re.S):
@@ -426,6 +452,7 @@ def choice_part(ns: dict, about: str) -> dict:
         "choices": choices,
         "menu": ns.pop("menu", "Version"),
         "choice_about": {k: "".join(v) for k, v in own.items()},
+        "chooser": ns.pop("chooser", None),
     }
     if "score" in ns:
         score = ns.pop("score")
@@ -531,6 +558,22 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
+.chooser { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; margin: 0.5rem 0; }
+.chooser > div:last-child { flex: 1 1 18rem; max-width: 25rem; }
+.chooser .rows { display: flex; flex-direction: column; gap: 0.3rem; }
+.chooser button { font: inherit; font-family: var(--sans); font-size: 0.9rem; padding: 0.25rem 0.8rem;
+  border: 1px solid var(--muted); border-radius: 4px; background: none; color: var(--ink); cursor: pointer; }
+.chooser button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg, #fff); }
+.vowel-chart { width: 100%; max-width: 25rem; height: auto; font-family: var(--sans); }
+.vowel-chart .frame { fill: none; stroke: var(--muted); stroke-width: 0.5; }
+.vowel-chart .tick, .vowel-chart .axis { fill: var(--muted); font-size: 9px; text-anchor: middle; }
+.vowel-chart .vowel { cursor: pointer; transition: transform 0.3s; }
+.vowel-chart .vowel circle { fill: var(--plate, #eef); stroke: var(--muted); }
+.vowel-chart .vowel.on circle { fill: var(--accent); stroke: var(--accent); }
+.vowel-chart .ipa { font-size: 15px; text-anchor: middle; fill: var(--ink); }
+.vowel-chart .vowel.on .ipa { fill: var(--bg, #fff); }
+.chooser .chosen { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); margin: 0.2rem 0 0; }
+.resonance { display: block; width: 100%; aspect-ratio: 3; margin: 0.5rem 0 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 figure { margin: 0; }
@@ -555,6 +598,8 @@ details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
 details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
 details.math > summary { margin: 0.5rem 0; }
+aside.note { max-width: 42rem; border: 1px solid var(--rule); border-radius: 6px; padding: 0.25rem 1rem; margin: 1rem 0; background: rgba(127, 127, 127, 0.06); font-size: 0.95rem; }
+aside.note .aside-title { font-family: var(--sans); font-weight: 600; color: var(--muted); margin: 0.6rem 0 0.2rem; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -731,8 +776,9 @@ JS = """
     }
     const figureCanvas = extras && el.querySelector(".lissajous");
     const figure = figureCanvas ? JSON.parse(figureCanvas.dataset.lissajous) : null;
+    const resonanceCanvas = el.querySelector(".resonance");
     return { el, audio, plate: el.querySelector(".plate"), regions, lines, canvas, scene,
-      liveCanvas, live, figureCanvas, figure };
+      liveCanvas, live, figureCanvas, figure, resonanceCanvas, resonance: null };
   }));
   // A top-down view: the listener's head in the middle, nose up (the front), and each source on a
   // circle at its azimuth (clockwise from straight ahead) at the current time.
@@ -945,7 +991,77 @@ JS = """
     S.head.style.height = line.height + "px";
     S.head.style.display = "block";
   }
+  // The harmonics as stems under the vocal tract's resonance curve at the current time: each
+  // resonance a pole pair, each stem at the curve's level less 6 dB per octave (source and
+  // radiation together), the first harmonic in red and the first resonance's peak dashed.
+  function drawResonance(item) {
+    const c = item.resonanceCanvas, R = item.resonance;
+    if (!c || !R) return;
+    if (active && active.el === item.el && active !== item) return;  // the sound playing draws
+    const dpr = window.devicePixelRatio || 1, width = c.clientWidth, height = c.clientHeight;
+    if (c.width !== Math.round(width * dpr)) { c.width = Math.round(width * dpr); c.height = Math.round(height * dpr); }
+    const g = c.getContext("2d"), css = getComputedStyle(document.documentElement);
+    const ink = css.getPropertyValue("--ink").trim(), muted = css.getPropertyValue("--muted").trim();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, width, height);
+    const t = item.audio.currentTime, k = t / R.step;
+    const at = (v) => {
+      if (!Array.isArray(v)) return v;
+      const i = Math.min(v.length - 1, Math.max(0, Math.floor(k))), f = Math.min(1, Math.max(0, k - i));
+      return i + 1 < v.length ? v[i] * (1 - f) + v[i + 1] * f : v[i];
+    };
+    const f0 = at(R.f0), poles = R.formants.map(([f, b]) => [at(f), at(b)]);
+    const level = (freq) => poles.reduce((sum, [F, B]) => {
+      // |H(f)| of one pole pair with unit gain at 0 Hz: (F^2 + (B/2)^2) / |(f - F + jB/2)(f + F + jB/2)|
+      const num = F * F + B * B / 4, d1 = Math.hypot(freq - F, B / 2), d2 = Math.hypot(freq + F, B / 2);
+      return sum + 20 * Math.log10(num / (d1 * d2));
+    }, 0);
+    const left = 44, right = 10, top = 22, bottom = 26, w = width - left - right, h = height - top - bottom;
+    const x = (f) => left + (f / R.fmax) * w;
+    // The source's harmonics fall about 6 dB per octave above the fundamental (after radiation
+    // from the lips), so the spectrum that reaches a listener is the tract's curve tilted by that
+    // fall. The stems end on this outline.
+    const outline = (freq) => level(freq) - 6 * Math.log2(Math.max(freq, f0) / f0);
+    const floor = 60, peak = Math.max(...Array.from({ length: 200 }, (_, i) => outline((i + 0.5) * R.fmax / 200)));
+    const y = (db) => top + h * Math.min(1, Math.max(0, (peak + 3 - db) / floor));
+    g.strokeStyle = muted; g.lineWidth = 1; g.strokeRect(left, top, w, h);
+    g.fillStyle = muted; g.font = "11px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "top";
+    const tick = R.fmax > 3000 ? 1000 : 500;
+    for (let f = 0; f <= R.fmax; f += tick) g.fillText(f < 1000 ? String(f) : `${f / 1000} k`, x(f), top + h + 4);
+    g.fillText("Frequency [Hz]", left + w / 2, top + h + 14);
+    g.textAlign = "right"; g.textBaseline = "middle";
+    for (let db = 0; db <= floor; db += 20) g.fillText(`−${db}`, left - 4, y(peak + 3 - db));
+    g.save(); g.translate(10, top + h / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.fillText("dB", 0, 0); g.restore();
+    g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i <= 300; i++) { const f = (i / 300) * R.fmax, py = y(outline(f)); i ? g.lineTo(x(f), py) : g.moveTo(x(f), py); }
+    g.stroke();
+    g.setLineDash([4, 4]); g.strokeStyle = muted;
+    g.beginPath(); g.moveTo(x(poles[0][0]), top); g.lineTo(x(poles[0][0]), top + h); g.stroke(); g.setLineDash([]);
+    // Every harmonic is labeled; when they crowd, all but H1 and H2 drop the "H" so the numbers fit.
+    const spacing = x(f0) - x(0), short = spacing < 24;
+    g.font = `${spacing < 16 ? 9 : 11}px system-ui, sans-serif`;
+    for (let n = 1; n * f0 <= R.fmax; n++) {
+      const f = n * f0, db = outline(f);
+      g.strokeStyle = n === 1 ? "#d62728" : "#4477aa"; g.fillStyle = g.strokeStyle; g.lineWidth = n === 1 ? 2.5 : 1.5;
+      g.beginPath(); g.moveTo(x(f), top + h); g.lineTo(x(f), y(db)); g.stroke();
+      g.beginPath(); g.arc(x(f), y(db), 3, 0, 2 * Math.PI); g.fill();
+      g.textAlign = "center"; g.textBaseline = "bottom";
+      g.fillText(n <= 2 || !short ? `H${n}` : String(n), x(f), y(db) - 4);
+    }
+    g.font = "11px system-ui, sans-serif";
+    g.fillStyle = muted; g.textAlign = "left"; g.textBaseline = "bottom";
+    g.fillText(`F1 ${Math.round(poles[0][0])} Hz`, x(poles[0][0]) + 4, top + 14);
+    g.fillStyle = ink; g.textAlign = "left"; g.textBaseline = "top";
+    g.fillText(`${R.title}   pitch ${Math.round(f0)} Hz`, left, 4);
+  }
+  // A version with a figure for each sound shows the figure of the sound that plays.
+  function showFigure(item) {
+    const img = item.el.querySelector(".plate img");
+    if (!img || !item.img || img.getAttribute("src") === item.img) return;
+    img.src = item.img; img.width = item.size[0]; img.height = item.size[1];
+  }
   function draw(item) {
+    drawResonance(item);
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
@@ -981,7 +1097,7 @@ JS = """
       items.forEach((o) => { if (o !== item && o.el === item.el) o.lines.forEach((l) => (l.style.display = "none")); });
       if (item.live) item.live.played = true;
       if (item.figure) item.figure.played = true;
-      active = item; requestAnimationFrame(loop);
+      active = item; showFigure(item); requestAnimationFrame(loop);
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
@@ -1009,15 +1125,45 @@ JS = """
           }, { once: true });
         }
         o.lines.forEach((l) => l.remove());
-        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+        o.regions = track.regions; o.lines = makeLines(el, track.regions); o.resonance = track.resonance || null;
+        o.img = track.img || null; o.size = track.size || null;
+        // Versions may name their players differently, so each player's label follows the version.
+        const name = o.audio.parentElement.querySelector(".track");
+        if (name && track.label) name.textContent = track.label;
       });
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
       if (item.score) markScore(item.score, c.marked);
       own.forEach(draw);
+      const shown = active && active.el === el ? active : item;
+      if (shown.img) showFigure(shown);
+      drawResonance(shown);
     };
     select.addEventListener("change", () => show(select.value));
     show(select.value);
+    // A chooser (voice buttons and a vowel chart) picks the version in place of the menu.
+    const chooser = el.querySelector(".chooser");
+    if (chooser) {
+      let [row, col] = select.value.split(", ");
+      const pick = () => {
+        select.value = `${row}, ${col}`; show(select.value);
+        chooser.querySelectorAll("[data-row]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.row === row)));
+        chooser.querySelectorAll(".vowel").forEach((v) => {
+          const [x, y] = JSON.parse(v.dataset.pos)[row];
+          v.setAttribute("transform", `translate(${x} ${y})`);
+          v.classList.toggle("on", v.dataset.col === col); v.setAttribute("aria-pressed", String(v.dataset.col === col));
+        });
+        const chosen = chooser.querySelector(".chosen");
+        if (chosen) chosen.textContent = `${chooser.querySelector(`[data-row="${row}"]`).textContent}, ${JSON.parse(chosen.dataset.words)[col]}`;
+      };
+      chooser.querySelectorAll("[data-row]").forEach((b) => b.addEventListener("click", () => { row = b.dataset.row; pick(); }));
+      chooser.querySelectorAll(".vowel").forEach((v) => {
+        const go = () => { col = v.dataset.col; pick(); };
+        v.addEventListener("click", go);
+        v.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      });
+      pick();
+    }
     if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
@@ -1031,7 +1177,9 @@ JS = """
     item.plate.addEventListener("click", (e) => {
       const box = item.plate.getBoundingClientRect();
       const fx = (e.clientX - box.left) / box.width, fy = (e.clientY - box.top) / box.height;
-      for (const o of own) {
+      // Where each sound has its own figure, the axes belong to the figure on show: the last played.
+      const order = last().img ? [last(), ...own.filter((o) => o !== last())] : own;
+      for (const o of order) {
         const r = o.regions.find((r) => fx >= r.x0 && fx <= r.x1 && fy >= r.top && fy <= r.bottom);
         if (r) { o.audio.currentTime = Math.max(0, r.t0 + (fx - r.x0) / (r.t1 - r.t0) * (r.t1 - r.t0)); o.audio.play(); break; }
       }
@@ -1093,6 +1241,7 @@ TITLES = {
     "moving.html": "Moving talkers",
     "cocktail.html": 'A "cocktail party"',
     "timbre.html": "Timbre",
+    "singing.html": "The singing voice",
     "temperament.html": "Tuning and temperament",
     "chroma.html": "Pitch class and height",
     "organ.html": "The pipe organ",
@@ -1249,6 +1398,10 @@ TOPICS = [
         "Music",
         [
             ("timbre.html", "attack time, brightness and spectral flux, heard and measured."),
+            (
+                "singing.html",
+                "vowels on high notes, turning over, the singer's formant, vibrato, and breathy to pressed voice.",
+            ),
             (
                 "temperament.html",
                 "just intonation, equal temperament and others, heard and drawn as Lissajous figures.",
@@ -1642,6 +1795,79 @@ def live_json(live: dict, rate: float = 20.0) -> str:
     )
 
 
+def chooser_html(chooser: dict) -> str:
+    """Buttons for the rows (voices) and a vowel chart, F2 falling to the right and F1 rising
+    downward as in a phonetician's chart, whose points move to each row's formants."""
+    width, height, pad, left = 300, 210, 28, 48
+    f2_range, f1_range = (3000, 750), (280, 1100)
+
+    def at(f1, f2):
+        x = left + (np.log(f2 / f2_range[0]) / np.log(f2_range[1] / f2_range[0])) * (width - left - pad)
+        y = pad + (np.log(f1 / f1_range[0]) / np.log(f1_range[1] / f1_range[0])) * (height - 2 * pad)
+        return [round(float(x), 1), round(float(y), 1)]
+
+    rows = chooser["rows"]
+    labels = chooser.get("labels", {})  # a button's text, when it should say more than the row's name
+    first = next(iter(rows))
+    buttons = "".join(
+        f'<button type="button" data-row="{html.escape(r)}">{html.escape(labels.get(r, r.capitalize()))}</button>'
+        for r in rows
+    )
+    ticks = "".join(
+        f'<text class="tick" x="{at(f1_range[0], f)[0]}" y="{pad - 10}">{f}</text>' for f in (2500, 1500, 1000)
+    ) + "".join(
+        f'<text class="tick" x="{left - 5}" y="{at(f, f2_range[0])[1] + 3}" style="text-anchor: end">{f}</text>'
+        for f in (300, 500, 800)
+    )
+    points = ""
+    for vowel, symbol in chooser["symbols"].items():
+        positions = {r: at(*formants[vowel]) for r, formants in rows.items()}
+        x, y = positions[first]
+        word = chooser["words"][vowel]
+        points += (
+            f'<g class="vowel" data-col="{html.escape(vowel)}" data-pos="{html.escape(json.dumps(positions))}" '
+            f'transform="translate({x} {y})" tabindex="0" role="button" '
+            f'aria-label="/{html.escape(symbol)}/ as in {html.escape(word)}">'
+            f'<title>/{html.escape(symbol)}/ as in "{html.escape(word)}"</title>'
+            f'<circle r="12"></circle><text class="ipa" y="5">{html.escape(symbol)}</text></g>'
+        )
+    svg = (
+        f'<svg class="vowel-chart" viewBox="0 0 {width} {height}" role="group" aria-label="Vowel">'
+        f'<rect class="frame" x="{left}" y="{pad}" width="{width - left - pad}" height="{height - 2 * pad}"></rect>'
+        f'{ticks}<text class="axis" x="{(left + width - pad) / 2}" y="9">F2 [Hz]</text>'
+        f'<text class="axis" x="9" y="{height / 2}" transform="rotate(-90 9 {height / 2})">F1 [Hz]</text>'
+        f"{points}</svg>"
+    )
+    words = html.escape(json.dumps({v: f'/{chooser["symbols"][v]}/ as in "{w}"' for v, w in chooser["words"].items()}))
+    caption = f'<p class="chosen" data-words="{words}"></p>'
+    return (
+        f'<div class="chooser"><div class="rows" role="group" aria-label="Voice">{buttons}</div>'
+        f'<div>{svg}{caption}</div></div>'
+    )
+
+
+def resonance_json(resonance: dict) -> dict:
+    """The harmonics and resonances of a voice for the page to draw as the sound plays.
+
+    ``resonance`` holds ``step``, the spacing of the rows [s]; ``f0``, the pitch at each step [Hz];
+    ``formants``, a list of (frequency, bandwidth) pairs [Hz], each value a number or a row by
+    step; ``fmax``, the top of the frequency axis [Hz]; and optionally ``title``. The page draws
+    each resonance as a pole pair and each harmonic as a stem at the curve's level there, less
+    6 dB per octave for the source and radiation together, so the stems show the balance the
+    resonances give the harmonics, not a measured spectrum."""
+
+    def values(v):
+        return [round(float(x), 1) for x in np.atleast_1d(v)] if np.ndim(v) else round(float(v), 1)
+
+    return {
+        "step": float(resonance["step"]),
+        "f0": values(resonance["f0"]),
+        "formants": [[values(f), values(b)] for f, b in resonance["formants"]],
+        "fmax": float(resonance["fmax"]),
+        "title": str(resonance.get("title", "")),
+    }
+
+
 def lissajous_json(lissajous: dict) -> str:
     """Two notes for the page to draw against each other as the sound plays.
 
@@ -1763,14 +1989,20 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     choices = part["choices"]
     first = next(iter(choices))
 
-    def track(audio, regions):
-        """One player's sound: its source and playhead regions."""
-        return {"audio": audio, "regions": regions}
+    def track(audio, regions, label=None, resonance=None, img=None, size=None):
+        """One player's sound: its source, playhead regions and, for several players, its label,
+        the harmonics and resonances drawn as it plays, and its own figure, if it has one."""
+        return {"audio": audio, "regions": regions, "label": label, "resonance": resonance, "img": img, "size": size}
 
     data = {}
     for label, c in choices.items():
         if isinstance(c["sound"], dict):  # several players, each swapped for the chosen version's
-            tracks = [track(srcs[label][0][t], c["regions"][t]) for t in c["sound"]]
+            own_images = srcs[label][2] if len(srcs[label]) > 2 else {}
+            tracks = [
+                track(srcs[label][0][t], c["regions"][t], t, (c.get("resonance") or {}).get(t),
+                      own_images.get(t), (c.get("sizes") or {}).get(t))
+                for t in c["sound"]
+            ]
         else:
             tracks = [track(srcs[label][0], c["regions"])]
         data[label] = {
@@ -1804,7 +2036,10 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     )
     w, h = data[first]["size"]
     menu_id = f"menu-{key}"
-    menu = f'<p class="choose"><label for="{menu_id}">{html.escape(part["menu"])}</label> <select id="{menu_id}">{options}</select></p>'
+    hidden = " hidden" if part.get("chooser") else ""  # the chooser sets the menu, which stays out of sight
+    menu = f'<p class="choose"{hidden}><label for="{menu_id}">{html.escape(part["menu"])}</label> <select id="{menu_id}">{options}</select></p>'
+    if part.get("chooser"):
+        menu = chooser_html(part["chooser"]) + menu
     first_tracks = data[first]["tracks"]
     if pair:  # the menu alone on its row, and a player for each sound beside the description
         labels = list(choices[first]["sound"])
@@ -1814,6 +2049,12 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     <audio controls preload="metadata" src="{tr["audio"]}" data-regions="{html.escape(json.dumps(tr["regions"]))}"></audio></div>'''
             for t, tr in zip(labels, first_tracks, strict=True)
         )
+        resonance = (
+            '\n  <canvas class="resonance" role="img" aria-label="The harmonics under the resonances of the '
+            'vocal tract, changing as the sound plays"></canvas>'
+            if first_tracks[0].get("resonance")
+            else ""
+        )
         controls = f"""
   <div class="controls">
     {menu}
@@ -1822,7 +2063,7 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     <div class="desc">{descs}</div>
     <div class="players">{players}
     </div>
-  </div>"""
+  </div>{resonance}"""
     else:
         controls = f'''
   <div class="controls">
@@ -1870,7 +2111,7 @@ class Site:
             (out_dir / "audio").mkdir(parents=True, exist_ok=True)
             (out_dir / "img").mkdir(parents=True, exist_ok=True)
 
-    def media(self, name: str, audio: bytes | dict | None, png: bytes) -> tuple[list, list]:
+    def media(self, name: str, audio: bytes | dict | None, png: bytes | None) -> tuple[list, list]:
         """(audio, image) sources for the site and for the single file. Several sounds (a dict
         by label) give a dict of sources, each file named for its label."""
         rel, inl = [], []
@@ -1887,8 +2128,9 @@ class Site:
             elif audio is not None:
                 (self.out_dir / "audio" / f"{name}.flac").write_bytes(audio)
                 rel.append(f"audio/{name}.flac")
-            (self.out_dir / "img" / f"{name}.png").write_bytes(png)
-            rel.append(f"img/{name}.png")
+            if png is not None:
+                (self.out_dir / "img" / f"{name}.png").write_bytes(png)
+                rel.append(f"img/{name}.png")
         if self.single:
 
             def data(b):
@@ -1898,7 +2140,18 @@ class Site:
                 inl.append({label: data(audio[label]) for label in tracks.values()})
             elif audio is not None:
                 inl.append(data(audio))
-            inl.append("data:image/png;base64," + base64.b64encode(png).decode())
+            if png is not None:
+                inl.append("data:image/png;base64," + base64.b64encode(png).decode())
+        return rel, inl
+
+    def image(self, name: str, png: bytes) -> tuple[str, str]:
+        """(site source, single-file source) of one figure."""
+        rel = inl = ""
+        if self.out_dir:
+            (self.out_dir / "img" / f"{name}.png").write_bytes(png)
+            rel = f"img/{name}.png"
+        if self.single:
+            inl = "data:image/png;base64," + base64.b64encode(png).decode()
         return rel, inl
 
     def write(self, file: str, make) -> None:
@@ -1942,10 +2195,17 @@ def build_example_page(site: Site, name: str) -> list[str]:
         key, title = part["key"], part["title"]
         keys.append(key)
         if "choices" in part:  # a file pair for each choice, one article with a menu
-            media = {
-                label: site.media(f"{file_name(key, title)}_{file_name('', label)[1:]}", c["audio"], c["png"])
-                for label, c in part["choices"].items()
-            }
+            media = {}
+            for label, c in part["choices"].items():
+                name_ = f"{file_name(key, title)}_{file_name('', label)[1:]}"
+                media[label] = site.media(name_, c["audio"], None if c["pngs"] else c["png"])
+                if c["pngs"]:  # a figure for each sound, named like its sound file
+                    images = {t: site.image(f"{name_}_{file_name('', t)[1:]}", b) for t, b in c["pngs"].items()}
+                    for v in (0, 1):
+                        if not media[label][v]:  # no site (or no single file) being written
+                            continue
+                        media[label][v].append(images[next(iter(images))][v] if images else "")
+                        media[label][v].append({t: pair[v] for t, pair in images.items()})
             rendered[id(part)] = [
                 choice_article(key, title, part, {label: m[v] for label, m in media.items()})
                 if any(m[v] for m in media.values())
