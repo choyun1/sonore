@@ -92,6 +92,7 @@ def sing(
     tract_length=0.175,
     last=1.6,
     length=0.55,
+    release=0.15,  # Cho heard 0.3 s as too long and chose 0.15 s over 0.08 s (round 12)
 ):
     """A legato line on one vowel.
 
@@ -103,7 +104,8 @@ def sing(
     fraction). ``onset`` is "scoop" (voice and breath rise together over 60 ms and the pitch
     slides up from 50 cents below), "balanced" (the same, on pitch), "breathy" (breath noise for
     100 ms before the voice), or "hard" (the voice switches on in 8 ms). ``breath_db`` is the
-    level of the breath noise against the voice.
+    level of the breath noise against the voice. The line dies away over its last ``release``
+    seconds.
     """
     durations = [length] * (len(notes) - 1) + [last]
     duration = sum(durations)
@@ -125,7 +127,7 @@ def sing(
     f0 = 440 * 2 ** ((pitch - 69) / 12 + vibrato / 1200)
     rise = 0.008 if onset == "hard" else 0.06 if onset != "breathy" else 0.08
     attack = 0.5 - 0.5 * np.cos(np.pi * np.clip((t - voice_start) / rise, 0, 1))
-    ending = np.sqrt(np.clip((duration - t) / 0.3, 0, 1))
+    ending = np.sqrt(np.clip((duration - t) / release, 0, 1))
     swell = 10 ** (-4 * (2 * t / duration - 1) ** 2 / 20)  # a 4 dB swell to the middle of the line
     voicing = attack * ending * swell
     breath = 10 ** (breath_db / 20) * voicing
@@ -201,14 +203,15 @@ def harmonic_levels(snd, f0, n, window=0.5):
 
 # %% [math] Details about the voice
 # The synthesizer is `so.klatt_synthesize` with a Liljencrants-Fant glottal source (Fant's
-# $R_d$ = 0.3). Its settings were chosen over eleven rounds of test sounds, which the design note
-# `docs/design/music/singing-page.md` records. F1 is at 600 Hz and F2 at 1 kHz, a dark "ah", and
+# $R_d$ = 0.3), and the design note `docs/design/music/singing-page.md` records how its settings
+# were chosen. F1 is at 600 Hz and F2 at 1 kHz, a dark "ah", and
 # F3, F4, and F5 are drawn together at 2.5, 3.0, and 3.5 kHz to make the peak that singers call
 # the singer's formant (Sundberg, 1995). The vibrato is 5.5 times a second, 80 cents either side
 # of the note, with rate and width drifting by about 8%; it fades over the last 0.2 s of the
-# phrase. Each note starts with the voice and its breath noise, 24 dB below the voice, rising
-# together over 60 ms, and the pitch sliding up into the note from 50 cents below. Each note of
-# the phrase lasts 0.55 s, except the last, which lasts 1.6 s.
+# phrase, and the level dies away over the last 0.15 s. Each note starts with the voice and its
+# breath noise, 24 dB below the voice, rising together over 60 ms, and the pitch sliding up into
+# the note from 50 cents below. Each note of the phrase lasts 0.55 s, except the last, which
+# lasts 1.6 s. Its settings were chosen over twelve rounds of test sounds.
 #
 # The synthesizer runs with `higher_resonances=True`. A real vocal tract has a resonance about
 # every kilohertz, not only the five a Klatt synthesizer sets, and without the ones above F5 the

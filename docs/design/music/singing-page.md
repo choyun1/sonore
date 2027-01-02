@@ -98,6 +98,10 @@ a fifth higher) with two tract lengths (17.5 and 14.6 cm, formants scaled by the
 that pitch and tract length can be heard apart. It has not had a listening round before going on
 the page.
 
+What came of it (2027-01-02, round 12): Cho heard the 0.3 s fade at the end of each line as a
+bit long. Of fades over 0.3, 0.15, and 0.08 s on the baritone's scale, Cho chose 0.15 s ("12b
+seems best"), and every synthetic sound on the page now ends that way.
+
 ## How it compares with trained singers
 
 VocalSet (Wilkins, Seetharaman, Wahl & Pardo, 2018) has 20 trained singers, CC BY 4.0. The

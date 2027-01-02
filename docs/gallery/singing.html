@@ -397,6 +397,7 @@ def sing(
     tract_length=0.175,
     last=1.6,
     length=0.55,
+    release=0.15,  # Cho heard 0.3 s as too long and chose 0.15 s over 0.08 s (round 12)
 ):
     &quot;&quot;&quot;A legato line on one vowel.
 
@@ -408,7 +409,8 @@ def sing(
     fraction). ``onset`` is &quot;scoop&quot; (voice and breath rise together over 60 ms and the pitch
     slides up from 50 cents below), &quot;balanced&quot; (the same, on pitch), &quot;breathy&quot; (breath noise for
     100 ms before the voice), or &quot;hard&quot; (the voice switches on in 8 ms). ``breath_db`` is the
-    level of the breath noise against the voice.
+    level of the breath noise against the voice. The line dies away over its last ``release``
+    seconds.
     &quot;&quot;&quot;
     durations = [length] * (len(notes) - 1) + [last]
     duration = sum(durations)
@@ -430,7 +432,7 @@ def sing(
     f0 = 440 * 2 ** ((pitch - 69) / 12 + vibrato / 1200)
     rise = 0.008 if onset == &quot;hard&quot; else 0.06 if onset != &quot;breathy&quot; else 0.08
     attack = 0.5 - 0.5 * np.cos(np.pi * np.clip((t - voice_start) / rise, 0, 1))
-    ending = np.sqrt(np.clip((duration - t) / 0.3, 0, 1))
+    ending = np.sqrt(np.clip((duration - t) / release, 0, 1))
     swell = 10 ** (-4 * (2 * t / duration - 1) ** 2 / 20)  # a 4 dB swell to the middle of the line
     voicing = attack * ending * swell
     breath = 10 ** (breath_db / 20) * voicing
@@ -505,14 +507,15 @@ sonore's Klatt formant synthesizer; the later sections change one thing in it at
 sonore's author, chose its settings by ear. The phrase below climbs a fifth from G3 to D4 and
 comes back down the same way. It is played dry first, then in a synthesized room.</p>
 <details class="reveal math"><summary>Details about the voice</summary><p>The synthesizer is <code>so.klatt_synthesize</code> with a Liljencrants-Fant glottal source (Fant's
-<span class="tex">R_d</span> = 0.3). Its settings were chosen over eleven rounds of test sounds, which the design note
-<code>docs/design/music/singing-page.md</code> records. F1 is at 600 Hz and F2 at 1 kHz, a dark "ah", and
+<span class="tex">R_d</span> = 0.3), and the design note <code>docs/design/music/singing-page.md</code> records how its settings
+were chosen. F1 is at 600 Hz and F2 at 1 kHz, a dark "ah", and
 F3, F4, and F5 are drawn together at 2.5, 3.0, and 3.5 kHz to make the peak that singers call
 the singer's formant (Sundberg, 1995). The vibrato is 5.5 times a second, 80 cents either side
 of the note, with rate and width drifting by about 8%; it fades over the last 0.2 s of the
-phrase. Each note starts with the voice and its breath noise, 24 dB below the voice, rising
-together over 60 ms, and the pitch sliding up into the note from 50 cents below. Each note of
-the phrase lasts 0.55 s, except the last, which lasts 1.6 s.</p><p>The synthesizer runs with <code>higher_resonances=True</code>. A real vocal tract has a resonance about
+phrase, and the level dies away over the last 0.15 s. Each note starts with the voice and its
+breath noise, 24 dB below the voice, rising together over 60 ms, and the pitch sliding up into
+the note from 50 cents below. Each note of the phrase lasts 0.55 s, except the last, which
+lasts 1.6 s. Its settings were chosen over twelve rounds of test sounds.</p><p>The synthesizer runs with <code>higher_resonances=True</code>. A real vocal tract has a resonance about
 every kilohertz, not only the five a Klatt synthesizer sets, and without the ones above F5 the
 synthetic voice had almost nothing above 4 kHz
 (<code>docs/design/sources/klatt-higher-poles.md</code>). Measured the same way as six VocalSet singers'
@@ -758,7 +761,7 @@ for i, note in enumerate(TREBLE_SCALE):
 <p>The table compares the two versions over 0.3 s in the middle of each note, made with the same
 source level: how far F1 moves, the change in the first harmonic's level, and the change in the
 level of the whole note.</p>
-<div class="table"><table><thead><tr><th class="left">Note</th><th class="right">Pitch [Hz]</th><th class="right">F1 moved down by [Hz]</th><th class="right">H1, tuned re held [dB]</th><th class="right">Whole note, tuned re held [dB]</th></tr></thead><tbody><tr><td class="left">E5</td><td class="right">659</td><td class="right">191</td><td class="right">8.9</td><td class="right">-2.1</td></tr><tr><td class="left">F#5</td><td class="right">740</td><td class="right">110</td><td class="right">5.5</td><td class="right">2.9</td></tr><tr><td class="left">G#5</td><td class="right">831</td><td class="right">19</td><td class="right">0.4</td><td class="right">-1.4</td></tr><tr><td class="left">A5</td><td class="right">880</td><td class="right">-30</td><td class="right">2.5</td><td class="right">-0.1</td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th class="left">Note</th><th class="right">Pitch [Hz]</th><th class="right">F1 moved down by [Hz]</th><th class="right">H1, tuned re held [dB]</th><th class="right">Whole note, tuned re held [dB]</th></tr></thead><tbody><tr><td class="left">E5</td><td class="right">659</td><td class="right">191</td><td class="right">8.8</td><td class="right">-2.1</td></tr><tr><td class="left">F#5</td><td class="right">740</td><td class="right">110</td><td class="right">5.5</td><td class="right">2.9</td></tr><tr><td class="left">G#5</td><td class="right">831</td><td class="right">19</td><td class="right">0.4</td><td class="right">-1.4</td></tr><tr><td class="left">A5</td><td class="right">880</td><td class="right">-30</td><td class="right">2.4</td><td class="right">-0.1</td></tr></tbody></table></div>
 <p>Tuning F1 to the pitch raises the first harmonic most where F1 moves furthest, on E5 (on A5 it
 moves up 30 Hz instead of down). The whole
 note does not always get louder, because moving F1 down also takes it away from the second
@@ -959,7 +962,7 @@ to F5 were changed, and neither is more than 4 dB
 above the orchestra in any band there. At 2.5 and 3.2 kHz the voice with the
 singer's formant comes within about 2 dB of the orchestra, and the speech-like voice stays 11 to
 14 dB below it. At 4 kHz, where the speech-like voice has its F5, it is the stronger of the two.</p>
-<div class="table"><table><thead><tr><th class="right">Band [Hz]</th><th class="right">Singer's formant re orchestra [dB]</th><th class="right">Speech-like re orchestra [dB]</th></tr></thead><tbody><tr><td class="right">2000</td><td class="right">-17.9</td><td class="right">-21.0</td></tr><tr><td class="right">2520</td><td class="right">-2.1</td><td class="right">-11.2</td></tr><tr><td class="right">3175</td><td class="right">-1.2</td><td class="right">-13.6</td></tr><tr><td class="right">4000</td><td class="right">-16.4</td><td class="right">-11.4</td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th class="right">Band [Hz]</th><th class="right">Singer's formant re orchestra [dB]</th><th class="right">Speech-like re orchestra [dB]</th></tr></thead><tbody><tr><td class="right">2000</td><td class="right">-18.0</td><td class="right">-21.1</td></tr><tr><td class="right">2520</td><td class="right">-2.2</td><td class="right">-11.3</td></tr><tr><td class="right">3175</td><td class="right">-1.2</td><td class="right">-13.7</td></tr><tr><td class="right">4000</td><td class="right">-16.4</td><td class="right">-11.4</td></tr></tbody></table></div>
 
 <article class="sound" id="d-sv11" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.6664613211263021, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 19.413378684807256}]">
   <div class="about">
