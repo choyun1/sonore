@@ -74,6 +74,8 @@ pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+aside.note { max-width: 42rem; border: 1px solid var(--rule); border-radius: 6px; padding: 0.25rem 1rem; margin: 1rem 0; background: rgba(127, 127, 127, 0.06); font-size: 0.95rem; }
+aside.note .aside-title { font-family: var(--sans); font-weight: 600; color: var(--muted); margin: 0.6rem 0 0.2rem; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -433,6 +435,13 @@ def show(snd, fmin=50, fmax=11000, log=True, win=30e-3):
 <p>The decibel measures a ratio. A step of 6 dB halves the amplitude, and a step of 3 dB halves the
 power. The first examples give a sense of how large these steps sound, and the later ones pass
 noise through filters.</p>
+<aside class="note"><p class="aside-title">Which decibel?</p><p>A decibel value is always relative to something, and the letters after it say what. dB SPL (sound
+pressure level) is relative to 20 µPa, close to the quietest 1 kHz tone a young listener can hear.
+dB HL (hearing level), used on audiograms, is relative to the average threshold of young listeners
+with normal hearing at each frequency, so 0 dB HL is a different sound pressure level at each
+frequency. dB SL (sensation level) is relative to one listener's own threshold for the sound in
+question. A web page cannot know how loud a reader's headphones are, so the levels on this page
+are relative to the gallery's playback level, and only the differences between them are fixed.</p></aside>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">decibel_rng = np.random.default_rng(4)
 
 

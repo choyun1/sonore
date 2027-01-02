@@ -272,6 +272,14 @@ fig, playhead = show(sound, fmin=400, fmax=2500)
 # behind the noise, as long as the noise could have hidden it. When the cut holds silence instead,
 # the sound is heard stopping and starting.
 
+# %% [aside] One effect, many names
+# Several laboratories found this effect and named it. Bregman (1990) calls it the *continuity
+# illusion*. Warren and his colleagues called it *auditory induction* (Warren, Obusek & Ackroff,
+# 1972), and *phonemic restoration* when the missing piece is a speech sound (Warren, 1970). Miller
+# & Licklider (1950) noticed that interrupted speech sounds continuous when noise fills the gaps and
+# likened it to seeing a scene through a picket fence. Houtgast (1972) used the level at which a
+# tone stops sounding continuous through a masker, the *pulsation threshold*, to measure masking.
+
 # %% [about]
 # **Listen for** a steady tone that breaks off for a tenth of a second every second. The gap
 # holds silence at first, then a burst of noise that gets louder in steps. The booklet reports
@@ -807,6 +815,8 @@ fig, playhead = show(sound, fmin=80, fmax=4500)
 #   Workshop (SSW5)*, 223–224. [ISCA Archive](https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html).
 # - Miller & Licklider (1950). The intelligibility of interrupted speech. *JASA* 22(2), 167–173.
 #   [doi:10.1121/1.1906584](https://doi.org/10.1121/1.1906584).
+# - Warren (1970). Perceptual restoration of missing speech sounds. *Science* 167(3917), 392–393.
+#   [doi:10.1126/science.167.3917.392](https://doi.org/10.1126/science.167.3917.392).
 # - Warren (1982). *Auditory Perception: A New Synthesis*. Pergamon Press. [Elsevier](https://www.sciencedirect.com/book/9780080259574/auditory-perception).
 # - Warren, Obusek & Ackroff (1972). Auditory induction: perceptual synthesis of absent sounds.
 #   *Science* 176(4039), 1149–1151. [doi:10.1126/science.176.4039.1149](https://doi.org/10.1126/science.176.4039.1149).

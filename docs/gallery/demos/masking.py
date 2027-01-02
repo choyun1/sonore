@@ -152,6 +152,15 @@ def show(snd, fmin=50, fmax=11000, log=True, win=30e-3):
 # power. The first examples give a sense of how large these steps sound, and the later ones pass
 # noise through filters.
 
+# %% [aside] Which decibel?
+# A decibel value is always relative to something, and the letters after it say what. dB SPL (sound
+# pressure level) is relative to 20 µPa, close to the quietest 1 kHz tone a young listener can hear.
+# dB HL (hearing level), used on audiograms, is relative to the average threshold of young listeners
+# with normal hearing at each frequency, so 0 dB HL is a different sound pressure level at each
+# frequency. dB SL (sensation level) is relative to one listener's own threshold for the sound in
+# question. A web page cannot know how loud a reader's headphones are, so the levels on this page
+# are relative to the gallery's playback level, and only the differences between them are fixed.
+
 # %% [about]
 # **Listen for** a noise getting quieter in thirteen steps of 3 dB each, over about 8 s, and
 # notice how large one step is. The booklet offers these steps to give a feeling for the decibel

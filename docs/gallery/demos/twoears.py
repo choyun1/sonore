@@ -300,6 +300,14 @@ fig, playhead = show_cues(sound, win=20e-3, show="ild")
 # tones. Each example is a staircase, a 500 Hz tone in ten steps that get quieter, against a noise
 # that stays the same. Count the steps you hear in each example.
 
+# %% [aside] Reading N0Sπ
+# Papers on masking level differences name each condition by what the noise (N) and the signal (S)
+# do at the two ears. A subscript 0 means the same in both ears, π means inverted in one ear, and m
+# means in one ear only. The first example below is the signal alone. The next four are NmSm (noise
+# and signal in the left ear), N0Sm (noise in both ears, signal in the left), N0S0 (both the same
+# in both ears), and N0Sπ (noise the same in both ears, signal inverted in the right), which is the
+# condition the booklet describes.
+
 # %% [about]
 # **Listen for** the staircase in the left ear alone, with no noise. Every step is audible here,
 # for comparison.

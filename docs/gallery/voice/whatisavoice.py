@@ -235,7 +235,18 @@ for x in (0.345, 0.675):
 # (where $F_0$ sits), a range (how far it moves), and a variability (how much it moves from moment
 # to moment). All three are **measured** from an F0 track, the pitch measured every few
 # milliseconds over the voiced parts of the sound.
-#
+
+# %% [aside] Pitch and F0
+# Hearing science keeps two words apart here. $F_0$ is a physical quantity, the rate at which the
+# waveform repeats, measured in hertz. Pitch is what a listener hears: the American standard on
+# acoustical terms defines it as the attribute of auditory sensation by which sounds can be ordered
+# on a scale from low to high (ANSI, 1994). For a voice the two go together, so voice science often
+# says pitch for $F_0$, and so does this page. For other sounds they can part. A tone whose
+# fundamental has been taken out is still heard at the fundamental's pitch ([Pitch of complex
+# tones](complexpitch.html#h-pitch-without-a-fundamental)). [The singing voice](singing.html) has a
+# note on how the symbol $F_0$ itself is written.
+
+# %% [markdown]
 # Voice science measures the distance between two pitches in semitones, as musicians do, because
 # a semitone is the same ratio of frequencies wherever it lies. The interval from $f_1$ to $f_2$ is
 #
@@ -962,6 +973,8 @@ male, female = indicators["Male talker"], indicators["Female talker"]
 # %% [markdown]
 # ## References
 #
+# - ANSI (1994). *American National Standard Acoustical Terminology*, ANSI S1.1-1994 (R2004).
+#   Acoustical Society of America, New York.
 # - Boersma & Weenink. Praat: doing phonetics by computer (computer program). Manual pages
 #   [Voice 2. Jitter](https://www.fon.hum.uva.nl/praat/manual/Voice_2__Jitter.html) and
 #   [Voice 3. Shimmer](https://www.fon.hum.uva.nl/praat/manual/Voice_3__Shimmer.html). Local jitter

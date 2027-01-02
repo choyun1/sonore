@@ -51,6 +51,18 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # waveform and a narrowband spectrogram (Hann 33 ms), which resolves the harmonics of both
 # voices, with a pitch track over it.
 
+# %% [aside] Formant: a peak or a resonance?
+# The word formant has two meanings. It was first defined as a peak in the spectrum of the sound
+# that leaves the mouth, and the Acoustical Society of America's standard on terminology still
+# defines it that way. A peak of that kind depends on the source as well as the filter. Fant (1960)
+# also used the word for a resonance of the vocal tract alone, a pole of its transfer function, and
+# much of speech science has followed him. The two meanings part most in a high voice, whose
+# harmonics are far apart, because the sound has energy only at the harmonics. Titze et al. (2015)
+# proposed writing a resonance's frequency as $f_{R1}$, $f_{R2}$, and so on, and keeping F1, F2
+# for the peaks. This page uses the word in the second sense, as the Klatt synthesizer does. The
+# formants it sets are resonances, and the formants it measures by linear prediction are estimates
+# of those resonances from the sound.
+
 # %% [setup]
 import os
 import urllib.request
@@ -1854,6 +1866,7 @@ for ax, (label, pair), color in zip(axes, spectra.items(), ("C0", "C3"), strict=
 # - de Cheveigné & Kawahara (2002). YIN, a fundamental frequency estimator for speech and music.
 #   *J. Acoust. Soc. Am.* 111(4), 1917–1930. [doi:10.1121/1.1458024](https://doi.org/10.1121/1.1458024).
 #   [`f0.f0_track`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/f0.py#L164)
+# - Fant (1960). *Acoustic Theory of Speech Production*. Mouton, The Hague.
 # - Fant (1995). The LF-model revisited. Transformations and frequency domain analysis. *STL-QPSR*
 #   36(2–3), 119–156. The Rd parameter.
 #   [`waveforms.glottal_source`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L1015)
@@ -1890,3 +1903,6 @@ for ax, (label, pair), color in zip(axes, spectra.items(), ("C0", "C3"), strict=
 #   24(2), 175–184.
 #   [ASA](https://pubs.aip.org/asa/jasa/article/24/2/175/722376/Control-Methods-Used-in-a-Study-of-the-Vowels).
 #   The vowels' formant frequencies.
+# - Titze et al. (2015). Toward a consensus on symbolic notation of harmonics, resonances, and
+#   formants in vocalization. *JASA* 137(5), 3005–3007.
+#   [doi:10.1121/1.4919349](https://doi.org/10.1121/1.4919349).
