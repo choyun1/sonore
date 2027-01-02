@@ -812,12 +812,15 @@ between turning over and whoop (2013, pp. 27-34). Trained men, he writes, open t
 F1 rises and stays above H1 but below H2; here F1 stays a quarter above H1 once H1 comes that
 close. In these ranges that happens for the basses only on /i/ and /u/, whose F1 lies low enough
 for the pitch to reach it, as he says of men (p. 31), and for the tenors on every vowel but /ɑ/.
-The third version for men is the yell, with F1 raised to follow H2 once H2 reaches it, which
-classical singing avoids (p. 21). Trained women either close the vowel to lower F1 onto H1 once H2
-has passed it, reaching whoop early, or keep the vowel's shape until H1 reaches F1; in both cases
-F1 then rises with H1 as the vowel opens (pp. 28-30, 32-34). In the closed version here, F1 starts
-to fall where H2 passes it and meets H1 half an octave above that note instead of a full octave, a
-rate chosen for this demonstration.</p>
+Untrained men who do not open /i/ and /u/ there, he writes, sound thin (p. 31). The third version
+for men is the yell, with F1 raised to follow H2 once H2 reaches it, which classical singing
+avoids (p. 21); in a real yell the larynx also rises, which raises every formant, and the voice
+presses (p. 22), and neither happens here. Trained women either close the vowel to lower F1 onto
+H1 once H2 has passed it, reaching whoop early, or keep the vowel's shape until H1 reaches F1; in
+both cases F1 then rises with H1 as the vowel opens, up to about B♭5 (pp. 28-30, 32-34; the
+soprano scale here carries it on to C6). In the
+closed version here, F1 starts to fall where H2 passes it and meets H1 half an octave above that
+note instead of a full octave, a rate chosen for this demonstration.</p>
 <p>Where F1 would come near F2, F2 is raised to stay a quarter above it. Only the formants move; a
 real singer changes more than that. The breath noise is 44 dB below the voice, as in the vowels
 above, so that it does not stand out on high notes where no harmonic lies near F1. The alto uses a
@@ -992,150 +995,13 @@ chooser = {  # voice buttons and a vowel chart in place of the menu, each vowel 
     &quot;words&quot;: WORDS,
 }</code></pre></details>
 </article>
-<p>High in the soprano scales, /o/ and /u/ become hard to hear as themselves. Once the pitch is
-above a vowel's F1, the harmonics are too far apart to trace the vowel's resonances: at C6 they
-lie about 1050 Hz apart, so only H1, H2, and H3 fall below 3 kHz. In the held version the F1 that
-tells /o/ and /u/ from /ɑ/ lies below H1, where no harmonic excites it, and in the tuned versions
-F1 has risen with H1 toward the F1 of /ɑ/. Bozeman writes that singing so much of
-the time in whoop "medializ[es] and to some extent neutraliz[es] vowel timbre" (2013, p. 33). A
-held scale on one vowel makes this harder than in a song, which has consonants and vowel changes
-to help a listener.</p>
-<p>Bozeman describes what singers do with F1 as they go higher (pp. 21, 27-31). A singer can hold
-the vowel still and let H2 pass F1. A singer can raise F1 with H2 to keep the open color, which is
-a yell, avoided in classical singing. Trained men, he writes, tend instead to open the vowel
-somewhat above the turn, raising F1 enough to keep it above the pitch but below H2. This
-section sings a scale from A3 to F4 on "ah" in the first two ways, then the opening on "ee",
-whose F1 the pitch reaches much sooner.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">SCALE = [&quot;A3&quot;, &quot;B3&quot;, &quot;C4&quot;, &quot;D4&quot;, &quot;E4&quot;, &quot;F4&quot;]
-held = sing(SCALE, last=1.0)
-yell = sing(SCALE, BARITONE_AH | dict(F1=lambda f: np.maximum(600, 2 * f)), last=1.0)
-turn_rows = [[note, so.note_to_freq(note), 2 * so.note_to_freq(note), max(600, 2 * so.note_to_freq(note))]
-             for note in SCALE]</code></pre></details></div>
-<p>In the table, H2 passes the held F1 between D4 and E4. In the yell, F1 follows H2 from there up.
-Only F1 moves here; in a real yell, Bozeman writes, the larynx rises, which raises every formant,
-and the voice presses (p. 22), and neither is in this synthesizer.</p>
-<div class="table"><table><thead><tr><th class="left">Note</th><th class="right">Pitch [Hz]</th><th class="right">H2 [Hz]</th><th class="right">F1 in the yell [Hz]</th></tr></thead><tbody><tr><td class="left">A3</td><td class="right">220</td><td class="right">440</td><td class="right">600</td></tr><tr><td class="left">B3</td><td class="right">247</td><td class="right">494</td><td class="right">600</td></tr><tr><td class="left">C4</td><td class="right">262</td><td class="right">523</td><td class="right">600</td></tr><tr><td class="left">D4</td><td class="right">294</td><td class="right">587</td><td class="right">600</td></tr><tr><td class="left">E4</td><td class="right">330</td><td class="right">659</td><td class="right">659</td></tr><tr><td class="left">F4</td><td class="right">349</td><td class="right">698</td><td class="right">698</td></tr></tbody></table></div>
-
-<article class="sound" id="d-sv7" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 8.51315192743764}]">
-  <div class="about">
-    <h3>A scale through the turn, F1 held and then following H2</h3>
-    <div class="desc"><p>This plays the scale with F1 held at 600 Hz, then with F1 rising with H2 from E4 up. Listen for
-the change in color between D4 and E4 in the first, and how the second stays bright and open.</p></div>
-    <audio controls preload="metadata" src="audio/sv7_a_scale_through_the_turn_f1_held_and_then_following_h2.flac"></audio>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/sv7_a_scale_through_the_turn_f1_held_and_then_following_h2.png" width="1000" height="360" alt="Plots of the a scale through the turn, f1 held and then following h2 sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence([held, yell])
-fig, ax = plt.subplots(figsize=(10, 3.6), layout=&quot;constrained&quot;)
-spectrogram(ax, sound, fmax=4000)
-for start, version in zip(starts, [held, yell], strict=True):
-    t = np.arange(0, version.duration, STEP)
-    notes_hz = np.array([so.note_to_freq(SCALE[min(int(x // 0.55), len(SCALE) - 1)]) for x in t])
-    ax.plot(start + t, 2 * notes_hz, color=&quot;c&quot;, lw=1, ls=&quot;--&quot;)
-label_parts(ax, starts, [&quot;F1 held at 600 Hz&quot;, &quot;F1 follows H2 (yell)&quot;], 3800)
-ax.axhline(600, color=&quot;w&quot;, lw=0.8, ls=&quot;:&quot;)
-ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram; dashed: H2 of the written note; dotted: 600 Hz&quot;)
-playhead = [ax]</code></pre></details>
-</article>
-<p>The opening is shown on "ee", whose F1 in men's speech is about 270 Hz (Peterson and Barney,
-1952), below every note of the scale D4 to A4. Bozeman writes that men use this tuning of F1 to
-the first harmonic only for close vowels such as "ee" and "oo", whose F1 lies in their range,
-about E4 to G4, and that untrained men who do not open the vowel there sound thin (2013, p. 31).
-In the first version F1 stays at 270 Hz and the pitch runs above it; in the second F1 rises to
-stay a quarter above the pitch, a ratio chosen for this demonstration.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">HIGH_SCALE = [&quot;D4&quot;, &quot;E4&quot;, &quot;F#4&quot;, &quot;G4&quot;, &quot;A4&quot;]
-BARITONE_EE = BARITONE_AH | dict(F1=270, B1=60, F2=2290, B2=90)
-ee_held = sing(HIGH_SCALE, BARITONE_EE, last=1.0)
-ee_opened = sing(HIGH_SCALE, BARITONE_EE | dict(F1=lambda f: np.maximum(270, 1.25 * f)), last=1.0)</code></pre></details></div>
-
-<article class="sound" id="d-sv8" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 7.415646258503401}]">
-  <div class="about">
-    <h3>Ee above its first formant, held and then opened</h3>
-    <div class="desc"><p>This plays "ee" from D4 to A4 with F1 held at 270 Hz, then with F1 kept above the pitch. Listen
-for the first growing thin as it rises, and the second keeping more body.</p></div>
-    <audio controls preload="metadata" src="audio/sv8_ee_above_its_first_formant_held_and_then_opened.flac"></audio>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/sv8_ee_above_its_first_formant_held_and_then_opened.png" width="1000" height="360" alt="Plots of the ee above its first formant, held and then opened sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence([ee_held, ee_opened])
-fig, ax = plt.subplots(figsize=(10, 3.6), layout=&quot;constrained&quot;)
-spectrogram(ax, sound, fmax=4000)
-label_parts(ax, starts, [&quot;F1 held at 270 Hz&quot;, &quot;F1 a quarter above the pitch&quot;], 3800)
-ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram (Hann 30 ms)&quot;)
-playhead = [ax]</code></pre></details>
-</article>
-<p>Sopranos meet the same problem on every vowel. Women's first formants lie within the treble
-staff, and Bozeman writes that Western classical sopranos sing in whoop timbre much of the
-time, tuning F1 to the first harmonic (2013, pp. 24, 30-33): a closer vowel lowers F1 to meet
-the pitch sooner, and, higher up, opening the vowel raises F1 to keep up with it, up to about
-B♭5 (p. 34). This scale on "ah", from E5 to A5, is sung with F1 held at 850 Hz, the average of
-women's "ah" in Peterson and Barney (1952), and then with F1 following the pitch: lowered below
-850 Hz on the first notes and raised above it on A5.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">TREBLE_SCALE = [&quot;E5&quot;, &quot;F#5&quot;, &quot;G#5&quot;, &quot;A5&quot;]
-SOPRANO_AH = dict(F1=850, B1=80, F2=1220, B2=90, F3=2810, B3=150) | SOPRANO
-ah_held = sing(TREBLE_SCALE, SOPRANO_AH, last=1.0, tract_length=0.146)
-ah_tuned = sing(TREBLE_SCALE, SOPRANO_AH | dict(F1=lambda f: f), last=1.0, tract_length=0.146)
-treble_rows = []  # note, pitch, H1 and whole-note level with F1 tuned, against F1 held [dB]
-for i, note in enumerate(TREBLE_SCALE):
-    f0 = so.note_to_freq(note)
-    middle = slice(int((0.55 * i + 0.12) * FS), int((0.55 * i + 0.42) * FS))  # 0.3 s in each note
-    held_part, tuned_part = so.Sound(ah_held.data[middle], FS), so.Sound(ah_tuned.data[middle], FS)
-    h1_change = harmonic_levels(tuned_part, f0, 1, 0.3)[0] - harmonic_levels(held_part, f0, 1, 0.3)[0]
-    level_change = 10 * np.log10(np.mean(tuned_part.data ** 2) / np.mean(held_part.data ** 2))
-    treble_rows.append([note, f0, 850 - f0, h1_change, level_change])</code></pre></details></div>
-<p>The table compares the two versions over 0.3 s in the middle of each note, made with the same
-source level: how far F1 moves, the change in the first harmonic's level, and the change in the
-level of the whole note.</p>
-<div class="table"><table><thead><tr><th class="left">Note</th><th class="right">Pitch [Hz]</th><th class="right">F1 moved down by [Hz]</th><th class="right">H1, tuned re held [dB]</th><th class="right">Whole note, tuned re held [dB]</th></tr></thead><tbody><tr><td class="left">E5</td><td class="right">659</td><td class="right">191</td><td class="right">8.8</td><td class="right">-2.1</td></tr><tr><td class="left">F#5</td><td class="right">740</td><td class="right">110</td><td class="right">5.5</td><td class="right">2.9</td></tr><tr><td class="left">G#5</td><td class="right">831</td><td class="right">19</td><td class="right">0.4</td><td class="right">-1.4</td></tr><tr><td class="left">A5</td><td class="right">880</td><td class="right">-30</td><td class="right">2.4</td><td class="right">-0.1</td></tr></tbody></table></div>
-<p>Tuning F1 to the pitch raises the first harmonic most where F1 moves furthest, on E5 (on A5 it
-moves up 30 Hz instead of down). The whole
-note does not always get louder, because moving F1 down also takes it away from the second
-harmonic. What changes is the balance: with F1 on the pitch the first harmonic dominates, which
-is the "hootier", fuller sound Bozeman describes for whoop timbre (2013, pp. 23-24).</p>
-
-<article class="sound" id="d-sv9" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 6.313151927437641}]">
-  <div class="about">
-    <h3>A soprano scale, F1 held and then tuned to the pitch</h3>
-    <div class="desc"><p>This plays a scale from E5 to A5 on "ah" with F1 held at 850 Hz, then with F1 tuned to the
-pitch. The two are played at the same RMS, so listen for the color, fuller and rounder in the
-second, rather than the level.</p></div>
-    <audio controls preload="metadata" src="audio/sv9_a_soprano_scale_f1_held_and_then_tuned_to_the_pitch.flac"></audio>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/sv9_a_soprano_scale_f1_held_and_then_tuned_to_the_pitch.png" width="1000" height="360" alt="Plots of the a soprano scale, f1 held and then tuned to the pitch sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence([ah_held, ah_tuned])
-fig, ax = plt.subplots(figsize=(10, 3.6), layout=&quot;constrained&quot;)
-spectrogram(ax, sound)
-label_parts(ax, starts, [&quot;F1 held at 850 Hz&quot;, &quot;F1 on the pitch&quot;], 7000)
-ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram (Hann 30 ms)&quot;)
-playhead = [ax]</code></pre></details>
-</article>
-<p>For comparison, a VocalSet baritone (male6) sings a scale on "ah" from C3 up to D4 and back with
-a straight tone. It reaches D4, just below where the synthetic "ah" turns, and the recording
-itself says nothing about where this singer's F1 lies.</p>
-
-<article class="sound" id="d-sv10" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 8.313605442176872}]">
-  <div class="about">
-    <h3>A baritone singing a scale on ah</h3>
-    <div class="desc"><p>This plays a baritone's scale on "ah" from C3 to D4 and back (VocalSet, male6, CC BY 4.0).</p></div>
-    <audio controls preload="metadata" src="audio/sv10_a_baritone_singing_a_scale_on_ah.flac"></audio>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/sv10_a_baritone_singing_a_scale_on_ah.png" width="1000" height="320" alt="Plots of the a baritone singing a scale on ah sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence([so.load(fetch(&quot;docs/singing/m6_scale_ah_straight.flac&quot;)).mono()])
-fig, ax = plt.subplots(figsize=(10, 3.2), layout=&quot;constrained&quot;)
-spectrogram(ax, sound)
-ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram (Hann 30 ms)&quot;)
-playhead = [ax]</code></pre></details>
-</article>
+<p>High in the soprano scales, /o/ and /u/ become hard to hear as themselves, for the reason given in
+<a href="#h-vowels-lose-their-identity-on-high-notes">Vowels lose their identity on high notes</a>: at C6 only
+H1, H2, and H3 fall below 3 kHz. In the held version the F1 that tells /o/ and /u/ from /ɑ/ lies
+below H1, where no harmonic excites it, and in the tuned versions F1 has risen with H1 toward the
+F1 of /ɑ/. Bozeman writes that singing so much of the time in whoop "medializ[es] and to some
+extent neutraliz[es] vowel timbre" (2013, p. 33). A held scale on one vowel makes this harder than
+in a song, which has consonants and vowel changes to help a listener.</p>
 </section>
 <section aria-labelledby="h-higher-and-lower-voices">
 <h2 id="h-higher-and-lower-voices">Higher and lower voices</h2>
@@ -1178,16 +1044,16 @@ neighboring categories in Bozeman's chart. Scaled this simply, tract length acco
 part of the difference between the types that his chart shows.</p>
 <div class="table"><table><thead><tr><th class="right">Tract</th><th class="right">F1 [Hz]</th><th class="right">F2 [Hz]</th><th class="right">F3 [Hz]</th><th class="right">F4 [Hz]</th><th class="right">F5 [Hz]</th><th class="right">Turning pitch [Hz]</th><th class="left">Nearest note</th></tr></thead><tbody><tr><td class="right">17.5 cm</td><td class="right">600</td><td class="right">1000</td><td class="right">2500</td><td class="right">3000</td><td class="right">3500</td><td class="right">300</td><td class="left">D4</td></tr><tr><td class="right">14.6 cm</td><td class="right">719</td><td class="right">1199</td><td class="right">2997</td><td class="right">3596</td><td class="right">4195</td><td class="right">360</td><td class="left">F#4</td></tr></tbody></table></div>
 
-<article class="sound" id="d-sv11" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 25.813832199546482}]">
+<article class="sound" id="d-sv7" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.07209776234567888, &quot;bottom&quot;: 0.8619616632908951, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 25.813832199546482}]">
   <div class="about">
     <h3>One phrase at two pitches and with two tract lengths</h3>
     <div class="desc"><p>This plays the phrase four times: long tract low, long tract high, short tract low, and short
 tract high. Listen for how the short tract changes the voice at the same pitch, and for which
 of the two differences, pitch or tract, does more to make the voice sound like a higher type.</p></div>
-    <audio controls preload="metadata" src="audio/sv11_one_phrase_at_two_pitches_and_with_two_tract_lengths.flac"></audio>
+    <audio controls preload="metadata" src="audio/sv7_one_phrase_at_two_pitches_and_with_two_tract_lengths.flac"></audio>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv11_one_phrase_at_two_pitches_and_with_two_tract_lengths.png" width="1000" height="360" alt="Plots of the one phrase at two pitches and with two tract lengths sound" loading="lazy">
+    <img src="img/sv7_one_phrase_at_two_pitches_and_with_two_tract_lengths.png" width="1000" height="360" alt="Plots of the one phrase at two pitches and with two tract lengths sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence(list(VOICE_TYPES.values()))
@@ -1208,15 +1074,15 @@ their shared range, A4, with the two tracts above and nothing else changed.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">countertenor = sing([&quot;A4&quot;], last=2.0)
 alto = sing([&quot;A4&quot;], SHORT_AH, tract_length=SHORT, last=2.0)</code></pre></details></div>
 
-<article class="sound" id="d-sv12" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9950041287946281, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 5.01609977324263}]">
+<article class="sound" id="d-sv8" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9950041287946281, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 5.01609977324263}]">
   <div class="about">
     <h3>One note with a long and a short tract</h3>
     <div class="desc"><p>This plays A4 on "ah" with the 17.5 cm tract, as a countertenor, then with the 14.6 cm tract, as
 an alto. Listen for the difference in color at the same pitch.</p></div>
-    <audio controls preload="metadata" src="audio/sv12_one_note_with_a_long_and_a_short_tract.flac"></audio>
+    <audio controls preload="metadata" src="audio/sv8_one_note_with_a_long_and_a_short_tract.flac"></audio>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv12_one_note_with_a_long_and_a_short_tract.png" width="1000" height="320" alt="Plots of the one note with a long and a short tract sound" loading="lazy">
+    <img src="img/sv8_one_note_with_a_long_and_a_short_tract.png" width="1000" height="320" alt="Plots of the one note with a long and a short tract sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence([countertenor, alto])
@@ -1285,16 +1151,16 @@ singer's formant comes within about 2 dB of the orchestra, and the speech-like v
 14 dB below it. At 4 kHz, where the speech-like voice has its F5, it is the stronger of the two.</p>
 <div class="table"><table><thead><tr><th class="right">Band [Hz]</th><th class="right">Singer's formant re orchestra [dB]</th><th class="right">Speech-like re orchestra [dB]</th></tr></thead><tbody><tr><td class="right">2000</td><td class="right">-18.0</td><td class="right">-21.1</td></tr><tr><td class="right">2520</td><td class="right">-2.2</td><td class="right">-11.3</td></tr><tr><td class="right">3175</td><td class="right">-1.2</td><td class="right">-13.7</td></tr><tr><td class="right">4000</td><td class="right">-16.4</td><td class="right">-11.4</td></tr></tbody></table></div>
 
-<article class="sound" id="d-sv13" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.6664613211263021, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 19.413378684807256}]">
+<article class="sound" id="d-sv9" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.6664613211263021, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 19.413378684807256}]">
   <div class="about">
     <h3>A voice over orchestra noise with two settings of its upper formants</h3>
     <div class="desc"><p>This plays the orchestra noise alone, then with the voice with speech-like formants, then with the
 singer's formant, the voice 6 dB below the orchestra each time. Listen for which voice you can
 follow through the noise.</p></div>
-    <audio controls preload="metadata" src="audio/sv13_a_voice_over_orchestra_noise_with_two_settings_of_its_upper_formants.flac"></audio>
+    <audio controls preload="metadata" src="audio/sv9_a_voice_over_orchestra_noise_with_two_settings_of_its_upper_formants.flac"></audio>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv13_a_voice_over_orchestra_noise_with_two_settings_of_its_upper_formants.png" width="1000" height="340" alt="Plots of the a voice over orchestra noise with two settings of its upper formants sound" loading="lazy">
+    <img src="img/sv9_a_voice_over_orchestra_noise_with_two_settings_of_its_upper_formants.png" width="1000" height="340" alt="Plots of the a voice over orchestra noise with two settings of its upper formants sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence([orchestra, orchestra + speaker, orchestra + singer])
@@ -1351,47 +1217,46 @@ def show_vibrato(names):
     ax.grid(ls=&quot;:&quot;)
     return sound, fig, [ax]</code></pre></details></div>
 
-<article class="sound" id="d-sv14" data-regions="[{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}]">
+<article class="sound choice" id="d-sv10" data-regions="[{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}]" data-choices="{&quot;Drift&quot;: {&quot;img&quot;: &quot;img/sv10_synthetic_vibrato_changed_one_setting_at_a_time_and_a_recorded_singer_drift.png&quot;, &quot;size&quot;: [1000, 300], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/sv10_synthetic_vibrato_changed_one_setting_at_a_time_and_a_recorded_singer_drift.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}], &quot;label&quot;: null, &quot;resonance&quot;: null, &quot;img&quot;: null, &quot;size&quot;: null}]}, &quot;Rate&quot;: {&quot;img&quot;: &quot;img/sv10_synthetic_vibrato_changed_one_setting_at_a_time_and_a_recorded_singer_rate.png&quot;, &quot;size&quot;: [1000, 300], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/sv10_synthetic_vibrato_changed_one_setting_at_a_time_and_a_recorded_singer_rate.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}], &quot;label&quot;: null, &quot;resonance&quot;: null, &quot;img&quot;: null, &quot;size&quot;: null}]}, &quot;Extent&quot;: {&quot;img&quot;: &quot;img/sv10_synthetic_vibrato_changed_one_setting_at_a_time_and_a_recorded_singer_extent.png&quot;, &quot;size&quot;: [1000, 300], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/sv10_synthetic_vibrato_changed_one_setting_at_a_time_and_a_recorded_singer_extent.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}], &quot;label&quot;: null, &quot;resonance&quot;: null, &quot;img&quot;: null, &quot;size&quot;: null}]}, &quot;Recorded&quot;: {&quot;img&quot;: &quot;img/sv10_synthetic_vibrato_changed_one_setting_at_a_time_and_a_recorded_singer_recorded.png&quot;, &quot;size&quot;: [1000, 320], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/sv10_synthetic_vibrato_changed_one_setting_at_a_time_and_a_recorded_singer_recorded.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 16.714512471655325}], &quot;label&quot;: null, &quot;resonance&quot;: null, &quot;img&quot;: null, &quot;size&quot;: null}]}}">
+  <div class="choice-head">
+    <h3>Synthetic vibrato changed one setting at a time, and a recorded singer</h3>
+    <div class="desc"><p>Pick a comparison from the menu. Each plays D4 on "ah" three times, changing one thing.</p></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-sv10">Compare</label> <select id="menu-sv10"><option value="Drift">Drift</option><option value="Rate">Rate</option><option value="Extent">Extent</option><option value="Recorded">Recorded</option></select></p>
+    <audio controls preload="metadata" src="audio/sv10_synthetic_vibrato_changed_one_setting_at_a_time_and_a_recorded_singer_drift.flac"></audio>
+  </div>
   <div class="about">
-    <h3>No vibrato, a drifting vibrato, and a regular one</h3>
-    <div class="desc"><p>This plays D4 held with no vibrato, with the chosen vibrato, and with the same vibrato made
-perfectly regular. Listen for whether the straight tone sounds more synthetic, and whether the
-regular wobble stands out more than the drifting one.</p></div>
-    <audio controls preload="metadata" src="audio/sv14_no_vibrato_a_drifting_vibrato_and_a_regular_one.flac"></audio>
+    <div class="desc"><div class="choice-desc" data-choice="Drift"><p><strong>Drift.</strong> This plays no vibrato, the chosen vibrato, and the same vibrato made perfectly
+regular. Listen for whether the straight tone sounds more synthetic, and whether the regular
+wobble stands out more than the drifting one.</p></div><div class="choice-desc" data-choice="Rate" hidden><p><strong>Rate.</strong> This plays the chosen vibrato at 4 Hz, 5.5 Hz, and 7.5 Hz. Listen for the slow one
+turning into a wobble and the fast one into a bleat.</p></div><div class="choice-desc" data-choice="Extent" hidden><p><strong>Extent.</strong> This plays the chosen vibrato 30, 80, and 150 cents either side of the note. Listen
+for where the pitch is heard: the note in the middle of the wobble stays the same in all three.</p></div><div class="choice-desc" data-choice="Recorded" hidden><p><strong>Recorded.</strong> This plays a baritone singing a scale on "ah" from C3 to D4 and back, first with a
+straight tone and then with vibrato (VocalSet, male6, CC BY 4.0). Listen for how the singer's
+vibrato compares with the synthetic one, and whether the straight tone is as steady as the
+synthetic straight tone.</p></div></div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv14_no_vibrato_a_drifting_vibrato_and_a_regular_one.png" width="1000" height="300" alt="Plots of the no vibrato, a drifting vibrato, and a regular one sound" loading="lazy">
+    <img src="img/sv10_synthetic_vibrato_changed_one_setting_at_a_time_and_a_recorded_singer_drift.png" width="1000" height="300" alt="Plots of the synthetic vibrato changed one setting at a time, and a recorded singer sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound, fig, playhead = show_vibrato([&quot;straight&quot;, &quot;5.5 Hz, ±80 cents&quot;, &quot;the same, no drift&quot;])</code></pre></details>
-</article>
-
-<article class="sound" id="d-sv15" data-regions="[{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}]">
-  <div class="about">
-    <h3>Slower and faster</h3>
-    <div class="desc"><p>This plays the chosen vibrato at 4 Hz, 5.5 Hz, and 7.5 Hz. Listen for the slow one turning into
-a wobble and the fast one into a bleat.</p></div>
-    <audio controls preload="metadata" src="audio/sv15_slower_and_faster.flac"></audio>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/sv15_slower_and_faster.png" width="1000" height="300" alt="Plots of the slower and faster sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound, fig, playhead = show_vibrato([&quot;4 Hz&quot;, &quot;5.5 Hz, ±80 cents&quot;, &quot;7.5 Hz&quot;])</code></pre></details>
-</article>
-
-<article class="sound" id="d-sv16" data-regions="[{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}]">
-  <div class="about">
-    <h3>Narrower and wider</h3>
-    <div class="desc"><p>This plays the chosen vibrato 30, 80, and 150 cents either side of the note. Listen for where
-the pitch is heard: the note in the middle of the wobble stays the same in all three.</p></div>
-    <audio controls preload="metadata" src="audio/sv16_narrower_and_wider.flac"></audio>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/sv16_narrower_and_wider.png" width="1000" height="300" alt="Plots of the narrower and wider sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound, fig, playhead = show_vibrato([&quot;±30 cents&quot;, &quot;5.5 Hz, ±80 cents&quot;, &quot;±150 cents&quot;])</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">choices = {}
+for label, names in {
+    &quot;Drift&quot;: [&quot;straight&quot;, &quot;5.5 Hz, ±80 cents&quot;, &quot;the same, no drift&quot;],
+    &quot;Rate&quot;: [&quot;4 Hz&quot;, &quot;5.5 Hz, ±80 cents&quot;, &quot;7.5 Hz&quot;],
+    &quot;Extent&quot;: [&quot;±30 cents&quot;, &quot;5.5 Hz, ±80 cents&quot;, &quot;±150 cents&quot;],
+}.items():
+    sound, fig, playhead = show_vibrato(names)
+    choices[label] = {&quot;sound&quot;: sound, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+recorded = [so.load(fetch(f&quot;docs/singing/m6_scale_ah_{take}.flac&quot;)).mono()
+            for take in (&quot;straight&quot;, &quot;vibrato&quot;)]
+sound, starts = sequence(recorded)
+fig, ax = plt.subplots(figsize=(10, 3.2), layout=&quot;constrained&quot;)
+spectrogram(ax, sound)
+label_parts(ax, starts, [&quot;straight&quot;, &quot;vibrato&quot;], 7000)
+ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram (Hann 30 ms)&quot;)
+choices[&quot;Recorded&quot;] = {&quot;sound&quot;: sound, &quot;fig&quot;: fig, &quot;playhead&quot;: [ax]}
+menu = &quot;Compare&quot;</code></pre></details>
 </article>
 <details class="reveal math"><summary>Show mathematical detail</summary><p>The pitch of a held note with vibrato is</p><div class="tex display">f_0(t) = \bar f \cdot 2^{E(t) \sin\left(2\pi \int_0^t r(\tau)\, d\tau\right) / 1200},</div><p>where <span class="tex">\bar f</span> is the note's frequency, <span class="tex">E(t)</span> the extent in cents and <span class="tex">r(t)</span> the rate in Hz.
 In the synthetic voice <span class="tex">r(t) = 5.5\,(1 + 0.08\, w_1(t))</span> and <span class="tex">E(t) = 80\,(1 + 0.08\, w_2(t))</span>,
@@ -1399,24 +1264,6 @@ where <span class="tex">w_1</span> and <span class="tex">w_2</span> are independ
 (white noise smoothed by a 0.8 s Hann window), and <span class="tex">E</span> also grows in over the first 0.2 s and
 shrinks to nothing over the last 0.2 s. "No drift" sets both 0.08s to 0. Since <span class="tex">E</span> is in cents,
 the wobble spans the same musical interval at every pitch.</p></details>
-<p>The same VocalSet baritone who sang the straight scale above sings it again with vibrato.</p>
-
-<article class="sound" id="d-sv17" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 8.612925170068028}]">
-  <div class="about">
-    <h3>The same scale sung with vibrato</h3>
-    <div class="desc"><p>This plays the baritone's scale on "ah" sung with vibrato (VocalSet, male6, CC BY 4.0).</p></div>
-    <audio controls preload="metadata" src="audio/sv17_the_same_scale_sung_with_vibrato.flac"></audio>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/sv17_the_same_scale_sung_with_vibrato.png" width="1000" height="320" alt="Plots of the the same scale sung with vibrato sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence([so.load(fetch(&quot;docs/singing/m6_scale_ah_vibrato.flac&quot;)).mono()])
-fig, ax = plt.subplots(figsize=(10, 3.2), layout=&quot;constrained&quot;)
-spectrogram(ax, sound)
-ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram (Hann 30 ms)&quot;)
-playhead = [ax]</code></pre></details>
-</article>
 </section>
 <section aria-labelledby="h-breathy-flow-and-pressed">
 <h2 id="h-breathy-flow-and-pressed">Breathy, flow, and pressed</h2>
@@ -1461,42 +1308,36 @@ harmonics. These are settings of a synthesizer, not measurements of singers: Boz
 a round number for teaching, and the <span class="tex">R_d</span> of a real singer's pulses varies with pitch and
 loudness.</p>
 
-<article class="sound" id="d-sv18" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 5.465079365079365}]">
+<article class="sound choice" id="d-sv11" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 5.465079365079365}]" data-choices="{&quot;Onsets&quot;: {&quot;img&quot;: &quot;img/sv11_breathy_balanced_and_hard_onsets_and_pressed_flow_and_breathy_notes_onsets.png&quot;, &quot;size&quot;: [1000, 320], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/sv11_breathy_balanced_and_hard_onsets_and_pressed_flow_and_breathy_notes_onsets.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 5.465079365079365}], &quot;label&quot;: null, &quot;resonance&quot;: null, &quot;img&quot;: null, &quot;size&quot;: null}]}, &quot;Modes&quot;: {&quot;img&quot;: &quot;img/sv11_breathy_balanced_and_hard_onsets_and_pressed_flow_and_breathy_notes_modes.png&quot;, &quot;size&quot;: [1000, 320], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/sv11_breathy_balanced_and_hard_onsets_and_pressed_flow_and_breathy_notes_modes.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 6.817006802721089}], &quot;label&quot;: null, &quot;resonance&quot;: null, &quot;img&quot;: null, &quot;size&quot;: null}]}}">
+  <div class="choice-head">
+    <h3>Breathy, balanced, and hard onsets, and pressed, flow, and breathy notes</h3>
+    <div class="desc"><p>Pick a comparison from the menu.</p></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-sv11">Compare</label> <select id="menu-sv11"><option value="Onsets">Onsets</option><option value="Modes">Modes</option></select></p>
+    <audio controls preload="metadata" src="audio/sv11_breathy_balanced_and_hard_onsets_and_pressed_flow_and_breathy_notes_onsets.flac"></audio>
+  </div>
   <div class="about">
-    <h3>Breathy, balanced, and hard onsets</h3>
-    <div class="desc"><p>This plays the start of the phrase with a breathy, a balanced, and a hard onset. Listen for
-the "h" before the first, and the small click at the start of the last.</p></div>
-    <audio controls preload="metadata" src="audio/sv18_breathy_balanced_and_hard_onsets.flac"></audio>
+    <div class="desc"><div class="choice-desc" data-choice="Onsets"><p><strong>Onsets.</strong> This plays the start of the phrase with a breathy, a balanced, and a hard onset.
+Listen for the "h" before the first, and the small click at the start of the last.</p></div><div class="choice-desc" data-choice="Modes" hidden><p><strong>Modes.</strong> This holds "ah" on G3 pressed, in flow, and breathy. Listen for the pressed note's
+buzz, and for the breathy note's hiss over a softer, rounder tone.</p></div></div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv18_breathy_balanced_and_hard_onsets.png" width="1000" height="320" alt="Plots of the breathy, balanced, and hard onsets sound" loading="lazy">
+    <img src="img/sv11_breathy_balanced_and_hard_onsets_and_pressed_flow_and_breathy_notes_onsets.png" width="1000" height="320" alt="Plots of the breathy, balanced, and hard onsets, and pressed, flow, and breathy notes sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence(onsets)
-fig, ax = plt.subplots(figsize=(10, 3.2), layout=&quot;constrained&quot;)
-spectrogram(ax, sound)
-label_parts(ax, starts, [&quot;breathy&quot;, &quot;balanced&quot;, &quot;hard&quot;], 7000)
-ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram (Hann 30 ms)&quot;)
-playhead = [ax]</code></pre></details>
-</article>
-
-<article class="sound" id="d-sv19" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 6.817006802721089}]">
-  <div class="about">
-    <h3>Pressed, flow, and breathy</h3>
-    <div class="desc"><p>This holds "ah" on G3 pressed, in flow, and breathy. Listen for the pressed note's buzz, and for
-the breathy note's hiss over a softer, rounder tone.</p></div>
-    <audio controls preload="metadata" src="audio/sv19_pressed_flow_and_breathy.flac"></audio>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/sv19_pressed_flow_and_breathy.png" width="1000" height="320" alt="Plots of the pressed, flow, and breathy sound" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence(list(mode_notes.values()))
-fig, ax = plt.subplots(figsize=(10, 3.2), layout=&quot;constrained&quot;)
-spectrogram(ax, sound)
-label_parts(ax, starts, list(mode_notes), 7000)
-ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram (Hann 30 ms)&quot;)
-playhead = [ax]</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">choices = {}
+for label, (parts, names) in {
+    &quot;Onsets&quot;: (onsets, [&quot;breathy&quot;, &quot;balanced&quot;, &quot;hard&quot;]),
+    &quot;Modes&quot;: (list(mode_notes.values()), list(mode_notes)),
+}.items():
+    sound, starts = sequence(parts)
+    fig, ax = plt.subplots(figsize=(10, 3.2), layout=&quot;constrained&quot;)
+    spectrogram(ax, sound)
+    label_parts(ax, starts, names, 7000)
+    ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram (Hann 30 ms)&quot;)
+    choices[label] = {&quot;sound&quot;: sound, &quot;fig&quot;: fig, &quot;playhead&quot;: [ax]}
+menu = &quot;Compare&quot;</code></pre></details>
 </article>
 </section>
 <section aria-labelledby="h-what-this-synthesizer-leaves-out">
