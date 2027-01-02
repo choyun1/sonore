@@ -476,9 +476,11 @@ so.plotting.log_frequency_axis(axes[0], "y")
 axes[0].set_ylabel("Frequency [Hz]")
 
 # %% [markdown]
-# The demonstration below sings a rising major scale over two octaves on each of the five vowels,
-# for four voice types in their usual ranges: bass from F2 to F4, tenor from C3 to C5, alto from
-# F3 to F5, and soprano from C4 to C6. The basses and tenors use the men's formants above for F1 to
+# The demonstration below sings a rising major scale over an octave and a half on each of the five
+# vowels, for four voice types, each scale ending near the top of the voice's usual range: bass
+# from B♭2 to F4, tenor from F3 to C5, alto from B♭3 to F5, and soprano from F4 to C6. The crossings
+# of H2 and H1 with F1 happen high in each range, so the scales keep the top and leave out the
+# lowest notes. The basses and tenors use the men's formants above for F1 to
 # F3 and the page's upper resonances above them, with the 17.5 cm tract of
 # the rest of the page; the altos and sopranos use the women's formants and a 14.6 cm tract.
 #
@@ -500,8 +502,8 @@ axes[0].set_ylabel("Frequency [Hz]")
 # above, so that it does not stand out on high notes where no harmonic lies near F1.
 
 # %%
-SATB = {"bass": ("F2", "men", 0.175), "tenor": ("C3", "men", 0.175),  # lowest note, formants,
-        "alto": ("F3", "women", 0.146), "soprano": ("C4", "women", 0.146)}  # tract length [m]
+SATB = {"bass": ("Bb2", "men", 0.175), "tenor": ("F3", "men", 0.175),  # lowest note, formants,
+        "alto": ("Bb3", "women", 0.146), "soprano": ("F4", "women", 0.146)}  # tract length [m]
 STRATEGIES = {  # F1 as a function of F1 held and the written pitch f [Hz], for each version
     "men": {
         "tract held": lambda f1, f: np.full_like(f, f1),
@@ -517,14 +519,24 @@ STRATEGIES = {  # F1 as a function of F1 held and the written pitch f [Hz], for 
     },
 }
 MAJOR = [0, 2, 4, 5, 7, 9, 11]
-SCALE_STEPS = [12 * octave + step for octave in (0, 1) for step in MAJOR] + [24]
+# An octave and a half: the major scale up to the fifth above its octave (Cho asked for 1.5 octaves)
+SCALE_STEPS = MAJOR + [12 + step for step in MAJOR[:5]]
+FLAT_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
 SCALE_NOTE = 0.4  # [s]
 SCALE_LAST = 1.0  # [s]
 
 
 def scale_from(bottom):
+    # A scale on a flat key (B-flat, F) is spelled with flats, as a singer would read it.
+    names = FLAT_NAMES if "b" in bottom[1:] or bottom[0] == "F" else NOTE_NAMES
     number = round(midi(bottom))
-    return [f"{NOTE_NAMES[(number + s) % 12]}{(number + s) // 12 - 1}" for s in SCALE_STEPS]
+    return [f"{names[(number + s) % 12]}{(number + s) // 12 - 1}" for s in SCALE_STEPS]
+
+
+def range_label(voice):
+    """The voice's button label with its scale's range, such as "Bass (B♭2–F4)"."""
+    notes = [note[0] + note[1:].replace("b", "♭") for note in scale_from(SATB[voice][0])]
+    return f"{voice.capitalize()} ({notes[0]}–{notes[-1]})"
 
 
 def vowel_formants(group, vowel, strategy):
@@ -553,15 +565,16 @@ for voice, (bottom, group, length) in SATB.items():
 
 # %% [about]
 # Choose a voice with the buttons and a vowel on the chart, where each vowel sits at that voice's F2
-# (across, falling to the right) and F1 (down). The three players sing the scale with the tract
-# held and in the two other ways described above. While one plays, the picture below the players
-# moves with it, as in the stem figure earlier on this page: the curve is the tract's resonances at
-# that moment, drawn from the synthesizer's settings; the stems are the harmonics, H1 in red, placed
-# on the curve less 6 dB per octave for the source, so they show the balance the resonances give
-# them rather than a measurement; and the dashed line is F1. The spectrogram below it is of the
-# version playing, with H1 and H2 of the written notes dashed and F1 as a white line. Watch where
-# H2, and then H1, reaches F1 in the held scale, and listen for the change in color there; in the
-# other two, see where F1 leaves its place.
+# (across, falling to the right) and F1 (down). The three players sing the scale with the tract held
+# and in the two other ways described above. While one plays, the picture below the players moves
+# with it. The curve is the tract's resonances at that moment, drawn from the synthesizer's settings
+# and tilted down by 6 dB per octave above the pitch for the source's fall-off, so it is an outline
+# of the spectrum rather than a measurement of it. The stems are the harmonics, numbered, with H1 in
+# red; each ends on the outline. The stems use the pitch averaged over one vibrato cycle, so they
+# hold still while the sound keeps its vibrato. The dashed line is F1. The spectrogram below it is
+# of the version playing, with H1 and H2 of the written notes dashed and F1 as a white line. Watch
+# where H2, and then H1, reaches F1 in the held scale, and listen for the change in color there; in
+# the other two, see where F1 leaves its place.
 
 # %% [demo sv6] Four voices singing scales on five vowels, tract held and tuned
 choices = {}
@@ -628,6 +641,7 @@ chooser = {  # voice buttons and a vowel chart in place of the menu, each vowel 
     "rows": {voice: {vowel: VOWEL_FORMANTS[group][vowel][:2] for vowel in IPA}
              for voice, (_, group, _) in SATB.items()},
     "symbols": {vowel: IPA[vowel] for vowel in IPA},
+    "labels": {voice: range_label(voice) for voice in SATB},
     "words": WORDS,
 }
 

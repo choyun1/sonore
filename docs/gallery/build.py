@@ -558,12 +558,13 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
-.chooser { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; margin: 0.5rem 0; }
+.chooser { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; margin: 0.5rem 0; }
+.chooser > div:last-child { flex: 1 1 22rem; max-width: 32rem; }
 .chooser .rows { display: flex; flex-direction: column; gap: 0.3rem; }
 .chooser button { font: inherit; font-family: var(--sans); font-size: 0.9rem; padding: 0.25rem 0.8rem;
   border: 1px solid var(--muted); border-radius: 4px; background: none; color: var(--ink); cursor: pointer; }
 .chooser button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg, #fff); }
-.vowel-chart { width: 100%; max-width: 20rem; height: auto; font-family: var(--sans); }
+.vowel-chart { width: 100%; max-width: 32rem; height: auto; font-family: var(--sans); }
 .vowel-chart .frame { fill: none; stroke: var(--muted); stroke-width: 0.5; }
 .vowel-chart .tick, .vowel-chart .axis { fill: var(--muted); font-size: 9px; text-anchor: middle; }
 .vowel-chart .vowel { cursor: pointer; transition: transform 0.3s; }
@@ -1017,7 +1018,11 @@ JS = """
     }, 0);
     const left = 44, right = 10, top = 22, bottom = 26, w = width - left - right, h = height - top - bottom;
     const x = (f) => left + (f / R.fmax) * w;
-    const floor = 60, peak = Math.max(...Array.from({ length: 200 }, (_, i) => level((i + 0.5) * R.fmax / 200)));
+    // The source's harmonics fall about 6 dB per octave above the fundamental (after radiation
+    // from the lips), so the spectrum that reaches a listener is the tract's curve tilted by that
+    // fall. The stems end on this outline.
+    const outline = (freq) => level(freq) - 6 * Math.log2(Math.max(freq, f0) / f0);
+    const floor = 60, peak = Math.max(...Array.from({ length: 200 }, (_, i) => outline((i + 0.5) * R.fmax / 200)));
     const y = (db) => top + h * Math.min(1, Math.max(0, (peak + 3 - db) / floor));
     g.strokeStyle = muted; g.lineWidth = 1; g.strokeRect(left, top, w, h);
     g.fillStyle = muted; g.font = "11px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "top";
@@ -1028,17 +1033,22 @@ JS = """
     for (let db = 0; db <= floor; db += 20) g.fillText(`−${db}`, left - 4, y(peak + 3 - db));
     g.save(); g.translate(10, top + h / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.fillText("dB", 0, 0); g.restore();
     g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath();
-    for (let i = 0; i <= 300; i++) { const f = (i / 300) * R.fmax, py = y(level(f)); i ? g.lineTo(x(f), py) : g.moveTo(x(f), py); }
+    for (let i = 0; i <= 300; i++) { const f = (i / 300) * R.fmax, py = y(outline(f)); i ? g.lineTo(x(f), py) : g.moveTo(x(f), py); }
     g.stroke();
     g.setLineDash([4, 4]); g.strokeStyle = muted;
     g.beginPath(); g.moveTo(x(poles[0][0]), top); g.lineTo(x(poles[0][0]), top + h); g.stroke(); g.setLineDash([]);
+    // Every harmonic is labeled; when they crowd, all but H1 and H2 drop the "H" so the numbers fit.
+    const spacing = x(f0) - x(0), short = spacing < 24;
+    g.font = `${spacing < 16 ? 9 : 11}px system-ui, sans-serif`;
     for (let n = 1; n * f0 <= R.fmax; n++) {
-      const f = n * f0, db = level(f) - 6 * Math.log2(n);
+      const f = n * f0, db = outline(f);
       g.strokeStyle = n === 1 ? "#d62728" : "#4477aa"; g.fillStyle = g.strokeStyle; g.lineWidth = n === 1 ? 2.5 : 1.5;
       g.beginPath(); g.moveTo(x(f), top + h); g.lineTo(x(f), y(db)); g.stroke();
       g.beginPath(); g.arc(x(f), y(db), 3, 0, 2 * Math.PI); g.fill();
-      if (n <= 2) { g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText(`H${n}`, x(f), y(db) - 4); }
+      g.textAlign = "center"; g.textBaseline = "bottom";
+      g.fillText(n <= 2 || !short ? `H${n}` : String(n), x(f), y(db) - 4);
     }
+    g.font = "11px system-ui, sans-serif";
     g.fillStyle = muted; g.textAlign = "left"; g.textBaseline = "bottom";
     g.fillText(`F1 ${Math.round(poles[0][0])} Hz`, x(poles[0][0]) + 4, top + 14);
     g.fillStyle = ink; g.textAlign = "left"; g.textBaseline = "top";
@@ -1144,7 +1154,7 @@ JS = """
           v.classList.toggle("on", v.dataset.col === col); v.setAttribute("aria-pressed", String(v.dataset.col === col));
         });
         const chosen = chooser.querySelector(".chosen");
-        if (chosen) chosen.textContent = `${row[0].toUpperCase() + row.slice(1)}, ${JSON.parse(chosen.dataset.words)[col]}`;
+        if (chosen) chosen.textContent = `${chooser.querySelector(`[data-row="${row}"]`).textContent}, ${JSON.parse(chosen.dataset.words)[col]}`;
       };
       chooser.querySelectorAll("[data-row]").forEach((b) => b.addEventListener("click", () => { row = b.dataset.row; pick(); }));
       chooser.querySelectorAll(".vowel").forEach((v) => {
@@ -1797,9 +1807,11 @@ def chooser_html(chooser: dict) -> str:
         return [round(float(x), 1), round(float(y), 1)]
 
     rows = chooser["rows"]
+    labels = chooser.get("labels", {})  # a button's text, when it should say more than the row's name
     first = next(iter(rows))
     buttons = "".join(
-        f'<button type="button" data-row="{html.escape(r)}">{html.escape(r.capitalize())}</button>' for r in rows
+        f'<button type="button" data-row="{html.escape(r)}">{html.escape(labels.get(r, r.capitalize()))}</button>'
+        for r in rows
     )
     ticks = "".join(
         f'<text class="tick" x="{at(f1_range[0], f)[0]}" y="{pad - 10}">{f}</text>' for f in (2500, 1500, 1000)
