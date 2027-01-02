@@ -406,27 +406,27 @@ playhead = [ax]
 # %% [markdown]
 # Which pitch turns over, and which reaches whoop, depends on the vowel and on the voice, because
 # each vowel has its own F1 and women's are higher than men's. The chart and table below work this
-# out for the five vowels singers practice on, /i e ɑ o u/ (as in "heed", "hayed", "hod", "hoed",
+# out for the five vowels singers practice on, /i ɛ ɑ o u/ (as in "heed", "head", "hod", "hoed",
 # and "who'd"), from the average formants Hillenbrand et al. (1995) measured in the steady part of
 # men's and women's spoken vowels. Sung vowels shift from these, and Bozeman's own chart of sung F1
 # by voice type (2013, pp. 124-125) puts them in boxes rather than at single values, so the pitches
 # are a guide only: Bozeman puts men's sung F1 for /i/ and /u/ at about E4 to G4 (p. 31), somewhat
 # above these speech values, and the baritone on this page sings a darker "ah" than the average,
-# with F1 at 600 Hz. These speakers were American, whose /e/ and /o/ glide toward /i/ and /u/, so
-# their steady parts are near, not the same as, the pure vowels singers aim for. A vowel turns over
+# with F1 at 600 Hz. These speakers were American, whose /o/ glides toward /u/, so its steady part
+# is near, not the same as, the pure vowel singers aim for. A vowel turns over
 # where H2 meets F1, at half its F1, and reaches whoop where H1 meets F1.
 
 # %%
 # Average F1, F2, and F3 [Hz] of the steady part of spoken vowels, Hillenbrand et al. (1995),
 # from their published measurements (45 men, 48 women), keyed by a plain letter for file names.
 VOWEL_FORMANTS = {
-    "men": {"i": (343, 2323, 3005), "e": (476, 2090, 2688), "a": (756, 1309, 2535),
+    "men": {"i": (343, 2323, 3005), "e": (588, 1803, 2604), "a": (756, 1309, 2535),
             "o": (498, 910, 2459), "u": (380, 992, 2355)},
-    "women": {"i": (437, 2761, 3378), "e": (535, 2526, 3045), "a": (921, 1524, 2832),
+    "women": {"i": (437, 2761, 3378), "e": (727, 2063, 2953), "a": (921, 1524, 2832),
               "o": (555, 1036, 2828), "u": (460, 1106, 2735)},
 }
-IPA = {"i": "i", "e": "e", "a": "ɑ", "o": "o", "u": "u"}
-WORDS = {"i": "heed", "e": "hayed", "a": "hod", "o": "hoed", "u": "who'd"}
+IPA = {"i": "i", "e": "ɛ", "a": "ɑ", "o": "o", "u": "u"}
+WORDS = {"i": "heed", "e": "head", "a": "hod", "o": "hoed", "u": "who'd"}
 crossing_rows = [
     [voice, f"/{IPA[vowel]}/ ({WORDS[vowel]})", f1, nearest_note(f1 / 2), nearest_note(f1)]
     for voice, vowels in VOWEL_FORMANTS.items()
@@ -456,8 +456,8 @@ for ax, (voice, vowels) in zip(axes, VOWEL_FORMANTS.items(), strict=True):
                     fontsize=8, color="0.3")
     for color, (vowel, (f1, _, _)) in zip(["C0", "C1", "C2", "C3", "C4"], vowels.items(), strict=True):
         ax.axhline(f1, color=color, lw=1.2)
-        # /e/ and /o/ lie close together, so the lower of the two is labeled under its line
-        below = vowel in ("e", "o") and f1 == min(vowels["e"][0], vowels["o"][0])
+        # /i/ and /u/ lie close together, so the lower of the two is labeled under its line
+        below = vowel in ("i", "u") and f1 == min(vowels["i"][0], vowels["u"][0])
         ax.annotate(f"/{IPA[vowel]}/", (low, f1), xytext=(3, -10 if below else 2),
                     textcoords="offset points", fontsize=8, color=color)
         if low <= f1 / 2 <= high:
