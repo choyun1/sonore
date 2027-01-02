@@ -736,24 +736,75 @@ playhead = [ax]
 # from both (Hodges-Simeon et al., 2021).
 #
 # A countertenor and an alto show the same separation the other way round: they sing the same
-# notes, but the countertenor does it with a man's vocal tract. The next sound holds one note in
-# their shared range, A4, with the two tracts above and nothing else changed.
+# notes, but the countertenor does it with a man's vocal tract. The next demonstration holds one
+# note in their shared range, D4, A4, or E5, on each of the five vowels, with the two tracts and
+# nothing else changed. The long tract uses the men's formants of the vowels above, with the page's
+# upper resonances; the short one raises every formant by the ratio of the lengths, 1.2, which puts
+# the vowels close to the women's averages in the table above.
 
 # %%
-countertenor = sing(["A4"], last=2.0)
-alto = sing(["A4"], SHORT_AH, tract_length=SHORT, last=2.0)
+SHARED_NOTES = ["D4", "A4", "E5"]  # in both a countertenor's and an alto's range
+TRACTS = {"17.5 cm tract": 0.175, "14.6 cm tract": SHORT}
+
+
+def tract_formants(vowel, length):
+    """The men's formants of a vowel with the page's upper resonances, scaled to a tract of
+    ``length`` [m], since a tube's resonances go as one over its length."""
+    f1, f2, _ = VOWEL_FORMANTS["men"][vowel]
+    formants = dict(F1=f1, B1=60 if vowel in ("i", "u") else 70, F2=f2, B2=90,
+                    F3=2500, B3=100, F4=3000, B4=120, F5=3500, B5=150)
+    return {k: v * 0.175 / length if k.startswith("F") else v for k, v in formants.items()}
+
+
+one_notes = {
+    (note, vowel): {name: sing([note], tract_formants(vowel, length), tract_length=length, last=2.0,
+                               breath_db=-44, with_params=True)
+                    for name, length in TRACTS.items()}
+    for note in SHARED_NOTES
+    for vowel in IPA
+}
 
 # %% [about]
-# This plays A4 on "ah" with the 17.5 cm tract, as a countertenor, then with the 14.6 cm tract, as
-# an alto. Listen for the difference in color at the same pitch.
+# Choose a note with the buttons and a vowel on the chart, which shows the long tract's formants;
+# the short tract's lie 1.2 times higher on both axes. The two players hold the note with the
+# 17.5 cm tract, as a countertenor, and with the 14.6 cm tract, as an alto, and the picture below
+# them shows the harmonics against each tract's resonances as in the scales above. Listen for the
+# difference in color at the same pitch.
 
 # %% [demo sv8] One note with a long and a short tract
-sound, starts = sequence([countertenor, alto])
-fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
-spectrogram(ax, sound, fmax=6000)
-label_parts(ax, starts, ["17.5 cm tract", "14.6 cm tract"], 5600)
-ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
-playhead = [ax]
+choices = {}
+for (note, vowel), versions in one_notes.items():
+    played = {name: finish(snd) for name, (snd, params) in versions.items()}
+    stfts = {name: so.STFT(snd, win_dur=40e-3, hop_dur=5e-3) for name, snd in played.items()}
+    keep = next(iter(stfts.values())).f <= 5000
+    loudest = max(stft.db[0][keep].max() for stft in stfts.values())
+    figs, axes = {}, {}
+    for name, stft in stfts.items():
+        figs[name], axes[name] = plt.subplots(figsize=(10, 3.2), layout="constrained")
+        axes[name].pcolormesh(stft.t, stft.f[keep], stft.db[0][keep], vmin=loudest - 60, vmax=loudest,
+                              cmap="magma")
+        formants = tract_formants(vowel, TRACTS[name])
+        for k in (1, 2):
+            axes[name].axhline(formants[f"F{k}"], color="w", lw=0.8, ls="--")
+        axes[name].set(ylim=(0, 5000), ylabel="Frequency [Hz]", xlabel="Time [s]",
+                       title=f"{note}, /{IPA[vowel]}/, {name}; dashed: F1 and F2")
+    choices[f"{note}, {vowel}"] = {
+        "resonance": {
+            name: {"step": RESONANCE_STEP, "fmax": 5000, "title": f"{note}, /{IPA[vowel]}/, {name}:"}
+            | dict(zip(("f0", "formants"), resonance_rows(params, snd.duration), strict=True))
+            for name, (snd, params) in versions.items()
+        },
+        "sounds": played,
+        "figs": figs,
+        "playhead": {name: [axes[name]] for name in played},
+    }
+menu = "Note and vowel"
+chooser = {
+    "rows": {note: {vowel: VOWEL_FORMANTS["men"][vowel][:2] for vowel in IPA} for note in SHARED_NOTES},
+    "symbols": dict(IPA),
+    "labels": {note: f"{note} ({so.note_to_freq(note):.0f} Hz)" for note in SHARED_NOTES},
+    "words": WORDS,
+}
 
 # %% [markdown]
 # ## Carrying over an orchestra
