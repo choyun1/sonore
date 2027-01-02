@@ -436,9 +436,11 @@ def harmonic_line(
     t = np.arange(n) / fs
     phase = np.cumsum(2 * np.pi * np.exp(np.interp(t, hop_times, joined[n_harmonics])) / fs)
     out = np.zeros(n)
-    for k in range(1, n_harmonics + 1):
-        if np.any(joined[k - 1] > 0):
-            out += np.interp(t, hop_times, joined[k - 1]) * np.cos(k * phase + rng.uniform(0, 2 * np.pi))
+    for harmonic in range(1, n_harmonics + 1):
+        if np.any(joined[harmonic - 1] > 0):
+            out += np.interp(t, hop_times, joined[harmonic - 1]) * np.cos(
+                harmonic * phase + rng.uniform(0, 2 * np.pi)
+            )
     if noise:
         weight = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, join_hops))
         for i, ((tracks, frequency, keep, level), start) in enumerate(zip(noise_runs, starts, strict=True)):
