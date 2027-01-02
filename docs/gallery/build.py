@@ -97,6 +97,8 @@ def file_name(key: str, title: str) -> str:
 #   # %% [math]                prose folded away under "Show mathematical detail" (or under a label given
 #                              after the brackets) until the reader opens it: the longer definitions and
 #                              derivations, so that a page reads in plain words first
+#   # %% [aside] Title         a box set apart from the text, as a textbook does, for a side remark the
+#                              page's argument does not need (a note on terms, say); no headings inside
 #   # %% [demo KEY] Title      code that leaves `sound`, `fig` and `playhead` (the axes the playhead follows),
 #                              or, to hear several sounds against one figure (the two talkers, say),
 #                              `sounds` and `playhead` as dicts from each sound's label to the sound and to its axes,
@@ -176,7 +178,7 @@ def read_cells(path: Path) -> list[Cell]:
             raise ValueError(f"{path.name}: bad cell header {head!r}")
         kind = m.group(1) or "code"
         body = body.strip("\n")
-        if kind in ("markdown", "about", "math"):
+        if kind in ("markdown", "about", "math", "aside"):
             body = "\n".join(re.sub(r"^# ?", "", line) for line in body.splitlines())
         cells.append(Cell(kind, body, m.group(2) or "", (m.group(3) or "").strip()))
     return cells
@@ -307,7 +309,7 @@ def example_page(path: Path) -> dict:
     os.chdir(ROOT)
     try:
         for cell in read_cells(path):
-            if cell.kind in ("markdown", "about", "math"):
+            if cell.kind in ("markdown", "about", "math", "aside"):
                 prose = substitute(cell.source, ns)
                 if cell.kind == "about":
                     about_cell = len(cells)
@@ -319,6 +321,13 @@ def example_page(path: Path) -> dict:
                     label = html.escape(cell.title or "Show mathematical detail")
                     fold = f'<details class="reveal math"><summary>{label}</summary>{"".join(h for _, h in blocks)}</details>'
                     (sections[-1]["parts"] if sections else intro).append(fold)
+                    continue
+                if cell.kind == "aside":  # a boxed side remark, always open; no headings inside
+                    if any(kind in ("h1", "h2", "h3") for kind, _ in blocks):
+                        raise ValueError(f"{path.name}: an [aside] cell cannot hold a heading")
+                    label = f'<p class="aside-title">{html.escape(cell.title)}</p>' if cell.title else ""
+                    box = f'<aside class="note">{label}{"".join(h for _, h in blocks)}</aside>'
+                    (sections[-1]["parts"] if sections else intro).append(box)
                     continue
                 if cell.kind == "about":
                     about = "".join(h for _, h in blocks)
@@ -556,6 +565,8 @@ details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
 details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
 details.math > summary { margin: 0.5rem 0; }
+aside.note { max-width: 42rem; border: 1px solid var(--rule); border-radius: 6px; padding: 0.25rem 1rem; margin: 1rem 0; background: rgba(127, 127, 127, 0.06); font-size: 0.95rem; }
+aside.note .aside-title { font-family: var(--sans); font-weight: 600; color: var(--muted); margin: 0.6rem 0 0.2rem; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }

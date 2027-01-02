@@ -96,6 +96,8 @@ details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
 details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
 details.math > summary { margin: 0.5rem 0; }
+aside.note { max-width: 42rem; border: 1px solid var(--rule); border-radius: 6px; padding: 0.25rem 1rem; margin: 1rem 0; background: rgba(127, 127, 127, 0.06); font-size: 0.95rem; }
+aside.note .aside-title { font-family: var(--sans); font-weight: 600; color: var(--muted); margin: 0.6rem 0 0.2rem; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -337,6 +339,14 @@ singers from the VocalSet collection (Wilkins et al., 2018).</p>
 explain the buzz and the formants for speech. Here, <strong>H1, H2, H3, ...</strong> are the harmonics, at one,
 two, three times the sung pitch <span class="tex">f_0</span>, and <strong>F1, F2, ...</strong> are the formants, numbered from the
 lowest.</p>
+<aside class="note"><p class="aside-title">A note on symbols</p><p>Voice scientists do not all write these the same way. In 2015, Titze and 21 coauthors, Bozeman
+among them, proposed writing the sung pitch as <span class="tex">f_o</span> (the letter o, for oscillation, not a zero)
+and the harmonics' frequencies as <span class="tex">2f_o</span>, <span class="tex">3f_o</span>, and so on, without an H, because H1 has been
+used for both a harmonic's frequency and its amplitude. They also proposed telling a resonance of
+the vocal tract, <span class="tex">f_{R1}</span>, apart from a formant, F1, which was first defined as a peak in the
+spectrum of the sound that leaves the mouth (Titze et al., 2015). This page keeps H1 and F1, the
+symbols of Bozeman's <em>Practical Vocal Acoustics</em> (2013), which it follows, and calls the
+synthesizer's resonance settings F1, F2, and so on, as the Klatt synthesizer does.</p></aside>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
 
@@ -617,7 +627,7 @@ playhead = [ax]</code></pre></details>
     <div class="desc"></div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv3_harmonics_against_the_resonances_of_each_vowel.png" width="1000" height="320" alt="Harmonics against the resonances of each vowel" loading="lazy">
+    <img src="img/sv3_harmonics_against_the_resonances_of_each_vowel.png" width="1000" height="520" alt="Harmonics against the resonances of each vowel" loading="lazy">
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">resonance = {}  # each vowel&#x27;s resonance curve: breath noise alone through its formants
 for vowel, formants in VOWELS.items():
@@ -626,26 +636,38 @@ for vowel, formants in VOWELS.items():
     )
     spectrum = so.STFT(noise, win_dur=40e-3, hop_dur=20e-3)
     resonance[vowel] = (spectrum.f, 10 * np.log10(np.mean(np.abs(spectrum.data[0]) ** 2, axis=1)))
-fig, axes = plt.subplots(1, 3, figsize=(10, 3.2), sharey=True, layout=&quot;constrained&quot;)
-for ax, note in zip(axes, HIGH_NOTES, strict=True):
-    f0 = so.note_to_freq(note)
-    for color, vowel in zip([&quot;C0&quot;, &quot;C1&quot;], VOWELS, strict=True):
-        freqs, curve = resonance[vowel]
-        ax.plot(freqs, curve - curve.max(), color=color, lw=1, label=f&quot;{vowel} resonances&quot;)
+fig, axes = plt.subplots(2, 3, figsize=(10, 5.2), sharex=True, sharey=True, layout=&quot;constrained&quot;)
+for row, (color, vowel) in enumerate(zip([&quot;C0&quot;, &quot;C1&quot;], VOWELS, strict=True)):
+    freqs, curve = resonance[vowel]
+    for ax, note in zip(axes[row], HIGH_NOTES, strict=True):
+        f0 = so.note_to_freq(note)
         snd = next(s for v, n, s in vowel_notes if v == vowel and n == note)
         count = int(5000 // f0)
         levels = harmonic_levels(snd, f0, count)
-        ax.plot(f0 * np.arange(1, count + 1), levels - levels.max(), &quot;o&quot;, color=color, ms=4)
-    so.plotting.log_frequency_axis(ax, &quot;x&quot;)
-    ax.set(xlim=(200, 5000), ylim=(-60, 5), title=f&quot;{note} ({f0:.0f} Hz)&quot;, xlabel=&quot;Frequency [Hz]&quot;)
-    ax.grid(ls=&quot;:&quot;)
-axes[0].set_ylabel(&quot;Level re strongest [dB]&quot;)
-axes[0].legend(fontsize=7, loc=&quot;lower left&quot;)</code></pre></details>
+        levels = levels - levels.max()
+        ax.plot(freqs, curve - curve.max(), color=color, lw=1)
+        ax.vlines(f0 * np.arange(1, count + 1), -60, levels, color=&quot;0.3&quot;, lw=1.2)
+        ax.plot(f0 * np.arange(1, count + 1), levels, &quot;o&quot;, color=&quot;0.3&quot;, ms=3)
+        ax.vlines(f0, -60, levels[0], color=&quot;C3&quot;, lw=2)  # the first harmonic, at the sung pitch
+        ax.annotate(&quot;H1&quot;, (f0, levels[0]), xytext=(3, 4), textcoords=&quot;offset points&quot;, color=&quot;C3&quot;, fontsize=8)
+        ax.axvline(VOWELS[vowel][&quot;F1&quot;], color=color, ls=&quot;--&quot;, lw=0.8)
+        so.plotting.log_frequency_axis(ax, &quot;x&quot;)
+        ax.set(xlim=(200, 5000), ylim=(-60, 5))
+        ax.grid(ls=&quot;:&quot;)
+        if row == 0:
+            ax.set_title(f&quot;{note} ({f0:.0f} Hz)&quot;)
+        else:
+            ax.set_xlabel(&quot;Frequency [Hz]&quot;)
+    axes[row, 0].set_ylabel(f&#x27;&quot;{vowel}&quot;: level re strongest [dB]&#x27;)</code></pre></details>
 </article>
-<p>In the figure, the lines are each vowel's resonance curve, the tract's response to breath noise
-alone, and the dots are the harmonics of the sung note, each set drawn with its strongest at
-0 dB. On C4 the dots follow each line closely. On C6 there are four dots below 5 kHz for each
-vowel, and the second formant of "oo" at 950 Hz lies below the first of them.</p>
+<p>The figure has one row for each vowel and one column for each note. The colored curve is the
+vowel's resonance curve, the tract's response to breath noise alone, and the dashed line marks its
+F1. Each gray stem is a harmonic of the sung note, as tall as that harmonic is strong, with the
+strongest drawn at 0 dB; the red stem is the first harmonic, H1, at the sung pitch. On C4 the
+stem tops trace the curve's peaks and valleys. They do not sit on it, because the two are scaled
+separately and the voice's harmonics already weaken with frequency before the tract shapes them.
+On C6 there are four stems below 5 kHz, H1 already lies above
+F1, and in "oo" the second formant at 950 Hz lies below H1.</p>
 <p>The two recordings below are trained singers from VocalSet holding "oo" with a straight tone, a
 bass on C3 and a mezzo-soprano on C5 (523 Hz). To Cho's ear the bass is clearly "oo" and the
 mezzo-soprano's vowel is ambiguous; C5 lies above the first formant of "oo" in the averages above,
@@ -1202,7 +1224,7 @@ page are there to be compared with it.</p>
 </section>
 <section aria-labelledby="h-references">
 <h2 id="h-references">References</h2>
-<ul><li>Beethoven, L. van (1808). Symphony No. 5 in C minor, Op. 67, first movement. Performed for and released into the public domain by Musopen. <a href="https://archive.org/details/SymphonyNo.5" target="_blank" rel="noopener">Internet Archive</a>.</li><li>Bozeman, K. W. (2013). <em>Practical Vocal Acoustics: Pedagogic Applications for Teachers and Singers</em>. Pendragon Press (Vox Musicae 9).</li><li>Fant, G. (1995). The LF-model revisited. Transformations and frequency domain analysis. <em>STL-QPSR</em> 36(2-3), 119-156.</li><li>Hodges-Simeon, C. R., Grail, G. P. O., Albert, G., Groll, M. D., Stepp, C. E., Carré, J. M. &amp; Arnocky, S. A. (2021). Testosterone therapy masculinizes speech and gender presentation in transgender men. <em>Scientific Reports</em> 11. <a href="https://doi.org/10.1038/s41598-021-82134-2" target="_blank" rel="noopener">doi:10.1038/s41598-021-82134-2</a>.</li><li>Klatt, D. H. (1980). Software for a cascade/parallel formant synthesizer. <em>J. Acoust. Soc. Am.</em> 67(3), 971-995. <a href="https://doi.org/10.1121/1.383940" target="_blank" rel="noopener">doi:10.1121/1.383940</a>.</li><li>Peterson, G. E. &amp; Barney, H. L. (1952). Control methods used in a study of the vowels. <em>J. Acoust. Soc. Am.</em> 24(2), 175-184. <a href="https://doi.org/10.1121/1.1906875" target="_blank" rel="noopener">doi:10.1121/1.1906875</a>.</li><li>Sundberg, J. (1995). The singer's formant revisited. <em>STL-QPSR</em> 36(2-3), 83-96.</li><li>Wilkins, J., Seetharaman, P., Wahl, A. &amp; Pardo, B. (2018). VocalSet: a singing voice dataset. <em>Proc. ISMIR 2018</em>, 468-474. Data: <a href="https://doi.org/10.5281/zenodo.1193957" target="_blank" rel="noopener">doi:10.5281/zenodo.1193957</a>, CC BY 4.0.</li></ul>
+<ul><li>Beethoven, L. van (1808). Symphony No. 5 in C minor, Op. 67, first movement. Performed for and released into the public domain by Musopen. <a href="https://archive.org/details/SymphonyNo.5" target="_blank" rel="noopener">Internet Archive</a>.</li><li>Bozeman, K. W. (2013). <em>Practical Vocal Acoustics: Pedagogic Applications for Teachers and Singers</em>. Pendragon Press (Vox Musicae 9).</li><li>Fant, G. (1995). The LF-model revisited. Transformations and frequency domain analysis. <em>STL-QPSR</em> 36(2-3), 119-156.</li><li>Hodges-Simeon, C. R., Grail, G. P. O., Albert, G., Groll, M. D., Stepp, C. E., Carré, J. M. &amp; Arnocky, S. A. (2021). Testosterone therapy masculinizes speech and gender presentation in transgender men. <em>Scientific Reports</em> 11. <a href="https://doi.org/10.1038/s41598-021-82134-2" target="_blank" rel="noopener">doi:10.1038/s41598-021-82134-2</a>.</li><li>Klatt, D. H. (1980). Software for a cascade/parallel formant synthesizer. <em>J. Acoust. Soc. Am.</em> 67(3), 971-995. <a href="https://doi.org/10.1121/1.383940" target="_blank" rel="noopener">doi:10.1121/1.383940</a>.</li><li>Peterson, G. E. &amp; Barney, H. L. (1952). Control methods used in a study of the vowels. <em>J. Acoust. Soc. Am.</em> 24(2), 175-184. <a href="https://doi.org/10.1121/1.1906875" target="_blank" rel="noopener">doi:10.1121/1.1906875</a>.</li><li>Sundberg, J. (1995). The singer's formant revisited. <em>STL-QPSR</em> 36(2-3), 83-96.</li><li>Titze, I. R., Baken, R. J., Bozeman, K. W., Granqvist, S., Henrich, N., Herbst, C. T., et al. (2015). Toward a consensus on symbolic notation of harmonics, resonances, and formants in vocalization. <em>J. Acoust. Soc. Am.</em> 137(5), 3005-3007. <a href="https://doi.org/10.1121/1.4919349" target="_blank" rel="noopener">doi:10.1121/1.4919349</a>.</li><li>Wilkins, J., Seetharaman, P., Wahl, A. &amp; Pardo, B. (2018). VocalSet: a singing voice dataset. <em>Proc. ISMIR 2018</em>, 468-474. Data: <a href="https://doi.org/10.5281/zenodo.1193957" target="_blank" rel="noopener">doi:10.5281/zenodo.1193957</a>, CC BY 4.0.</li></ul>
 </section>
 <footer>This page is the script <code>docs/gallery/music/singing.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/music/singing.py</code>, or a cell at a time.<p class="counted">This site counts visits with <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>: it keeps totals of pages viewed, sounds played and code run, sets no cookies and stores no IP addresses.</p><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
 </main>

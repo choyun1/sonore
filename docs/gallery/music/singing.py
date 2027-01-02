@@ -28,6 +28,16 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # two, three times the sung pitch $f_0$, and **F1, F2, ...** are the formants, numbered from the
 # lowest.
 
+# %% [aside] A note on symbols
+# Voice scientists do not all write these the same way. In 2015, Titze and 21 coauthors, Bozeman
+# among them, proposed writing the sung pitch as $f_o$ (the letter o, for oscillation, not a zero)
+# and the harmonics' frequencies as $2f_o$, $3f_o$, and so on, without an H, because H1 has been
+# used for both a harmonic's frequency and its amplitude. They also proposed telling a resonance of
+# the vocal tract, $f_{R1}$, apart from a formant, F1, which was first defined as a peak in the
+# spectrum of the sound that leaves the mouth (Titze et al., 2015). This page keeps H1 and F1, the
+# symbols of Bozeman's *Practical Vocal Acoustics* (2013), which it follows, and calls the
+# synthesizer's resonance settings F1, F2, and so on, as the Klatt synthesizer does.
+
 # %% [setup]
 import os
 import urllib.request
@@ -319,27 +329,39 @@ for vowel, formants in VOWELS.items():
     )
     spectrum = so.STFT(noise, win_dur=40e-3, hop_dur=20e-3)
     resonance[vowel] = (spectrum.f, 10 * np.log10(np.mean(np.abs(spectrum.data[0]) ** 2, axis=1)))
-fig, axes = plt.subplots(1, 3, figsize=(10, 3.2), sharey=True, layout="constrained")
-for ax, note in zip(axes, HIGH_NOTES, strict=True):
-    f0 = so.note_to_freq(note)
-    for color, vowel in zip(["C0", "C1"], VOWELS, strict=True):
-        freqs, curve = resonance[vowel]
-        ax.plot(freqs, curve - curve.max(), color=color, lw=1, label=f"{vowel} resonances")
+fig, axes = plt.subplots(2, 3, figsize=(10, 5.2), sharex=True, sharey=True, layout="constrained")
+for row, (color, vowel) in enumerate(zip(["C0", "C1"], VOWELS, strict=True)):
+    freqs, curve = resonance[vowel]
+    for ax, note in zip(axes[row], HIGH_NOTES, strict=True):
+        f0 = so.note_to_freq(note)
         snd = next(s for v, n, s in vowel_notes if v == vowel and n == note)
         count = int(5000 // f0)
         levels = harmonic_levels(snd, f0, count)
-        ax.plot(f0 * np.arange(1, count + 1), levels - levels.max(), "o", color=color, ms=4)
-    so.plotting.log_frequency_axis(ax, "x")
-    ax.set(xlim=(200, 5000), ylim=(-60, 5), title=f"{note} ({f0:.0f} Hz)", xlabel="Frequency [Hz]")
-    ax.grid(ls=":")
-axes[0].set_ylabel("Level re strongest [dB]")
-axes[0].legend(fontsize=7, loc="lower left")
+        levels = levels - levels.max()
+        ax.plot(freqs, curve - curve.max(), color=color, lw=1)
+        ax.vlines(f0 * np.arange(1, count + 1), -60, levels, color="0.3", lw=1.2)
+        ax.plot(f0 * np.arange(1, count + 1), levels, "o", color="0.3", ms=3)
+        ax.vlines(f0, -60, levels[0], color="C3", lw=2)  # the first harmonic, at the sung pitch
+        ax.annotate("H1", (f0, levels[0]), xytext=(3, 4), textcoords="offset points", color="C3", fontsize=8)
+        ax.axvline(VOWELS[vowel]["F1"], color=color, ls="--", lw=0.8)
+        so.plotting.log_frequency_axis(ax, "x")
+        ax.set(xlim=(200, 5000), ylim=(-60, 5))
+        ax.grid(ls=":")
+        if row == 0:
+            ax.set_title(f"{note} ({f0:.0f} Hz)")
+        else:
+            ax.set_xlabel("Frequency [Hz]")
+    axes[row, 0].set_ylabel(f'"{vowel}": level re strongest [dB]')
 
 # %% [markdown]
-# In the figure, the lines are each vowel's resonance curve, the tract's response to breath noise
-# alone, and the dots are the harmonics of the sung note, each set drawn with its strongest at
-# 0 dB. On C4 the dots follow each line closely. On C6 there are four dots below 5 kHz for each
-# vowel, and the second formant of "oo" at 950 Hz lies below the first of them.
+# The figure has one row for each vowel and one column for each note. The colored curve is the
+# vowel's resonance curve, the tract's response to breath noise alone, and the dashed line marks its
+# F1. Each gray stem is a harmonic of the sung note, as tall as that harmonic is strong, with the
+# strongest drawn at 0 dB; the red stem is the first harmonic, H1, at the sung pitch. On C4 the
+# stem tops trace the curve's peaks and valleys. They do not sit on it, because the two are scaled
+# separately and the voice's harmonics already weaken with frequency before the tract shapes them.
+# On C6 there are four stems below 5 kHz, H1 already lies above
+# F1, and in "oo" the second formant at 950 Hz lies below H1.
 #
 # The two recordings below are trained singers from VocalSet holding "oo" with a straight tone, a
 # bass on C3 and a mezzo-soprano on C5 (523 Hz). To Cho's ear the bass is clearly "oo" and the
@@ -892,6 +914,10 @@ playhead = [ax]
 # - Peterson, G. E. & Barney, H. L. (1952). Control methods used in a study of the vowels. *J.
 #   Acoust. Soc. Am.* 24(2), 175-184. [doi:10.1121/1.1906875](https://doi.org/10.1121/1.1906875).
 # - Sundberg, J. (1995). The singer's formant revisited. *STL-QPSR* 36(2-3), 83-96.
+# - Titze, I. R., Baken, R. J., Bozeman, K. W., Granqvist, S., Henrich, N., Herbst, C. T., et al.
+#   (2015). Toward a consensus on symbolic notation of harmonics, resonances, and formants in
+#   vocalization. *J. Acoust. Soc. Am.* 137(5), 3005-3007.
+#   [doi:10.1121/1.4919349](https://doi.org/10.1121/1.4919349).
 # - Wilkins, J., Seetharaman, P., Wahl, A. & Pardo, B. (2018). VocalSet: a singing voice dataset.
 #   *Proc. ISMIR 2018*, 468-474. Data: [doi:10.5281/zenodo.1193957](https://doi.org/10.5281/zenodo.1193957),
 #   CC BY 4.0.
