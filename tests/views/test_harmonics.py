@@ -16,12 +16,12 @@ LEVELS = 1 / np.arange(1, 11)  # harmonics 1..10 at 1/k
 VIBRATO_HZ, VIBRATO_CENTS = 5.0, 20.0
 
 
-def make_note(duration=1.6, f0=F0, levels=LEVELS, scoop_cents=0.0, noise=1e-4, seed=1):
+def make_note(duration=1.6, f0=F0, levels=LEVELS, scoop_cents=0.0, noise=1e-4, seed=1, release=0.1):
     t = np.arange(int(duration * FS)) / FS
     cents = VIBRATO_CENTS * np.sin(2 * np.pi * VIBRATO_HZ * t)
     cents += scoop_cents * np.exp(-t / 0.08)
     phase = np.cumsum(2 * np.pi * f0 * 2 ** (cents / 1200) / FS)
-    envelope = np.clip(t / 0.05, 0, 1) * np.clip((duration - t) / 0.1, 0, 1)
+    envelope = np.clip(t / 0.05, 0, 1) * np.clip((duration - t) / release, 0, 1)
     x = sum(a * np.cos(k * phase) for k, a in enumerate(levels, start=1)) * envelope
     x = x + noise * np.random.default_rng(seed).standard_normal(len(t))
     return so.Sound(x, FS)
@@ -98,6 +98,18 @@ def test_any_duration_without_level_jumps(tracks, duration):
         assert np.max(np.abs(np.diff(20 * np.log10(inside + 1e-12)))) < 1.0
 
 
+def test_short_notes_end_with_the_recorded_ending():
+    # A note with a 0.8 s recorded ending (a linear fall in amplitude), made 0.8 s long:
+    # shorter than its attack plus that ending, so it crosses into the ending and is cut
+    # there. 100 ms before the end, before the 80 ms fade, it has already fallen.
+    tracks = so.harmonic_tracks(make_note(duration=2.5, release=0.8))
+    x = tracks.to_sound(duration=0.8, noise=False).data[:, 0]
+    block = int(0.02 * FS)
+    rms = np.array([np.sqrt(np.mean(x[i : i + block] ** 2)) for i in range(0, len(x) - block, block)])
+    assert abs(len(x) / FS - 0.8) < 0.01
+    assert 20 * np.log10(rms[-6] / rms.max()) < -3
+
+
 def test_steady_mode_holds_pitch_and_levels(tracks):
     sound = tracks.to_sound(mode="steady", duration=2.0, noise=False)
     x = sound.data[:, 0]
@@ -151,3 +163,57 @@ def test_refusals(tracks):
         tracks.synthesize()
     with pytest.raises(ValueError, match="voiced"):
         so.harmonic_tracks(so.Sound(np.zeros(FS), FS))
+
+
+def changes_at(sound, f_before, f_after, around, span=0.15):
+    """Time [s] where the power near f_after first exceeds the power near f_before, in 10 ms
+    windows from ``around - span`` to ``around + span``."""
+    x = sound.data[:, 0]
+    width = int(0.01 * FS)
+    for start in range(int((around - span) * FS), int((around + span) * FS), width // 2):
+        segment = x[start : start + width] * np.hanning(width)
+        t = np.arange(width) / FS
+        before = abs(np.sum(segment * np.exp(-2j * np.pi * f_before * t)))
+        after = abs(np.sum(segment * np.exp(-2j * np.pi * f_after * t)))
+        if after > before:
+            return (start + width / 2) / FS
+    return None
+
+
+def test_harmonic_line_keeps_written_times(tracks):
+    """A line lasts the sum of its notes, and each pitch change is centered on the written
+    time of the next note, so lines of different instruments stay together."""
+    notes = [(tracks, 220.0, 0.6), (tracks, 330.0, 0.5), (tracks, 247.5, 0.7)]
+    sound = so.harmonic_line(notes, join=0.06, glide=0.005, seed=3)
+    assert abs(sound.duration - 1.8) < 0.01
+    assert abs(changes_at(sound, 220.0, 330.0, 0.6) - 0.6) < 0.015
+    assert abs(changes_at(sound, 330.0, 247.5, 1.1) - 1.1) < 0.015
+
+
+def test_harmonic_line_is_one_sound_without_gaps(tracks):
+    """Inside a line the level never drops by more than 6 dB below its median: the notes are
+    joined, not each given its own attack and ending."""
+    notes = [(tracks, f, 0.4) for f in (220.0, 247.5, 277.2, 293.7, 330.0)]
+    x = so.harmonic_line(notes, seed=1).data[:, 0]
+    width = int(0.01 * FS)
+    levels = np.array([np.sqrt(np.mean(x[i : i + width] ** 2)) for i in range(0, len(x) - width, width)])
+    db = 20 * np.log10(levels / np.median(levels))
+    inside = db[int(0.15 / 0.01) : int((2.0 - 0.3) / 0.01)]
+    assert inside.min() > -6
+
+
+def test_ending_false_holds_the_steady_level(tracks):
+    """``ending=False`` leaves out the recorded ending: the last 50 ms is as strong as the
+    middle, where with the ending (a 0.1 s release here) the level falls."""
+
+    def tail_re_middle(sound):
+        x = sound.data[:, 0]
+        middle = np.sqrt(np.mean(x[len(x) // 2 - 2000 : len(x) // 2 + 2000] ** 2))
+        return 20 * np.log10(np.sqrt(np.mean(x[-int(0.05 * FS) :] ** 2)) / middle)
+
+    held = tracks.to_sound(220.0, duration=1.5, ending=False)
+    ended = tracks.to_sound(220.0, duration=1.5)
+    assert abs(tail_re_middle(held)) < 2
+    assert tail_re_middle(ended) < -6
+    line = so.harmonic_line([(tracks, 220.0, 0.6), (tracks, 247.5, 0.9)], ending=False)
+    assert abs(tail_re_middle(line)) < 2

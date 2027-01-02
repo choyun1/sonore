@@ -29,7 +29,7 @@ from sonore.views.view import View
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
-__all__ = ["HarmonicTracks", "harmonic_tracks"]
+__all__ = ["HarmonicTracks", "harmonic_line", "harmonic_tracks"]
 
 # The level crossfades and fades below are raised cosines of these lengths [s].
 _STEADY_CROSSFADE = 0.15
@@ -111,6 +111,7 @@ class HarmonicTracks(View):
         fade_in: float = 0.0,
         release: float = 0.08,
         crossfade: float = 0.1,
+        ending: bool = True,
         noise: bool = True,
         seed: int = 0,
     ) -> Sound:
@@ -138,7 +139,9 @@ class HarmonicTracks(View):
         the vibrato runs on), then plays the recorded ending; a note made
         shorter leaves out part of the steady part the same way. A note too
         short to reach its steady part is cut and ends with a ``release``
-        fade (D11). ``skip`` [s] starts later in the recording (see
+        fade (D11). ``ending=False`` leaves out the recorded ending: the note holds
+        its steady part to the end, for a caller that shapes the ending itself.
+        ``skip`` [s] starts later in the recording (see
         :meth:`settled`), and ``fade_in`` [s] adds a raised-cosine onset.
         ``noise=False`` leaves out the noise. ``seed`` sets the harmonics'
         random start phases and the noise; the phases were not stored.
@@ -156,7 +159,10 @@ class HarmonicTracks(View):
         rng = np.random.default_rng(seed)
         amp = self._amp_at(frequency) if keep == "envelope" else self.amp
         if mode == "as played":
-            amp_out, log_contour, noise_out, cut = self._as_played(amp, duration, skip, crossfade)
+            amp_out, log_contour, noise_out, cut = self._as_played(
+                amp, duration, skip, crossfade, ending=ending
+            )
+            cut = cut and ending
         else:
             amp_out, log_contour, noise_out = self._steady(amp, duration, skip)
             cut = True
@@ -221,13 +227,29 @@ class HarmonicTracks(View):
         rows = np.vstack([amp, np.log(self.contour), self.noise_level])
         return np.array([np.interp(times, self.times, row) for row in rows])
 
-    def _as_played(self, amp, duration, skip, crossfade):
-        """Parameters on the output hop grid, joined from pieces of the recording."""
+    def _as_played(self, amp, duration, skip, crossfade, *, attack=True, ending=True):
+        """Parameters on the output hop grid, joined from pieces of the recording. Without
+        ``attack`` the note starts in its steady part, and without ``ending`` it holds its
+        steady part to the end: the inner notes of a legato line (:func:`harmonic_line`)."""
         end = self.times[-1]
-        natural = end - skip
         start, stop = self.steady
+        if not attack:
+            skip = max(skip, start)
+        natural = end - skip
         fade_hops = max(1, int(round(crossfade / self.hop)))
-        if duration is None or abs(duration - natural) < self.hop / 2:
+        if not ending:
+            duration = natural if duration is None else duration
+            want = int(round(duration / self.hop)) + 1
+            loop_hops = int(round((stop - start) / self.hop)) + 1
+            first = max(1, int(round((stop - skip) / self.hop)) + 1)
+            pieces = [(skip, min(first, want))]
+            remaining = want - pieces[0][1]
+            while remaining > 0:
+                length = min(loop_hops, remaining + fade_hops)
+                pieces.append((start, length))
+                remaining -= length - fade_hops
+            cut = True
+        elif duration is None or abs(duration - natural) < self.hop / 2:
             pieces = [(skip, int(round(natural / self.hop)) + 1)]
             cut = False
         else:
@@ -237,9 +259,19 @@ class HarmonicTracks(View):
             tail_hops = int(round((end - tail_start) / self.hop)) + 1
             head_hops = want - tail_hops + fade_hops
             head_needed_end = skip + (head_hops - 1) * self.hop
-            if head_needed_end < head_end_min or stop - start < 3 * crossfade:
-                # Too short to reach the steady part (or no steady part to repeat): cut.
+            head_min_hops = int(round((head_end_min - skip) / self.hop)) + 1
+            if stop - start < 3 * crossfade or want < head_min_hops + 2 * fade_hops:
+                # No steady part to join from, or too short even for the attack and a
+                # crossfade: cut, and end with the release fade.
                 pieces = [(skip, want)]
+                cut = True
+            elif head_needed_end < head_end_min:
+                # Shorter than the attack plus the whole recorded ending: the attack, a
+                # crossfade into the ending, and the ending cut short with the release
+                # fade. Cho heard a 1 s cello cut in its steady part, with only an 80 ms
+                # fade, as clipped; the recorded ending has already fallen by 10 to 17 dB
+                # within 0.2 to 0.5 s of where it starts (cello C3, TinySOL).
+                pieces = [(skip, head_min_hops), (tail_start, want - head_min_hops + fade_hops)]
                 cut = True
             else:
                 pieces, cut = [], False
@@ -317,6 +349,121 @@ def _fill_and_smooth(amp: np.ndarray, cutoff: float | None, hop: float) -> np.nd
     return out
 
 
+def harmonic_line(
+    notes,
+    *,
+    join: float = 0.06,
+    glide: float | None = None,
+    crossfade: float = 0.1,
+    release: float = 0.08,
+    fade_in: float = 0.0,
+    ending: bool = True,
+    noise: bool = True,
+    seed: int = 0,
+) -> Sound:
+    """Notes played as one legato line: each note passes into the next without a new attack.
+
+    ``notes`` is a sequence of ``(tracks, frequency, duration)`` or ``(tracks, frequency,
+    duration, keep, skip)``: a :class:`HarmonicTracks`, the note's median frequency [Hz], the
+    time until the next note starts [s] (for the last note, its whole length), and
+    ``keep`` and ``skip`` as in :meth:`HarmonicTracks.to_sound`. The first note keeps its
+    recorded attack and the last its recorded ending; the others play only their steady parts,
+    repeated as needed with a ``crossfade`` in the measurements. Over ``join`` seconds from
+    each new note's start, every harmonic's level crosses from one note's to the next, and
+    the pitch glides between them in log frequency over ``glide`` seconds (``join`` if None),
+    centered in the join, as one continuous oscillator per harmonic,
+    as a slurred string or a sung legato does. Each note's noise keeps its own spectrum and
+    crosses over in the sound. Cho heard notes rebuilt one by one, each with its own attack and
+    ending, as losing the legato of a chorale's lines (instrument-tones.md, D11).
+
+    All the notes must have the same sample rate and hop. ``fade_in`` adds a raised-cosine
+    onset, and ``release`` a fade at the end when the last note was cut short.
+    ``ending=False`` holds the last note's steady part to its end in place of its recorded
+    ending, for a caller that shapes the ending itself.
+    """
+    notes = [tuple(note) + ("harmonics", 0.0)[len(note) - 3 :] for note in notes]
+    if not notes:
+        raise ValueError("a line needs at least one note")
+    fs, hop = notes[0][0].fs, notes[0][0].hop
+    if any(tracks.fs != fs or tracks.hop != hop for tracks, *_ in notes):
+        raise ValueError("every note of a line must have the same fs and hop")
+    join_hops = max(1, int(round(join / hop)))
+    n_harmonics = max(tracks.n_harmonics for tracks, *_ in notes)
+    rng = np.random.default_rng(seed)
+    runs, noise_runs, cut = [], [], False
+    for i, (tracks, frequency, duration, keep, skip) in enumerate(notes):
+        first, last = i == 0, i == len(notes) - 1
+        # The join is centered on the written onset: a note starts half a join early and
+        # runs half a join past its written end, so the notes change at their written times.
+        length = (
+            duration
+            + (0 if last else (join_hops // 2) * hop)
+            + (0 if first else (join_hops - join_hops // 2) * hop)
+        )
+        amp = tracks._amp_at(frequency) if keep == "envelope" else tracks.amp
+        amp, log_contour, level, cut = tracks._as_played(
+            amp, length, skip, crossfade, attack=first, ending=last and ending
+        )
+        cut = cut and ending
+        k = np.arange(1, amp.shape[0] + 1)
+        amp = np.where((k * frequency < 0.45 * fs)[:, None], amp, 0.0)
+        rows = np.zeros((n_harmonics + 1, amp.shape[1]))
+        rows[: amp.shape[0]] = amp
+        rows[n_harmonics] = log_contour + np.log(frequency)
+        runs.append(rows)
+        noise_runs.append((tracks, frequency, keep, level))
+    glide_hops = join_hops if glide is None else min(join_hops, max(1, int(round(glide / hop))))
+    joined = runs[0]
+    starts = [0]
+    for rows in runs[1:]:
+        starts.append(joined.shape[1] - join_hops)
+        pitch_before, pitch_after = (
+            joined[n_harmonics, -join_hops:].copy(),
+            rows[n_harmonics, :join_hops].copy(),
+        )
+        joined = _join(joined, rows, join_hops)
+        # The pitch crosses over ``glide_hops`` in the middle of the join, not the whole join.
+        lead = (join_hops - glide_hops) // 2
+        weight = np.zeros(join_hops)
+        weight[lead : lead + glide_hops] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, glide_hops))
+        weight[lead + glide_hops :] = 1.0
+        joined[n_harmonics, starts[-1] : starts[-1] + join_hops] = (
+            1 - weight
+        ) * pitch_before + weight * pitch_after
+    n_hops = joined.shape[1]
+    n = int(round((n_hops - 1) * hop * fs))
+    hop_times = np.arange(n_hops) * hop
+    t = np.arange(n) / fs
+    phase = np.cumsum(2 * np.pi * np.exp(np.interp(t, hop_times, joined[n_harmonics])) / fs)
+    out = np.zeros(n)
+    for harmonic in range(1, n_harmonics + 1):
+        if np.any(joined[harmonic - 1] > 0):
+            out += np.interp(t, hop_times, joined[harmonic - 1]) * np.cos(
+                harmonic * phase + rng.uniform(0, 2 * np.pi)
+            )
+    if noise:
+        weight = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, join_hops))
+        for i, ((tracks, frequency, keep, level), start) in enumerate(zip(noise_runs, starts, strict=True)):
+            level = level.copy()
+            if i > 0:
+                level[:join_hops] *= weight
+            if i < len(runs) - 1:
+                level[-join_hops:] *= weight[::-1]
+            first_sample = int(round(start * hop * fs))
+            m = min(int(round((len(level) - 1) * hop * fs)), n - first_sample)
+            samples = np.interp(np.arange(m) / fs, np.arange(len(level)) * hop, level)
+            out[first_sample : first_sample + m] += tracks._noise(
+                frequency, samples, m, rng, move=keep == "harmonics"
+            )
+    if fade_in > 0:
+        n_in = min(n, int(fade_in * fs))
+        out[:n_in] *= 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, n_in))
+    if cut and release > 0:
+        n_out = min(n, int(release * fs))
+        out[n - n_out :] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, n_out))
+    return Sound(out, fs)
+
+
 def harmonic_tracks(
     sound: Sound,
     *,
@@ -378,7 +525,8 @@ def harmonic_tracks(
     loudest = np.zeros(n)
     number = np.rint(tracks.freq / guess)
     near = (number >= 1) & (number <= 8)
-    near &= np.abs(1200 * np.log2(tracks.freq / (np.maximum(number, 1) * guess))) < 100
+    with np.errstate(divide="ignore"):  # a breakpoint at 0 Hz is simply not near
+        near &= np.abs(1200 * np.log2(tracks.freq / (np.maximum(number, 1) * guess))) < 100
     for row in np.flatnonzero(near):
         h = hop_index[row]
         if tracks.amp[row] > loudest[h]:

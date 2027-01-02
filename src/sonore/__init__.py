@@ -111,7 +111,7 @@ from sonore.views.cepstrum import Cepstrum
 from sonore.views.chroma import Chroma, chroma
 from sonore.views.envelope_peaks import EnvelopePeaks, envelope_peaks
 from sonore.views.f0 import F0State, F0Track, F0TrackStream, f0_track, scale_f0
-from sonore.views.harmonics import HarmonicTracks, harmonic_tracks
+from sonore.views.harmonics import HarmonicTracks, harmonic_line, harmonic_tracks
 from sonore.views.lpc import LPC, FormantTrack, formant_track, levinson
 from sonore.views.mask import Mask, ideal_binary_mask, ideal_ratio_mask
 from sonore.views.mfcc import MFCC
@@ -210,6 +210,7 @@ __all__ = [
     "band_aperiodicity",
     "harmonic_aperiodicity",
     "HarmonicTracks",
+    "harmonic_line",
     "harmonic_tracks",
     "source_filter_synthesize",
     "scale_f0",

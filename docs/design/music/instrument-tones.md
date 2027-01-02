@@ -234,6 +234,15 @@ Cho listened on 2027-01-01, on private listening pages made for this work.
   sits on it. If that is the cause, the recorded soprano has the same limit and the rebuild
   only keeps it; Cho's remark did not say whether the recorded soprano sounded ambiguous too. The rebuilt "oo" voices match their recordings within
   2 dB on harmonics 1 to 8 (prototype measure).
+- **Round 5, made with the library** (2027-01-01). Cho: the tenor and soprano "sound fine at
+  8 st and below" (moved down 3, 5 and 8 semitones with `keep="envelope"`); no blips in the
+  clarinet with any smoothing; a click in the rebuilt cello near 2 to 3 s with every
+  smoothing (less at 20 Hz), heard twice in the 14 s note, which repeats that stretch. The
+  click came from the analysis: the cello's fundamental is 20 dB or more below its strongest
+  harmonics, and each hop's first pitch was taken from the fundamental alone, so a stray peak
+  up to 8% off the note gave harmonics 14 to 17 the wrong numbers for a hop (C16). After the
+  fix, Cho heard the 1 s cello, cut in its steady part with an 80 ms fade, as "a bit
+  clipped"; short notes now cross into the recorded ending instead, and Cho said "it works".
 
 Cho also remarked that this is close to the commercial sample sets built by resynthesis about
 a decade ago. That is Cho's comparison, not a measured one.
@@ -362,6 +371,10 @@ not single out. How far a voice can move before it sounds wrong is untested; a l
 round with moves of 0, 3, 5 and 8 semitones would set the limit, and other VocalSet singers
 or vowels could fill gaps.
 
+  *What came of it (2027-01-02):* Cho heard a tenor and a soprano moved down 3, 5 and 8
+  semitones in round 5 and said they "sound fine at 8 st and below"; moves up to 8
+  semitones down are accepted. Moves up were not played.
+
 **D7. Singers' entrances.** (a) Skip to the first point where the pitch stays within 25 cents
 of the median for 100 ms and the level is within 3 dB of steady, then fade in over 60 ms
 with a raised cosine. (b) Keep the recorded entrance. (c) Replace the entrance with a
@@ -383,6 +396,10 @@ measure); for the TinySOL strings no rate was measured reliably. Which of these 
 versions is enough can be settled by listening to the cello and clarinet with gap filling
 only, and with 10 Hz smoothing.
 
+  *What came of it (2027-01-02):* the round-5 cello click turned out to be a numbering fault,
+  not too little smoothing (C16, fixed). Cho has not yet compared the three smoothings again
+  without it, so 20 Hz stays the default.
+
 **D9. Levels in a chord.** Match every part's RMS before mixing. Recommended: it is what made
 Cho's bass audible (C12). Whether an ensemble wants equal RMS or equal loudness (the bass's
 fundamental sits where the ear is less sensitive) has not been tested; equal RMS is the
@@ -402,6 +419,14 @@ mode uses 80 ms) is set by listening. Order: first the Tuning page, offering reb
 strings and voices beside the 1/n^1.5 tone for the chorale and the chords; then organ stop
 sounds for the organ page (#329), which also needs C3's smoothing across notes; demonstrations
 28 and 29 (#328) after that. A piano has no source here yet.
+
+  *What came of it (2027-01-02):* built as (a) in `HarmonicTracks.to_sound(duration=)`, with a
+  0.1 s crossfade in the measurements. Cho heard a 14 s cello (the recording is 7.35 s)
+  without a seam once the click was fixed. A note shorter than its attack plus its recorded
+  ending was first cut in its steady part with the 80 ms fade, which Cho heard as clipped at
+  1 s; it now plays the attack, crosses into the recorded ending and cuts that ending short
+  with the fade, which Cho accepted ("it works") on the cello at 0.6, 1 and 1.5 s and the
+  violin and clarinet at 1 s.
 
 ## How this relates to the singing-voice page
 
