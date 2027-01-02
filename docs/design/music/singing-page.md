@@ -42,8 +42,14 @@ where a comparison helps (D5).
   F3, F4, and F5 lying close together (Sundberg, 1995).
 - **Acoustic registers** (Bozeman's term). Ranges of pitch with a similar color because of
   where the harmonics fall against F1: open timbre when F1 lies above H2, close timbre when F1
-  lies between H1 and H2, and whoop timbre when H1 meets F1 (Bozeman, 2018 handout).
-- **Turning over, or closing.** The change in color as H2 rises above F1 (same source).
+  lies between H1 and H2, and whoop timbre when H1 meets F1 (Bozeman, 2018 handout; 2013,
+  pp. 21-24).
+- **Turning over, or closing.** The change in color as H2 rises above F1, which Bozeman calls
+  "the primary acoustic registration event of male voices" (2013, p. 23).
+- **Breathy, flow, and pressed phonation.** Bozeman's three modes of phonation (2013,
+  pp. 5-6): breathy has too much airflow, a steep fall of the upper harmonics, and often breath
+  noise; pressed has too much glottal resistance and strong upper harmonics; flow is the
+  balance between them, with a fall he puts at "about twelve decibels per octave".
 - **Onset.** How a sung note begins: breathy (breath noise first), balanced (voice and breath
   together), or hard (the voice switching on at once, as after a glottal stop).
 - **Rd.** Fant's single shape parameter of the LF glottal pulse, from pressed (0.3) to lax
@@ -162,20 +168,46 @@ the source-filter page for the physics rather than repeating it.
 2. *What is "turning over"?* Bozeman's acoustic registers on a baritone "ah" with F1 = 600 Hz:
    H2 meets F1 at f0 = 300 Hz (about D4), so a scale from A3 to F4 crosses it. Three versions:
    F1 held still (the passive turn), F1 following H2 upward (what Bozeman calls yell), and F1
-   lowered a little before the crossing (the active "cover"). Then the treble case: the soprano
-   on A5 whose F1 rises to meet H1 (whoop timbre; round-1 take 2, about 5 dB louder after F1 moves, a number from the test-sound
+   raised by opening the vowel so that it stays between H1 and H2, which Bozeman says trained
+   men tend to prefer (2013, pp. 27-29). An earlier draft had F1 lowered before the crossing
+   as a male "cover"; Bozeman describes lowering F1 as the strategy of treble voices, which
+   reach whoop timbre sooner (p. 28), so it moves to the treble case. Then the treble case: the
+   soprano on A5 whose F1 rises to meet H1 (whoop timbre, which Bozeman calls F1/H1 tracking by
+   vowel opening, pp. 30-36; round-1 take 2, about 5 dB louder after F1 moves, a number from the test-sound
    script in the project notes that the page's own checker would measure again).
 3. *How does a singer carry over an orchestra?* The baritone with and without the singer's
    formant, alone and against noise shaped like an orchestra's long-term spectrum (see D6).
+   Bozeman calls the cluster "most characteristic of male voices", and of women only below
+   about D5, above which the strong fundamental carries the voice instead (2013, p. 17 and
+   p. 32), so the section uses the baritone and says so.
 4. *What makes a vibrato sound right?* Rate and extent changed one at a time around the
    chosen 5.5 Hz and ±80 cents, with table 1's singers as the reference, and a straight tone
-   for contrast.
-5. *Breathy, balanced, and pressed.* The three onsets Cho has heard (takes 4a, 4c, 4d), then
-   the same vowel held with Rd from pressed to lax and breath noise from none to strong.
+   for contrast. Bozeman writes that a synthesizer's uniform vibrato cycles make the pitch
+   wobble "more apparent and distracting than in a real voice", where small cycle-to-cycle
+   variation helps a "singleness of pitch" (2013, p. 97, about the Madde synthesizer). The
+   chosen voice already varies its rate by about 8%; the section would add a perfectly regular
+   vibrato beside it, and a VocalSet singer (D5), so a listener can compare the three. That
+   the variation is what makes the difference is Bozeman's account, not something measured
+   here.
+5. *Breathy, flow, and pressed.* The three onsets Cho has heard (takes 4a, 4c, 4d), then
+   the same vowel held with Rd from pressed to lax and breath noise from none to strong, named
+   with Bozeman's three modes of phonation (see Terms).
 
-The coordinator's first draft of these questions came from general knowledge; sections 1 and 2
-now follow Bozeman's 2018 handout, and will be checked against *Practical Vocal Acoustics*
-(which Cho owns) before the page text is written. Titze's and Howell's own writing has not been
+The page would also say once what its synthesizer cannot do. Its source and its vocal tract
+do not affect each other: the formants only filter the pulses and never change them. In a real
+voice they interact, and Bozeman lists the same limit for the Madde synthesizer, which can
+therefore model pressed phonation only in part (2013, p. 97). So the page's yell and whoop
+demonstrations reproduce where the harmonics fall against F1, and not the changes in the
+glottal pulse that Bozeman ties to them: mode one and pressing in the yell, mode two and flow
+in the whoop (pp. 22-24).
+
+The coordinator's first draft of these questions came from general knowledge. Sections 1, 2,
+3, 4, and 5 now follow Bozeman's 2018 handout and the pages of *Practical Vocal Acoustics* that
+were read (see References); reading notes with page numbers are in the project notes
+(`notes/singing-voice/sources/bozeman-pva-ch5-notes.md`). Bozeman's accounts are teaching
+descriptions. Where the page gives a number, such as the pitch at which a vowel turns over,
+the number comes from the page's own script, and Bozeman's chart of F1 by voice type (p. 125),
+which he calls deliberately approximate (p. 124), is cited only as his chart. Titze's and Howell's own writing has not been
 read; the page cites only what has been.
 
 **D3. How the sounds are made.** Options: (a) every demonstration synthesized, as above;
@@ -250,7 +282,9 @@ room's RT60. It raised nine points; all were fixed:
 
 - Bozeman, K. (2018). The essentials of acoustic voice pedagogy: an update. NATS national
   conference handout. Read in full (8 slides).
-- Bozeman, K. (2013). *Practical Vocal Acoustics*. Pendragon. Not yet read; Cho owns a copy.
+- Bozeman, K. (2013). *Practical Vocal Acoustics: Pedagogic Applications for Teachers and
+  Singers*. Pendragon (Vox Musicae 9). Read from Cho's photos of pages 5-7, 17, 20-36, 97,
+  and 124-127 (2027-01-02); other chapters not read.
 - Fant, G. (1995). The LF-model revisited. STL-QPSR 36(2-3), 119-156. Read for the glottal
   source (glottal-source.md).
 - Klatt, D. H. (1980). Software for a cascade/parallel formant synthesizer. JASA 67(3),
