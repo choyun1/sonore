@@ -85,7 +85,8 @@ def flac_bytes(snd: so.Sound) -> bytes:
 
 
 def file_name(key: str, title: str) -> str:
-    return f"{key}_{title.lower().replace(' ', '_').replace(',', '')}"
+    # Commas and apostrophes are dropped so the name needs no escaping in a URL.
+    return f"{key}_{title.lower().replace(' ', '_').replace(',', '').replace(chr(39), '')}"
 
 
 # ------------------------------------------------------------- example pages

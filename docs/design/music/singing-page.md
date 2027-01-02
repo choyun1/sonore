@@ -110,6 +110,15 @@ Bozeman's strategies after the turn, and the recorded baritone's scale were cut,
 kept as text. Vibrato and phonation each became one demo with a menu, and the one-note demo now
 offers three notes and five vowels. The page has eight demos.
 
+What came of it (2027-01-02, second pass): Cho asked what the dry-versus-room comparison was for,
+found the orchestra demo too long with unpleasantly loud noise, found the chart of where H1 and H2
+cross F1 confusing, and saw the table of turning notes as numbers no one would read. The voice is
+now played dry only; the chart and table are gone, since the scales show the crossings; the
+section on vowels losing their identity became the paragraph after the scales, with the two
+recorded singers; and the orchestra demo plays only the rising half of the phrase, as a menu of the
+two voices, 6 dB softer than the rest of the page, with the orchestra still 6 dB above the voice.
+The page has seven demos.
+
 ## How it compares with trained singers
 
 VocalSet (Wilkins, Seetharaman, Wahl & Pardo, 2018) has 20 trained singers, CC BY 4.0. The
