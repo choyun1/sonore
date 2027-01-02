@@ -1022,6 +1022,9 @@ JS = """
         }
         o.lines.forEach((l) => l.remove());
         o.regions = track.regions; o.lines = makeLines(el, track.regions);
+        // Versions may name their players differently, so each player's label follows the version.
+        const name = o.audio.parentElement.querySelector(".track");
+        if (name && track.label) name.textContent = track.label;
       });
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
@@ -1780,14 +1783,14 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     choices = part["choices"]
     first = next(iter(choices))
 
-    def track(audio, regions):
-        """One player's sound: its source and playhead regions."""
-        return {"audio": audio, "regions": regions}
+    def track(audio, regions, label=None):
+        """One player's sound: its source, playhead regions and, for several players, its label."""
+        return {"audio": audio, "regions": regions, "label": label}
 
     data = {}
     for label, c in choices.items():
         if isinstance(c["sound"], dict):  # several players, each swapped for the chosen version's
-            tracks = [track(srcs[label][0][t], c["regions"][t]) for t in c["sound"]]
+            tracks = [track(srcs[label][0][t], c["regions"][t], t) for t in c["sound"]]
         else:
             tracks = [track(srcs[label][0], c["regions"])]
         data[label] = {

@@ -469,15 +469,23 @@ axes[0].set_ylabel("Frequency [Hz]")
 # for four voice types in their usual ranges: bass from F2 to F4, tenor from C3 to C5, alto from
 # F3 to F5, and soprano from C4 to C6. The basses and tenors use the men's formants of Peterson and
 # Barney (1952) for F1 to F3 and the page's upper resonances above them, with the 17.5 cm tract of
-# the rest of the page; the altos and sopranos use the women's formants and a 14.6 cm tract. Each
-# scale is sung twice. In the first the tract holds still, so the vowel's F1 stays where it is as
-# the harmonics rise through it. In the second the tract is tuned the way Bozeman describes each
-# group doing it. The altos and sopranos raise F1 to the pitch once H1 reaches it, as in whoop
-# (2013, pp. 32-36). The basses and tenors raise F1 with H2 once H2 reaches it, the yell, which
-# classical men avoid by letting H2 pass (pp. 37-48). Where F1 would come near F2, F2 is raised to
-# stay a quarter above it. Only the formants move; a real singer changes more than that. The breath
-# noise is 44 dB below the voice, as in the vowels above, so that it does not stand out on high
-# notes where no harmonic lies near F1.
+# the rest of the page; the altos and sopranos use the women's formants and a 14.6 cm tract.
+#
+# Each scale is sung three times. In the first the tract holds still, so the vowel's F1 stays where
+# it is as the harmonics rise through it. The other two follow what Bozeman describes singers doing
+# between turning over and whoop (2013, pp. 27-34). Trained men, he writes, open the vowel so that
+# F1 rises and stays above H1 but below H2; here F1 stays a quarter above H1 once H1 comes that
+# close. In this range that happens only on "ee" and "oo", whose F1 lies low enough for the pitch
+# to reach it, as he says of men (p. 31). The third version for men is the yell, with F1 raised
+# to follow H2 once H2 reaches it, which classical singing avoids (p. 21). Trained women either
+# close the vowel to lower F1 onto H1 once H2 has passed it, reaching whoop early, or keep the
+# vowel's shape until H1 reaches F1; in both cases F1 then rises with H1 as the vowel opens (pp.
+# 28-30, 32-34). In the closed version here, F1 starts to fall where H2 passes it and meets H1
+# half an octave above that note instead of a full octave, a rate chosen for this demonstration.
+#
+# Where F1 would come near F2, F2 is raised to stay a quarter above it. Only the formants move; a
+# real singer changes more than that. The breath noise is 44 dB below the voice, as in the vowels
+# above, so that it does not stand out on high notes where no harmonic lies near F1.
 
 # %%
 PB_FORMANTS = {  # average F1, F2, and F3 of spoken vowels [Hz], Peterson and Barney (1952)
@@ -486,11 +494,21 @@ PB_FORMANTS = {  # average F1, F2, and F3 of spoken vowels [Hz], Peterson and Ba
     "women": {"ee": (310, 2790, 3310), "eh": (610, 2330, 2990), "ah": (850, 1220, 2810),
               "aw": (590, 920, 2710), "oo": (370, 950, 2670)},
 }
-SATB = {  # lowest note, formant set, tract length [m], and which harmonic F1 follows when tuned
-    "bass": ("F2", "men", 0.175, 2),
-    "tenor": ("C3", "men", 0.175, 2),
-    "alto": ("F3", "women", 0.146, 1),
-    "soprano": ("C4", "women", 0.146, 1),
+SATB = {"bass": ("F2", "men", 0.175), "tenor": ("C3", "men", 0.175),  # lowest note, formants,
+        "alto": ("F3", "women", 0.146), "soprano": ("C4", "women", 0.146)}  # tract length [m]
+STRATEGIES = {  # F1 as a function of F1 held and the written pitch f [Hz], for each version
+    "men": {
+        "tract held": lambda f1, f: np.full_like(f, f1),
+        "vowel opened, F1 above H1": lambda f1, f: np.maximum(f1, 1.25 * f),
+        "yell, F1 on H2": lambda f1, f: np.maximum(f1, 2 * f),
+    },
+    "women": {
+        "tract held": lambda f1, f: np.full_like(f, f1),
+        # F1 falls from the turn as f1**2 / (2 f), so it meets H1 half an octave above the turn,
+        # not a full octave (a rate chosen for this demonstration), and then rises with H1
+        "vowel closed, F1 lowered to H1": lambda f1, f: np.maximum(f, np.minimum(f1, f1**2 / (2 * f))),
+        "shape kept, F1 on H1 from whoop": lambda f1, f: np.maximum(f1, f),
+    },
 }
 MAJOR = [0, 2, 4, 5, 7, 9, 11]
 SCALE_STEPS = [12 * octave + step for octave in (0, 1) for step in MAJOR] + [24]
@@ -503,68 +521,64 @@ def scale_from(bottom):
     return [f"{NOTE_NAMES[(number + s) % 12]}{(number + s) // 12 - 1}" for s in SCALE_STEPS]
 
 
-def vowel_formants(group, vowel, follow=None):
-    """Formants for one vowel; with ``follow`` (1 or 2), F1 rises to stay on that harmonic of the
-    written note once the harmonic reaches it, and F2 rises to stay a quarter above F1."""
+def vowel_formants(group, vowel, strategy):
+    """Formants for one vowel, with F1 set by ``strategy`` from the written pitch, and F2 raised
+    to stay a quarter above F1."""
     f1, f2, f3 = PB_FORMANTS[group][vowel]
     close = vowel in ("ee", "oo")
     upper = dict(F4=3000, B4=120, F5=3500, B5=150) if group == "men" else SOPRANO
-    formants = dict(F1=f1, B1=60 if close else 70, F2=f2, B2=90, F3=f3, B3=120) | upper
+    formants = dict(B1=60 if close else 70, B2=90, F3=f3, B3=120) | upper
     if group == "men":  # the page's singer's formant cluster, which lies above F2 of every vowel
         formants |= dict(F3=2500, B3=100)
-    if follow:
-        formants["F1"] = lambda f: np.maximum(f1, follow * f)
-        formants["F2"] = lambda f: np.maximum(f2, 1.25 * np.maximum(f1, follow * f))
+    formants["F1"] = lambda f: strategy(f1, f)
+    formants["F2"] = lambda f: np.maximum(f2, 1.25 * strategy(f1, f))
     return formants
 
 
-satb_scales = {}  # (voice, vowel) -> notes, held, tuned
-for voice, (bottom, group, length, follow) in SATB.items():
+satb_scales = {}  # (voice, vowel) -> notes, {version: sound}
+for voice, (bottom, group, length) in SATB.items():
     notes = scale_from(bottom)
     for vowel in PB_FORMANTS[group]:
-        versions = [
-            sing(notes, vowel_formants(group, vowel, how), tract_length=length, breath_db=-44,
-                 length=SCALE_NOTE, last=SCALE_LAST)
-            for how in (None, follow)
-        ]
-        satb_scales[voice, vowel] = (notes, *versions)
+        satb_scales[voice, vowel] = notes, {
+            name: sing(notes, vowel_formants(group, vowel, strategy), tract_length=length,
+                       breath_db=-44, length=SCALE_NOTE, last=SCALE_LAST)
+            for name, strategy in STRATEGIES[group].items()
+        }
 
 # %% [about]
-# Choose a voice and a vowel from the menu. The first player sings the scale with the tract held,
-# the second with it tuned. In each spectrogram the dashed lines are H1 and H2 of the written
-# notes, and the white line is F1. Watch where H2, and then H1, reaches F1 in the held scale, and
-# listen for the change in color there; in the tuned scale F1 bends upward from that point.
+# Choose a voice and a vowel from the menu. The three players sing the scale with the tract held
+# and in the two other ways described above, and the three spectrograms show them in the same
+# order. In each, the dashed lines are H1 and H2 of the written notes and the white line is F1.
+# Watch where H2, and then H1, reaches F1 in the held scale, and listen for the change in color
+# there; in the other two, see where F1 leaves its place.
 
 # %% [demo sv6] Four voices singing scales on five vowels, tract held and tuned
 choices = {}
-for (voice, vowel), (notes, held_scale, tuned_scale) in satb_scales.items():
-    bottom, group, length, follow = SATB[voice]
-    fig, axes = plt.subplots(2, 1, figsize=(10, 5.6), sharex=True, layout="constrained")
+for (voice, vowel), (notes, versions) in satb_scales.items():
+    bottom, group, length = SATB[voice]
+    fig, axes = plt.subplots(3, 1, figsize=(10, 7.6), sharex=True, layout="constrained")
     written = np.repeat([so.note_to_freq(n) for n in notes], 2)
     edges = np.concatenate([[0], np.repeat(SCALE_NOTE * np.arange(1, len(notes)), 2),
                             [SCALE_NOTE * (len(notes) - 1) + SCALE_LAST]])
     f1 = PB_FORMANTS[group][vowel][0]
     top = 3000 if group == "men" else 4000
-    played = {"tract held": finish(held_scale), "tract tuned": finish(tuned_scale)}
+    played = {name: finish(snd) for name, snd in versions.items()}
     stfts = [so.STFT(snd, win_dur=40e-3, hop_dur=5e-3) for snd in played.values()]
     keep = stfts[0].f <= top
-    loudest = max(stft.db[0][keep].max() for stft in stfts)  # one color scale for both, as played
-    for ax, stft, tuned in zip(axes, stfts, (False, True), strict=True):
+    loudest = max(stft.db[0][keep].max() for stft in stfts)  # one color scale for all, as played
+    for ax, stft, name in zip(axes, stfts, played, strict=True):
         ax.pcolormesh(stft.t, stft.f[keep], stft.db[0][keep], vmin=loudest - 60, vmax=loudest, cmap="magma")
         for n in (1, 2):
             ax.plot(edges, n * written, color="c", lw=0.8, ls="--")
-        formant = np.maximum(f1, follow * written) if tuned else np.full_like(written, f1)
-        ax.plot(edges, formant, color="w", lw=1.2)
+        ax.plot(edges, STRATEGIES[group][name](f1, written), color="w", lw=1.2)
         for i, note in enumerate(notes[::2]):
             ax.text(2 * i * SCALE_NOTE + 0.02, top * 0.97, note, color="w", fontsize=7, va="top")
-        how = "F1 on H1" if follow == 1 else "F1 follows H2"
-        ax.set(ylim=(0, top), ylabel="Frequency [Hz]",
-               title=f"{voice.capitalize()}, {vowel}: tract " + (f"tuned ({how})" if tuned else "held"))
-    axes[1].set_xlabel("Time [s]")
+        ax.set(ylim=(0, top), ylabel="Frequency [Hz]", title=f"{voice.capitalize()}, {vowel}: {name}")
+    axes[-1].set_xlabel("Time [s]")
     choices[f"{voice}, {vowel}"] = {
         "sounds": played,
         "fig": fig,
-        "playhead": {"tract held": [axes[0]], "tract tuned": [axes[1]]},
+        "playhead": {name: [ax] for name, ax in zip(played, axes, strict=True)},
     }
 menu = "Voice and vowel"
 

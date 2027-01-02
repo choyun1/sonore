@@ -669,6 +669,9 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
         }
         o.lines.forEach((l) => l.remove());
         o.regions = track.regions; o.lines = makeLines(el, track.regions);
+        // Versions may name their players differently, so each player's label follows the version.
+        const name = o.audio.parentElement.querySelector(".track");
+        if (name && track.label) name.textContent = track.label;
       });
       if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
