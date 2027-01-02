@@ -146,35 +146,6 @@ def hcc_trajectory(dist: Coordinate, elev: Coordinate, azim: Coordinate) -> Sour
     return path
 
 
-def _as_path(trajectory, duration: float) -> SourcePath:
-    """Any trajectory form as a path: a function of time, a ``(times, points)``
-    pair, or an ``(N, 3)`` array of points spread evenly over ``duration``.
-    Points are interpolated linearly in Cartesian coordinates."""
-    match trajectory:
-        case Callable():
-            return lambda t: np.atleast_2d(np.asarray(trajectory(np.atleast_1d(np.asarray(t, float))), float))
-        case tuple((times, points)) if np.ndim(points) == 2:
-            times, points = np.asarray(times, float), np.asarray(points, float)
-            if times.ndim != 1 or points.shape != (len(times), 3):
-                raise ValueError(
-                    "a (times, points) trajectory needs (N,) times and (N, 3) points, "
-                    f"got {times.shape} and {points.shape}"
-                )
-            if np.any(np.diff(times) <= 0):
-                raise ValueError("the trajectory's times must increase")
-        case _:
-            points = np.atleast_2d(np.asarray(trajectory, float))
-            if points.ndim != 2 or points.shape[1] != 3:
-                raise ValueError(f"trajectory points must have shape (N, 3), got {points.shape}")
-            times = np.linspace(0, duration, len(points))
-
-    def path(t: ArrayLike) -> np.ndarray:
-        t = np.atleast_1d(np.asarray(t, float))
-        return np.column_stack([np.interp(t, times, points[:, axis]) for axis in range(3)])
-
-    return path
-
-
 def _radii(points: np.ndarray) -> np.ndarray:
     """The distance [m] of each point (N, 3) from the head's center, refusing the center
     itself, which has no direction."""
@@ -618,6 +589,35 @@ def spatialize(
     onset = (hrirs._onset_times(measured_point)[0] - hrirs._pre / hrirs.fs) * sound.fs
     kept = int(_shortfall_samples(-extra_delay - onset.min()))
     return Sound(near.convolve(Sound(hrir.T, sound.fs)).data[lead - kept :], sound.fs)
+
+
+def _as_path(trajectory, duration: float) -> SourcePath:
+    """Any trajectory form as a path: a function of time, a ``(times, points)``
+    pair, or an ``(N, 3)`` array of points spread evenly over ``duration``.
+    Points are interpolated linearly in Cartesian coordinates."""
+    match trajectory:
+        case Callable():
+            return lambda t: np.atleast_2d(np.asarray(trajectory(np.atleast_1d(np.asarray(t, float))), float))
+        case tuple((times, points)) if np.ndim(points) == 2:
+            times, points = np.asarray(times, float), np.asarray(points, float)
+            if times.ndim != 1 or points.shape != (len(times), 3):
+                raise ValueError(
+                    "a (times, points) trajectory needs (N,) times and (N, 3) points, "
+                    f"got {times.shape} and {points.shape}"
+                )
+            if np.any(np.diff(times) <= 0):
+                raise ValueError("the trajectory's times must increase")
+        case _:
+            points = np.atleast_2d(np.asarray(trajectory, float))
+            if points.ndim != 2 or points.shape[1] != 3:
+                raise ValueError(f"trajectory points must have shape (N, 3), got {points.shape}")
+            times = np.linspace(0, duration, len(points))
+
+    def path(t: ArrayLike) -> np.ndarray:
+        t = np.atleast_1d(np.asarray(t, float))
+        return np.column_stack([np.interp(t, times, points[:, axis]) for axis in range(3)])
+
+    return path
 
 
 def _shortfall_samples(shortfall: float) -> float:

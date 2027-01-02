@@ -54,6 +54,10 @@ if TYPE_CHECKING:
 __all__ = ["SpectralEnvelope", "pitch_adaptive_envelope", "warp_frequency"]
 
 
+# ------------------------------------------------------------ shared analysis steps
+# Used by pitch_adaptive_envelope below, and imported by aperiodicity.py, whose
+# band_aperiodicity uses the same FFT sizes, windows and power floor. cepstrum.py,
+# lpc.py and mfcc.py import _fft_frequencies too.
 _FLOOR_F0 = 71.0  # the lowest F0 analyzed; it sets the FFT size
 
 

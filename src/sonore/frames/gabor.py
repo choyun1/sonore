@@ -169,7 +169,7 @@ class GaborFrame(_ShortTimeFourierFrame, SlidingWindowStream):
     def window_count(self, n_samples: int, fs: float) -> int:
         """How many time windows the STFT of ``n_samples`` samples has."""
         short_time_fft = _analysis_sft(self, float(fs))
-        _check_window_fits(n_samples, short_time_fft)
+        _check_window_fits(n_samples, short_time_fft.m_num)
         return short_time_fft.p_num(n_samples)
 
     def time_windows(self, samples: np.ndarray, fs: float, first: int, count: int, n_samples: int) -> STFT:
@@ -241,9 +241,10 @@ def _gabor_adjoint_sft(frame: GaborFrame, fs: float) -> ShortTimeFFT:
     return ShortTimeFFT(window, hop=hop, fs=fs, mfft=n_fft, dual_win=window, fft_mode="onesided")
 
 
-def _check_window_fits(n_samples: int, short_time_fft: ShortTimeFFT) -> None:
-    """SciPy needs at least half a window of sound."""
-    _check_long_enough(n_samples, -(-short_time_fft.m_num // 2), "half the window")
+def _check_window_fits(n_samples: int, window_length: int) -> None:
+    """SciPy's ShortTimeFFT needs at least half a window of sound. The phase vocoder
+    (views/phasevocoder.py) runs the same check."""
+    _check_long_enough(n_samples, -(-window_length // 2), "half the window")
 
 
 def _bin_weights(n_fft: int) -> np.ndarray:
@@ -560,7 +561,7 @@ class STFT(_ShortTimeCoefficients):
         self.frame = GaborFrame(win_dur, hop_dur) if frame is None else frame
         self.fs = sound.fs
         self.sft = _analysis_sft(self.frame, float(sound.fs))
-        _check_window_fits(len(sound), self.sft)
+        _check_window_fits(len(sound), self.sft.m_num)
         self.n_samples = len(sound)
         self.first_window = 0
         self.data = self.sft.stft(sound.data.T, axis=-1)
