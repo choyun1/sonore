@@ -155,6 +155,14 @@ def sing(
     )
 
 
+NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+
+def nearest_note(freq):
+    number = round(69 + 12 * np.log2(freq / 440))
+    return f"{NOTE_NAMES[number % 12]}{number // 12 - 1}"
+
+
 def sequence(sounds):
     """Sounds one after another at the same RMS, with GAP seconds of silence before each.
     Returns the sound and each part's start time."""
@@ -392,7 +400,175 @@ playhead = [ax]
 # voices" (p. 23). When the first harmonic reaches F1, the timbre is *whoop*. Which pitch turns
 # over depends on the vowel, because each vowel has its own F1. For the baritone's "ah", with F1
 # at 600 Hz, H2 meets F1 when the pitch is 300 Hz, between D4 (294 Hz) and E4 (330 Hz).
-#
+
+# %% [markdown]
+# Which pitch turns over, and which reaches whoop, depends on the vowel and on the voice, because
+# each vowel has its own F1 and women's are higher than men's. The chart and table below work this
+# out from the average F1 of five vowels in Peterson and Barney's (1952) recordings of men's and
+# women's speech. Sung vowels shift from these, and Bozeman's own chart of sung F1 by voice type
+# (2013, pp. 124-125) puts them in boxes rather than at single values, so the pitches are a guide
+# only: Bozeman puts men's sung F1 for "ee" and "oo" at about E4 to G4 (p. 31), above these
+# speech values, and the baritone on this page sings a darker "ah" than the average, with F1 at
+# 600 Hz. A vowel turns over where H2 meets F1, at half its F1, and reaches whoop where H1 meets F1.
+
+# %%
+F1_SPEECH = {  # average F1 of spoken vowels [Hz], Peterson and Barney (1952)
+    "men": {"ee": 270, "eh": 530, "ah": 730, "aw": 570, "oo": 300},
+    "women": {"ee": 310, "eh": 610, "ah": 850, "aw": 590, "oo": 370},
+}
+crossing_rows = [
+    [voice, vowel, f1, nearest_note(f1 / 2), nearest_note(f1)]
+    for voice, vowels in F1_SPEECH.items()
+    for vowel, f1 in vowels.items()
+]
+
+# %% [markdown]
+# {{ markdown_table(["Voice", "Vowel", "F1 [Hz]", "Turns over near (H2 = F1)", "Whoop near (H1 = F1)"],
+#                   crossing_rows, digits=[None, None, 0, None, None]) }}
+
+# %% [about]
+# In the chart, each gray line is a harmonic rising with the sung pitch, H1 at the pitch itself, H2
+# at twice it, and H3 at three times it. Each colored line is the F1 of one vowel. An open circle
+# marks where H2 crosses that F1, the turn, and a filled one where H1 crosses it, whoop. Reading
+# across, a note sung on a vowel lies below its turn while H2 is still under F1.
+
+# %% [figure sv5] Where H2 and H1 cross the first formant of each vowel
+fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True, layout="constrained")
+ranges = {"men": ("C2", "C5"), "women": ("C3", "C6")}
+for ax, (voice, vowels) in zip(axes, F1_SPEECH.items(), strict=True):
+    low, high = (so.note_to_freq(note) for note in ranges[voice])
+    pitch = np.geomspace(low, high, 200)
+    for n in (1, 2, 3):
+        ax.plot(pitch, n * pitch, color="0.5", lw=1)
+        where = min(high, 1300 / n)  # label each harmonic where it leaves the top, or at the right
+        ax.annotate(f"H{n}", (where, n * where), xytext=(-14, 2), textcoords="offset points",
+                    fontsize=8, color="0.3")
+    for color, (vowel, f1) in zip(["C0", "C1", "C2", "C3", "C4"], vowels.items(), strict=True):
+        ax.axhline(f1, color=color, lw=1.2)
+        # "aw" and "eh" lie close together, so the lower of the two is labeled under its line
+        below = vowel in ("aw", "eh") and f1 == min(vowels["aw"], vowels["eh"])
+        ax.annotate(vowel, (low, f1), xytext=(3, -9 if below else 2), textcoords="offset points",
+                    fontsize=8, color=color)
+        if low <= f1 / 2 <= high:
+            ax.plot(f1 / 2, f1, "o", mfc="white", mec=color, ms=6)
+        if low <= f1 <= high:
+            ax.plot(f1, f1, "o", color=color, ms=6)
+    notes = [f"C{octave}" for octave in range(2, 7)] + [f"G{octave}" for octave in range(2, 6)]
+    ticks = sorted((so.note_to_freq(n), n) for n in notes if low <= so.note_to_freq(n) <= high)
+    ax.set_xscale("log")
+    ax.set_xticks([f for f, _ in ticks], [n for _, n in ticks])
+    ax.minorticks_off()
+    ax.set(xlim=(low, high * 1.15), ylim=(200, 1500), title=f"F1 of {voice}'s spoken vowels",
+           xlabel="Sung pitch")
+    ax.grid(ls=":")
+so.plotting.log_frequency_axis(axes[0], "y")
+axes[0].set_ylabel("Frequency [Hz]")
+
+# %% [markdown]
+# The demonstration below sings a rising major scale over two octaves on each of the five vowels,
+# for four voice types in their usual ranges: bass from F2 to F4, tenor from C3 to C5, alto from
+# F3 to F5, and soprano from C4 to C6. The basses and tenors use the men's formants of Peterson and
+# Barney (1952) for F1 to F3 and the page's upper resonances above them, with the 17.5 cm tract of
+# the rest of the page; the altos and sopranos use the women's formants and a 14.6 cm tract. Each
+# scale is sung twice. In the first the tract holds still, so the vowel's F1 stays where it is as
+# the harmonics rise through it. In the second the tract is tuned the way Bozeman describes each
+# group doing it. The altos and sopranos raise F1 to the pitch once H1 reaches it, as in whoop
+# (2013, pp. 32-36). The basses and tenors raise F1 with H2 once H2 reaches it, the yell, which
+# classical men avoid by letting H2 pass (pp. 37-48). Where F1 would come near F2, F2 is raised to
+# stay a quarter above it. Only the formants move; a real singer changes more than that. The breath
+# noise is 44 dB below the voice, as in the vowels above, so that it does not stand out on high
+# notes where no harmonic lies near F1.
+
+# %%
+PB_FORMANTS = {  # average F1, F2, and F3 of spoken vowels [Hz], Peterson and Barney (1952)
+    "men": {"ee": (270, 2290, 3010), "eh": (530, 1840, 2480), "ah": (730, 1090, 2440),
+            "aw": (570, 840, 2410), "oo": (300, 870, 2240)},
+    "women": {"ee": (310, 2790, 3310), "eh": (610, 2330, 2990), "ah": (850, 1220, 2810),
+              "aw": (590, 920, 2710), "oo": (370, 950, 2670)},
+}
+SATB = {  # lowest note, formant set, tract length [m], and which harmonic F1 follows when tuned
+    "bass": ("F2", "men", 0.175, 2),
+    "tenor": ("C3", "men", 0.175, 2),
+    "alto": ("F3", "women", 0.146, 1),
+    "soprano": ("C4", "women", 0.146, 1),
+}
+MAJOR = [0, 2, 4, 5, 7, 9, 11]
+SCALE_STEPS = [12 * octave + step for octave in (0, 1) for step in MAJOR] + [24]
+SCALE_NOTE = 0.4  # [s]
+SCALE_LAST = 1.0  # [s]
+
+
+def scale_from(bottom):
+    number = round(midi(bottom))
+    return [f"{NOTE_NAMES[(number + s) % 12]}{(number + s) // 12 - 1}" for s in SCALE_STEPS]
+
+
+def vowel_formants(group, vowel, follow=None):
+    """Formants for one vowel; with ``follow`` (1 or 2), F1 rises to stay on that harmonic of the
+    written note once the harmonic reaches it, and F2 rises to stay a quarter above F1."""
+    f1, f2, f3 = PB_FORMANTS[group][vowel]
+    close = vowel in ("ee", "oo")
+    upper = dict(F4=3000, B4=120, F5=3500, B5=150) if group == "men" else SOPRANO
+    formants = dict(F1=f1, B1=60 if close else 70, F2=f2, B2=90, F3=f3, B3=120) | upper
+    if group == "men":  # the page's singer's formant cluster, which lies above F2 of every vowel
+        formants |= dict(F3=2500, B3=100)
+    if follow:
+        formants["F1"] = lambda f: np.maximum(f1, follow * f)
+        formants["F2"] = lambda f: np.maximum(f2, 1.25 * np.maximum(f1, follow * f))
+    return formants
+
+
+satb_scales = {}  # (voice, vowel) -> notes, held, tuned
+for voice, (bottom, group, length, follow) in SATB.items():
+    notes = scale_from(bottom)
+    for vowel in PB_FORMANTS[group]:
+        versions = [
+            sing(notes, vowel_formants(group, vowel, how), tract_length=length, breath_db=-44,
+                 length=SCALE_NOTE, last=SCALE_LAST)
+            for how in (None, follow)
+        ]
+        satb_scales[voice, vowel] = (notes, *versions)
+
+# %% [about]
+# Choose a voice and a vowel from the menu. The first player sings the scale with the tract held,
+# the second with it tuned. In each spectrogram the dashed lines are H1 and H2 of the written
+# notes, and the white line is F1. Watch where H2, and then H1, reaches F1 in the held scale, and
+# listen for the change in color there; in the tuned scale F1 bends upward from that point.
+
+# %% [demo sv6] Four voices singing scales on five vowels, tract held and tuned
+choices = {}
+for (voice, vowel), (notes, held_scale, tuned_scale) in satb_scales.items():
+    bottom, group, length, follow = SATB[voice]
+    fig, axes = plt.subplots(2, 1, figsize=(10, 5.6), sharex=True, layout="constrained")
+    written = np.repeat([so.note_to_freq(n) for n in notes], 2)
+    edges = np.concatenate([[0], np.repeat(SCALE_NOTE * np.arange(1, len(notes)), 2),
+                            [SCALE_NOTE * (len(notes) - 1) + SCALE_LAST]])
+    f1 = PB_FORMANTS[group][vowel][0]
+    top = 3000 if group == "men" else 4000
+    played = {"tract held": finish(held_scale), "tract tuned": finish(tuned_scale)}
+    stfts = [so.STFT(snd, win_dur=40e-3, hop_dur=5e-3) for snd in played.values()]
+    keep = stfts[0].f <= top
+    loudest = max(stft.db[0][keep].max() for stft in stfts)  # one color scale for both, as played
+    for ax, stft, tuned in zip(axes, stfts, (False, True), strict=True):
+        ax.pcolormesh(stft.t, stft.f[keep], stft.db[0][keep], vmin=loudest - 60, vmax=loudest, cmap="magma")
+        for n in (1, 2):
+            ax.plot(edges, n * written, color="c", lw=0.8, ls="--")
+        formant = np.maximum(f1, follow * written) if tuned else np.full_like(written, f1)
+        ax.plot(edges, formant, color="w", lw=1.2)
+        for i, note in enumerate(notes[::2]):
+            ax.text(2 * i * SCALE_NOTE + 0.02, top * 0.97, note, color="w", fontsize=7, va="top")
+        how = "F1 on H1" if follow == 1 else "F1 follows H2"
+        ax.set(ylim=(0, top), ylabel="Frequency [Hz]",
+               title=f"{voice.capitalize()}, {vowel}: tract " + (f"tuned ({how})" if tuned else "held"))
+    axes[1].set_xlabel("Time [s]")
+    choices[f"{voice}, {vowel}"] = {
+        "sounds": played,
+        "fig": fig,
+        "playhead": {"tract held": [axes[0]], "tract tuned": [axes[1]]},
+    }
+menu = "Voice and vowel"
+
+# %% [markdown]
 # Bozeman describes what singers do with F1 as they go higher (pp. 21, 27-31). A singer can hold
 # the vowel still and let H2 pass F1. A singer can raise F1 with H2 to keep the open color, which is
 # a yell, avoided in classical singing. Trained men, he writes, tend instead to open the vowel
@@ -419,7 +595,7 @@ turn_rows = [[note, so.note_to_freq(note), 2 * so.note_to_freq(note), max(600, 2
 # This plays the scale with F1 held at 600 Hz, then with F1 rising with H2 from E4 up. Listen for
 # the change in color between D4 and E4 in the first, and how the second stays bright and open.
 
-# %% [demo sv5] A scale through the turn, F1 held and then following H2
+# %% [demo sv7] A scale through the turn, F1 held and then following H2
 sound, starts = sequence([held, yell])
 fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
 spectrogram(ax, sound, fmax=4000)
@@ -450,7 +626,7 @@ ee_opened = sing(HIGH_SCALE, BARITONE_EE | dict(F1=lambda f: np.maximum(270, 1.2
 # This plays "ee" from D4 to A4 with F1 held at 270 Hz, then with F1 kept above the pitch. Listen
 # for the first growing thin as it rises, and the second keeping more body.
 
-# %% [demo sv6] Ee above its first formant, held and then opened
+# %% [demo sv8] Ee above its first formant, held and then opened
 sound, starts = sequence([ee_held, ee_opened])
 fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
 spectrogram(ax, sound, fmax=4000)
@@ -504,7 +680,7 @@ for i, note in enumerate(TREBLE_SCALE):
 # pitch. The two are played at the same RMS, so listen for the color, fuller and rounder in the
 # second, rather than the level.
 
-# %% [demo sv7] A soprano scale, F1 held and then tuned to the pitch
+# %% [demo sv9] A soprano scale, F1 held and then tuned to the pitch
 sound, starts = sequence([ah_held, ah_tuned])
 fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
 spectrogram(ax, sound)
@@ -520,7 +696,7 @@ playhead = [ax]
 # %% [about]
 # This plays a baritone's scale on "ah" from C3 to D4 and back (VocalSet, male6, CC BY 4.0).
 
-# %% [demo sv8] A baritone singing a scale on ah
+# %% [demo sv10] A baritone singing a scale on ah
 sound, starts = sequence([so.load(fetch("docs/singing/m6_scale_ah_straight.flac")).mono()])
 fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
 spectrogram(ax, sound)
@@ -560,14 +736,6 @@ VOICE_TYPES = {
     "short tract, high": sing(LINE_UP, SHORT_AH, tract_length=SHORT),
 }
 semitones = 12 * np.log2(scale_by)
-NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-
-
-def nearest_note(freq):
-    number = round(69 + 12 * np.log2(freq / 440))
-    return f"{NOTE_NAMES[number % 12]}{number // 12 - 1}"
-
-
 type_rows = [
     [f"{length * 100:.1f} cm", *[formants[f"F{k}"] for k in range(1, 6)], formants["F1"] / 2,
      nearest_note(formants["F1"] / 2)]
@@ -590,7 +758,7 @@ type_rows = [
 # tract high. Listen for how the short tract changes the voice at the same pitch, and for which
 # of the two differences, pitch or tract, does more to make the voice sound like a higher type.
 
-# %% [demo sv9] One phrase at two pitches and with two tract lengths
+# %% [demo sv11] One phrase at two pitches and with two tract lengths
 sound, starts = sequence(list(VOICE_TYPES.values()))
 fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
 spectrogram(ax, sound, fmax=6000)
@@ -617,7 +785,7 @@ alto = sing(["A4"], SHORT_AH, tract_length=SHORT, last=2.0)
 # This plays A4 on "ah" with the 17.5 cm tract, as a countertenor, then with the 14.6 cm tract, as
 # an alto. Listen for the difference in color at the same pitch.
 
-# %% [demo sv10] One note with a long and a short tract
+# %% [demo sv12] One note with a long and a short tract
 sound, starts = sequence([countertenor, alto])
 fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
 spectrogram(ax, sound, fmax=6000)
@@ -696,7 +864,7 @@ carry_rows = [[f"{c:.0f}", levels["singer's formant"][i] - levels["orchestra"][i
 # singer's formant, the voice 6 dB below the orchestra each time. Listen for which voice you can
 # follow through the noise.
 
-# %% [demo sv11] A voice over orchestra noise with two settings of its upper formants
+# %% [demo sv13] A voice over orchestra noise with two settings of its upper formants
 sound, starts = sequence([orchestra, orchestra + speaker, orchestra + singer])
 fig, (ax_s, ax_b) = plt.subplots(1, 2, figsize=(10, 3.4), width_ratios=[2.2, 1], layout="constrained")
 spectrogram(ax_s, sound)
@@ -760,21 +928,21 @@ def show_vibrato(names):
 # perfectly regular. Listen for whether the straight tone sounds more synthetic, and whether the
 # regular wobble stands out more than the drifting one.
 
-# %% [demo sv12] No vibrato, a drifting vibrato, and a regular one
+# %% [demo sv14] No vibrato, a drifting vibrato, and a regular one
 sound, fig, playhead = show_vibrato(["straight", "5.5 Hz, ±80 cents", "the same, no drift"])
 
 # %% [about]
 # This plays the chosen vibrato at 4 Hz, 5.5 Hz, and 7.5 Hz. Listen for the slow one turning into
 # a wobble and the fast one into a bleat.
 
-# %% [demo sv13] Slower and faster
+# %% [demo sv15] Slower and faster
 sound, fig, playhead = show_vibrato(["4 Hz", "5.5 Hz, ±80 cents", "7.5 Hz"])
 
 # %% [about]
 # This plays the chosen vibrato 30, 80, and 150 cents either side of the note. Listen for where
 # the pitch is heard: the note in the middle of the wobble stays the same in all three.
 
-# %% [demo sv14] Narrower and wider
+# %% [demo sv16] Narrower and wider
 sound, fig, playhead = show_vibrato(["±30 cents", "5.5 Hz, ±80 cents", "±150 cents"])
 
 # %% [math]
@@ -795,7 +963,7 @@ sound, fig, playhead = show_vibrato(["±30 cents", "5.5 Hz, ±80 cents", "±150 
 # %% [about]
 # This plays the baritone's scale on "ah" sung with vibrato (VocalSet, male6, CC BY 4.0).
 
-# %% [demo sv15] The same scale sung with vibrato
+# %% [demo sv17] The same scale sung with vibrato
 sound, starts = sequence([so.load(fetch("docs/singing/m6_scale_ah_vibrato.flac")).mono()])
 fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
 spectrogram(ax, sound)
@@ -862,7 +1030,7 @@ for name, (rd, breath) in MODES.items():
 # This plays the start of the phrase with a breathy, a balanced, and a hard onset. Listen for
 # the "h" before the first, and the small click at the start of the last.
 
-# %% [demo sv16] Breathy, balanced, and hard onsets
+# %% [demo sv18] Breathy, balanced, and hard onsets
 sound, starts = sequence(onsets)
 fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
 spectrogram(ax, sound)
@@ -874,7 +1042,7 @@ playhead = [ax]
 # This holds "ah" on G3 pressed, in flow, and breathy. Listen for the pressed note's buzz, and for
 # the breathy note's hiss over a softer, rounder tone.
 
-# %% [demo sv17] Pressed, flow, and breathy
+# %% [demo sv19] Pressed, flow, and breathy
 sound, starts = sequence(list(mode_notes.values()))
 fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
 spectrogram(ax, sound)
