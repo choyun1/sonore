@@ -68,6 +68,20 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
+.chooser { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; margin: 0.5rem 0; }
+.chooser .rows { display: flex; flex-direction: column; gap: 0.3rem; }
+.chooser button { font: inherit; font-family: var(--sans); font-size: 0.9rem; padding: 0.25rem 0.8rem;
+  border: 1px solid var(--muted); border-radius: 4px; background: none; color: var(--ink); cursor: pointer; }
+.chooser button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg, #fff); }
+.vowel-chart { width: 100%; max-width: 20rem; height: auto; font-family: var(--sans); }
+.vowel-chart .frame { fill: none; stroke: var(--muted); stroke-width: 0.5; }
+.vowel-chart .tick, .vowel-chart .axis { fill: var(--muted); font-size: 9px; text-anchor: middle; }
+.vowel-chart .vowel { cursor: pointer; transition: transform 0.3s; }
+.vowel-chart .vowel circle { fill: var(--plate, #eef); stroke: var(--muted); }
+.vowel-chart .vowel.on circle { fill: var(--accent); stroke: var(--accent); }
+.vowel-chart .ipa { font-size: 15px; text-anchor: middle; fill: var(--ink); }
+.vowel-chart .vowel.on .ipa { fill: var(--bg, #fff); }
+.chooser .chosen { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); margin: 0.2rem 0 0; }
 .resonance { display: block; width: 100%; aspect-ratio: 3; margin: 0.5rem 0 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -660,6 +674,12 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
     g.fillStyle = ink; g.textAlign = "left"; g.textBaseline = "top";
     g.fillText(`${R.title}   pitch ${Math.round(f0)} Hz`, left, 4);
   }
+  // A version with a figure for each sound shows the figure of the sound that plays.
+  function showFigure(item) {
+    const img = item.el.querySelector(".plate img");
+    if (!img || !item.img || img.getAttribute("src") === item.img) return;
+    img.src = item.img; img.width = item.size[0]; img.height = item.size[1];
+  }
   function draw(item) {
     drawResonance(item);
     drawScene(item);
@@ -697,7 +717,7 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
       items.forEach((o) => { if (o !== item && o.el === item.el) o.lines.forEach((l) => (l.style.display = "none")); });
       if (item.live) item.live.played = true;
       if (item.figure) item.figure.played = true;
-      active = item; requestAnimationFrame(loop);
+      active = item; showFigure(item); requestAnimationFrame(loop);
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
@@ -726,6 +746,7 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
         }
         o.lines.forEach((l) => l.remove());
         o.regions = track.regions; o.lines = makeLines(el, track.regions); o.resonance = track.resonance || null;
+        o.img = track.img || null; o.size = track.size || null;
         // Versions may name their players differently, so each player's label follows the version.
         const name = o.audio.parentElement.querySelector(".track");
         if (name && track.label) name.textContent = track.label;
@@ -734,10 +755,35 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
       if (item.score) markScore(item.score, c.marked);
       own.forEach(draw);
-      drawResonance(active && active.el === el ? active : item);
+      const shown = active && active.el === el ? active : item;
+      if (shown.img) showFigure(shown);
+      drawResonance(shown);
     };
     select.addEventListener("change", () => show(select.value));
     show(select.value);
+    // A chooser (voice buttons and a vowel chart) picks the version in place of the menu.
+    const chooser = el.querySelector(".chooser");
+    if (chooser) {
+      let [row, col] = select.value.split(", ");
+      const pick = () => {
+        select.value = `${row}, ${col}`; show(select.value);
+        chooser.querySelectorAll("[data-row]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.row === row)));
+        chooser.querySelectorAll(".vowel").forEach((v) => {
+          const [x, y] = JSON.parse(v.dataset.pos)[row];
+          v.setAttribute("transform", `translate(${x} ${y})`);
+          v.classList.toggle("on", v.dataset.col === col); v.setAttribute("aria-pressed", String(v.dataset.col === col));
+        });
+        const chosen = chooser.querySelector(".chosen");
+        if (chosen) chosen.textContent = `${row[0].toUpperCase() + row.slice(1)}, ${JSON.parse(chosen.dataset.words)[col]}`;
+      };
+      chooser.querySelectorAll("[data-row]").forEach((b) => b.addEventListener("click", () => { row = b.dataset.row; pick(); }));
+      chooser.querySelectorAll(".vowel").forEach((v) => {
+        const go = () => { col = v.dataset.col; pick(); };
+        v.addEventListener("click", go);
+        v.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      });
+      pick();
+    }
     if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
@@ -751,7 +797,9 @@ footer .links { margin-top: 1rem; font-size: 0.95rem; }
     item.plate.addEventListener("click", (e) => {
       const box = item.plate.getBoundingClientRect();
       const fx = (e.clientX - box.left) / box.width, fy = (e.clientY - box.top) / box.height;
-      for (const o of own) {
+      // Where each sound has its own figure, the axes belong to the figure on show: the last played.
+      const order = last().img ? [last(), ...own.filter((o) => o !== last())] : own;
+      for (const o of order) {
         const r = o.regions.find((r) => fx >= r.x0 && fx <= r.x1 && fy >= r.top && fy <= r.bottom);
         if (r) { o.audio.currentTime = Math.max(0, r.t0 + (fx - r.x0) / (r.t1 - r.t0) * (r.t1 - r.t0)); o.audio.play(); break; }
       }

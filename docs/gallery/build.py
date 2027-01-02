@@ -405,28 +405,42 @@ def choice_part(ns: dict, about: str) -> dict:
     leaves ``choices``, a dict by label of dicts with ``sound`` (or ``sounds``, several by label,
     with ``playhead`` then a dict by the same labels), ``fig``, ``playhead`` and
     optionally ``lissajous``, ``marked`` and ``resonance`` (by the same labels as ``sounds``, see
-    resonance_json), and optionally ``score``, a dict with ``svg``, the
+    resonance_json), or ``figs`` in place of ``fig``, a figure for each of ``sounds``, the page
+    showing the one whose sound plays; and optionally ``score``, a dict with ``svg``, the
     path of a score engraved by tools/engrave_chorale.py, and ``timeline``, rows (time [s],
     beat) that tie the sound to the score's beats. A paragraph of the description that starts
     with a choice's label in bold ("**Just intonation.** ...") is shown only with that choice;
     the rest is shown with all of them. ``marked`` lists rows (beat, voices): the score colors
-    those voices' notes sounding on that beat while that choice is shown, and ``menu``, if the script sets it, names the menu."""
+    those voices' notes sounding on that beat while that choice is shown, and ``menu``, if the script sets it, names the menu.
+    ``chooser``, if the script sets it, replaces the menu with buttons and a vowel chart for
+    choices labeled "row, vowel": ``rows`` maps each row to {vowel: (F1, F2)} [Hz], ``symbols``
+    gives each vowel's IPA symbol, and ``words`` a word with that vowel."""
     choices = {}
     for label, choice in ns.pop("choices").items():
-        png, regions, size = encode_figure(choice["fig"], choice["playhead"])
+        pngs, sizes = None, None
+        if "figs" in choice:  # a figure for each sound, the page showing the one that plays
+            encoded = {k: encode_figure(f, choice["playhead"][k]) for k, f in choice["figs"].items()}
+            pngs = {k: e[0] for k, e in encoded.items()}
+            sizes = {k: e[2] for k, e in encoded.items()}
+            regions = {k: e[1] for k, e in encoded.items()}
+            png, size = next(iter(pngs.values())), next(iter(sizes.values()))
+        else:
+            png, regions, size = encode_figure(choice["fig"], choice["playhead"])
         # A choice has one sound, or several (``sounds``, by label) against one figure, as a pair has.
         snd = choice["sounds"] if "sounds" in choice else choice["sound"]
         choices[label] = {
             "sound": snd,
             "audio": {k: flac_bytes(v) for k, v in snd.items()} if isinstance(snd, dict) else flac_bytes(snd),
             "png": png,
+            "pngs": pngs,
+            "sizes": sizes,
             "regions": regions,
             "size": size,
             "lissajous": lissajous_json(choice["lissajous"]) if "lissajous" in choice else None,
             "marked": [[float(beat), list(voices)] for beat, voices in choice.get("marked", [])],
             "resonance": {k: resonance_json(v) for k, v in choice["resonance"].items()} if "resonance" in choice else None,
         }
-    for name in ("sound", "sounds", "fig", "playhead", "lissajous", "resonance"):
+    for name in ("sound", "sounds", "fig", "figs", "playhead", "lissajous", "resonance"):
         ns.pop(name, None)
     shared, own = [], {label: [] for label in choices}
     for block in re.findall(r"<p>.*?</p>|<ul>.*?</ul>|<div.*?</div>", about, flags=re.S):
@@ -438,6 +452,7 @@ def choice_part(ns: dict, about: str) -> dict:
         "choices": choices,
         "menu": ns.pop("menu", "Version"),
         "choice_about": {k: "".join(v) for k, v in own.items()},
+        "chooser": ns.pop("chooser", None),
     }
     if "score" in ns:
         score = ns.pop("score")
@@ -543,6 +558,20 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
+.chooser { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; margin: 0.5rem 0; }
+.chooser .rows { display: flex; flex-direction: column; gap: 0.3rem; }
+.chooser button { font: inherit; font-family: var(--sans); font-size: 0.9rem; padding: 0.25rem 0.8rem;
+  border: 1px solid var(--muted); border-radius: 4px; background: none; color: var(--ink); cursor: pointer; }
+.chooser button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg, #fff); }
+.vowel-chart { width: 100%; max-width: 20rem; height: auto; font-family: var(--sans); }
+.vowel-chart .frame { fill: none; stroke: var(--muted); stroke-width: 0.5; }
+.vowel-chart .tick, .vowel-chart .axis { fill: var(--muted); font-size: 9px; text-anchor: middle; }
+.vowel-chart .vowel { cursor: pointer; transition: transform 0.3s; }
+.vowel-chart .vowel circle { fill: var(--plate, #eef); stroke: var(--muted); }
+.vowel-chart .vowel.on circle { fill: var(--accent); stroke: var(--accent); }
+.vowel-chart .ipa { font-size: 15px; text-anchor: middle; fill: var(--ink); }
+.vowel-chart .vowel.on .ipa { fill: var(--bg, #fff); }
+.chooser .chosen { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); margin: 0.2rem 0 0; }
 .resonance { display: block; width: 100%; aspect-ratio: 3; margin: 0.5rem 0 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -1015,6 +1044,12 @@ JS = """
     g.fillStyle = ink; g.textAlign = "left"; g.textBaseline = "top";
     g.fillText(`${R.title}   pitch ${Math.round(f0)} Hz`, left, 4);
   }
+  // A version with a figure for each sound shows the figure of the sound that plays.
+  function showFigure(item) {
+    const img = item.el.querySelector(".plate img");
+    if (!img || !item.img || img.getAttribute("src") === item.img) return;
+    img.src = item.img; img.width = item.size[0]; img.height = item.size[1];
+  }
   function draw(item) {
     drawResonance(item);
     drawScene(item);
@@ -1052,7 +1087,7 @@ JS = """
       items.forEach((o) => { if (o !== item && o.el === item.el) o.lines.forEach((l) => (l.style.display = "none")); });
       if (item.live) item.live.played = true;
       if (item.figure) item.figure.played = true;
-      active = item; requestAnimationFrame(loop);
+      active = item; showFigure(item); requestAnimationFrame(loop);
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
@@ -1081,6 +1116,7 @@ JS = """
         }
         o.lines.forEach((l) => l.remove());
         o.regions = track.regions; o.lines = makeLines(el, track.regions); o.resonance = track.resonance || null;
+        o.img = track.img || null; o.size = track.size || null;
         // Versions may name their players differently, so each player's label follows the version.
         const name = o.audio.parentElement.querySelector(".track");
         if (name && track.label) name.textContent = track.label;
@@ -1089,10 +1125,35 @@ JS = """
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
       if (item.score) markScore(item.score, c.marked);
       own.forEach(draw);
-      drawResonance(active && active.el === el ? active : item);
+      const shown = active && active.el === el ? active : item;
+      if (shown.img) showFigure(shown);
+      drawResonance(shown);
     };
     select.addEventListener("change", () => show(select.value));
     show(select.value);
+    // A chooser (voice buttons and a vowel chart) picks the version in place of the menu.
+    const chooser = el.querySelector(".chooser");
+    if (chooser) {
+      let [row, col] = select.value.split(", ");
+      const pick = () => {
+        select.value = `${row}, ${col}`; show(select.value);
+        chooser.querySelectorAll("[data-row]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.row === row)));
+        chooser.querySelectorAll(".vowel").forEach((v) => {
+          const [x, y] = JSON.parse(v.dataset.pos)[row];
+          v.setAttribute("transform", `translate(${x} ${y})`);
+          v.classList.toggle("on", v.dataset.col === col); v.setAttribute("aria-pressed", String(v.dataset.col === col));
+        });
+        const chosen = chooser.querySelector(".chosen");
+        if (chosen) chosen.textContent = `${row[0].toUpperCase() + row.slice(1)}, ${JSON.parse(chosen.dataset.words)[col]}`;
+      };
+      chooser.querySelectorAll("[data-row]").forEach((b) => b.addEventListener("click", () => { row = b.dataset.row; pick(); }));
+      chooser.querySelectorAll(".vowel").forEach((v) => {
+        const go = () => { col = v.dataset.col; pick(); };
+        v.addEventListener("click", go);
+        v.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      });
+      pick();
+    }
     if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
@@ -1106,7 +1167,9 @@ JS = """
     item.plate.addEventListener("click", (e) => {
       const box = item.plate.getBoundingClientRect();
       const fx = (e.clientX - box.left) / box.width, fy = (e.clientY - box.top) / box.height;
-      for (const o of own) {
+      // Where each sound has its own figure, the axes belong to the figure on show: the last played.
+      const order = last().img ? [last(), ...own.filter((o) => o !== last())] : own;
+      for (const o of order) {
         const r = o.regions.find((r) => fx >= r.x0 && fx <= r.x1 && fy >= r.top && fy <= r.bottom);
         if (r) { o.audio.currentTime = Math.max(0, r.t0 + (fx - r.x0) / (r.t1 - r.t0) * (r.t1 - r.t0)); o.audio.play(); break; }
       }
@@ -1722,6 +1785,55 @@ def live_json(live: dict, rate: float = 20.0) -> str:
     )
 
 
+def chooser_html(chooser: dict) -> str:
+    """Buttons for the rows (voices) and a vowel chart, F2 falling to the right and F1 rising
+    downward as in a phonetician's chart, whose points move to each row's formants."""
+    width, height, pad, left = 300, 210, 28, 48
+    f2_range, f1_range = (3000, 750), (280, 1100)
+
+    def at(f1, f2):
+        x = left + (np.log(f2 / f2_range[0]) / np.log(f2_range[1] / f2_range[0])) * (width - left - pad)
+        y = pad + (np.log(f1 / f1_range[0]) / np.log(f1_range[1] / f1_range[0])) * (height - 2 * pad)
+        return [round(float(x), 1), round(float(y), 1)]
+
+    rows = chooser["rows"]
+    first = next(iter(rows))
+    buttons = "".join(
+        f'<button type="button" data-row="{html.escape(r)}">{html.escape(r.capitalize())}</button>' for r in rows
+    )
+    ticks = "".join(
+        f'<text class="tick" x="{at(f1_range[0], f)[0]}" y="{pad - 10}">{f}</text>' for f in (2500, 1500, 1000)
+    ) + "".join(
+        f'<text class="tick" x="{left - 5}" y="{at(f, f2_range[0])[1] + 3}" style="text-anchor: end">{f}</text>'
+        for f in (300, 500, 800)
+    )
+    points = ""
+    for vowel, symbol in chooser["symbols"].items():
+        positions = {r: at(*formants[vowel]) for r, formants in rows.items()}
+        x, y = positions[first]
+        word = chooser["words"][vowel]
+        points += (
+            f'<g class="vowel" data-col="{html.escape(vowel)}" data-pos="{html.escape(json.dumps(positions))}" '
+            f'transform="translate({x} {y})" tabindex="0" role="button" '
+            f'aria-label="/{html.escape(symbol)}/ as in {html.escape(word)}">'
+            f'<title>/{html.escape(symbol)}/ as in "{html.escape(word)}"</title>'
+            f'<circle r="12"></circle><text class="ipa" y="5">{html.escape(symbol)}</text></g>'
+        )
+    svg = (
+        f'<svg class="vowel-chart" viewBox="0 0 {width} {height}" role="group" aria-label="Vowel">'
+        f'<rect class="frame" x="{left}" y="{pad}" width="{width - left - pad}" height="{height - 2 * pad}"></rect>'
+        f'{ticks}<text class="axis" x="{(left + width - pad) / 2}" y="9">F2 [Hz]</text>'
+        f'<text class="axis" x="9" y="{height / 2}" transform="rotate(-90 9 {height / 2})">F1 [Hz]</text>'
+        f"{points}</svg>"
+    )
+    words = html.escape(json.dumps({v: f'/{chooser["symbols"][v]}/ as in "{w}"' for v, w in chooser["words"].items()}))
+    caption = f'<p class="chosen" data-words="{words}"></p>'
+    return (
+        f'<div class="chooser"><div class="rows" role="group" aria-label="Voice">{buttons}</div>'
+        f'<div>{svg}{caption}</div></div>'
+    )
+
+
 def resonance_json(resonance: dict) -> dict:
     """The harmonics and resonances of a voice for the page to draw as the sound plays.
 
@@ -1865,16 +1977,19 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     choices = part["choices"]
     first = next(iter(choices))
 
-    def track(audio, regions, label=None, resonance=None):
-        """One player's sound: its source, playhead regions and, for several players, its label and
-        the harmonics and resonances drawn as it plays."""
-        return {"audio": audio, "regions": regions, "label": label, "resonance": resonance}
+    def track(audio, regions, label=None, resonance=None, img=None, size=None):
+        """One player's sound: its source, playhead regions and, for several players, its label,
+        the harmonics and resonances drawn as it plays, and its own figure, if it has one."""
+        return {"audio": audio, "regions": regions, "label": label, "resonance": resonance, "img": img, "size": size}
 
     data = {}
     for label, c in choices.items():
         if isinstance(c["sound"], dict):  # several players, each swapped for the chosen version's
+            own_images = srcs[label][2] if len(srcs[label]) > 2 else {}
             tracks = [
-                track(srcs[label][0][t], c["regions"][t], t, (c.get("resonance") or {}).get(t)) for t in c["sound"]
+                track(srcs[label][0][t], c["regions"][t], t, (c.get("resonance") or {}).get(t),
+                      own_images.get(t), (c.get("sizes") or {}).get(t))
+                for t in c["sound"]
             ]
         else:
             tracks = [track(srcs[label][0], c["regions"])]
@@ -1909,7 +2024,10 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     )
     w, h = data[first]["size"]
     menu_id = f"menu-{key}"
-    menu = f'<p class="choose"><label for="{menu_id}">{html.escape(part["menu"])}</label> <select id="{menu_id}">{options}</select></p>'
+    hidden = " hidden" if part.get("chooser") else ""  # the chooser sets the menu, which stays out of sight
+    menu = f'<p class="choose"{hidden}><label for="{menu_id}">{html.escape(part["menu"])}</label> <select id="{menu_id}">{options}</select></p>'
+    if part.get("chooser"):
+        menu = chooser_html(part["chooser"]) + menu
     first_tracks = data[first]["tracks"]
     if pair:  # the menu alone on its row, and a player for each sound beside the description
         labels = list(choices[first]["sound"])
@@ -1981,7 +2099,7 @@ class Site:
             (out_dir / "audio").mkdir(parents=True, exist_ok=True)
             (out_dir / "img").mkdir(parents=True, exist_ok=True)
 
-    def media(self, name: str, audio: bytes | dict | None, png: bytes) -> tuple[list, list]:
+    def media(self, name: str, audio: bytes | dict | None, png: bytes | None) -> tuple[list, list]:
         """(audio, image) sources for the site and for the single file. Several sounds (a dict
         by label) give a dict of sources, each file named for its label."""
         rel, inl = [], []
@@ -1998,8 +2116,9 @@ class Site:
             elif audio is not None:
                 (self.out_dir / "audio" / f"{name}.flac").write_bytes(audio)
                 rel.append(f"audio/{name}.flac")
-            (self.out_dir / "img" / f"{name}.png").write_bytes(png)
-            rel.append(f"img/{name}.png")
+            if png is not None:
+                (self.out_dir / "img" / f"{name}.png").write_bytes(png)
+                rel.append(f"img/{name}.png")
         if self.single:
 
             def data(b):
@@ -2009,7 +2128,18 @@ class Site:
                 inl.append({label: data(audio[label]) for label in tracks.values()})
             elif audio is not None:
                 inl.append(data(audio))
-            inl.append("data:image/png;base64," + base64.b64encode(png).decode())
+            if png is not None:
+                inl.append("data:image/png;base64," + base64.b64encode(png).decode())
+        return rel, inl
+
+    def image(self, name: str, png: bytes) -> tuple[str, str]:
+        """(site source, single-file source) of one figure."""
+        rel = inl = ""
+        if self.out_dir:
+            (self.out_dir / "img" / f"{name}.png").write_bytes(png)
+            rel = f"img/{name}.png"
+        if self.single:
+            inl = "data:image/png;base64," + base64.b64encode(png).decode()
         return rel, inl
 
     def write(self, file: str, make) -> None:
@@ -2053,10 +2183,17 @@ def build_example_page(site: Site, name: str) -> list[str]:
         key, title = part["key"], part["title"]
         keys.append(key)
         if "choices" in part:  # a file pair for each choice, one article with a menu
-            media = {
-                label: site.media(f"{file_name(key, title)}_{file_name('', label)[1:]}", c["audio"], c["png"])
-                for label, c in part["choices"].items()
-            }
+            media = {}
+            for label, c in part["choices"].items():
+                name_ = f"{file_name(key, title)}_{file_name('', label)[1:]}"
+                media[label] = site.media(name_, c["audio"], None if c["pngs"] else c["png"])
+                if c["pngs"]:  # a figure for each sound, named like its sound file
+                    images = {t: site.image(f"{name_}_{file_name('', t)[1:]}", b) for t, b in c["pngs"].items()}
+                    for v in (0, 1):
+                        if not media[label][v]:  # no site (or no single file) being written
+                            continue
+                        media[label][v].append(images[next(iter(images))][v] if images else "")
+                        media[label][v].append({t: pair[v] for t, pair in images.items()})
             rendered[id(part)] = [
                 choice_article(key, title, part, {label: m[v] for label, m in media.items()})
                 if any(m[v] for m in media.values())

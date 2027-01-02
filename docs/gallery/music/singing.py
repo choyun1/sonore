@@ -406,22 +406,31 @@ playhead = [ax]
 # %% [markdown]
 # Which pitch turns over, and which reaches whoop, depends on the vowel and on the voice, because
 # each vowel has its own F1 and women's are higher than men's. The chart and table below work this
-# out from the average F1 of five vowels in Peterson and Barney's (1952) recordings of men's and
-# women's speech. Sung vowels shift from these, and Bozeman's own chart of sung F1 by voice type
-# (2013, pp. 124-125) puts them in boxes rather than at single values, so the pitches are a guide
-# only: Bozeman puts men's sung F1 for "ee" and "oo" at about E4 to G4 (p. 31), above these
-# speech values, and the baritone on this page sings a darker "ah" than the average, with F1 at
-# 600 Hz. A vowel turns over where H2 meets F1, at half its F1, and reaches whoop where H1 meets F1.
+# out for the five vowels singers practice on, /i e ɑ o u/ (as in "heed", "hayed", "hod", "hoed",
+# and "who'd"), from the average formants Hillenbrand et al. (1995) measured in the steady part of
+# men's and women's spoken vowels. Sung vowels shift from these, and Bozeman's own chart of sung F1
+# by voice type (2013, pp. 124-125) puts them in boxes rather than at single values, so the pitches
+# are a guide only: Bozeman puts men's sung F1 for /i/ and /u/ at about E4 to G4 (p. 31), somewhat
+# above these speech values, and the baritone on this page sings a darker "ah" than the average,
+# with F1 at 600 Hz. These speakers were American, whose /e/ and /o/ glide toward /i/ and /u/, so
+# their steady parts are near, not the same as, the pure vowels singers aim for. A vowel turns over
+# where H2 meets F1, at half its F1, and reaches whoop where H1 meets F1.
 
 # %%
-F1_SPEECH = {  # average F1 of spoken vowels [Hz], Peterson and Barney (1952)
-    "men": {"ee": 270, "eh": 530, "ah": 730, "aw": 570, "oo": 300},
-    "women": {"ee": 310, "eh": 610, "ah": 850, "aw": 590, "oo": 370},
+# Average F1, F2, and F3 [Hz] of the steady part of spoken vowels, Hillenbrand et al. (1995),
+# from their published measurements (45 men, 48 women), keyed by a plain letter for file names.
+VOWEL_FORMANTS = {
+    "men": {"i": (343, 2323, 3005), "e": (476, 2090, 2688), "a": (756, 1309, 2535),
+            "o": (498, 910, 2459), "u": (380, 992, 2355)},
+    "women": {"i": (437, 2761, 3378), "e": (535, 2526, 3045), "a": (921, 1524, 2832),
+              "o": (555, 1036, 2828), "u": (460, 1106, 2735)},
 }
+IPA = {"i": "i", "e": "e", "a": "ɑ", "o": "o", "u": "u"}
+WORDS = {"i": "heed", "e": "hayed", "a": "hod", "o": "hoed", "u": "who'd"}
 crossing_rows = [
-    [voice, vowel, f1, nearest_note(f1 / 2), nearest_note(f1)]
-    for voice, vowels in F1_SPEECH.items()
-    for vowel, f1 in vowels.items()
+    [voice, f"/{IPA[vowel]}/ ({WORDS[vowel]})", f1, nearest_note(f1 / 2), nearest_note(f1)]
+    for voice, vowels in VOWEL_FORMANTS.items()
+    for vowel, (f1, _, _) in vowels.items()
 ]
 
 # %% [markdown]
@@ -437,7 +446,7 @@ crossing_rows = [
 # %% [figure sv5] Where H2 and H1 cross the first formant of each vowel
 fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True, layout="constrained")
 ranges = {"men": ("C2", "C5"), "women": ("C3", "C6")}
-for ax, (voice, vowels) in zip(axes, F1_SPEECH.items(), strict=True):
+for ax, (voice, vowels) in zip(axes, VOWEL_FORMANTS.items(), strict=True):
     low, high = (so.note_to_freq(note) for note in ranges[voice])
     pitch = np.geomspace(low, high, 200)
     for n in (1, 2, 3):
@@ -445,12 +454,12 @@ for ax, (voice, vowels) in zip(axes, F1_SPEECH.items(), strict=True):
         where = min(high, 1300 / n)  # label each harmonic where it leaves the top, or at the right
         ax.annotate(f"H{n}", (where, n * where), xytext=(-14, 2), textcoords="offset points",
                     fontsize=8, color="0.3")
-    for color, (vowel, f1) in zip(["C0", "C1", "C2", "C3", "C4"], vowels.items(), strict=True):
+    for color, (vowel, (f1, _, _)) in zip(["C0", "C1", "C2", "C3", "C4"], vowels.items(), strict=True):
         ax.axhline(f1, color=color, lw=1.2)
-        # "aw" and "eh" lie close together, so the lower of the two is labeled under its line
-        below = vowel in ("aw", "eh") and f1 == min(vowels["aw"], vowels["eh"])
-        ax.annotate(vowel, (low, f1), xytext=(3, -9 if below else 2), textcoords="offset points",
-                    fontsize=8, color=color)
+        # /e/ and /o/ lie close together, so the lower of the two is labeled under its line
+        below = vowel in ("e", "o") and f1 == min(vowels["e"][0], vowels["o"][0])
+        ax.annotate(f"/{IPA[vowel]}/", (low, f1), xytext=(3, -10 if below else 2),
+                    textcoords="offset points", fontsize=8, color=color)
         if low <= f1 / 2 <= high:
             ax.plot(f1 / 2, f1, "o", mfc="white", mec=color, ms=6)
         if low <= f1 <= high:
@@ -469,33 +478,28 @@ axes[0].set_ylabel("Frequency [Hz]")
 # %% [markdown]
 # The demonstration below sings a rising major scale over two octaves on each of the five vowels,
 # for four voice types in their usual ranges: bass from F2 to F4, tenor from C3 to C5, alto from
-# F3 to F5, and soprano from C4 to C6. The basses and tenors use the men's formants of Peterson and
-# Barney (1952) for F1 to F3 and the page's upper resonances above them, with the 17.5 cm tract of
+# F3 to F5, and soprano from C4 to C6. The basses and tenors use the men's formants above for F1 to
+# F3 and the page's upper resonances above them, with the 17.5 cm tract of
 # the rest of the page; the altos and sopranos use the women's formants and a 14.6 cm tract.
 #
 # Each scale is sung three times. In the first the tract holds still, so the vowel's F1 stays where
 # it is as the harmonics rise through it. The other two follow what Bozeman describes singers doing
 # between turning over and whoop (2013, pp. 27-34). Trained men, he writes, open the vowel so that
 # F1 rises and stays above H1 but below H2; here F1 stays a quarter above H1 once H1 comes that
-# close. In this range that happens only on "ee" and "oo", whose F1 lies low enough for the pitch
-# to reach it, as he says of men (p. 31). The third version for men is the yell, with F1 raised
-# to follow H2 once H2 reaches it, which classical singing avoids (p. 21). Trained women either
-# close the vowel to lower F1 onto H1 once H2 has passed it, reaching whoop early, or keep the
-# vowel's shape until H1 reaches F1; in both cases F1 then rises with H1 as the vowel opens (pp.
-# 28-30, 32-34). In the closed version here, F1 starts to fall where H2 passes it and meets H1
-# half an octave above that note instead of a full octave, a rate chosen for this demonstration.
+# close. In these ranges that happens for the basses only on /i/ and /u/, whose F1 lies low enough
+# for the pitch to reach it, as he says of men (p. 31), and for the tenors on every vowel but /ɑ/.
+# The third version for men is the yell, with F1 raised to follow H2 once H2 reaches it, which
+# classical singing avoids (p. 21). Trained women either close the vowel to lower F1 onto H1 once H2
+# has passed it, reaching whoop early, or keep the vowel's shape until H1 reaches F1; in both cases
+# F1 then rises with H1 as the vowel opens (pp. 28-30, 32-34). In the closed version here, F1 starts
+# to fall where H2 passes it and meets H1 half an octave above that note instead of a full octave, a
+# rate chosen for this demonstration.
 #
 # Where F1 would come near F2, F2 is raised to stay a quarter above it. Only the formants move; a
 # real singer changes more than that. The breath noise is 44 dB below the voice, as in the vowels
 # above, so that it does not stand out on high notes where no harmonic lies near F1.
 
 # %%
-PB_FORMANTS = {  # average F1, F2, and F3 of spoken vowels [Hz], Peterson and Barney (1952)
-    "men": {"ee": (270, 2290, 3010), "eh": (530, 1840, 2480), "ah": (730, 1090, 2440),
-            "aw": (570, 840, 2410), "oo": (300, 870, 2240)},
-    "women": {"ee": (310, 2790, 3310), "eh": (610, 2330, 2990), "ah": (850, 1220, 2810),
-              "aw": (590, 920, 2710), "oo": (370, 950, 2670)},
-}
 SATB = {"bass": ("F2", "men", 0.175), "tenor": ("C3", "men", 0.175),  # lowest note, formants,
         "alto": ("F3", "women", 0.146), "soprano": ("C4", "women", 0.146)}  # tract length [m]
 STRATEGIES = {  # F1 as a function of F1 held and the written pitch f [Hz], for each version
@@ -526,8 +530,8 @@ def scale_from(bottom):
 def vowel_formants(group, vowel, strategy):
     """Formants for one vowel, with F1 set by ``strategy`` from the written pitch, and F2 raised
     to stay a quarter above F1."""
-    f1, f2, f3 = PB_FORMANTS[group][vowel]
-    close = vowel in ("ee", "oo")
+    f1, f2, f3 = VOWEL_FORMANTS[group][vowel]
+    close = vowel in ("i", "u")
     upper = dict(F4=3000, B4=120, F5=3500, B5=150) if group == "men" else SOPRANO
     formants = dict(B1=60 if close else 70, B2=90, F3=f3, B3=120) | upper
     if group == "men":  # the page's singer's formant cluster, which lies above F2 of every vowel
@@ -540,7 +544,7 @@ def vowel_formants(group, vowel, strategy):
 satb_scales = {}  # (voice, vowel) -> notes, {version: sound}
 for voice, (bottom, group, length) in SATB.items():
     notes = scale_from(bottom)
-    for vowel in PB_FORMANTS[group]:
+    for vowel in VOWEL_FORMANTS[group]:
         satb_scales[voice, vowel] = notes, {
             name: sing(notes, vowel_formants(group, vowel, strategy), tract_length=length,
                        breath_db=-44, length=SCALE_NOTE, last=SCALE_LAST, with_params=True)
@@ -548,16 +552,16 @@ for voice, (bottom, group, length) in SATB.items():
         }
 
 # %% [about]
-# Choose a voice and a vowel from the menu. The three players sing the scale with the tract held
-# and in the two other ways described above. While one plays, the picture above the spectrograms
+# Choose a voice with the buttons and a vowel on the chart, where each vowel sits at that voice's F2
+# (across, falling to the right) and F1 (down). The three players sing the scale with the tract
+# held and in the two other ways described above. While one plays, the picture below the players
 # moves with it, as in the stem figure earlier on this page: the curve is the tract's resonances at
 # that moment, drawn from the synthesizer's settings; the stems are the harmonics, H1 in red, placed
 # on the curve less 6 dB per octave for the source, so they show the balance the resonances give
-# them rather than a measurement; and the dashed line is F1. The three spectrograms below show the
-# three versions in the same order. In each, the dashed lines are H1 and H2 of the written notes
-# and the white line is F1.
-# Watch where H2, and then H1, reaches F1 in the held scale, and listen for the change in color
-# there; in the other two, see where F1 leaves its place.
+# them rather than a measurement; and the dashed line is F1. The spectrogram below it is of the
+# version playing, with H1 and H2 of the written notes dashed and F1 as a white line. Watch where
+# H2, and then H1, reaches F1 in the held scale, and listen for the change in color there; in the
+# other two, see where F1 leaves its place.
 
 # %% [demo sv6] Four voices singing scales on five vowels, tract held and tuned
 choices = {}
@@ -573,43 +577,59 @@ def resonance_rows(params, duration):
         return np.interp(grid, *value) if isinstance(value, tuple) else value
 
     formants = [(rows(params[f"F{n}"]), rows(params[f"B{n}"])) for n in range(1, 6)]
-    return rows(params["F0"]), formants
+    # The pitch is averaged over one vibrato cycle (1 / 5.5 Hz), so the stems show the mean pitch
+    # of each note rather than swinging with the vibrato (Cho found the swing distracting).
+    times, pitch = params["F0"]
+    width = round(1 / 5.5 / (times[1] - times[0]))
+    padded = np.pad(pitch, width // 2, mode="edge")
+    mean_pitch = np.convolve(padded, np.ones(width) / width, mode="same")
+    mean_pitch = mean_pitch[width // 2 : width // 2 + len(pitch)]
+    return np.interp(grid, times, mean_pitch), formants
 
 
 for (voice, vowel), (notes, versions) in satb_scales.items():
     bottom, group, length = SATB[voice]
     moving = {name: resonance_rows(params, snd.duration) for name, (snd, params) in versions.items()}
     versions = {name: snd for name, (snd, params) in versions.items()}
-    fig, axes = plt.subplots(3, 1, figsize=(10, 7.6), sharex=True, layout="constrained")
     written = np.repeat([so.note_to_freq(n) for n in notes], 2)
     edges = np.concatenate([[0], np.repeat(SCALE_NOTE * np.arange(1, len(notes)), 2),
                             [SCALE_NOTE * (len(notes) - 1) + SCALE_LAST]])
-    f1 = PB_FORMANTS[group][vowel][0]
+    f1 = VOWEL_FORMANTS[group][vowel][0]
     top = 3000 if group == "men" else 4000
     played = {name: finish(snd) for name, snd in versions.items()}
     stfts = [so.STFT(snd, win_dur=40e-3, hop_dur=5e-3) for snd in played.values()]
     keep = stfts[0].f <= top
     loudest = max(stft.db[0][keep].max() for stft in stfts)  # one color scale for all, as played
-    for ax, stft, name in zip(axes, stfts, played, strict=True):
+    figs, axes = {}, {}
+    for stft, name in zip(stfts, played, strict=True):
+        # one figure per version: the page shows the one whose sound is playing (Cho asked for this)
+        figs[name], ax = plt.subplots(figsize=(10, 3.4), layout="constrained")
+        axes[name] = ax
         ax.pcolormesh(stft.t, stft.f[keep], stft.db[0][keep], vmin=loudest - 60, vmax=loudest, cmap="magma")
         for n in (1, 2):
             ax.plot(edges, n * written, color="c", lw=0.8, ls="--")
         ax.plot(edges, STRATEGIES[group][name](f1, written), color="w", lw=1.2)
         for i, note in enumerate(notes[::2]):
             ax.text(2 * i * SCALE_NOTE + 0.02, top * 0.97, note, color="w", fontsize=7, va="top")
-        ax.set(ylim=(0, top), ylabel="Frequency [Hz]", title=f"{voice.capitalize()}, {vowel}: {name}")
-    axes[-1].set_xlabel("Time [s]")
+        ax.set(ylim=(0, top), ylabel="Frequency [Hz]", xlabel="Time [s]",
+               title=f"{voice.capitalize()}, /{IPA[vowel]}/: {name}")
     choices[f"{voice}, {vowel}"] = {
         "resonance": {
             name: {"step": RESONANCE_STEP, "f0": f0, "formants": formants, "fmax": top,
-                   "title": f"{voice.capitalize()}, {vowel}, {name}:"}
+                   "title": f"{voice.capitalize()}, /{IPA[vowel]}/, {name}:"}
             for name, (f0, formants) in moving.items()
         },
         "sounds": played,
-        "fig": fig,
-        "playhead": {name: [ax] for name, ax in zip(played, axes, strict=True)},
+        "figs": figs,
+        "playhead": {name: [axes[name]] for name in played},
     }
 menu = "Voice and vowel"
+chooser = {  # voice buttons and a vowel chart in place of the menu, each vowel at its F2 and F1
+    "rows": {voice: {vowel: VOWEL_FORMANTS[group][vowel][:2] for vowel in IPA}
+             for voice, (_, group, _) in SATB.items()},
+    "symbols": {vowel: IPA[vowel] for vowel in IPA},
+    "words": WORDS,
+}
 
 # %% [markdown]
 # Bozeman describes what singers do with F1 as they go higher (pp. 21, 27-31). A singer can hold
@@ -1116,6 +1136,9 @@ playhead = [ax]
 #   Singers*. Pendragon Press (Vox Musicae 9).
 # - Fant, G. (1995). The LF-model revisited. Transformations and frequency domain analysis.
 #   *STL-QPSR* 36(2-3), 119-156.
+# - Hillenbrand, J., Getty, L. A., Clark, M. J. & Wheeler, K. (1995). Acoustic characteristics of
+#   American English vowels. *J. Acoust. Soc. Am.* 97(5), 3099-3111.
+#   [doi:10.1121/1.411872](https://doi.org/10.1121/1.411872)
 # - Hodges-Simeon, C. R., Grail, G. P. O., Albert, G., Groll, M. D., Stepp, C. E., Carré, J. M. &
 #   Arnocky, S. A. (2021). Testosterone therapy masculinizes speech and gender presentation in
 #   transgender men. *Scientific Reports* 11.
