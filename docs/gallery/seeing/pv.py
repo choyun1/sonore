@@ -28,23 +28,29 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # ## How it works
 #
 # The analysis is a short-time Fourier transform with Hann windows 46 ms long, one every quarter
-# window, $H_a$ samples apart. Each bin $k$ of the transform is a bandpass filter centered on
-# $\omega_k = 2\pi k / N$ radians per sample, and its output is a slowly varying sinusoid with a
-# magnitude and a phase $\varphi_k(m)$ in time window $m$.
+# window. Each frequency bin of the transform is a bandpass filter, and its output is a slowly
+# varying sinusoid with a magnitude and a phase in each time window.
 #
-# The bins are $f_s/N$ apart, about 22 Hz here, which is far too coarse to say where a partial
-# lies. The phase says it precisely. A partial at exactly $\omega_k$ advances the phase by
-# $\omega_k H_a$ from one time window to the next, and any extra advance, wrapped into $(-\pi,
-# \pi]$, is the partial's offset from the bin center:
+# The bins are about 22 Hz apart here, which is far too coarse to say where a partial lies. The
+# phase says it precisely. A partial at exactly the bin's center frequency turns the phase by a
+# known amount from one time window to the next, and any extra turn tells how far the partial lies
+# from the bin center. Every bin near a partial reports that partial's frequency, the
+# *instantaneous frequency*, and with magnitudes and instantaneous frequencies the sound can be
+# rebuilt differently. `so.pv_analyze` returns all three.
+
+# %% [math]
+# The windows are $H_a$ samples apart. Bin $k$ is centered on $\omega_k = 2\pi k / N$ radians per
+# sample, and its phase in time window $m$ is $\varphi_k(m)$. The bins are $f_s/N$ apart. A
+# partial at exactly $\omega_k$ advances the phase by $\omega_k H_a$ from one time window to the
+# next, and any extra advance, wrapped into $(-\pi, \pi]$, is the partial's offset from the bin
+# center:
 #
 # $$\hat\omega_k(m) = \omega_k + \frac{\operatorname{wrap}\bigl(\varphi_k(m) - \varphi_k(m-1) -
 # \omega_k H_a\bigr)}{H_a}.$$
 #
 # The wrap is unambiguous only while the offset stays within $\pm\pi/H_a$, which is why the hop is
 # a quarter window, because the bins that a Hann window's main lobe reaches are then all close
-# enough. Every bin near a partial reports that partial's frequency, the *instantaneous
-# frequency*, and with magnitudes and instantaneous frequencies the sound can be rebuilt
-# differently. `so.pv_analyze` returns all three.
+# enough.
 
 # %% [setup]
 import os
@@ -162,14 +168,18 @@ for ax in (ax_m, ax_f):
 # %% [markdown]
 # ## Changing duration
 #
-# To make a sound twice as long, `so.time_stretch` reads time windows every $H_a$ samples and
-# writes them out every $H_s = 2H_a$. Magnitudes are copied as they are, but phases cannot be,
-# because a partial now has $H_s$ samples instead of $H_a$ to get from one time window to the
-# next. Each synthesis phase is therefore the previous one advanced by the instantaneous frequency
-# times the new hop,
+# To make a sound twice as long, `so.time_stretch` reads time windows a quarter window apart and
+# writes them out half a window apart. Magnitudes are copied as they are, but phases cannot be,
+# because a partial now has twice as long to get from one time window to the next. Each synthesis
+# phase is therefore the previous one advanced by the instantaneous frequency times the new hop.
+
+# %% [math]
+# With $H_a$ the analysis hop and $H_s = 2H_a$ the synthesis hop, the synthesis phase of bin $k$
+# in time window $m$ is
 #
 # $$\psi_k(m) = \psi_k(m-1) + \hat\omega_k(m)\, H_s.$$
-#
+
+# %% [markdown]
 # Overlap-adding the time windows then gives a sound twice as long whose partials have the same
 # frequencies. Every bin advances its own phase independently, though, and the bins that make up
 # one partial slowly drift out of step with each other. This smears the sound, a fault known as
@@ -238,14 +248,15 @@ traded = {
     "Male talker": so.pitch_shift(talkers["Male talker"], interval),
     "Female talker": so.pitch_shift(talkers["Female talker"], -interval),
 }
-print(f"the female talker's median F0 is {interval:.1f} semitones above the male talker's")
-for label in talkers:
-    print(f"{label}: median F0 {medians[label]:.0f} Hz, after the shift {median_f0(traded[label]):.0f} Hz")
+shifted_medians = {label: median_f0(snd) for label, snd in traded.items()}
 
 # %% [about]
 # Each talker is shifted by the interval between the two median pitches, {{ f"{interval:.1f}" }}
-# semitones, the male talker up and the female talker down, so the two trade pitches, as the
-# printout above shows. The formants moved by the same ratio, which is larger than the gap between
+# semitones, the male talker up and the female talker down, so the two trade pitches. The male
+# talker's median F0 moves from {{ f"{medians['Male talker']:.0f}" }} Hz to
+# {{ f"{shifted_medians['Male talker']:.0f}" }} Hz, and the female talker's from
+# {{ f"{medians['Female talker']:.0f}" }} Hz to {{ f"{shifted_medians['Female talker']:.0f}" }} Hz.
+# The formants moved by the same ratio, which is larger than the gap between
 # the two talkers' formants measured on [What is a
 # voice](whatisavoice.html#h-size-the-spectral-envelopes). The male talker's formants therefore
 # now sit above the female talker's, and the female talker's below the male talker's. Each voice
@@ -270,7 +281,7 @@ fig, playhead = show_pair(sounds, title)
 # below.
 
 # %% [about]
-# This is oscillator-bank resynthesis with every partial moved up 70 Hz, to 290, 510, 730 Hz and
+# This is oscillator-bank resynthesis with every partial moved up 70 Hz, to 290, 510, 730 Hz, and
 # so on. The partials are still 220 Hz apart but no longer harmonics of anything nearby, so the
 # tone sounds metallic and its pitch is less certain.
 
@@ -279,7 +290,7 @@ sound = finish(pv.to_sound(freq_map=lambda f: f + 70))
 fig, playhead = show(sound)
 
 # %% [about]
-# This version uses a shift of half the spacing, so the partials at 330, 550, 770 Hz and so on are
+# This version uses a shift of half the spacing, so the partials at 330, 550, 770 Hz, and so on are
 # exactly the odd harmonics of 110 Hz. The result is harmonic again, a hollow tone with odd
 # harmonics only, an octave below the reference.
 
@@ -301,4 +312,4 @@ fig, playhead = show(sound)
 #   The sentence, by speakers bdl and slt.
 # - Laroche & Dolson (1999). Improved phase vocoder time-scale modification of audio. *IEEE Trans.
 #   Speech Audio Process.* 7(3), 323–332. [IEEE Xplore](https://ieeexplore.ieee.org/document/759041/).
-#   [`phasevocoder.time_stretch`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/phasevocoder.py#L180)
+#   [`phasevocoder.time_stretch`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/phasevocoder.py#L186)

@@ -17,7 +17,8 @@ code cell a reader can edit and run in the browser, with nothing installed.
 The Pages site had no page at its root.
 
 **What was decided.** A hand-written page at the site root runs Python in
-the reader's browser with Pyodide, loaded from its CDN on the first Run. It
+the reader's browser with Pyodide, loaded from its CDN once the reader nears the
+cell (on the first Run until 2026-12-31, D4). It
 installs the latest sonore from PyPI, runs the Colab tutorial's setup cell
 first so tutorial cells can be pasted as they are, and shows one short
 example. The gallery stays where it was.
@@ -39,8 +40,8 @@ about 35 MB.
 - **Setup cell:** the first code cell of the Colab tutorial, which imports
   sonore and defines `show`, `download` and the other helpers the tutorial
   uses.
-- **First Run:** the reader's first press of Run, which downloads Pyodide
-  and sonore before the cell runs.
+- **First Run:** the reader's first press of Run. Until 2026-12-31 it started
+  the download of Pyodide and sonore; now the download usually starts earlier (D4).
 
 Cho asked for what some projects have on their front page: a code cell a reader can
 edit and run in the browser, with nothing installed. This note says what the page is,
@@ -71,7 +72,7 @@ builds of numpy, scipy, matplotlib and soundfile; sonore is a pure-Python wheel,
 micropip installs from PyPI. Files:
 
 - `docs/index.html`: the page, hand-written, with the gallery's colors and fonts.
-- `docs/try/worker.js`: loads Pyodide and sonore on the first Run, then runs cells.
+- `docs/try/worker.js`: loads Pyodide and sonore when the page starts it (D4), then runs cells.
 - `docs/try/runner.py`: the Python side, which runs a cell and turns what it shows into
   text, WAV bytes and PNGs. It is plain Python, so `tests/test_landing_page.py` runs it
   under CPython on the page's own example.
@@ -108,6 +109,19 @@ a reader who only reads the page shouldn't pay for it. The status line says what
 loading.
 
 *What came of it (2026-12-12):* as decided.
+
+*What came of it (2026-12-31):* changed at Cho's request, because waiting for the
+download after pressing Run was slow. Python now starts loading when the cell comes
+within one screen height of the window (an `IntersectionObserver` in `docs/index.html`),
+or when the reader clicks in the cell, points at Run, or sends a featured example to
+the cell. A reader who never scrolls near the cell still downloads nothing. When the
+browser reports Save-Data or a 2G connection, only the click, Run, or sending an
+example starts it. Measured in headless Chromium on the cloud container, with
+Pyodide from the real CDN and sonore from PyPI: pressing Run straight away gave the
+first result after 11 to 12 s, the same as before; after 25 s of reading near the
+cell, Run gave it in 1.2 s. Nothing was fetched from the CDN while the page sat at
+its top, and with Save-Data emulated nothing was fetched until the cell got focus.
+Phones and slow connections were not tried.
 
 **D5. A plain text area, no code editor library.** No syntax colors, but no extra
 download or script from another site, and the browser's own undo, find and
@@ -325,6 +339,11 @@ renders are expected.
 are 265 KB in all and the four PNGs 103 KB, 368 KB together (measured with `du -cb` on the
 files `docs/landing/build.py` wrote). Levels are 24 to 27 dB below RMS 1.
 
+*What came of it (2026-12-30, later):* at Cho's request the tone-in-noise example now lowers the
+tone by 5 dB instead of raising the noise, with a comment that the generators make both sounds at
+the same level. The mixture is 28.8 dB below RMS 1, so the examples now sit 26 to 29 dB below it;
+the FLAC files are 261 KB and the PNGs 103 KB (`du -cb`).
+
 **R4. Each example can be sent to the live cell.** A button under each
 example copies its code into the cell and scrolls there, so "change this
 number and listen" is one click away. The code already runs in the cell,
@@ -351,6 +370,40 @@ since `tests/test_docs.py` checks anchors on gallery pages only.
 *What came of it (2026-12-30):* as decided. `test_front_page_lists_every_gallery_page`
 checks the groups against `TOPICS`, and `test_front_page_anchor_links_have_targets` checks the
 in-page links. The sound model's code block is run by `test_sound_model_code_runs`.
+
+*What came of it (2027-01-01):* at Cho's request the page now carries the gallery's
+menus, the sidebar on a wide screen and the row of group menus on a narrower one, so
+a reader can go straight to any gallery page. They are not copied into the page by
+hand: `docs/landing/build.py --menu` writes them from the gallery's own `sidebar`,
+`nav`, and `MENU_CSS`, and `test_gallery_menus_on_the_page_are_current` fails when the
+two differ. Below 40rem (a phone) the row of group menus is left out: on a 390 by 844
+pixel screen in headless Chromium it wraps to four lines above the logo and moves the
+introduction down by 148 pixels. The page's gallery button and its list of every
+gallery page stay.
+
+*What came of it (2027-01-01, later):* Cho found no way back from the gallery to this
+page except the GitHub link. On every gallery page sonore's logo now leads here (in the
+sidebar, the folded strip, and the top menu), while the "Listening gallery" title still
+leads to the gallery index. Because a reader may not think to click a logo, the sidebar's
+foot and the narrow-screen footer also carry a link named "sonore home page"
+(`test_gallery_pages_link_to_the_front_page`). The API reference's sidebar lists the
+same link under "Elsewhere".
+
+*What came of it (2027-01-01, third):* after Cho's review. The page's main column now
+has the gallery's width and padding (they moved into `MENU_CSS`), so the top menu no
+longer shifts between the front page and a gallery page; the page's own text keeps its
+52rem measure inside it. Python starts loading once the page has finished loading
+(`load`, then an idle moment), not when the reader nears the cell; Save-Data and 2G
+still wait for a click or Run. Measured in headless Chromium on the cloud container
+with the real CDN and PyPI (`tools/measure_landing_load.py`): every visitor now downloads
+34.5 MB from outside the site, against 0.3 MB for the page alone, and sonore was ready
+11 to 12 s after the page loaded. Scrolling the page continuously through those first
+12 s drew about 720 frames at 17 ms, with at most one frame over 50 ms in a run (67 ms
+twice at normal speed; 117 ms once and none once with the page's thread slowed 4 times)
+and no long tasks on the page's thread. With Save-Data no frame went over 17 ms. A
+laptop or phone may differ. The "What is in the gallery" list moved below the live
+cell, its group names link to their sections of the gallery index, the group Textures
+is now called Sound textures, and the sound-model paragraph lost its bar and indent.
 
 **R7. The page does not repeat the README's lists.** The README keeps the
 full feature list, conventions and module tour; the page links to them. The

@@ -1,7 +1,7 @@
 # Playing sonore sounds in PsychoPy
 
 sonore makes and analyzes sounds, and [PsychoPy](https://www.psychopy.org/)
-runs experiments: it shows the screen, takes responses and plays the sounds.
+runs experiments: it shows the screen, takes responses, and plays the sounds.
 This page shows how to hand a sonore sound to PsychoPy, either as samples in
 memory or as a WAV file.
 
@@ -62,7 +62,7 @@ from sonore import dB
 fs = 48000
 stimuli = {
     "tone": so.pure_tone(0.5, fs, 1000).ramp(0.01),
-    "softer tone": so.pure_tone(0.5, fs, 1000).ramp(0.01) - 10 * dB,
+    "softer tone": so.pure_tone(0.5, fs, 1000).ramp(0.01) - 10*dB,
     "noise": so.gaussian_noise(0.5, fs, rng=1).ramp(0.01),
 }
 
@@ -70,7 +70,7 @@ stimuli = {
 # loudest peak ends up at 0.9 or below.
 loudest_peak = max(snd.peak for snd in stimuli.values())
 reduction = np.ceil(20 * np.log10(loudest_peak / 0.9))
-ready = {name: (snd - reduction * dB).to_stereo() for name, snd in stimuli.items()}
+ready = {name: (snd - reduction*dB).to_stereo() for name, snd in stimuli.items()}
 ```
 
 Write the reduction down with the experiment: it ties the numbers in your
@@ -166,7 +166,7 @@ trial, such as a new noise sample every time.
 is a whole experiment to run once both packages are installed. Each trial
 plays two sounds, and one of them carries a spectrotemporal ripple made
 with `so.Ripple` and `so.ripple_sound`. The listener presses 1 or 2 for the
-interval with the ripple. PsychoPy runs the window, the keys, the staircase
+interval with the ripple. PsychoPy runs the window, the keys, the staircase,
 and the data file. sonore makes the sounds, and every sound gets the same
 20 dB reduction, so the ripple depth is the only thing that changes from
 trial to trial.
@@ -179,12 +179,12 @@ is 2-down 1-up, which converges on 70.7% correct (Levitt, 1971,
 4 dB until the first reversal and 2 dB after. It stops at the eighth
 reversal, and the threshold is the mean depth at the last six. The script
 prints these settings when it starts, then a line per trial, the list of
-reversals and the threshold. Because those lines say where each ripple
+reversals, and the threshold. Because those lines say where each ripple
 was, the experiment fills the screen, so the listener can't see the
 terminal.
 
 [`tools/measure_psychopy_ripple_example.py`](../tools/measure_psychopy_ripple_example.py)
-runs the script with no person, screen or sound card. The keys come from a
+runs the script with no person, screen, or sound card. The keys come from a
 simulated listener whose 70.7% point is at -12.7 dB. On 2026-12-30 it ran
 once with each sound library; both times the staircase finished after 16
 trials with a threshold of -13.0 dB. Every sound PsychoPy was given was at

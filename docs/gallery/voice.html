@@ -10,8 +10,10 @@
 <script>function renderTex() { document.querySelectorAll(".tex").forEach((el) => katex.render(el.textContent, el,
   { displayMode: el.classList.contains("display"), throwOnError: false })); }</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="renderTex()"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-vc13": "voice.html#d-vc1", "d-vc16": "whatisavoice.html#h-size-the-spectral-envelopes", "d-he2": "vocoder.html#d-ci16", "d-he3": "vocoder.html#d-he3", "h-envelopes-on-harmonics-and-on-noise": "vocoder.html#h-a-harmonic-carrier-that-follows-the-pitch", "d-he1": "sourcefilter.html#d-he1", "d-hu1": "sourcefilter.html#d-he1", "d-hu2": "sourcefilter.html#d-hu2", "h-putting-the-envelope-back": "sourcefilter.html#h-putting-it-back-simply", "h-unvoiced-gaps": "sourcefilter.html#d-hu2", "d-hf0": "richer.html#d-hf0", "d-hf1": "richer.html#d-hf1", "d-hf2": "richer.html#d-hf2", "d-hf3": "richer.html#d-hf3", "h-phases-on-a-moving-pitch": "richer.html#h-phases-on-a-moving-pitch"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-vc13": "voice.html#d-vc1", "d-vc4": "voice.html#d-vc3", "d-vc5": "voice.html#d-vc3", "d-vc10": "voice.html#d-vc9", "d-hm3": "voice.html#d-vc9", "d-vc15": "voice.html#d-vc14", "d-vc19": "voice.html#d-vc14", "d-vc18": "voice.html#d-vc17", "d-vc16": "whatisavoice.html#h-size-the-spectral-envelopes", "d-he2": "vocoder.html#d-ci0", "d-he3": "vocoder.html#d-he3", "h-envelopes-on-harmonics-and-on-noise": "vocoder.html#h-a-harmonic-carrier-that-follows-the-pitch", "d-he1": "sourcefilter.html#d-he1", "d-hu1": "sourcefilter.html#d-he1", "d-hu2": "sourcefilter.html#d-hu2", "h-putting-the-envelope-back": "sourcefilter.html#h-putting-it-back-simply", "h-unvoiced-gaps": "sourcefilter.html#d-hu2", "d-hf0": "richer.html#d-hf0", "d-hf1": "richer.html#d-hf1", "d-hf2": "richer.html#d-hf2", "d-hf3": "richer.html#d-hf3", "h-phases-on-a-moving-pitch": "richer.html#h-phases-on-a-moving-pitch"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
+<script src="../count.js" defer></script>
 <script>try { if (localStorage.getItem("sonore-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
+<script>document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => { if (other !== event.target && !other.paused) other.pause(); }); }, true);</script>
 <style>
 :root { --paper: #ECEFF1; --plate: #FFFFFF; --ink: #16202A; --muted: #566573; --accent: #235B7C;
   --rule: #CDD4DA; --head: #235B7C; --code: #F7F9FA; --string: #2F6B3A; --number: #8A4B12;
@@ -26,31 +28,12 @@
 *, *::before, *::after { box-sizing: inherit; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; }
-main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
 header { max-width: 44rem; margin-bottom: 3.5rem; }
 h1 { font-weight: 500; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 1.25rem; }
 header p { margin: 0 0 0.9rem; }
 header ul { margin: 0 0 0.9rem; padding-left: 1.25rem; }
 header li { margin: 0 0 0.35rem; }
 header .how { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); line-height: 1.55; }
-nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
-nav.pages a { color: var(--accent); }
-nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
-nav.pages a.home { display: inline-flex; align-items: center; gap: 0.3rem; }
-nav.pages .home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
-nav.pages details { position: relative; }
-nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
-nav.pages summary::-webkit-details-marker { display: none; }
-nav.pages summary::after { content: "\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
-nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
-nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
-  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
-nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
-.links { display: flex; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
-.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
-.links svg { width: 1.15rem; height: 1.15rem; }
-footer .links { margin-top: 1rem; font-size: 0.95rem; }
 a { color: var(--accent); }
 section { border-top: 1px solid var(--rule); padding-top: 2.25rem; margin-top: 3rem; }
 h2 { font-weight: 500; font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.5rem; }
@@ -66,17 +49,31 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -88,6 +85,12 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
@@ -99,12 +102,40 @@ details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(-
 .tex.display { display: block; margin: 1rem 0 1.25rem; overflow-x: auto; overflow-y: hidden; }
 footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: var(--muted); max-width: 40rem; }
 @media (max-width: 54rem) { .sound, .still { grid-template-columns: minmax(0, 1fr); gap: 1rem; } audio { max-width: none; } }
+
+main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
+nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
+nav.pages a { color: var(--accent); }
+nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+nav.pages a.site-home { display: inline-flex; margin-right: -1.2rem; }
+nav.pages .site-home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
+nav.pages details { position: relative; }
+nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
+nav.pages summary::-webkit-details-marker { display: none; }
+nav.pages summary::after { content: "\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
+nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
+nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
+  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
+/* With a mouse, the top menu's title, groups and pages light up under the pointer (Cho 2027-01-01).
+   The padding is taken back by the margin, so the highlight does not move the menu. */
+nav.pages > a.home, nav.pages summary { padding: 0.15rem 0.45rem; margin: -0.15rem -0.45rem; border-radius: 4px; }
+@media (hover: hover) {
+  nav.pages > a.home:hover, nav.pages summary:hover, nav.pages details li a:hover {
+    background: var(--rule); color: var(--ink); text-decoration: none; }
+}
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
+.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
+.links svg { width: 1.15rem; height: 1.15rem; }
+footer .counted { margin: 1rem 0 0; }
+footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side { display: none; }
 @media (min-width: 75rem) {
   .layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); }
   .side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
     padding: 2.5rem 1.25rem 2rem 1.75rem; border-right: 1px solid var(--rule); font-family: var(--sans); font-size: 0.9rem; line-height: 1.4; }
-  nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
+  nav.pages > a.site-home, html:not(.side-closed) nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
   footer .links { display: none; }
   .side-repo { display: none; }
   .side-closed .side-repo { display: flex; justify-content: center; margin-top: auto; color: var(--muted); }
@@ -115,13 +146,24 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
     border-top: 1px solid var(--rule); }
   .side-closed .layout { grid-template-columns: 4.25rem minmax(0, 1fr); }
   .side { scrollbar-gutter: stable; }  /* room for a scrollbar always, so opening a list never rewraps the menu */
+  /* A thin scroll bar in the page's own colors, whose moving part has rounded ends. Chrome and
+     Safari draw it from the -webkit- rules; Chrome ignores those once the standard properties
+     are set, so those go only to browsers without them (Firefox), which cannot round the ends. */
+  .side::-webkit-scrollbar { width: 10px; }
+  .side::-webkit-scrollbar-track { background: transparent; }
+  .side::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 5px; border: 2px solid transparent;
+    background-clip: padding-box; }
+  .side::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) { .side { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; } }
   .side-closed .side { padding: 2.5rem 0 1.5rem; overflow: hidden; scrollbar-gutter: auto; }
-  .side-closed .side .home-title, .side-closed .side-body { display: none; }
+  .side-closed .side .home, .side-closed .side-body { display: none; }
   .side-closed .side-top { flex-direction: column; align-items: center; gap: 1rem; }
-  .side-closed .side .home { padding: 0; border: 0; }
-  .side-closed .side .home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
-  .side-toggle { margin-top: 3.8rem; }  /* level with where it sits under the logo in the folded strip */
-  .side-closed .side-toggle { margin-top: 0; }
+  .side-closed .side .site-home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
+  /* The fold button sits on the menu's right edge, halfway down the screen, and stays there as
+     the page and the menu scroll (Cho 2027-01-01), open or folded. */
+  .side-toggle { position: fixed; top: 50%; left: calc(17rem - 1rem); z-index: 30; transform: translateY(-50%);
+    transition: left 0.25s ease; }
+  .side-closed .side-toggle { left: calc(4.25rem - 1rem); }
   /* With the sidebar folded, the top menu stays in view while the page scrolls. */
   .side-closed nav.pages { position: sticky; top: 0; z-index: 20; background: var(--paper);
     padding: 0.9rem 0; margin-top: -0.9rem; border-bottom: 1px solid var(--rule); }
@@ -145,23 +187,28 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side .sections.open { grid-template-rows: 1fr; visibility: visible; }
 .side .sections > div { overflow: hidden; min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .layout, .side .sections, .sections-toggle::before { transition: none; }
+  .layout, .side .sections, .sections-toggle::before, .side-toggle { transition: none; }
   .side-opening .side .home-title, .side-opening .side-body, .side-closing .side .home-title, .side-closing .side-body { animation: none; }
 }
 .side a { text-decoration: none; }
 .side a:hover { text-decoration: underline; }
-.side a[aria-current] { color: var(--ink); font-weight: 700; }
+.side a[aria-current="page"] { color: var(--ink); font-weight: 700; }
 .side-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin: 0 0 1.25rem; }
 .side .home { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--ink);
   letter-spacing: -0.01em; padding-bottom: 0.9rem; border-bottom: 2px solid var(--accent); }
 .side .home:hover { color: var(--accent); text-decoration: none; }
 .side .home-title { display: block; }
-.side .home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .site-home { display: block; width: fit-content; }
+.side .site-home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .home { display: block; }
 .logo .logo-ink { stroke: var(--ink); } .logo .logo-accent { stroke: var(--accent); }
 .side .home[aria-current] { font-weight: 600; }
-.side-toggle { flex: none; font: inherit; font-size: 1.1rem; line-height: 1; color: var(--muted); background: none;
-  border: 1px solid var(--rule); border-radius: 4px; width: 1.9rem; height: 1.9rem; cursor: pointer; }
-.side-toggle:hover { color: var(--ink); border-color: var(--muted); }
+/* An opaque button drawn in the page's ink, with a shadow, so it stands out over the menu's
+   border and scroll bar in light and dark mode alike (Cho 2027-01-01). */
+.side-toggle { flex: none; font: inherit; font-size: 1.15rem; line-height: 1; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--muted); border-radius: 4px; width: 2rem; height: 2rem; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.side-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .side .group { margin: 1.1rem 0 0; }
 .side .group > summary { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
   cursor: pointer; list-style: none; padding: 0.2rem 0; margin: 0 0 0.3rem; }
@@ -175,17 +222,30 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side ul ul { margin: 0.25rem 0 0.5rem 0.2rem; padding-left: 0.75rem; border-left: 2px solid var(--rule); }
 .side ul ul a { color: var(--muted); font-size: 0.85rem; }
 .side ul ul a:hover { color: var(--ink); }
+/* The section being read (SIDE_JS): ink instead of gray, and the list's rule turns accent beside it.
+   Not bold, which would widen the words and could rewrap the menu. */
+.side ul ul a.reading { color: var(--ink); position: relative; }
+.side ul ul a.reading::before { content: ""; position: absolute; left: calc(-0.75rem - 2px); top: 0.15rem; bottom: 0.15rem;
+  width: 2px; background: var(--accent); }
 </style>
 </head>
 <body>
 <div class="layout">
-<aside class="side" aria-label="All gallery pages"><div class="side-top"><a class="home" href="index.html" aria-label="Listening gallery"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-title">Listening gallery</span></a><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details class="group"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details class="group"><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group here" open><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li class="has-sections"><a href="voice.html" aria-current="page">Rebuilding and changing a voice</a><button class="sections-toggle" type="button" aria-expanded="false" aria-label="Show this page's sections" title="Show this page's sections"></button><div class="sections"><div><ul><li><a href="#h-the-sentence-and-code-the-examples-share">The sentence, and code the examples share</a></li><li><a href="#h-resynthesis">Resynthesis</a></li><li><a href="#h-pitch-and-formants-one-at-a-time">Pitch and formants, one at a time</a></li><li><a href="#h-the-phase-vocoder-moves-pitch-and-formants-together">The phase vocoder moves pitch and formants together</a></li><li><a href="#h-pitch-range">Pitch range</a></li><li><a href="#h-the-aperiodicity">The aperiodicity</a></li><li><a href="#h-toward-another-talker">Toward another talker</a></li><li><a href="#h-mixing-pitch-tracks-and-envelopes-from-different-analyses">Mixing pitch tracks and envelopes from different analyses</a></li><li><a href="#h-what-this-page-leaves-out">What this page leaves out</a></li><li><a href="#h-references">References</a></li></ul></div></div></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
+<aside class="side" aria-label="All gallery pages"><div class="side-top"><div class="side-brand"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html"><span class="home-title">Listening gallery</span></a></div><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details class="group"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li><li><a href="algebra.html">The algebra of sounds</a></li></ul></details><details class="group"><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group here" open><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li class="has-sections"><a href="voice.html" aria-current="page">Rebuilding and changing a voice</a><button class="sections-toggle" type="button" aria-expanded="true" aria-label="Hide this page's sections" title="Hide this page's sections"></button><div class="sections open"><div><ul><li><a href="#h-the-sentence">The sentence</a></li><li><a href="#h-resynthesis">Resynthesis</a></li><li><a href="#h-pitch-and-formants-one-at-a-time">Pitch and formants, one at a time</a></li><li><a href="#h-the-phase-vocoder-moves-pitch-and-formants-together">The phase vocoder moves pitch and formants together</a></li><li><a href="#h-pitch-range">Pitch range</a></li><li><a href="#h-the-aperiodicity">The aperiodicity</a></li><li><a href="#h-toward-another-talker">Toward another talker</a></li><li><a href="#h-mixing-pitch-tracks-and-envelopes-from-different-analyses">Mixing pitch tracks and envelopes from different analyses</a></li><li><a href="#h-what-this-page-leaves-out">What this page leaves out</a></li><li><a href="#h-references">References</a></li></ul></div></div></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
   const toggle = side.querySelector(".side-toggle"), groups = [...side.querySelectorAll("details.group")];
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
   const show = (closed) => { root.classList.toggle("side-closed", closed); toggle.setAttribute("aria-expanded", String(!closed));
     const label = closed ? "Show the menu" : "Hide the menu"; toggle.setAttribute("aria-label", label); toggle.title = label;
     toggle.innerHTML = closed ? "&raquo;" : "&laquo;"; };
   show(root.classList.contains("side-closed"));
+  // The menu scrolls itself, not the page, so the current page's title sits at its top and the
+  // page's sections below it are in view; a long menu would otherwise leave them below the
+  // screen (Cho 2027-01-01). This runs as the sidebar is parsed, before the first paint, and
+  // again when the folded sidebar opens. The order of the pages is unchanged.
+  const toCurrent = () => { const here = side.querySelector(".side-body a[aria-current='page']");
+    if (!here || root.classList.contains("side-closed")) return;
+    side.scrollTop += here.getBoundingClientRect().top - side.getBoundingClientRect().top - 16; };
+  toCurrent();
   // Opening widens the strip as the menu slides in; closing fades the menu out, then narrows the strip.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const after = (ms, then) => (still ? then() : setTimeout(then, ms));
@@ -193,17 +253,47 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
     save("sonore-side", closed ? "closed" : "open");
     if (closed) { root.classList.add("side-closing");
       after(150, () => { root.classList.remove("side-closing"); show(true); }); }
-    else { show(false); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
-  // The page's own sections fold under its title, folded on every page load.
+    else { show(false); toCurrent(); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
+  // The page's own sections fold under its title, open on every page load.
   const sectionsToggle = side.querySelector(".sections-toggle"), sections = side.querySelector(".sections");
   if (sectionsToggle) { const showSections = (open) => { sections.classList.toggle("open", open);
       sectionsToggle.setAttribute("aria-expanded", String(open));
       const label = open ? "Hide this page's sections" : "Show this page's sections";
       sectionsToggle.setAttribute("aria-label", label); sectionsToggle.title = label; };
-    showSections(false);
-    // Going back to a page can restore it as it was left; fold its sections then too.
-    addEventListener("pageshow", (event) => { if (event.persisted) showSections(false); });
+    showSections(true);
+    // Going back to a page can restore it as it was left; open its sections then too.
+    addEventListener("pageshow", (event) => { if (event.persisted) showSections(true); });
     sectionsToggle.addEventListener("click", () => showSections(!sections.classList.contains("open"))); }
+  // The section being read is marked in the menu (Cho 2027-01-01): the last one whose heading has
+  // reached the top quarter of the screen, or the last section once the page is scrolled to its end.
+  // If the marked link is out of view in a long menu, the menu scrolls to it, but not within two
+  // seconds of the reader scrolling the menu themselves, so it never pulls the menu from under them.
+  // The menu comes before the page's text, so the headings are looked up once the page is parsed.
+  const sectionLinks = [...side.querySelectorAll(".sections a[href^='#']")];
+  const spy = () => { const headings = sectionLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (!sectionLinks.length || !headings.every(Boolean)) return;
+    let marked = null, pending = false, readerScrolled = 0, ours = false;
+    ["wheel", "touchmove", "keydown", "pointerdown"].forEach((type) =>
+      side.addEventListener(type, () => { readerScrolled = Date.now(); }, { passive: true }));
+    side.addEventListener("scroll", () => { if (ours) ours = false; else readerScrolled = Date.now(); }, { passive: true });
+    const follow = (link) => {
+      if (root.classList.contains("side-closed") || Date.now() - readerScrolled < 2000) return;
+      const box = side.getBoundingClientRect(), at = link.getBoundingClientRect();
+      const shift = at.top < box.top + 16 ? at.top - box.top - 16 : at.bottom > box.bottom - 16 ? at.bottom - box.bottom + 16 : 0;
+      if (shift) { ours = true; side.scrollTop += shift; } };
+    const mark = () => { pending = false;
+      const line = innerHeight / 4, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      let k = -1;
+      headings.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) k = i; });
+      if (end) k = headings.length - 1;
+      const link = k >= 0 ? sectionLinks[k] : null;
+      if (link === marked) return;
+      if (marked) { marked.classList.remove("reading"); marked.removeAttribute("aria-current"); }
+      marked = link;
+      if (link) { link.classList.add("reading"); link.setAttribute("aria-current", "location"); follow(link); } };
+    const soon = () => { if (!pending) { pending = true; requestAnimationFrame(mark); } };
+    addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); mark(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", spy); else spy();
   // Only the group of the page being read starts open; groups opened on another page do not stay open.
   addEventListener("pageshow", (event) => { if (event.persisted)
     groups.forEach((group) => { group.open = group.classList.contains("here"); }); });
@@ -221,7 +311,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
       running.oncancel = () => { list.style.overflow = ""; }; }); });
 })();</script></aside>
 <main>
-<nav class="pages" aria-label="Gallery pages"><a class="home" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="here"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html" aria-current="page">Rebuilding and changing a voice</a></li></ul></details><details><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
+<nav class="pages" aria-label="Gallery pages"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html">Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li><li><a href="algebra.html">The algebra of sounds</a></li></ul></details><details><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="here"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html" aria-current="page">Rebuilding and changing a voice</a></li></ul></details><details><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
   menus.forEach((m) => m.addEventListener("toggle", () => { if (m.open) menus.forEach((o) => { if (o !== m) o.open = false; }); }));
   document.addEventListener("click", (e) => menus.forEach((m) => { if (!m.contains(e.target)) m.open = false; }));
   if (matchMedia("(hover: hover)").matches) menus.forEach((m) => { let t;
@@ -247,12 +337,6 @@ and leaves the envelope alone. <code>so.warp_frequency(envelope, ratio)</code> r
 <span class="tex">f / \text{ratio}</span>, so a peak at 1000 Hz moves to <span class="tex">1000 \times \text{ratio}</span> Hz, and leaves the
 pitch alone.</p>
 <p>The page measures what each change did and does not say how the results sound.</p>
-<p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
-  axis to play from that point. Start with your volume low.</p>
-<p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/voice.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/voice.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
-</header>
-<section aria-labelledby="h-the-sentence-and-code-the-examples-share">
-<h2 id="h-the-sentence-and-code-the-examples-share">The sentence, and code the examples share</h2>
 <p>The examples use the two recordings and their <code>so.f0_track</code> pitch tracks, as on <a href="whatisavoice.html#d-tk1">What is a
 voice</a>. Every rebuild and change on this page follows those tracks,
 except where the last section swaps in other trackers.</p>
@@ -320,10 +404,13 @@ def show_pair(sounds, title, contours=None, fmax=5000):
     return fig, playhead
 
 
-medians = {label: np.median(track.f0[0][track.voiced[0]]) for label, track in tracks.items()}
-for label, median in medians.items():
-    print(f&quot;{label}: median voiced F0 {median:.0f} Hz&quot;)</code></pre></details><pre class="out">Male talker: median voiced F0 119 Hz
-Female talker: median voiced F0 183 Hz</pre></div>
+medians = {label: np.median(track.f0[0][track.voiced[0]]) for label, track in tracks.items()}</code></pre></details></div>
+<p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
+  axis to play from that point. Start with your volume low.</p>
+<p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/voice.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/voice.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
+</header>
+<section aria-labelledby="h-the-sentence">
+<h2 id="h-the-sentence">The sentence</h2>
 
 <article class="sound pair" id="d-vc1">
   <div class="about">
@@ -331,11 +418,9 @@ Female talker: median voiced F0 183 Hz</pre></div>
     <div class="desc"><p>Here each talker reads the sentence, with <code>so.f0_track</code>'s contour drawn on the spectrogram.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc1_the_sentence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc1_the_sentence_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc1_the_sentence_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc1_the_sentence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">vc1_the_sentence_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc1_the_sentence_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -426,14 +511,16 @@ original_db = {label: mean_voiced_db(envelope, label) for label, envelope in env
 
 
 def report(changed):
-    &quot;&quot;&quot;Print, for each changed sentence and each talker, the measured pitch ratio and the fitted
-    warp. changed maps a name to the pair of sentences and the F0 contours they were made on.&quot;&quot;&quot;
-    print(f&quot;{&#x27;&#x27;:44}{&#x27;pitch ratio&#x27;:&gt;12}{&#x27;fitted warp&#x27;:&gt;12}&quot;)
+    &quot;&quot;&quot;For each changed sentence and each talker, the measured pitch ratio and the fitted warp, as
+    rows (sentence, pitch ratio, fitted warp). changed maps a name to the pair of sentences and the
+    F0 contours they were made on.&quot;&quot;&quot;
+    rows = []
     for name, (sounds, changed_tracks) in changed.items():
         for label, snd in sounds.items():
             changed_db = mean_voiced_db(so.pitch_adaptive_envelope(snd, changed_tracks[label]), label)
             warp = fitted_warp(changed_db, original_db[label])[0]
-            print(f&quot;{name + &#x27;, &#x27; + label.lower():44}{median_f0(snd) / medians[label]:12.3f}{warp:12.3f}&quot;)
+            rows.append([f&quot;{name}, {label.lower()}&quot;, median_f0(snd) / medians[label], warp])
+    return rows
 
 
 changed = {}  # each change&#x27;s sentences, measured after the demos that make them</code></pre></details></div>
@@ -441,15 +528,13 @@ changed = {}  # each change&#x27;s sentences, measured after the demos that make
 <article class="sound pair" id="d-vc2">
   <div class="about">
     <h3>Resynthesis, nothing changed</h3>
-    <div class="desc"><p>This is the resynthesis with nothing changed, the pitch track, CheapTrick's envelope and D4C's
+    <div class="desc"><p>This is the resynthesis with nothing changed, the pitch track, CheapTrick's envelope, and D4C's
 aperiodicity put back together. Every change below starts from it.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc2_resynthesis_nothing_changed_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc2_resynthesis_nothing_changed_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc2_resynthesis_nothing_changed_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc2_resynthesis_nothing_changed_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc2_resynthesis_nothing_changed_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc2_resynthesis_nothing_changed_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -468,103 +553,73 @@ changed[&quot;nothing changed&quot;] = (sounds, tracks)</code></pre></details>
 <h2 id="h-pitch-and-formants-one-at-a-time">Pitch and formants, one at a time</h2>
 <p>This section raises the pitch by half (a ratio of 1.5, a musical fifth), the formants by 20% (a
 ratio of 1.2), and both, for each talker.</p>
+<p>The <a href="https://choyun1.github.io/sonore-sketch/#tab=draw-a-voice">Draw a voice</a> tab of
+sonore-sketch, a separate browser app built on sonore, draws the pitch and the spectral envelope
+separately with a mouse and plays them through <code>so.source_filter_synthesize</code>, so either can be
+changed while the other stays as it was.</p>
 
-<article class="sound pair" id="d-vc3">
+<article class="sound choice pair" id="d-vc3" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]" data-choices="{&quot;nothing changed&quot;: {&quot;img&quot;: &quot;img/vc3_pitch_and_formants_one_at_a_time_nothing_changed.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc3_pitch_and_formants_one_at_a_time_nothing_changed_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc3_pitch_and_formants_one_at_a_time_nothing_changed_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;higher pitch&quot;: {&quot;img&quot;: &quot;img/vc3_pitch_and_formants_one_at_a_time_higher_pitch.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc3_pitch_and_formants_one_at_a_time_higher_pitch_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc3_pitch_and_formants_one_at_a_time_higher_pitch_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;higher formants&quot;: {&quot;img&quot;: &quot;img/vc3_pitch_and_formants_one_at_a_time_higher_formants.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc3_pitch_and_formants_one_at_a_time_higher_formants_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc3_pitch_and_formants_one_at_a_time_higher_formants_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;higher pitch and formants&quot;: {&quot;img&quot;: &quot;img/vc3_pitch_and_formants_one_at_a_time_higher_pitch_and_formants.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc3_pitch_and_formants_one_at_a_time_higher_pitch_and_formants_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc3_pitch_and_formants_one_at_a_time_higher_pitch_and_formants_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}}">
+  <div class="choice-head">
+    <h3>Pitch and formants, one at a time</h3>
+    <div class="desc"><p>The menu plays the resynthesis with nothing changed and then each change.</p></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-vc3">Change</label> <select id="menu-vc3"><option value="nothing changed">Nothing changed</option><option value="higher pitch">Higher pitch</option><option value="higher formants">Higher formants</option><option value="higher pitch and formants">Higher pitch and formants</option></select></p>
+  </div>
   <div class="about">
-    <h3>Higher pitch</h3>
-    <div class="desc"><p>Here the pitch is multiplied by 1.5 and the envelope is left as it was. The harmonics are half
-as far apart again, and the dark bands of the formants stay at the same frequencies.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="nothing changed"><p><strong>Nothing changed.</strong> This is <a href="#d-vc2">the resynthesis</a> from the section above, for comparison.</p></div><div class="choice-desc" data-choice="higher pitch" hidden><p><strong>Higher pitch.</strong> Here the pitch is multiplied by 1.5 and the envelope is left as it was. The
+harmonics are half as far apart again, and the dark bands of the formants stay at the same
+frequencies.</p></div><div class="choice-desc" data-choice="higher formants" hidden><p><strong>Higher formants.</strong> Here the formants are multiplied by 1.2 and the pitch is left as it was.
+The harmonics are where they were, and the formants sit 20% higher in frequency.</p></div><div class="choice-desc" data-choice="higher pitch and formants" hidden><p><strong>Higher pitch and formants.</strong> Here both change: the pitch is multiplied by 1.5 and the formants
+by 1.2.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc3_higher_pitch_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc3_higher_pitch_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc3_pitch_and_formants_one_at_a_time_nothing_changed_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc3_higher_pitch_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc3_higher_pitch_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc3_pitch_and_formants_one_at_a_time_nothing_changed_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/vc3_higher_pitch.png" width="1000" height="440" alt="Plots of the higher pitch sounds" loading="lazy">
+    <img src="img/vc3_pitch_and_formants_one_at_a_time_nothing_changed.png" width="1000" height="440" alt="Plots of the pitch and formants, one at a time sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">higher = {label: so.scale_f0(track, 1.5) for label, track in tracks.items()}
-sounds = {
-    label: finish(so.source_filter_synthesize(higher[label], envelopes[label], aperiodicities[label], rng=1))
-    for label in talkers
+changes = {
+    &quot;F0 × 1.5&quot;: (higher, envelopes, &quot;F0 × 1.5, formants kept&quot;),
+    &quot;formants × 1.2&quot;: (
+        tracks,
+        {label: so.warp_frequency(view, 1.2) for label, view in envelopes.items()},
+        &quot;formants × 1.2, F0 kept&quot;,
+    ),
+    &quot;both&quot;: (
+        higher,
+        {label: so.warp_frequency(view, 1.2) for label, view in envelopes.items()},
+        &quot;F0 × 1.5, formants × 1.2&quot;,
+    ),
 }
-fig, playhead = show_pair(sounds, &quot;F0 × 1.5, formants kept&quot;, higher)
-changed[&quot;F0 × 1.5&quot;] = (sounds, higher)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-vc4">
-  <div class="about">
-    <h3>Higher formants</h3>
-    <div class="desc"><p>Here the formants are multiplied by 1.2 and the pitch is left as it was. The harmonics are where
-they were, and the formants sit 20% higher in frequency.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc4_higher_formants_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc4_higher_formants_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc4_higher_formants_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc4_higher_formants_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/vc4_higher_formants.png" width="1000" height="440" alt="Plots of the higher formants sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            tracks[label], so.warp_frequency(envelopes[label], 1.2), aperiodicities[label], rng=1
+choices = {}
+fig, playhead = show_pair(changed[&quot;nothing changed&quot;][0], &quot;so.source_filter_synthesize&quot;, tracks)
+choices[&quot;nothing changed&quot;] = {&quot;sounds&quot;: changed[&quot;nothing changed&quot;][0], &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+for (name, (contours, views, title)), label in zip(
+    changes.items(), (&quot;higher pitch&quot;, &quot;higher formants&quot;, &quot;higher pitch and formants&quot;), strict=True
+):
+    sounds = {
+        talker: finish(
+            so.source_filter_synthesize(contours[talker], views[talker], aperiodicities[talker], rng=1)
         )
-    )
-    for label in talkers
-}
-fig, playhead = show_pair(sounds, &quot;formants × 1.2, F0 kept&quot;, tracks)
-changed[&quot;formants × 1.2&quot;] = (sounds, tracks)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-vc5">
-  <div class="about">
-    <h3>Higher pitch and formants</h3>
-    <div class="desc"><p>Here both change: the pitch is multiplied by 1.5 and the formants by 1.2.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc5_higher_pitch_and_formants_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc5_higher_pitch_and_formants_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc5_higher_pitch_and_formants_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc5_higher_pitch_and_formants_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/vc5_higher_pitch_and_formants.png" width="1000" height="440" alt="Plots of the higher pitch and formants sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            higher[label], so.warp_frequency(envelopes[label], 1.2), aperiodicities[label], rng=1
-        )
-    )
-    for label in talkers
-}
-fig, playhead = show_pair(sounds, &quot;F0 × 1.5, formants × 1.2&quot;, higher)
-changed[&quot;both&quot;] = (sounds, higher)</code></pre></details>
+        for talker in talkers
+    }
+    fig, playhead = show_pair(sounds, title, contours)
+    choices[label] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+    changed[name] = (sounds, contours)
+menu = &quot;Change&quot;</code></pre></details>
 </article>
 <p>The cell measures, on each output, the pitch ratio and the fitted warp of its envelope against
 the original's.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">report(changed)</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-nothing changed, male talker                       0.999       1.000
-nothing changed, female talker                     1.002       1.000
-F0 × 1.5, male talker                              1.500       1.005
-F0 × 1.5, female talker                            1.502       1.015
-formants × 1.2, male talker                        0.999       1.200
-formants × 1.2, female talker                      1.002       1.210
-both, male talker                                  1.499       1.200
-both, female talker                                1.502       1.220</pre></div>
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">one_at_a_time = report(changed)</code></pre></details></div>
+<p>A pitch ratio of 1 means the median pitch did not move, and a fitted warp of 1 means the
+formants did not.</p>
+<div class="table"><table><thead><tr><th class="left">Sentence</th><th class="right">Pitch ratio</th><th class="right">Fitted warp</th></tr></thead><tbody><tr><td class="left">nothing changed, male talker</td><td class="right">1.001</td><td class="right">1.000</td></tr><tr><td class="left">nothing changed, female talker</td><td class="right">1.002</td><td class="right">1.000</td></tr><tr><td class="left">F0 × 1.5, male talker</td><td class="right">1.501</td><td class="right">1.005</td></tr><tr><td class="left">F0 × 1.5, female talker</td><td class="right">1.502</td><td class="right">1.015</td></tr><tr><td class="left">formants × 1.2, male talker</td><td class="right">1.001</td><td class="right">1.200</td></tr><tr><td class="left">formants × 1.2, female talker</td><td class="right">1.002</td><td class="right">1.210</td></tr><tr><td class="left">both, male talker</td><td class="right">1.502</td><td class="right">1.205</td></tr><tr><td class="left">both, female talker</td><td class="right">1.502</td><td class="right">1.220</td></tr></tbody></table></div>
 <p>Each change shows up in its own measurement and not in the other's. The figure shows what the
 warp does to one time window's envelope, drawn on a linear frequency axis where a ratio
 stretches it from 0 Hz. Every feature moves up by the same proportion, so the higher formants
@@ -610,33 +665,41 @@ envelope moves with the harmonics. <a href="pv.html#d-p3">The two talkers trade 
 pitch and formants together, where <a href="#d-vc3">Higher pitch</a> here moves the pitch alone. The
 measurement shows it.</p>
 
-<article class="sound pair" id="d-vc7">
+<article class="sound choice pair" id="d-vc7" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]" data-choices="{&quot;rebuilt, pitch alone&quot;: {&quot;img&quot;: &quot;img/vc7_a_fifth_up_rebuilt_or_by_the_phase_vocoder_rebuilt_pitch_alone.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc7_a_fifth_up_rebuilt_or_by_the_phase_vocoder_rebuilt_pitch_alone_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc7_a_fifth_up_rebuilt_or_by_the_phase_vocoder_rebuilt_pitch_alone_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;phase vocoder&quot;: {&quot;img&quot;: &quot;img/vc7_a_fifth_up_rebuilt_or_by_the_phase_vocoder_phase_vocoder.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc7_a_fifth_up_rebuilt_or_by_the_phase_vocoder_phase_vocoder_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.27114117024399265, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3566793127896397, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc7_a_fifth_up_rebuilt_or_by_the_phase_vocoder_phase_vocoder_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]}]}}">
+  <div class="choice-head">
+    <h3>A fifth up, rebuilt or by the phase vocoder</h3>
+    <div class="desc"></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-vc7">Method</label> <select id="menu-vc7"><option value="rebuilt, pitch alone">Rebuilt, pitch alone</option><option value="phase vocoder">Phase vocoder</option></select></p>
+  </div>
   <div class="about">
-    <h3>Phase vocoder, a fifth up</h3>
-    <div class="desc"><p>Here each sentence is raised a fifth by <code>so.pitch_shift</code>, with a time stretch and resampling.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="rebuilt, pitch alone"><p><strong>Rebuilt, pitch alone.</strong> This is <a href="#d-vc3">the higher pitch</a> of the section above, for
+comparison: the source-filter rebuild with the pitch multiplied by 1.5 and the envelope kept.</p></div><div class="choice-desc" data-choice="phase vocoder" hidden><p><strong>Phase vocoder.</strong> Here each sentence is raised a fifth by <code>so.pitch_shift</code>, with a time stretch
+and resampling.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc7_phase_vocoder_a_fifth_up_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.27114117024399265, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3566793127896397, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc7_phase_vocoder_a_fifth_up_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc7_a_fifth_up_rebuilt_or_by_the_phase_vocoder_rebuilt_pitch_alone_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc7_phase_vocoder_a_fifth_up_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">vc7_phase_vocoder_a_fifth_up_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc7_a_fifth_up_rebuilt_or_by_the_phase_vocoder_rebuilt_pitch_alone_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/vc7_phase_vocoder_a_fifth_up.png" width="1000" height="440" alt="Plots of the phase vocoder, a fifth up sounds" loading="lazy">
+    <img src="img/vc7_a_fifth_up_rebuilt_or_by_the_phase_vocoder_rebuilt_pitch_alone.png" width="1000" height="440" alt="Plots of the a fifth up, rebuilt or by the phase vocoder sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: finish(so.pitch_shift(snd, 12 * np.log2(1.5))) for label, snd in talkers.items()}
+changed[&quot;so.pitch_shift, a fifth up&quot;] = (sounds, higher)
+choices = {}
+fig, playhead = show_pair(changed[&quot;F0 × 1.5&quot;][0], &quot;F0 × 1.5, formants kept&quot;, higher)
+choices[&quot;rebuilt, pitch alone&quot;] = {&quot;sounds&quot;: changed[&quot;F0 × 1.5&quot;][0], &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
 fig, playhead = show_pair(sounds, &quot;so.pitch_shift, a fifth up&quot;)
-changed[&quot;so.pitch_shift, a fifth up&quot;] = (sounds, higher)</code></pre></details>
+choices[&quot;phase vocoder&quot;] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Method&quot;</code></pre></details>
 </article>
 <p>The cell measures it as above, beside <a href="#d-vc3">Higher pitch</a>.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">report({name: changed[name] for name in (&quot;F0 × 1.5&quot;, &quot;so.pitch_shift, a fifth up&quot;)})</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-F0 × 1.5, male talker                              1.500       1.005
-F0 × 1.5, female talker                            1.502       1.015
-so.pitch_shift, a fifth up, male talker            1.499       1.500
-so.pitch_shift, a fifth up, female talker          1.504       1.500</pre></div>
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">two_methods = report({name: changed[name] for name in (&quot;F0 × 1.5&quot;, &quot;so.pitch_shift, a fifth up&quot;)})</code></pre></details></div>
+<div class="table"><table><thead><tr><th class="left">Sentence</th><th class="right">Pitch ratio</th><th class="right">Fitted warp</th></tr></thead><tbody><tr><td class="left">F0 × 1.5, male talker</td><td class="right">1.501</td><td class="right">1.005</td></tr><tr><td class="left">F0 × 1.5, female talker</td><td class="right">1.502</td><td class="right">1.015</td></tr><tr><td class="left">so.pitch_shift, a fifth up, male talker</td><td class="right">1.497</td><td class="right">1.500</td></tr><tr><td class="left">so.pitch_shift, a fifth up, female talker</td><td class="right">1.504</td><td class="right">1.500</td></tr></tbody></table></div>
 <p>Both raise the pitch by about 1.5. The phase vocoder's fitted warp follows its pitch ratio, so
 the formants went up a fifth too. The source-filter rebuild's warp stays near 1.</p>
 </section>
@@ -695,69 +758,41 @@ axes[0].set_ylabel(&quot;F0 (Hz), log scale&quot;)
 fig.legend(*axes[0].get_legend_handles_labels(), loc=&quot;outside lower center&quot;, ncols=4, fontsize=8)</code></pre></details>
 </article>
 
-<article class="sound pair" id="d-vc9">
+<article class="sound choice pair" id="d-vc9" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]" data-choices="{&quot;range 1&quot;: {&quot;img&quot;: &quot;img/vc9_three_pitch_ranges_and_a_flipped_contour_range_1.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc9_three_pitch_ranges_and_a_flipped_contour_range_1_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc9_three_pitch_ranges_and_a_flipped_contour_range_1_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;monotone&quot;: {&quot;img&quot;: &quot;img/vc9_three_pitch_ranges_and_a_flipped_contour_monotone.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc9_three_pitch_ranges_and_a_flipped_contour_monotone_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc9_three_pitch_ranges_and_a_flipped_contour_monotone_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;twice the range&quot;: {&quot;img&quot;: &quot;img/vc9_three_pitch_ranges_and_a_flipped_contour_twice_the_range.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc9_three_pitch_ranges_and_a_flipped_contour_twice_the_range_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc9_three_pitch_ranges_and_a_flipped_contour_twice_the_range_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;the contour flipped&quot;: {&quot;img&quot;: &quot;img/vc9_three_pitch_ranges_and_a_flipped_contour_the_contour_flipped.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc9_three_pitch_ranges_and_a_flipped_contour_the_contour_flipped_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc9_three_pitch_ranges_and_a_flipped_contour_the_contour_flipped_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}}">
+  <div class="choice-head">
+    <h3>Three pitch ranges and a flipped contour</h3>
+    <div class="desc"></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-vc9">Contour</label> <select id="menu-vc9"><option value="range 1">Range 1</option><option value="monotone">Monotone</option><option value="twice the range">Twice the range</option><option value="the contour flipped">The contour flipped</option></select></p>
+  </div>
   <div class="about">
-    <h3>Monotone</h3>
-    <div class="desc"><p>This is a monotone, with every voiced time window at the talker's median F0. The words are all
-there, without the rises and falls that mark the stressed syllables.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="range 1"><p><strong>Range 1.</strong> This is <a href="#d-vc2">the resynthesis</a> on the talker's own contour, for comparison.</p></div><div class="choice-desc" data-choice="monotone" hidden><p><strong>Monotone.</strong> This is a monotone, with every voiced time window at the talker's median F0. The
+words are all there, without the rises and falls that mark the stressed syllables.</p></div><div class="choice-desc" data-choice="twice the range" hidden><p><strong>Twice the range.</strong> Here the range is doubled, so every rise and fall around the median is
+twice as large, in musical intervals.</p></div><div class="choice-desc" data-choice="the contour flipped" hidden><p><strong>The contour flipped.</strong> Here the contour is flipped around the median on a log scale.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc9_monotone_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc9_monotone_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc9_three_pitch_ranges_and_a_flipped_contour_range_1_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc9_monotone_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc9_monotone_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc9_three_pitch_ranges_and_a_flipped_contour_range_1_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/vc9_monotone.png" width="1000" height="440" alt="Plots of the monotone sounds" loading="lazy">
+    <img src="img/vc9_three_pitch_ranges_and_a_flipped_contour_range_1.png" width="1000" height="440" alt="Plots of the three pitch ranges and a flipped contour sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = on_contours(ranges[&quot;range 0&quot;])
-fig, playhead = show_pair(sounds, &quot;range 0, a monotone&quot;, ranges[&quot;range 0&quot;])</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-vc10">
-  <div class="about">
-    <h3>Twice the range</h3>
-    <div class="desc"><p>Here the range is doubled, so every rise and fall around the median is twice as large, in
-musical intervals.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc10_twice_the_range_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc10_twice_the_range_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc10_twice_the_range_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc10_twice_the_range_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/vc10_twice_the_range.png" width="1000" height="440" alt="Plots of the twice the range sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = on_contours(ranges[&quot;range 2&quot;])
-fig, playhead = show_pair(sounds, &quot;range 2, intervals doubled&quot;, ranges[&quot;range 2&quot;])</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-hm3">
-  <div class="about">
-    <h3>The contour flipped</h3>
-    <div class="desc"><p>Here the contour is flipped around the median on a log scale.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/hm3_the_contour_flipped_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">hm3_the_contour_flipped_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/hm3_the_contour_flipped_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">hm3_the_contour_flipped_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/hm3_the_contour_flipped.png" width="1000" height="440" alt="Plots of the the contour flipped sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = on_contours(ranges[&quot;flipped&quot;])
-fig, playhead = show_pair(sounds, &quot;contour flipped around the median&quot;, ranges[&quot;flipped&quot;])</code></pre></details>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">choices = {}
+fig, playhead = show_pair(changed[&quot;nothing changed&quot;][0], &quot;range 1, the talker&#x27;s own&quot;, tracks)
+choices[&quot;range 1&quot;] = {&quot;sounds&quot;: changed[&quot;nothing changed&quot;][0], &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+for name, label, title in (
+    (&quot;range 0&quot;, &quot;monotone&quot;, &quot;range 0, a monotone&quot;),
+    (&quot;range 2&quot;, &quot;twice the range&quot;, &quot;range 2, intervals doubled&quot;),
+    (&quot;flipped&quot;, &quot;the contour flipped&quot;, &quot;contour flipped around the median&quot;),
+):
+    sounds = on_contours(ranges[name])
+    fig, playhead = show_pair(sounds, title, ranges[name])
+    choices[label] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Contour&quot;</code></pre></details>
 </article>
 </section>
 <section aria-labelledby="h-the-aperiodicity">
@@ -792,22 +827,27 @@ for ax, label in zip(axes, talkers, strict=True):
 axes[0].set_ylabel(&quot;Share of noise (dB)&quot;)</code></pre></details>
 </article>
 
-<article class="sound pair" id="d-vc12">
+<article class="sound choice pair" id="d-vc12" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]" data-choices="{&quot;aperiodicity kept&quot;: {&quot;img&quot;: &quot;img/vc12_higher_formants_aperiodicity_kept_or_warped_aperiodicity_kept.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc12_higher_formants_aperiodicity_kept_or_warped_aperiodicity_kept_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc12_higher_formants_aperiodicity_kept_or_warped_aperiodicity_kept_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;aperiodicity warped&quot;: {&quot;img&quot;: &quot;img/vc12_higher_formants_aperiodicity_kept_or_warped_aperiodicity_warped.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc12_higher_formants_aperiodicity_kept_or_warped_aperiodicity_warped_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc12_higher_formants_aperiodicity_kept_or_warped_aperiodicity_warped_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}}">
+  <div class="choice-head">
+    <h3>Higher formants, aperiodicity kept or warped</h3>
+    <div class="desc"></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-vc12">Aperiodicity</label> <select id="menu-vc12"><option value="aperiodicity kept">Aperiodicity kept</option><option value="aperiodicity warped">Aperiodicity warped</option></select></p>
+  </div>
   <div class="about">
-    <h3>Higher formants, aperiodicity warped</h3>
-    <div class="desc"><p>Here the formants are multiplied by 1.2 with the aperiodicity warped too. The other formant
-changes on this page keep it in place. Compare <a href="#d-vc4">Higher formants</a>.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="aperiodicity kept"><p><strong>Aperiodicity kept.</strong> This is <a href="#d-vc3">the higher formants</a> of the section above, with the
+aperiodicity kept in place, as in every other formant change on this page.</p></div><div class="choice-desc" data-choice="aperiodicity warped" hidden><p><strong>Aperiodicity warped.</strong> Here the formants are multiplied by 1.2 with the aperiodicity warped
+too.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc12_higher_formants_aperiodicity_warped_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc12_higher_formants_aperiodicity_warped_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc12_higher_formants_aperiodicity_kept_or_warped_aperiodicity_kept_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc12_higher_formants_aperiodicity_warped_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc12_higher_formants_aperiodicity_warped_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc12_higher_formants_aperiodicity_kept_or_warped_aperiodicity_kept_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/vc12_higher_formants_aperiodicity_warped.png" width="1000" height="440" alt="Plots of the higher formants, aperiodicity warped sounds" loading="lazy">
+    <img src="img/vc12_higher_formants_aperiodicity_kept_or_warped_aperiodicity_kept.png" width="1000" height="440" alt="Plots of the higher formants, aperiodicity kept or warped sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {
@@ -818,7 +858,12 @@ changes on this page keep it in place. Compare <a href="#d-vc4">Higher formants<
     )
     for label in talkers
 }
-fig, playhead = show_pair(sounds, &quot;formants and aperiodicity × 1.2&quot;, tracks)</code></pre></details>
+choices = {}
+fig, playhead = show_pair(changed[&quot;formants × 1.2&quot;][0], &quot;formants × 1.2, F0 kept&quot;, tracks)
+choices[&quot;aperiodicity kept&quot;] = {&quot;sounds&quot;: changed[&quot;formants × 1.2&quot;][0], &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+fig, playhead = show_pair(sounds, &quot;formants and aperiodicity × 1.2&quot;, tracks)
+choices[&quot;aperiodicity warped&quot;] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+menu = &quot;Aperiodicity&quot;</code></pre></details>
 </article>
 
 <article class="sound pair" id="d-hm4">
@@ -826,15 +871,13 @@ fig, playhead = show_pair(sounds, &quot;formants and aperiodicity × 1.2&quot;, 
     <h3>Whispered</h3>
     <div class="desc"><p>This is a whisper, with no harmonics at all. Instead of an aperiodicity set to all noise, it
 uses the simple rebuild's noise everywhere, white noise shaped to the liftered cepstral
-envelope, voiced stretches included. The <a href="vocoder.html#d-ci16">16-band noise vocoder</a> is its
+envelope, voiced stretches included. The <a href="vocoder.html#d-ci0">16-band noise vocoder</a> is its
 relative, with band envelopes in place of the cepstral one.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/hm4_whispered_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.27136744171493055, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3561136341122946, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">hm4_whispered_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/hm4_whispered_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.27136744171493055, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3561136341122946, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/hm4_whispered_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.27084125721483443, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.35742909536253487, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">hm4_whispered_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/hm4_whispered_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.27084125721483443, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.35742909536253487, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -859,7 +902,6 @@ then the tilt.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">toward = {&quot;Male talker&quot;: &quot;Female talker&quot;, &quot;Female talker&quot;: &quot;Male talker&quot;}
 pitch_ratio = medians[&quot;Female talker&quot;] / medians[&quot;Male talker&quot;]
 warp, tilt = fitted_warp(original_db[&quot;Female talker&quot;], original_db[&quot;Male talker&quot;], tilt=True)
-print(f&quot;pitch ratio {pitch_ratio:.3f}, fitted warp {warp:.3f}, tilt {tilt:+.1f} dB per octave&quot;)
 pitch_ratios = {&quot;Male talker&quot;: pitch_ratio, &quot;Female talker&quot;: 1 / pitch_ratio}
 warps = {&quot;Male talker&quot;: warp, &quot;Female talker&quot;: 1 / warp}
 tilts = {&quot;Male talker&quot;: tilt, &quot;Female talker&quot;: -tilt}
@@ -876,99 +918,63 @@ def tilted(view, ratio, tilt):
     return envelope
 
 
-moved = {label: so.scale_f0(tracks[label], pitch_ratios[label]) for label in talkers}</code></pre></details><pre class="out">pitch ratio 1.529, fitted warp 1.220, tilt -3.2 dB per octave</pre></div>
+moved = {label: so.scale_f0(tracks[label], pitch_ratios[label]) for label in talkers}</code></pre></details></div>
+<p>The pitch ratio is 1.528, the fitted warp 1.220, and the
+tilt -3.1 dB per octave.</p>
 
-<article class="sound pair" id="d-vc14">
+<article class="sound choice pair" id="d-vc14" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]" data-choices="{&quot;original&quot;: {&quot;img&quot;: &quot;img/vc14_each_toward_the_other_talker_original.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_original_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_original_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]}]}, &quot;pitch&quot;: {&quot;img&quot;: &quot;img/vc14_each_toward_the_other_talker_pitch.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;pitch and formants&quot;: {&quot;img&quot;: &quot;img/vc14_each_toward_the_other_talker_pitch_and_formants.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_and_formants_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_and_formants_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;pitch, formants and tilt&quot;: {&quot;img&quot;: &quot;img/vc14_each_toward_the_other_talker_pitch_formants_and_tilt.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_formants_and_tilt_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc14_each_toward_the_other_talker_pitch_formants_and_tilt_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}}">
+  <div class="choice-head">
+    <h3>Each toward the other talker</h3>
+    <div class="desc"><p>The menu moves each talker toward the other one step at a time.</p></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-vc14">Step</label> <select id="menu-vc14"><option value="original">Original</option><option value="pitch">Pitch</option><option value="pitch and formants">Pitch and formants</option><option value="pitch, formants and tilt">Pitch, formants and tilt</option></select></p>
+  </div>
   <div class="about">
-    <h3>Each at the other pitch</h3>
-    <div class="desc"><p>Here each talker is moved to the other talker's median pitch, with the formants as they were.
-Compare the originals in <a href="#d-vc1">The sentence</a>.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="original"><p><strong>Original.</strong> These are the two readings as recorded, as in <a href="#d-vc1">The sentence</a>.</p></div><div class="choice-desc" data-choice="pitch" hidden><p><strong>Pitch.</strong> Here each talker is moved to the other talker's median pitch, with the formants as
+they were.</p></div><div class="choice-desc" data-choice="pitch and formants" hidden><p><strong>Pitch and formants.</strong> This adds the formants moved by the fitted ratio.</p></div><div class="choice-desc" data-choice="pitch, formants and tilt" hidden><p><strong>Pitch, formants and tilt.</strong> This adds the fitted tilt as well.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc14_each_at_the_other_pitch_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc14_each_at_the_other_pitch_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc14_each_toward_the_other_talker_original_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc14_each_at_the_other_pitch_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc14_each_at_the_other_pitch_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc14_each_toward_the_other_talker_original_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/vc14_each_at_the_other_pitch.png" width="1000" height="440" alt="Plots of the each at the other pitch sounds" loading="lazy">
+    <img src="img/vc14_each_toward_the_other_talker_original.png" width="1000" height="440" alt="Plots of the each toward the other talker sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = on_contours(moved)
-fig, playhead = show_pair(sounds, {label: f&quot;F0 × {pitch_ratios[label]:.2f}&quot; for label in talkers}, moved)
-changed[&quot;pitch&quot;] = (sounds, moved)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-vc15">
-  <div class="about">
-    <h3>Each at the other pitch and formants</h3>
-    <div class="desc"><p>This adds the formants moved by the fitted ratio.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc15_each_at_the_other_pitch_and_formants_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc15_each_at_the_other_pitch_and_formants_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc15_each_at_the_other_pitch_and_formants_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc15_each_at_the_other_pitch_and_formants_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/vc15_each_at_the_other_pitch_and_formants.png" width="1000" height="440" alt="Plots of the each at the other pitch and formants sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            moved[label], so.warp_frequency(envelopes[label], warps[label]), aperiodicities[label], rng=1
-        )
-    )
-    for label in talkers
+  <details class="code"><summary>Code</summary><pre><code class="language-python">steps = {
+    &quot;pitch&quot;: (envelopes, lambda label: f&quot;F0 × {pitch_ratios[label]:.2f}&quot;),
+    &quot;pitch and formants&quot;: (
+        {label: so.warp_frequency(envelopes[label], warps[label]) for label in talkers},
+        lambda label: f&quot;F0 × {pitch_ratios[label]:.2f}, formants × {warps[label]:.2f}&quot;,
+    ),
+    &quot;pitch, formants and tilt&quot;: (
+        {label: tilted(envelopes[label], warps[label], tilts[label]) for label in talkers},
+        lambda label: f&quot;F0 × {pitch_ratios[label]:.2f}, formants × {warps[label]:.2f}, &quot;
+        f&quot;tilt {tilts[label]:+.1f} dB/oct&quot;,
+    ),
 }
-titles = {label: f&quot;F0 × {pitch_ratios[label]:.2f}, formants × {warps[label]:.2f}&quot; for label in talkers}
-fig, playhead = show_pair(sounds, titles, moved)
-changed[&quot;pitch and formants&quot;] = (sounds, moved)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-vc19">
-  <div class="about">
-    <h3>Each at the other pitch, formants and tilt</h3>
-    <div class="desc"><p>This adds the fitted tilt as well.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc19_each_at_the_other_pitch_formants_and_tilt_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc19_each_at_the_other_pitch_formants_and_tilt_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc19_each_at_the_other_pitch_formants_and_tilt_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc19_each_at_the_other_pitch_formants_and_tilt_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/vc19_each_at_the_other_pitch_formants_and_tilt.png" width="1000" height="440" alt="Plots of the each at the other pitch, formants and tilt sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            moved[label], tilted(envelopes[label], warps[label], tilts[label]), aperiodicities[label], rng=1
-        )
-    )
-    for label in talkers
-}
-titles = {
-    label: f&quot;F0 × {pitch_ratios[label]:.2f}, formants × {warps[label]:.2f}, tilt {tilts[label]:+.1f} dB/oct&quot;
-    for label in talkers
-}
-fig, playhead = show_pair(sounds, titles, moved)
-changed[&quot;pitch, formants and tilt&quot;] = (sounds, moved)</code></pre></details>
+choices = {}
+fig, playhead = show_pair(talkers, &quot;the sentence&quot;, tracks)
+choices[&quot;original&quot;] = {&quot;sounds&quot;: talkers, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+for name, (views, title) in steps.items():
+    sounds = {
+        label: finish(so.source_filter_synthesize(moved[label], views[label], aperiodicities[label], rng=1))
+        for label in talkers
+    }
+    fig, playhead = show_pair(sounds, {label: title(label) for label in talkers}, moved)
+    choices[name] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+    changed[name] = (sounds, moved)
+menu = &quot;Step&quot;</code></pre></details>
 </article>
 <p>The cell measures each step's pitch ratio and fitted warp against the talker's own original, as
 above. It then measures how far each step's average envelope is from the other talker's, as the
 RMS of the difference in dB, level removed, over 100 to 5000 Hz and over 100 to 4000 Hz,
 starting from the originals.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">steps = [&quot;pitch&quot;, &quot;pitch and formants&quot;, &quot;pitch, formants and tilt&quot;]
-report({name: changed[name] for name in steps})
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">steps = list(steps)
+step_rows = report({name: changed[name] for name in steps})
 
 
 def level_free_rms(a_db, b_db, top):
@@ -978,8 +984,8 @@ def level_free_rms(a_db, b_db, top):
     return np.sqrt(np.mean((difference - difference.mean()) ** 2))
 
 
+distance_rows = []  # talker and band, then the distance of the original and of each step [dB]
 for top in (5000, 4000):
-    print(f&quot;\nfrom the other talker&#x27;s average envelope, 100 to {top} Hz:&quot;)
     for label, other in toward.items():
         averages = [original_db[label]] + [
             mean_voiced_db(
@@ -988,35 +994,21 @@ for top in (5000, 4000):
             for name in steps
         ]
         distances = [level_free_rms(average, original_db[other], top) for average in averages]
-        print(f&quot;{label:14}&quot; + &quot;, &quot;.join(f&quot;{d:.1f}&quot; for d in distances) + &quot; dB&quot;)
+        distance_rows.append([f&quot;{label}, 100 to {top} Hz&quot;, *distances])
 around_5k = (frequencies &gt;= 4500) &amp; (frequencies &lt;= 5500)
-print(&quot;\naverage envelope, dB re its mean over 100 to 5000 Hz:&quot;)
+valley_rows = []  # talker, then the average envelope re its mean over 100-5000 Hz [dB] near 5 kHz
 for label, average in original_db.items():
     relative = average - average[scored].mean()
     lowest = np.argmin(np.where(around_5k, relative, np.inf))
     at = {f: relative[np.argmin(np.abs(frequencies - f))] for f in (4000, 6000)}
-    print(
-        f&quot;{label:14}{at[4000]:+.1f} at 4 kHz, {relative[lowest]:+.1f} at {frequencies[lowest]:.0f} Hz &quot;
-        f&quot;(lowest from 4.5 to 5.5 kHz), {at[6000]:+.1f} at 6 kHz&quot;
-    )</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-pitch, male talker                                 1.525       1.000
-pitch, female talker                               0.655       1.000
-pitch and formants, male talker                    1.525       1.220
-pitch and formants, female talker                  0.655       0.820
-pitch, formants and tilt, male talker              1.523       1.195
-pitch, formants and tilt, female talker            0.655       0.815
-
-from the other talker&#x27;s average envelope, 100 to 5000 Hz:
-Male talker   6.1, 5.8, 4.4, 2.8 dB
-Female talker 6.1, 6.2, 6.6, 7.1 dB
-
-from the other talker&#x27;s average envelope, 100 to 4000 Hz:
-Male talker   5.4, 5.1, 4.1, 2.8 dB
-Female talker 5.4, 5.7, 5.1, 3.1 dB
-
-average envelope, dB re its mean over 100 to 5000 Hz:
-Male talker   -7.7 at 4 kHz, -27.2 at 5078 Hz (lowest from 4.5 to 5.5 kHz), -16.2 at 6 kHz
-Female talker -9.3 at 4 kHz, -14.2 at 5078 Hz (lowest from 4.5 to 5.5 kHz), -12.0 at 6 kHz</pre></div>
+    valley_rows.append([label, at[4000], relative[lowest], frequencies[lowest], at[6000]])</code></pre></details></div>
+<div class="table"><table><thead><tr><th class="left">Sentence</th><th class="right">Pitch ratio</th><th class="right">Fitted warp</th></tr></thead><tbody><tr><td class="left">pitch, male talker</td><td class="right">1.527</td><td class="right">1.005</td></tr><tr><td class="left">pitch, female talker</td><td class="right">0.655</td><td class="right">1.000</td></tr><tr><td class="left">pitch and formants, male talker</td><td class="right">1.521</td><td class="right">1.225</td></tr><tr><td class="left">pitch and formants, female talker</td><td class="right">0.655</td><td class="right">0.820</td></tr><tr><td class="left">pitch, formants and tilt, male talker</td><td class="right">1.527</td><td class="right">1.195</td></tr><tr><td class="left">pitch, formants and tilt, female talker</td><td class="right">0.655</td><td class="right">0.815</td></tr></tbody></table></div>
+<p>The next table gives each talker's distance from the other talker's average envelope, over each
+band, for the original and after each step.</p>
+<div class="table"><table><thead><tr><th class="left">Talker, band</th><th class="right">Original [dB]</th><th class="right">pitch [dB]</th><th class="right">pitch and formants [dB]</th><th class="right">pitch, formants and tilt [dB]</th></tr></thead><tbody><tr><td class="left">Male talker, 100 to 5000 Hz</td><td class="right">6.1</td><td class="right">5.8</td><td class="right">4.4</td><td class="right">2.8</td></tr><tr><td class="left">Female talker, 100 to 5000 Hz</td><td class="right">6.1</td><td class="right">6.1</td><td class="right">6.6</td><td class="right">7.1</td></tr><tr><td class="left">Male talker, 100 to 4000 Hz</td><td class="right">5.4</td><td class="right">5.1</td><td class="right">4.0</td><td class="right">2.8</td></tr><tr><td class="left">Female talker, 100 to 4000 Hz</td><td class="right">5.4</td><td class="right">5.7</td><td class="right">5.0</td><td class="right">3.1</td></tr></tbody></table></div>
+<p>The last table gives each talker's average envelope near 5 kHz, in dB relative to its mean over
+100 to 5000 Hz.</p>
+<div class="table"><table><thead><tr><th class="left">Talker</th><th class="right">At 4 kHz [dB]</th><th class="right">Lowest from 4.5 to 5.5 kHz [dB]</th><th class="right">Lowest at [Hz]</th><th class="right">At 6 kHz [dB]</th></tr></thead><tbody><tr><td class="left">Male talker</td><td class="right">-7.7</td><td class="right">-27.2</td><td class="right">5078</td><td class="right">-16.2</td></tr><tr><td class="left">Female talker</td><td class="right">-9.3</td><td class="right">-14.2</td><td class="right">5078</td><td class="right">-12.0</td></tr></tbody></table></div>
 <p>The pitch step leaves the average envelopes where they were, as it should. The formant and tilt
 steps bring the male talker's average envelope closer to the female talker's. Moving the female
 talker by the inverse brings it closer to the male talker's below 4 kHz, but farther over the
@@ -1025,7 +1017,7 @@ talker's lacks. Reading the male envelope at <span class="tex">f / r</span> move
 band the ratio was fitted on. Reading the female envelope at <span class="tex">f \times r</span> cannot make it. One
 ratio and one tilt fit the averages in one direction better than in the other.</p>
 <p>Two ratios and a tilt move the averages, but they leave the shape of each formant, the voice
-quality, the aperiodicity, the timing and the accent as they were.</p>
+quality, the aperiodicity, the timing, and the accent as they were.</p>
 </section>
 <section aria-labelledby="h-mixing-pitch-tracks-and-envelopes-from-different-analyses">
 <h2 id="h-mixing-pitch-tracks-and-envelopes-from-different-analyses">Mixing pitch tracks and envelopes from different analyses</h2>
@@ -1091,24 +1083,18 @@ def distance(snd, label):
     return np.median(np.sqrt(np.mean((difference - difference.mean(axis=0)) ** 2, axis=0)))
 
 
+score_rows = []  # talker, pitch track, then the score of each envelope [dB]
 for label in talkers:
-    print(f&quot;{label}\n{&#x27;  pitch from&#x27;:&lt;14}&quot; + &quot;&quot;.join(f&quot;{name:&gt;13}&quot; for name in mixed_envelopes[label]))
     for track_name, track in pitch_tracks[label].items():
         aperiodicity = mixed_aperiodicities[label][track_name]
         scores = [
             distance(so.source_filter_synthesize(track, view, aperiodicity, rng=1), label)
             for view in mixed_envelopes[label].values()
         ]
-        print(f&quot;  {track_name:&lt;12}&quot; + &quot;&quot;.join(f&quot;{score:&gt;10.2f} dB&quot; for score in scores))</code></pre></details><pre class="out">Male talker
-  pitch from     CheapTrick     cepstral         MFCC   MFCC, area
-  so.f0_track       1.68 dB      2.85 dB      4.47 dB      3.09 dB
-  Harvest           1.66 dB      2.82 dB      4.47 dB      3.03 dB
-  cepstral          1.87 dB      3.09 dB      4.60 dB      3.25 dB
-Female talker
-  pitch from     CheapTrick     cepstral         MFCC   MFCC, area
-  so.f0_track       1.79 dB      4.96 dB      5.05 dB      3.54 dB
-  Harvest           1.80 dB      4.99 dB      5.08 dB      3.50 dB
-  cepstral          1.87 dB      5.06 dB      5.11 dB      3.62 dB</pre></div>
+        score_rows.append([label, track_name, *scores])</code></pre></details></div>
+<p>The table gives the score for each pitch track (the rows) and each envelope (the columns). A
+lower score is closer to the recording.</p>
+<div class="table"><table><thead><tr><th class="left">Talker</th><th class="left">Pitch from</th><th class="right">CheapTrick [dB]</th><th class="right">cepstral [dB]</th><th class="right">MFCC [dB]</th><th class="right">MFCC, area [dB]</th></tr></thead><tbody><tr><td class="left">Male talker</td><td class="left">so.f0_track</td><td class="right">1.70</td><td class="right">2.78</td><td class="right">4.50</td><td class="right">3.07</td></tr><tr><td class="left">Male talker</td><td class="left">Harvest</td><td class="right">1.66</td><td class="right">2.83</td><td class="right">4.48</td><td class="right">3.04</td></tr><tr><td class="left">Male talker</td><td class="left">cepstral</td><td class="right">1.88</td><td class="right">3.08</td><td class="right">4.60</td><td class="right">3.25</td></tr><tr><td class="left">Female talker</td><td class="left">so.f0_track</td><td class="right">1.79</td><td class="right">4.96</td><td class="right">5.05</td><td class="right">3.54</td></tr><tr><td class="left">Female talker</td><td class="left">Harvest</td><td class="right">1.80</td><td class="right">4.99</td><td class="right">5.08</td><td class="right">3.50</td></tr><tr><td class="left">Female talker</td><td class="left">cepstral</td><td class="right">1.87</td><td class="right">5.06</td><td class="right">5.11</td><td class="right">3.62</td></tr></tbody></table></div>
 <p>CheapTrick's envelope scores best for both talkers, whichever track drives it. The liftered
 cepstrum scores worse for the female talker than for the male talker, because with the harmonics
 farther apart the lifter has to cut lower (see <a href="sourcefilter.html#h-one-time-window">One time
@@ -1117,75 +1103,57 @@ window</a>).</p>
 measured on <code>so.f0_track</code>'s time windows. <code>so.source_filter_synthesize</code> reads the cepstral track
 at its own times.</p>
 
-<article class="sound pair" id="d-vc17">
+<article class="sound choice pair" id="d-vc17" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]" data-choices="{&quot;unchanged&quot;: {&quot;img&quot;: &quot;img/vc17_cepstral_pitch_and_mfcc_envelope_unchanged.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc17_cepstral_pitch_and_mfcc_envelope_unchanged_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc17_cepstral_pitch_and_mfcc_envelope_unchanged_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}, &quot;both changed&quot;: {&quot;img&quot;: &quot;img/vc17_cepstral_pitch_and_mfcc_envelope_both_changed.png&quot;, &quot;size&quot;: [1000, 440], &quot;lissajous&quot;: null, &quot;marked&quot;: [], &quot;tracks&quot;: [{&quot;audio&quot;: &quot;audio/vc17_cepstral_pitch_and_mfcc_envelope_both_changed_male_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]}, {&quot;audio&quot;: &quot;audio/vc17_cepstral_pitch_and_mfcc_envelope_both_changed_female_talker.flac&quot;, &quot;regions&quot;: [{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]}]}}">
+  <div class="choice-head">
+    <h3>Cepstral pitch and MFCC envelope</h3>
+    <div class="desc"></div>
+  </div>
+  <div class="controls">
+    <p class="choose"><label for="menu-vc17">Pitch and envelope</label> <select id="menu-vc17"><option value="unchanged">Unchanged</option><option value="both changed">Both changed</option></select></p>
+  </div>
   <div class="about">
-    <h3>Cepstral pitch, MFCC envelope</h3>
-    <div class="desc"><p>Here the pitch comes from the cepstrum and the envelope from the MFCCs (area 1). Only the
-aperiodicity is D4C's.</p></div>
+    <div class="desc"><div class="choice-desc" data-choice="unchanged"><p><strong>Unchanged.</strong> Here the pitch comes from the cepstrum and the envelope from the MFCCs (area 1).
+Only the aperiodicity is D4C's.</p></div><div class="choice-desc" data-choice="both changed" hidden><p><strong>Both changed.</strong> This is the same mixture with both changes, the cepstral pitch times 1.5 and
+the MFCC envelope times 1.2.</p></div></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc17_cepstral_pitch_mfcc_envelope_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc17_cepstral_pitch_mfcc_envelope_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc17_cepstral_pitch_and_mfcc_envelope_unchanged_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc17_cepstral_pitch_mfcc_envelope_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc17_cepstral_pitch_mfcc_envelope_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/vc17_cepstral_pitch_and_mfcc_envelope_unchanged_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/vc17_cepstral_pitch_mfcc_envelope.png" width="1000" height="440" alt="Plots of the cepstral pitch, mfcc envelope sounds" loading="lazy">
+    <img src="img/vc17_cepstral_pitch_and_mfcc_envelope_unchanged.png" width="1000" height="440" alt="Plots of the cepstral pitch and mfcc envelope sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            pitch_tracks[label][&quot;cepstral&quot;],
-            mixed_envelopes[label][&quot;MFCC, area&quot;],
-            mixed_aperiodicities[label][&quot;cepstral&quot;],
-            rng=1,
-        )
-    )
-    for label in talkers
+  <details class="code"><summary>Code</summary><pre><code class="language-python">cepstral_tracks = {label: pitch_tracks[label][&quot;cepstral&quot;] for label in talkers}
+changed_tracks = {label: so.scale_f0(track, 1.5) for label, track in cepstral_tracks.items()}
+mixtures = {
+    &quot;unchanged&quot;: (cepstral_tracks, 1.0, &quot;cepstral F0, MFCC envelope&quot;),
+    &quot;both changed&quot;: (changed_tracks, 1.2, &quot;cepstral F0 × 1.5, MFCC envelope × 1.2&quot;),
 }
-cepstral_tracks = {label: pitch_tracks[label][&quot;cepstral&quot;] for label in talkers}
-fig, playhead = show_pair(sounds, &quot;cepstral F0, MFCC envelope&quot;, cepstral_tracks)</code></pre></details>
-</article>
-
-<article class="sound pair" id="d-vc18">
-  <div class="about">
-    <h3>Cepstral pitch and MFCC envelope, both changed</h3>
-    <div class="desc"><p>This is the same mixture with both changes, the cepstral pitch times 1.5 and the MFCC envelope
-times 1.2.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/vc18_cepstral_pitch_and_mfcc_envelope_both_changed_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">vc18_cepstral_pitch_and_mfcc_envelope_both_changed_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/vc18_cepstral_pitch_and_mfcc_envelope_both_changed_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.64}]"></audio>
-    <p class="file">vc18_cepstral_pitch_and_mfcc_envelope_both_changed_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/vc18_cepstral_pitch_and_mfcc_envelope_both_changed.png" width="1000" height="440" alt="Plots of the cepstral pitch and mfcc envelope, both changed sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">changed_tracks = {label: so.scale_f0(track, 1.5) for label, track in cepstral_tracks.items()}
-sounds = {
-    label: finish(
-        so.source_filter_synthesize(
-            changed_tracks[label],
-            so.warp_frequency(mixed_envelopes[label][&quot;MFCC, area&quot;], 1.2),
-            mixed_aperiodicities[label][&quot;cepstral&quot;],
-            rng=1,
+choices = {}
+for label, (contours, ratio, title) in mixtures.items():
+    sounds = {
+        talker: finish(
+            so.source_filter_synthesize(
+                contours[talker],
+                so.warp_frequency(mixed_envelopes[talker][&quot;MFCC, area&quot;], ratio)
+                if ratio != 1.0
+                else mixed_envelopes[talker][&quot;MFCC, area&quot;],
+                mixed_aperiodicities[talker][&quot;cepstral&quot;],
+                rng=1,
+            )
         )
-    )
-    for label in talkers
-}
-fig, playhead = show_pair(sounds, &quot;cepstral F0 × 1.5, MFCC envelope × 1.2&quot;, changed_tracks)
-changed[&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;] = (sounds, higher)</code></pre></details>
+        for talker in talkers
+    }
+    fig, playhead = show_pair(sounds, title, contours)
+    choices[label] = {&quot;sounds&quot;: sounds, &quot;fig&quot;: fig, &quot;playhead&quot;: playhead}
+changed[&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;] = (sounds, higher)
+menu = &quot;Pitch and envelope&quot;</code></pre></details>
 </article>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">report({&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;: changed[&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;]})</code></pre></details><pre class="out">                                             pitch ratio fitted warp
-cepstral F0 × 1.5, MFCC × 1.2, male talker         1.519       1.215
-cepstral F0 × 1.5, MFCC × 1.2, female talker       1.506       1.270</pre></div>
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">mixed_rows = report({&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;: changed[&quot;cepstral F0 × 1.5, MFCC × 1.2&quot;]})</code></pre></details></div>
+<div class="table"><table><thead><tr><th class="left">Sentence</th><th class="right">Pitch ratio</th><th class="right">Fitted warp</th></tr></thead><tbody><tr><td class="left">cepstral F0 × 1.5, MFCC × 1.2, male talker</td><td class="right">1.518</td><td class="right">1.215</td></tr><tr><td class="left">cepstral F0 × 1.5, MFCC × 1.2, female talker</td><td class="right">1.506</td><td class="right">1.270</td></tr></tbody></table></div>
 <p><code>so.source_filter_synthesize</code> builds its harmonics with <code>so.harmonic_complex</code>, as in <a href="sourcefilter.html#h-putting-it-back-simply">Putting it
 back, simply</a>. It reads the envelope at each
 harmonic's frequency and time, on the aperiodicity's grid (15.6 Hz apart at 16 kHz), so an
@@ -1193,23 +1161,23 @@ envelope with deep, narrow valleys comes through nearly as it is.</p>
 </section>
 <section aria-labelledby="h-what-this-page-leaves-out">
 <h2 id="h-what-this-page-leaves-out">What this page leaves out</h2>
-<ul><li><strong>Listening.</strong> The measurements say where the pitch and formants went, not how the results sound, nor who they sound like.</li><li><strong>The glottal pulse.</strong> The harmonics' phases are fixed numbers (cosine phase in <code>so.source_filter_synthesize</code>). A voice's phases come from the shape of each glottal pulse and the vocal tract's phase response (see <a href="sourcefilter.html#h-voice-quality">The source-filter model</a>).</li><li><strong>One talker into another.</strong> A pitch ratio, a formant ratio and a tilt leave the voice quality, the aperiodicity, the timing and the accent as they were.</li><li><strong>Ratios that change across frequency.</strong> Formants do not all move by the same ratio between talkers. <code>so.warp_frequency</code> also takes a ratio that changes over time, or any map from output frequency to source frequency, but this page uses one ratio throughout.</li><li><strong>The consonants.</strong> Where the track says unvoiced, the resynthesis is noise shaped by the envelope, so a formant warp moves the noise of the fricatives too.</li></ul>
+<ul><li><strong>Listening.</strong> The measurements say where the pitch and formants went, not how the results sound, nor who they sound like.</li><li><strong>The glottal pulse.</strong> The harmonics' phases are fixed numbers (cosine phase in <code>so.source_filter_synthesize</code>). A voice's phases come from the shape of each glottal pulse and the vocal tract's phase response (see <a href="sourcefilter.html#h-voice-quality">The source-filter model</a>).</li><li><strong>One talker into another.</strong> A pitch ratio, a formant ratio, and a tilt leave the voice quality, the aperiodicity, the timing, and the accent as they were.</li><li><strong>Ratios that change across frequency.</strong> Formants do not all move by the same ratio between talkers. <code>so.warp_frequency</code> also takes a ratio that changes over time, or any map from output frequency to source frequency, but this page uses one ratio throughout.</li><li><strong>The consonants.</strong> Where the track says unvoiced, the resynthesis is noise shaped by the envelope, so a formant warp moves the noise of the fricatives too.</li></ul>
 </section>
 <section aria-labelledby="h-references">
 <h2 id="h-references">References</h2>
-<ul><li>Davis &amp; Mermelstein (1980). Comparison of parametric representations for monosyllabic word recognition in continuously spoken sentences. <em>IEEE Trans. Acoust., Speech, Signal Process.</em> 28(4), 357–366. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/mfcc.py#L108" target="_blank" rel="noopener"><code>mfcc.MFCC</code></a></li><li>Kominek &amp; Black (2004). The CMU Arctic speech databases. <em>Proc. 5th ISCA Speech Synthesis Workshop</em>, 223–224. <a href="https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html" target="_blank" rel="noopener">ISCA Archive</a>. The sentence, by speakers bdl and slt.</li><li>Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis. <em>Speech Communication</em> 67, 1–7. <a href="https://doi.org/10.1016/j.specom.2014.09.003" target="_blank" rel="noopener">doi:10.1016/j.specom.2014.09.003</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L342" target="_blank" rel="noopener"><code>spectral_envelope.pitch_adaptive_envelope</code></a></li><li>Morise (2016). D4C, a band-aperiodicity estimator for high-quality speech synthesis. <em>Speech Communication</em> 84, 57–65. <a href="https://doi.org/10.1016/j.specom.2016.09.001" target="_blank" rel="noopener">doi:10.1016/j.specom.2016.09.001</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/aperiodicity.py#L143" target="_blank" rel="noopener"><code>aperiodicity.band_aperiodicity</code></a></li><li>Morise (2017). Harvest: a high-performance fundamental frequency estimator from speech signals. <em>Proc. Interspeech 2017</em>, 2321–2325. <a href="https://doi.org/10.21437/Interspeech.2017-68" target="_blank" rel="noopener">doi:10.21437/Interspeech.2017-68</a>. The stored F0 tracks.</li><li>Morise, Yokomori &amp; Ozawa (2016). WORLD: a vocoder-based high-quality speech synthesis system for real-time applications. <em>IEICE Trans. Inf. &amp; Syst.</em> E99-D(7), 1877–1884. <a href="https://doi.org/10.1587/transinf.2015EDP7457" target="_blank" rel="noopener">doi:10.1587/transinf.2015EDP7457</a>.</li><li>Noll (1967). Cepstrum pitch determination. <em>J. Acoust. Soc. Am.</em> 41(2), 293–309. <a href="https://pubmed.ncbi.nlm.nih.gov/6040805/" target="_blank" rel="noopener">PubMed</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/cepstrum.py#L227" target="_blank" rel="noopener"><code>cepstrum.Cepstrum.f0</code></a></li></ul>
+<ul><li>Davis &amp; Mermelstein (1980). Comparison of parametric representations for monosyllabic word recognition in continuously spoken sentences. <em>IEEE Trans. Acoust., Speech, Signal Process.</em> 28(4), 357–366. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/mfcc.py#L108" target="_blank" rel="noopener"><code>mfcc.MFCC</code></a></li><li>Kominek &amp; Black (2004). The CMU Arctic speech databases. <em>Proc. 5th ISCA Speech Synthesis Workshop</em>, 223–224. <a href="https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html" target="_blank" rel="noopener">ISCA Archive</a>. The sentence, by speakers bdl and slt.</li><li>Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis. <em>Speech Communication</em> 67, 1–7. <a href="https://doi.org/10.1016/j.specom.2014.09.003" target="_blank" rel="noopener">doi:10.1016/j.specom.2014.09.003</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L353" target="_blank" rel="noopener"><code>spectral_envelope.pitch_adaptive_envelope</code></a></li><li>Morise (2016). D4C, a band-aperiodicity estimator for high-quality speech synthesis. <em>Speech Communication</em> 84, 57–65. <a href="https://doi.org/10.1016/j.specom.2016.09.001" target="_blank" rel="noopener">doi:10.1016/j.specom.2016.09.001</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/aperiodicity.py#L149" target="_blank" rel="noopener"><code>aperiodicity.band_aperiodicity</code></a></li><li>Morise (2017). Harvest: a high-performance fundamental frequency estimator from speech signals. <em>Proc. Interspeech 2017</em>, 2321–2325. <a href="https://doi.org/10.21437/Interspeech.2017-68" target="_blank" rel="noopener">doi:10.21437/Interspeech.2017-68</a>. The stored F0 tracks.</li><li>Morise, Yokomori &amp; Ozawa (2016). WORLD: a vocoder-based high-quality speech synthesis system for real-time applications. <em>IEICE Trans. Inf. &amp; Syst.</em> E99-D(7), 1877–1884. <a href="https://doi.org/10.1587/transinf.2015EDP7457" target="_blank" rel="noopener">doi:10.1587/transinf.2015EDP7457</a>.</li><li>Noll (1967). Cepstrum pitch determination. <em>J. Acoust. Soc. Am.</em> 41(2), 293–309. <a href="https://pubmed.ncbi.nlm.nih.gov/6040805/" target="_blank" rel="noopener">PubMed</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/cepstrum.py#L227" target="_blank" rel="noopener"><code>cepstrum.Cepstrum.f0</code></a></li></ul>
 </section>
-<footer>This page is the script <code>docs/gallery/voice/voice.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/voice/voice.py</code>, or a cell at a time.<div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
+<footer>This page is the script <code>docs/gallery/voice/voice.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/voice/voice.py</code>, or a cell at a time.<p class="counted">This site counts visits with <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>: it keeps totals of pages viewed, sounds played and code run, sets no cookies and stores no IP addresses.</p><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
 </main>
 </div>
 <script>
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -1217,6 +1185,10 @@ envelope with deep, narrow valleys comes through nearly as it is.</p>
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -1360,10 +1332,97 @@ envelope with deep, narrow valleys comes through nearly as it is.</p>
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -1399,6 +1458,40 @@ envelope with deep, narrow valleys comes through nearly as it is.</p>
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label];
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+      });
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      if (item.score) markScore(item.score, c.marked);
+      own.forEach(draw);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).

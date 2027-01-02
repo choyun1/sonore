@@ -190,3 +190,20 @@ def test_a_longer_noise_window_spreads_a_step_in_level_further():
 
     # measured: -20.2 dB with a 10 ms window, -9.2 dB with an 80 ms one
     assert just_after_the_step_db(0.080) > just_after_the_step_db(0.010) + 6
+
+
+def test_the_envelope_is_read_as_often_at_any_duration(monkeypatch):
+    # Reading the envelope once per time window made the time grow with the
+    # square of the duration (sonore-sketch issue #153): each read takes the
+    # logarithm of the whole envelope, which itself grows with the duration.
+    # The harmonics are now read once per harmonic and once for the power they
+    # ask for, so the count does not grow with the duration.
+    reads = []
+    original = so.SpectralEnvelope._log
+    monkeypatch.setattr(so.SpectralEnvelope, "_log", lambda self: reads.append(1) or original(self))
+    counts = []
+    for duration in (0.5, 2.0):
+        reads.clear()
+        so.source_filter_synthesize(*flat_views(150.0, 0.1, duration=duration), rng=1)
+        counts.append(len(reads))
+    assert counts[0] == counts[1]

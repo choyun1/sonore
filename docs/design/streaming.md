@@ -239,6 +239,10 @@ place. C7 measures this for the largest state in view.
   5.75% when deciding at once, 0.15% after 25 ms, and 0 after 50, 100 and
   200 ms. A zero on 16 recordings shows that differences are rare, not that
   they cannot happen.
+  *What came of it (2026-12-31):* since the periodicity score removes each
+  stretch's mean (#366), the shares are 5.37% at once, 0.21% after 25 ms,
+  0.024% (3 of 12,505 time windows) after 50 ms, and 0 after 100 and
+  200 ms.
 - **C9. The F0 candidates are local, except for one detail of today's
   code.** Computed from the sound cut 0.1 s before a time window, the
   candidates are identical to the whole sound's on 99.64% of time windows of
@@ -547,6 +551,10 @@ of their own), and states are built by `start`, so no factory is involved.
   after these as `so.live_blocks` (the `live` extra): it yields each input
   buffer as a `Sound`, and a lost sample (an overflow, or a reader more than
   2 s behind) raises `DroppedSamplesError` once the blocks before it are read.
+  *What came of it (2026-12-31):* `docs/examples/live_f0.py` ran on a real
+  microphone (Cho's Windows PC, 2026-12-30) for 1,620 blocks of 10 ms with no
+  lost samples, at 3.3 ms per block (median). A lost sample stays an error,
+  not a warning, and device timestamps are not checked (issue #327).
 - Streaming synthesis (Klatt, the source-filter synthesizer): a separate
   direction ("real-time synthesis").
 - Streaming the time-varying STFT (`TVGaborFrame`) and WORLD-style views: their

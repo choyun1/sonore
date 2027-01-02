@@ -114,9 +114,10 @@ for name, n, semitones in MUTATIONS:
 for detune in (3, 6, 10):
     report("C9", f"celeste {detune} cents sharp, beat on C4 [Hz]", C4 * (2 ** (detune / 1200) - 1))
 
-# C10: 5-limit just intonation fixed on C (D = 9/8, A = 5/3) keeps I, IV and V just, so a
-# tune that uses only those chords (Twinkle, Twinkle) never meets a bad interval; the fifth
-# D-A of the ii chord is a syntonic comma narrow, and its minor third D-F is Pythagorean
+# C10: 5-limit just intonation fixed on its keynote (here C: D = 9/8, A = 5/3) keeps I, IV and V
+# just; the fifth of the ii chord (D-A on C, G-D on F, where the page's chorale is) is a syntonic
+# comma narrow, and its minor third is Pythagorean. The ratios are relative to the keynote, so
+# the numbers are the same in every key.
 just_c = {"C": 1, "D": 9 / 8, "E": 5 / 4, "F": 4 / 3, "G": 3 / 2, "A": 5 / 3, "B": 15 / 8}
 for chord, (root, third, fifth) in {"I": "CEG", "IV": "FAC", "V": "GBD", "ii": "DFA"}.items():
     for name, note in (("third", third), ("fifth", fifth)):

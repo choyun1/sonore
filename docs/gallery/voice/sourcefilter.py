@@ -27,7 +27,8 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # the pitch with the cepstrum and with `so.f0_track`, the formants with linear prediction, and the
 # envelope with the liftered cepstrum and MFCCs. Last, it puts a voice back together from what it
 # measured. That voice falls short of the recording in three ways, which the last section names
-# and [A richer source-filter model](richer.html) takes up.
+# and [A richer source-filter model](richer.html) takes up. The longer definitions are folded away under "Show
+# mathematical detail".
 #
 # Running the model backward is the hard direction. Finding both factors from their product
 # alone is a *blind deconvolution*, the same problem as separating a sound from the room it was
@@ -41,8 +42,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # both. The synthesizers below separate them only by assuming what the source is like.
 
 # %% [markdown]
-# ## The sentence, and code the examples share
-#
 # Everything is at 16 kHz. The recordings are one sentence, "Providence had delivered him through
 # the maelstrom," read by a male talker and a female talker from the CMU ARCTIC corpus (Kominek
 # and Black, 2004), each with the pitch track that `so.f0_track` measures and, as a second
@@ -174,13 +173,18 @@ def show_talkers(sounds, title, contours=None, win_dur=0.0333):
 # ### A vowel, piece by piece
 #
 # The examples in this section build the vowel of "hod" with Peterson and Barney's (1952) average
-# male formants, 730, 1090 and 2440 Hz. The pitch falls from 130 to 100 Hz, as at the end of a
+# male formants, 730, 1090, and 2440 Hz. The pitch falls from 130 to 100 Hz, as at the end of a
 # statement. Here the pieces are put together by hand with `so.resonator`, the second-order
-# resonator of Klatt's (1980) synthesizer,
+# resonator of Klatt's (1980) synthesizer, a filter that rings at one frequency, the formant, over
+# a band of a given width, the formant's bandwidth.
+
+# %% [math]
+# Each output sample of the resonator is its input sample plus the two output samples before it,
+# weighted:
 #
 # $$y[n] = A\,x[n] + B\,y[n-1] + C\,y[n-2],$$
 #
-# with $C = -e^{-2\pi B_k T}$, $B = 2e^{-\pi B_k T}\cos(2\pi F_k T)$ and $A = 1 - B - C$ for a
+# with $C = -e^{-2\pi B_k T}$, $B = 2e^{-\pi B_k T}\cos(2\pi F_k T)$, and $A = 1 - B - C$ for a
 # formant at $F_k$ Hz, $B_k$ Hz wide, sampled every $T$ seconds.
 
 # %%
@@ -283,12 +287,13 @@ ax.legend(loc="upper right", fontsize=8)
 
 # %%
 vowels = {label: so.klatt_synthesize(0.6, FS, F0=f0, **hod) for label, f0 in medians.items()}
-for label, f0 in medians.items():
-    print(f"{label}: F0 {f0:.0f} Hz, {int(1000 // f0)} harmonics below 1 kHz")
 
 # %% [about]
 # Here the vowel is played at each pitch, with the same formants, and so the same vowel, sampled
-# by harmonics at different spacings. Below each waveform is the spectrum of the middle 400 ms,
+# by harmonics at different spacings. At the male talker's median pitch,
+# {{ f"{medians['Male talker']:.0f}" }} Hz, {{ int(1000 // medians["Male talker"]) }} harmonics
+# fall below 1 kHz, and at the female talker's, {{ f"{medians['Female talker']:.0f}" }} Hz,
+# {{ int(1000 // medians["Female talker"]) }} do. Below each waveform is the spectrum of the middle 400 ms,
 # with the five formants dashed. The female talker's pitch puts fewer harmonics under each formant
 # peak, so the peaks are drawn by fewer points, and a harmonic can miss a peak by up to half the
 # spacing. Every measurement of the filter below is limited by this, a little more for the female
@@ -321,6 +326,10 @@ for column, (label, snd) in zip(fig.subfigures(1, 2), sounds.items(), strict=Tru
 # and frication are noise, and the formants are the resonators above. Every parameter is a number
 # or a track of `(times, values)`, so the sounds below are written down rather than recorded,
 # and any cue can be changed while the others stay put.
+#
+# The [Draw speech](https://choyun1.github.io/sonore-sketch/#tab=draw-speech) tab of
+# sonore-sketch, a separate browser app built on sonore, draws these tracks with a mouse and plays
+# what `so.klatt_synthesize` makes of them.
 
 # %% [about]
 # This is the vowel of "hod" from `so.klatt_synthesize`, with the voicing switched on and off over
@@ -335,12 +344,12 @@ fig, playhead = show(sound, "so.klatt_synthesize", [730, 1090, 2440, 3500, 4500]
 # ### Six vowels
 #
 # Peterson and Barney (1952) measured the formants of ten American English vowels, spoken in words
-# of the form h-vowel-d by 33 men, 28 women and 15 children, and published the averages of each
+# of the form h-vowel-d by 33 men, 28 women, and 15 children, and published the averages of each
 # group. Their male and female averages for six of the vowels are below, each set synthesized with
-# everything else the same within the set: the pitch, the higher formants and the bandwidths.
+# everything else the same within the set: the pitch, the higher formants, and the bandwidths.
 #
 # Every female formant is higher than the male one, since female vocal tracts are on average
-# shorter, but not by one common factor, and the cell prints the ratios. The female pitch is
+# shorter, but not by one common factor. The female pitch is
 # higher too, falling from 230 to 200 Hz where the male one falls from 125 to 105 Hz, and F4 and
 # F5, which Peterson and Barney did not measure, are raised from 3500 and 4500 Hz to 4100 and 4900
 # Hz to stay above the female F3. These are averages over many talkers. The two recorded talkers
@@ -390,17 +399,22 @@ def formant_dicts(vowels):
 
 
 ratios = {word: np.divide(VOWELS_FEMALE[word], VOWELS[word]) for word in VOWELS}
-for word, ratio in ratios.items():
-    print(f"{word:6} female / male, F1 F2 F3: " + ", ".join(f"{r:.2f}" for r in ratio))
 lowest, highest = min(r.min() for r in ratios.values()), max(r.max() for r in ratios.values())
 
 # %% [markdown]
-# The ratios run from {{ f"{lowest:.2f}" }} to {{ f"{highest:.2f}" }}, so the female vowels are
-# not the male ones moved up as a whole. Each vowel, and each formant, moves by its own amount.
+# The table divides each female formant by the male one. The ratios run from
+# {{ f"{lowest:.2f}" }} to {{ f"{highest:.2f}" }}, so the female vowels are not the male ones
+# moved up as a whole. Each vowel, and each formant, moves by its own amount.
+#
+# {{ markdown_table(
+#     ["Vowel", "F1, female / male", "F2, female / male", "F3, female / male"],
+#     [[word, *ratio] for word, ratio in ratios.items()],
+#     digits=2,
+# ) }}
 
 # %% [about]
 # This plays the six vowels in turn, from "heed" to "who'd", with each set's formants and pitch.
-# The dashed lines are each vowel's F1, F2 and F3. The female harmonics are farther apart, so each
+# The dashed lines are each vowel's F1, F2, and F3. The female harmonics are farther apart, so each
 # formant peak is drawn by fewer of them, as [Harmonics sample the
 # envelope](#h-harmonics-sample-the-envelope) shows for one vowel. [Timbre](timbre.html#d-tb6)
 # sings three of the female vowels on one note.
@@ -557,19 +571,27 @@ fig, playhead = show(sound, "breathy: aspiration 6 dB below voicing", [730, 1090
 # Everything above used Klatt's 1980 source, whose spectrum is fixed. The glottal pulse itself
 # changes with how the vocal folds are held. Pressed together, they close abruptly, which makes
 # strong high harmonics. Held loosely, they close gradually, leaving little but the fundamental.
-# The Liljencrants-Fant (LF) model (Fant, Liljencrants & Lin, 1985) describes one period of the
-# glottal flow's derivative $E(t)$: an exponentially growing sinusoid while the glottis opens,
+# The Liljencrants-Fant (LF) model (Fant, Liljencrants & Lin, 1985) describes the shape of one
+# glottal pulse, and Fant (1995) set the whole shape with one number, $R_d$, which weighs the
+# peak airflow through the glottis against how sharply the folds close. It runs from about 0.3 for
+# a tense, pressed voice to 2.7 for a lax, breathy one, and is close to 0.7 for typical male
+# voices.
+
+# %% [math]
+# The LF model describes one period of the glottal flow's derivative $E(t)$: an exponentially
+# growing sinusoid while the glottis opens,
 #
 # $$E(t) = E_0\, e^{\alpha t} \sin(\pi t / t_p), \qquad 0 \le t \le t_e,$$
 #
 # down to its sharp negative peak $-E_e$ at closure $t_e$, then an exponential return to zero.
-# Fant (1995) set the whole shape with one number,
+# The shape parameter is
 #
 # $$R_d = \frac{U_0}{0.11\, E_e T_0},$$
 #
-# the peak flow $U_0$ against the strength of the closure, in a period $T_0$. It runs from about
-# 0.3 for a tense, pressed voice to 2.7 for a lax, breathy one, and is close to 0.7 for typical
-# male voices. `so.glottal_source` makes LF pulses from their harmonics, which have an exact
+# the peak flow $U_0$ against the strength of the closure $E_e$, in a period $T_0$.
+
+# %% [markdown]
+# `so.glottal_source` makes LF pulses from their harmonics, which have an exact
 # formula, so nothing aliases, and `so.klatt_synthesize` uses them with `SS=3` (the source switch
 # of Klatt & Klatt's KLSYN88) and `RD`. The `RD` control is sonore's: KLSYN88 shapes its LF pulse
 # with the open quotient, the speed quotient and a spectral tilt instead.
@@ -702,7 +724,9 @@ fig, playhead = show(sound, "/sɔnɔʁ/", [formants["F1"], formants["F2"], forma
 #
 # The window must hold a few periods for the harmonics to show as a ripple: `so.Cepstrum.f0`
 # asks for three periods of its lowest F0, and 40 ms is three periods at 75 Hz. A higher voice
-# fits more periods into the same window (the cell prints how many at each median), and its
+# fits more periods into the same window ({{ f"{0.040 * medians['Male talker']:.1f}" }} at the
+# male talker's median pitch and {{ f"{0.040 * medians['Female talker']:.1f}" }} at the female
+# talker's), and its
 # line runs at a shorter quefrency. That brings a risk of its own. A cepstrum has smaller peaks
 # at whole multiples of the period as well, the *rahmonics* (Bogert et al., 1963), and the second
 # one, at two periods, falls inside the search range whenever $F_0$ is above 150 Hz. If it wins
@@ -731,11 +755,10 @@ def three_tracks(label):
 pitch = {label: three_tracks(label) for label in talkers}
 F0_TICKS = [60, 80, 100, 150, 200, 300, 400]
 COLORS = {"cepstral": "tab:blue", "so.f0_track": "tab:orange", "Harvest": "0.55"}
-for label, f0 in medians.items():
-    print(f"{label}: median F0 {f0:.0f} Hz, period {1e3 / f0:.2f} ms, {0.040 * f0:.1f} periods in 40 ms")
-for label, f0 in pitch.items():
-    voiced_f0 = f0["so.f0_track"][f0["so.f0_track"] > 0]
-    print(f"{label}: two periods inside 13.3 ms on {np.mean(voiced_f0 > 150):.0%} of voiced windows")
+# The share of each talker's voiced time windows above 150 Hz, where two periods fit in 13.3 ms.
+two_periods_inside = {
+    label: np.mean(f0["so.f0_track"][f0["so.f0_track"] > 0] > 150) for label, f0 in pitch.items()
+}
 
 
 def octave_below(f0, reference):
@@ -789,18 +812,28 @@ for column, (label, snd) in zip(fig.subfigures(1, 2), sounds.items(), strict=Tru
     playhead[label] = [top, bottom]
 
 # %%
+agreement_rows = []  # talker, both voiced, within 5% of Harvest [%], octave below, their times
 for label, f0 in pitch.items():
     both = (f0["cepstral"] > 0) & (f0["Harvest"] > 0)
     close = np.mean(np.abs(f0["cepstral"][both] / f0["Harvest"][both] - 1) < 0.05)
     low = octave_below(f0["cepstral"], f0["Harvest"])
-    times = ", ".join(f"{s:.3f} s" for s in tracks[label].t[low]) or "no time window"
-    print(f"{label}: both voiced on {both.sum()} windows, cepstral F0 within 5% of Harvest on {close:.1%};")
-    print(f"  an octave below Harvest on {low.sum()} ({low.sum() / both.sum():.1%}): {times}")
+    times = ", ".join(f"{s:.3f}" for s in tracks[label].t[low]) or "none"
+    agreement_rows.append([label, both.sum(), 100 * close, low.sum(), times])
 
 # %% [markdown]
-# Where both call a time window voiced, the cepstral F0 mostly lands on Harvest's. The female
-# talker's octave errors are the rahmonic winning. The male talker's second rahmonic lies beyond
-# the 13.3 ms the search reaches in every voiced time window, so it cannot be chosen.
+# The table counts the time windows that the cepstrum and Harvest both call voiced, and in how
+# many of them the cepstral F0 is within 5% of Harvest's or an octave below it. Where both call a
+# time window voiced, the cepstral F0 mostly lands on Harvest's. The female talker's octave errors
+# are the rahmonic winning: the female talker's pitch is above 150 Hz in
+# {{ f"{100 * two_periods_inside['Female talker']:.0f}" }}% of the voiced time windows. The male
+# talker's is above 150 Hz in {{ f"{100 * two_periods_inside['Male talker']:.0f}" }}%, so the
+# male talker's second rahmonic almost always lies beyond the 13.3 ms the search reaches.
+#
+# {{ markdown_table(
+#     ["Talker", "Both voiced", "Within 5% of Harvest [%]", "Octave below Harvest", "At times [s]"],
+#     agreement_rows,
+#     digits=[None, None, 1, None, None],
+# ) }}
 #
 # ### A tracker beside the cepstrum
 #
@@ -852,6 +885,8 @@ for column, (label, snd) in zip(fig.subfigures(1, 2), sounds.items(), strict=Tru
     playhead[label] = [top, bottom]
 
 # %%
+tracker_rows = []  # talker, share voiced by each track [%], voiced by Harvest alone, best score < 0.5 [%]
+rule_changes = []  # without the subharmonic rule: (pitch moved by over 5%, voicing changed), per talker
 for label, f0 in pitch.items():
     track = tracks[label]
     harvest_only = (f0["Harvest"] > 0) & (f0["so.f0_track"] == 0)
@@ -861,24 +896,32 @@ for label, f0 in pitch.items():
     both = (without_rule > 0) & (with_rule > 0)
     moved = np.sum(np.abs(without_rule[both] / with_rule[both] - 1) > 0.05)
     voicing_changed = np.sum((without_rule > 0) != (with_rule > 0))
-    print(f"{label}: voiced on " + ", ".join(f"{np.mean(f > 0):.0%} ({name})" for name, f in f0.items()))
-    print(
-        f"  Harvest voices {harvest_only.sum()} windows the tracker does not; best score below 0.5 on "
-        f"{np.mean(best_score[harvest_only] < 0.5):.0%} of them"
-    )
-    print(
-        f"  without the subharmonic rule: {moved} windows move by over 5%, {voicing_changed} change voicing"
-    )
+    voiced_shares = [100 * np.mean(f > 0) for f in f0.values()]  # cepstral, so.f0_track, Harvest
+    below = 100 * np.mean(best_score[harvest_only] < 0.5)
+    tracker_rows.append([label, *voiced_shares, harvest_only.sum(), below])
+    rule_changes.append((moved, voicing_changed))
 
 # %% [markdown]
-# On this sentence the subharmonic rule moves no time window's pitch for either talker (it only
-# changes the voicing of the few time windows printed above), because the path stays clear of the
-# subharmonic row by itself. The tracker is cautious about voicing, and Harvest generous. The
-# windows that Harvest alone voices are mostly ones where no candidate of the tracker's repeats
-# well, at the edges of voiced stretches and across the gaps between them. Neither recording has a
-# reference to say which is right. Against laryngograph recordings, where the vocal folds' own
-# contacts say when the voice is voiced (Bagshaw et al., 1993), Harvest calls many unvoiced time
-# windows voiced, which is why the tracker is stricter by default
+# The table gives the share of time windows each track calls voiced, the number that Harvest
+# alone voices, and the share of those in which the tracker's best candidate scores below 0.5.
+#
+# {{ markdown_table(
+#     ["Talker", "Cepstral voiced [%]", "so.f0_track voiced [%]", "Harvest voiced [%]",
+#      "Voiced by Harvest alone", "Of those, best score below 0.5 [%]"],
+#     tracker_rows,
+#     digits=[None, 0, 0, 0, None, 0],
+# ) }}
+#
+# Turning the subharmonic rule off on this sentence moves the pitch of
+# {{ sum(moved for moved, _ in rule_changes) }} time windows by more than 5% and changes the
+# voicing of {{ sum(changed for _, changed in rule_changes) }}, for the two talkers together,
+# because the path stays clear of the subharmonic row by itself. The tracker is cautious about
+# voicing, and Harvest generous. The windows that Harvest alone voices are mostly ones where no
+# candidate of the tracker's repeats well, at the edges of voiced stretches and across the gaps
+# between them. Neither recording has a reference to say which is right. Against laryngograph
+# recordings, where the vocal folds' own contacts say when the voice is voiced (Bagshaw et al.,
+# 1993), Harvest calls many unvoiced time windows voiced, which is why the tracker is stricter by
+# default
 # ([`docs/design/views/f0.md`](https://github.com/choyun1/sonore/blob/main/docs/design/views/f0.md)).
 #
 # ### Octave and voicing errors
@@ -887,13 +930,13 @@ for label, f0 in pitch.items():
 # *octave error*, the kind this section has met, is the track at half or twice the true F0, a
 # subharmonic or a second harmonic taken for the fundamental. A *voicing error* calls a time
 # window voiced where the voice is not, or unvoiced where it is. Without a reference neither can
-# be scored here, but the three tracks can be scored against each other. For each pair, the cell
-# counts the time windows where both are voiced and one is within 5% of half the other, and the
+# be scored here, but the three tracks can be scored against each other. For each pair, the table
+# below counts the time windows where both are voiced and one is within 5% of half the other, and the
 # time windows where only one of the two is voiced.
 
 # %%
 PAIRS = [("cepstral", "Harvest"), ("so.f0_track", "Harvest"), ("cepstral", "so.f0_track")]
-print(f"{'':24}{'both voiced':>12}{'within 5%':>10}{'octave low':>11}{'octave high':>12}{'one voiced':>11}")
+pair_rows = []  # talker, pair, both voiced, within 5% [%], octave low, octave high, one voiced
 for label, f0 in pitch.items():
     for first, second in PAIRS:
         a, b = f0[first], f0[second]
@@ -901,10 +944,20 @@ for label, f0 in pitch.items():
         within = np.mean(np.abs(a[both] / b[both] - 1) < 0.05)
         low, high = octave_below(a, b).sum(), octave_below(b, a).sum()
         one = np.sum((a > 0) != (b > 0))
-        print(
-            f"{label.split()[0]:7}{first + ' / ' + second:24}{both.sum():5}"
-            f"{within:10.1%}{low:11}{high:12}{one:11}"
-        )
+        pair_rows.append([label, f"{first} / {second}", both.sum(), 100 * within, low, high, one])
+
+# %% [markdown]
+# "Octave low" counts the time windows where the first track is an octave below the second, and
+# "octave high" those where it is an octave above. Octave errors are rare next to disagreements
+# about voicing: no pair has more than {{ max(max(row[4], row[5]) for row in pair_rows) }}, while
+# {{ min(row[6] for row in pair_rows) }} to {{ max(row[6] for row in pair_rows) }} time windows
+# are voiced by only one track of a pair.
+#
+# {{ markdown_table(
+#     ["Talker", "Tracks", "Both voiced", "Within 5% [%]", "Octave low", "Octave high", "One voiced"],
+#     pair_rows,
+#     digits=[None, None, None, 1, None, None, None],
+# ) }}
 
 # %% [about]
 # The figure compares the tracks time window by time window. The top panel shows the cepstral F0
@@ -976,16 +1029,21 @@ fig, playhead = show_talkers(sounds, "sawtooth on so.f0_track", tracks)
 # $$x[n] \approx -\left(a_1 x[n-1] + \dots + a_p x[n-p]\right),$$
 #
 # with the weights chosen to make the error as small as possible over a short time window. The
-# predictor is a filter: the window is modeled as white noise through $1/A(z)$, with
-# $A(z) = 1 + a_1 z^{-1} + \dots + a_p z^{-p}$. That is an all-pole filter like the cascade of
-# resonators of [A vowel, piece by piece](#h-a-vowel-piece-by-piece), and each pair of roots of
-# $A(z)$, at radius $r$ and angle $\theta$, is a resonance at $\theta f_s / 2\pi$ Hz,
-# $-\ln r \, f_s / \pi$ Hz wide. This is Klatt's resonator read backward (its poles sit at radius
-# $e^{-\pi B_k T}$ and angle $2\pi F_k T$). `so.LPC` fits the predictor to every time window, and
+# weights describe a filter with a few resonances, like the cascade of resonators of [A vowel,
+# piece by piece](#h-a-vowel-piece-by-piece), and each resonance it finds is a candidate formant.
+# `so.LPC` fits the predictor to every time window, and
 # `so.formant_track` follows Praat's recipe for formants (resample to twice a ceiling, 5000 Hz for
-# a male voice and 5500 Hz for a female one, fit ten poles, keep every root) and then links the
-# roots of neighboring windows into F1, F2 and F3.
-#
+# a male voice and 5500 Hz for a female one, fit ten poles) and then links the resonances of
+# neighboring windows into F1, F2, and F3.
+
+# %% [math]
+# The predictor is a filter: the window is modeled as white noise through $1/A(z)$, with
+# $A(z) = 1 + a_1 z^{-1} + \dots + a_p z^{-p}$. That is an all-pole filter, and each pair of roots
+# of $A(z)$, at radius $r$ and angle $\theta$, is a resonance at $\theta f_s / 2\pi$ Hz,
+# $-\ln r \, f_s / \pi$ Hz wide. This is Klatt's resonator read backward (its poles sit at radius
+# $e^{-\pi B_k T}$ and angle $2\pi F_k T$). Praat's recipe keeps every root.
+
+# %% [markdown]
 # On a synthesized vowel the answer is known, so the estimate can be checked. The numbers below
 # come from this page's sounds; docs/design/views/lpc.md measures them more widely, including how
 # the estimate drifts as the pitch rises.
@@ -1019,7 +1077,7 @@ def peaks(freqs, level_db):
 # pre-emphasized sound. LPC follows the peaks closely. Its roots are not all formants. With 18
 # poles at 16 kHz some fit the slope of the source or the harmonics instead, which is why
 # `so.formant_track` fits ten poles below a 5000 Hz ceiling and then picks among them. The
-# triangles are its F1 to F3, within a few hertz of the given formants (the cell prints them). The
+# triangles are its F1 to F3, within a few hertz of the given formants. The
 # cepstral envelope keeps some ripple from the harmonics, so it has extra peaks below F1, and
 # thirteen MFCCs smooth F1 and F2 into one hump. MFCCs are not meant to find formants, and the
 # figure shows only what each envelope keeps.
@@ -1052,13 +1110,8 @@ for (name, envelope), color in zip(vowel_envelopes.items(), ["C3", "C0", "C2", "
     level_db = 10 * np.log10(envelope)
     shift = np.mean(harmonic_db - np.interp(harmonic_freqs, freqs, level_db))
     ax.plot(freqs, level_db + shift, color=color, lw=1.2 if name == "LPC" else 0.9, label=name)
-    found = peaks(freqs, level_db)[:3]
-    print(f"{name:10} first three peaks: " + ", ".join(f"{f:.0f}" for f in found) + " Hz")
-roots, _ = lpc.candidates()
-print("Order-18 LPC roots: " + ", ".join(f"{f:.0f}" for f in roots[0, :, column] if f < 5000) + " Hz")
 track = so.formant_track(raw)  # pre-emphasizes inside, as Praat does
 lpc_formants = track.frequencies[0][:, int(np.argmin(np.abs(track.t - time)))]
-print("so.formant_track: " + ", ".join(f"{f:.0f}" for f in lpc_formants) + " Hz (given 730, 1090, 2440)")
 for formant, _ in HOD[:3]:
     ax.axvline(formant, color="0.5", ls="--", lw=0.8)
 ax.plot(
@@ -1124,9 +1177,9 @@ sounds = talkers
 # five-window median to take out single-window jumps), the measured $F_0$ while voiced, a
 # voicing level that follows the recording's level, and, where the voice is unvoiced,
 # aspiration noise at that level through the same tracked formants (none where the recording
-# is more than 35 dB below its loudest). F4 and F5, the bandwidths
+# is more than 35 dB below its loudest). F4 and F5, the bandwidths,
 # and the source are the synthesizer's defaults. This is a crude copy: it keeps the formants,
-# the pitch and the level, and drops everything else, including the shape of the fricatives
+# the pitch, and the level, and drops everything else, including the shape of the fricatives
 # and bursts, which go through the formants as breath noise.
 
 # %%
@@ -1165,7 +1218,7 @@ copies = {
 
 # %% [about]
 # This plays the male talker's recording, then the copy. The formant movements and the melody
-# carry over, and the voice quality, the consonants and the higher formants do not. The copy is
+# carry over, and the voice quality, the consonants, and the higher formants do not. The copy is
 # also darker above 1 kHz, most likely because the synthesizer's default source falls off faster
 # than this talker's voice. How intelligible the copy is has not been measured.
 
@@ -1222,15 +1275,11 @@ for label, cep in cepstra.items():
     t, f0, peak = cep.f0()
     i = int(np.argmin(np.abs(t - TIMES[label])))
     window[label] = {"i": i, "t": t[i], "f0": f0[0, i], "peak": peak[0, i], "cutoff": 0.5 / f0[0, i]}
-    print(
-        f"{label}: time window at {t[i]:.3f} s, cepstral peak at {1e3 / f0[0, i]:.2f} ms "
-        f"(F0 {f0[0, i]:.0f} Hz), lifter cutoff {0.5e3 / f0[0, i]:.2f} ms"
-    )
 
 # %% [markdown]
 # The lifter's envelope runs under the harmonic peaks, since it averages the peaks with the dips
-# between them, and the farther apart the harmonics, the more dip there is to average in. The cell
-# measures how far above the envelope each harmonic peak up to 4 kHz rises: the median, and how
+# between them, and the farther apart the harmonics, the more dip there is to average in. Below the
+# figure is how far above the envelope each harmonic peak up to 4 kHz rises: the median, and how
 # much that varies from harmonic to harmonic. An envelope built to follow the peaks instead,
 # CheapTrick's, is the subject of [An envelope measured to the pitch
 # period](richer.html#h-an-envelope-measured-to-the-pitch-period).
@@ -1249,15 +1298,11 @@ def above_envelope(label, envelope_db):
     return np.array(gaps)
 
 
-lifted = {}
+lifted, peak_gaps = {}, {}
 for label, cep in cepstra.items():
     w = window[label]
     lifted[label] = 20 * np.log10(cep.lifter(w["cutoff"]).envelope()[0, :, w["i"]])
-    gaps = above_envelope(label, lifted[label])
-    print(
-        f"{label}: harmonic peaks a median {np.median(gaps):.1f} dB above the envelope, "
-        f"spread (SD) {np.std(gaps):.1f} dB"
-    )
+    peak_gaps[label] = above_envelope(label, lifted[label])
 
 # %% [about]
 # The figure shows one time window of each talker's sentence. The top panel shows the log spectrum
@@ -1291,8 +1336,12 @@ for column, (label, cep) in zip(fig.subfigures(1, 2), cepstra.items(), strict=Tr
         ax.grid(ls=":")
 
 # %% [markdown]
-# For both talkers the peaks rise well above the liftered envelope, and farther for the higher
-# voice, unevenly from harmonic to harmonic. This page keeps to the lifter, the simpler envelope.
+# The harmonic peaks rise a median of {{ f"{np.median(peak_gaps['Male talker']):.1f}" }} dB above
+# the liftered envelope for the male talker and {{ f"{np.median(peak_gaps['Female talker']):.1f}" }}
+# dB for the female talker, with standard deviations across the harmonics of
+# {{ f"{np.std(peak_gaps['Male talker']):.1f}" }} and {{ f"{np.std(peak_gaps['Female talker']):.1f}" }}
+# dB. So for both talkers the peaks rise well above the liftered envelope, and farther for the
+# higher voice, unevenly from harmonic to harmonic. This page keeps to the lifter, the simpler envelope.
 # [A richer source-filter model](richer.html) builds CheapTrick's, which follows the peaks, and
 # [Rebuilding and changing a voice](voice.html) synthesizes from it.
 #
@@ -1304,7 +1353,7 @@ for column, (label, cep) in zip(fig.subfigures(1, 2), cepstra.items(), strict=Tr
 # tract, and high quefrencies keep the source.
 
 # %%
-tract_part, source_part = {}, {}
+tract_part, source_part, cutoff_spread = {}, {}, {}
 for label, cep in cepstra.items():
     harvest_t, harvest_f0 = harvest[label]
     voiced = harvest_f0 > 0
@@ -1313,11 +1362,15 @@ for label, cep in cepstra.items():
     source_part[label] = cep.lifter(cutoffs, keep="high")  # high quefrencies: the harmonics
     # but keep each time window's mean log level, so pauses stay quiet
     source_part[label].data[:, 0] = cep.data[:, 0]
-    low, middle, high = 1e3 * np.percentile(cutoffs, [5, 50, 95])
-    print(f"{label}: lifter cutoffs median {middle:.1f} ms, middle 90% {low:.1f} to {high:.1f} ms")
+    cutoff_spread[label] = 1e3 * np.percentile(cutoffs, [5, 50, 95])  # ms
 
 # %% [about]
-# This is the vocal tract alone. Every time window's envelope is given its minimum phase, the
+# The lifter cutoffs have a median of {{ f"{cutoff_spread['Male talker'][1]:.1f}" }} ms for the
+# male talker, with the middle 90% from {{ f"{cutoff_spread['Male talker'][0]:.1f}" }} to
+# {{ f"{cutoff_spread['Male talker'][2]:.1f}" }} ms, and
+# {{ f"{cutoff_spread['Female talker'][1]:.1f}" }} ms for the female talker, from
+# {{ f"{cutoff_spread['Female talker'][0]:.1f}" }} to {{ f"{cutoff_spread['Female talker'][2]:.1f}" }}
+# ms. This is the vocal tract alone. Every time window's envelope is given its minimum phase, the
 # phase that packs a filter's response as early as it can go, so that each time window becomes one
 # short pulse at its center. The time windows are 5 ms apart, so for both talkers the pulses make
 # the same steady 200 Hz buzz. The words survive, and the intonation, and much of what tells the
@@ -1347,12 +1400,12 @@ sounds = {label: finish(whole) for label, whole in wholes.items()}
 fig, playhead = show_talkers(sounds, "unliftered, original phase", win_dur=0.005)
 
 # %%
-for label, whole in wholes.items():
-    print(
-        f"{label}: largest difference from the sentence {np.abs(whole.data - talkers[label].data).max():.1e}"
-    )
+resynthesis_error = max(np.abs(whole.data - talkers[label].data).max() for label, whole in wholes.items())
 
 # %% [markdown]
+# For both talkers the resynthesized sentence differs from the recording by at most
+# {{ scientific(resynthesis_error) }} in sample value.
+#
 # ### MFCCs: a cepstrum on the mel scale
 #
 # Speech recognizers have long described each time window by its *mel-frequency cepstral
@@ -1468,8 +1521,8 @@ axes[0].set_ylabel("Level [dB]")
 
 # %% [markdown]
 # The distance between two such curves, the rms difference over the 26 bands in dB, puts a number
-# on this. The cell compares the same vowel at two F0s between 100 and 300 Hz with /a/ against /i/
-# at one F0.
+# on this. It compares the same vowel at two F0s between 100 and 300 Hz with /a/ against /i/ at
+# one F0.
 
 
 # %%
@@ -1478,6 +1531,7 @@ def distance_db(first, second):
 
 
 pitch_share = {}
+distance_rows = []  # taken from, same vowel median and largest, /a/ vs /i/ range and median, ratio
 for source_name in ("power spectrum", "CheapTrick envelope"):
     same_vowel = [
         distance_db(smoothed[source_name, vowel_name, low], smoothed[source_name, vowel_name, high])
@@ -1488,10 +1542,9 @@ for source_name in ("power spectrum", "CheapTrick envelope"):
     ]
     across = [distance_db(smoothed[source_name, "a", f0], smoothed[source_name, "i", f0]) for f0 in f0s]
     pitch_share[source_name] = np.median(same_vowel) / np.median(across)
-    print(
-        f"from the {source_name}: same vowel at two F0s, median {np.median(same_vowel):.1f} dB "
-        f"(largest {max(same_vowel):.1f}); /a/ vs /i/ at one F0, {min(across):.1f} to {max(across):.1f} dB "
-        f"(median {np.median(across):.1f}); ratio of medians {pitch_share[source_name]:.2f}"
+    across_range = f"{min(across):.1f} to {max(across):.1f}"
+    distance_rows.append(
+        [source_name, np.median(same_vowel), max(same_vowel), across_range, np.median(across)]
     )
 
 # %% [markdown]
@@ -1500,6 +1553,12 @@ for source_name in ("power spectrum", "CheapTrick envelope"):
 # ratio of the medians). Taken from CheapTrick's envelope, it moves them
 # {{ f"{pitch_share['CheapTrick envelope']:.2f}" }} times as far. Since the two talkers differ in
 # pitch, part of what separates their MFCCs is pitch rather than vocal tract.
+#
+# {{ markdown_table(
+#     ["Taken from", "Same vowel, two F0s: median [dB]", "Largest [dB]", "/a/ against /i/, one F0 [dB]",
+#      "Median [dB]"],
+#     distance_rows,
+# ) }}
 
 # %% [about]
 # Here each talker's sentence is analyzed with `so.MFCC`. From the top, the panels show the 26 log
@@ -1585,7 +1644,11 @@ for column, (label, snd) in zip(fig.subfigures(1, 2), sounds.items(), strict=Tru
 # time window below half the pitch period there. `envelope_view()` holds it as power on its grid
 # of time windows and frequencies, and `so.harmonic_complex` takes it as `amplitudes`, reading it
 # at each harmonic's frequency and time. The result is harmonics that follow the track, with
-# heights that follow the formants. Every harmonic follows $n$ times the contour, with phase
+# heights that follow the formants.
+
+# %% [math]
+# Harmonic $n$ has amplitude $a_n$, read from the envelope, and follows $n$ times the pitch
+# contour, with a starting phase $\phi_n$:
 #
 # $$x(t) = \sum_n a_n \cos\big(n\,\Phi(t) + \phi_n\big), \qquad \Phi(t) = 2\pi \int_0^t F_0(\tau)\,d\tau.$$
 
@@ -1617,13 +1680,12 @@ sounds = {label: finish(voice) for label, voice in harmonics_only.items()}
 fig, playhead = show_talkers(sounds, "harmonics, liftered envelope", tracks)
 
 # %% [markdown]
-# Where the track says unvoiced, the sound is noise: fricatives, bursts and breath. The classic
+# Where the track says unvoiced, the sound is noise: fricatives, bursts, and breath. The classic
 # source-filter vocoder switches between two sources, a buzz where voiced and a hiss where not,
 # and `so.source_filter_synthesize` given only a pitch track and an envelope does the same. It
 # uses the harmonics above where the track is voiced, and white noise whose STFT is shaped by the
 # envelope where it is not. Both are scaled to the envelope's level, so the balance between the
-# voiced and the unvoiced stretches comes from the envelope rather than being set by hand. The
-# cell measures that balance in the recording and in the rebuilt sentence.
+# voiced and the unvoiced stretches comes from the envelope rather than being set by hand.
 
 # %%
 rebuilt = {
@@ -1649,14 +1711,10 @@ for label, snd in talkers.items():
         unvoiced_re_voiced(snd, tracks[label]),
         unvoiced_re_voiced(rebuilt[label], tracks[label]),
     )
-    print(
-        f"{label}: unvoiced stretches {balance[label][0]:.1f} dB re the voiced ones in the recording, "
-        f"{balance[label][1]:.1f} dB in the rebuilt sentence"
-    )
 
 # %% [about]
 # Here the same harmonics have envelope-shaped noise where the track says unvoiced, all from one
-# call to `so.source_filter_synthesize`. The *s*, *t* and *h* sounds come back. Each sentence is
+# call to `so.source_filter_synthesize`. The *s*, *t*, and *h* sounds come back. Each sentence is
 # rebuilt from two measurements, a pitch track and a spectral envelope every 5 ms.
 
 # %% [demo hu2] Shaped noise in the gaps
@@ -1664,7 +1722,9 @@ sounds = {label: finish(snd) for label, snd in rebuilt.items()}
 fig, playhead = show_talkers(sounds, "so.source_filter_synthesize, no aperiodicity", tracks)
 
 # %% [markdown]
-# The noise comes out louder than in the recordings, by
+# The unvoiced stretches are {{ f"{-balance['Male talker'][0]:.0f}" }} dB below the voiced ones in
+# the male talker's recording and {{ f"{-balance['Female talker'][0]:.0f}" }} dB below in the
+# female talker's. The noise comes out louder than in the recordings, by
 # {{ f"{balance['Male talker'][1] - balance['Male talker'][0]:.0f}" }} dB for the male talker and
 # {{ f"{balance['Female talker'][1] - balance['Female talker'][0]:.0f}" }} dB for the female one,
 # relative to the voiced stretches. The voiced stretches are the ones that are too quiet. In a
@@ -1672,7 +1732,7 @@ fig, playhead = show_talkers(sounds, "so.source_filter_synthesize, no aperiodici
 # window](#h-one-time-window) measured, and farther below for the higher voice.
 #
 # The long-term spectrum (`so.long_term_spectrum`) says where a whole sentence puts its power,
-# and so whether a copy has the overall shape of the original. The cell prints how each
+# and so whether a copy has the overall shape of the original. The table below gives how each
 # sentence's power divides among octave bands, in the recording and in the rebuilt sentence.
 
 # %%
@@ -1682,7 +1742,6 @@ spectra = {
 }
 octave_edges = [63, 125, 250, 500, 1000, 2000, 4000, 8000]
 shares = {}  # (talker, recording or rebuilt): the share of the power in each octave, in dB
-print("octave from [Hz]                   " + "".join(f"{low:>6}" for low in octave_edges[:-1]))
 for label, pair in spectra.items():
     for name, spectrum in pair.items():
         power = 10 ** (spectrum.level / 10)
@@ -1692,11 +1751,17 @@ for label, pair in spectra.items():
                 for low, high in zip(octave_edges[:-1], octave_edges[1:], strict=True)
             ]
         )
-        print(
-            f"{label + ', ' + name + ', share [dB]':35}" + "".join(f"{x:6.1f}" for x in shares[label, name])
-        )
 # how much more of its power the rebuilt sentence has in the two octaves from 2 to 8 kHz
 high_gain = {label: (shares[label, "rebuilt"] - shares[label, "recording"])[-2:] for label in talkers}
+
+# %% [markdown]
+# Each entry is an octave's power in dB relative to the whole sentence's power, and each octave is
+# named by its lower edge.
+#
+# {{ markdown_table(
+#     ["Sentence", *(f"{low} Hz" for low in octave_edges[:-1])],
+#     [[f"{label}, {name}", *share] for (label, name), share in shares.items()],
+# ) }}
 
 # %% [about]
 # The figure shows the long-term spectra of each recording and of its rebuilt sentence, smoothed
@@ -1749,7 +1814,7 @@ for ax, (label, pair), color in zip(axes, spectra.items(), ("C0", "C3"), strict=
 # - **Rules.** Text-to-speech systems drive formant synthesizers from phonetic rules, which
 #   generate the tracks from a transcription. Here every track is set by hand or measured.
 # - **Drawing the tracks.** [sonore-sketch](https://choyun1.github.io/sonore-sketch/), a separate
-#   browser app built on sonore, draws formant, $F_0$, voicing and bandwidth tracks with a mouse
+#   browser app built on sonore, draws formant, $F_0$, voicing, and bandwidth tracks with a mouse
 #   and plays what the synthesizer makes of them.
 # - **Tracking from the cepstrum.** Cepstral F0 judges each time window alone. `so.f0_track`
 #   chooses a path through candidates from the waveform; the same could be done with cepstral
@@ -1757,8 +1822,8 @@ for ax, (label, pair), color in zip(axes, spectra.items(), ("C0", "C3"), strict=
 # - **A reference for the pitch.** The tracks are compared with each other, not with the vocal
 #   folds. The checks against laryngograph recordings are in
 #   [`docs/design/views/f0.md`](https://github.com/choyun1/sonore/blob/main/docs/design/views/f0.md).
-# - **A better formant copy.** [Copy synthesis](#h-copy-synthesis) keeps three formants, the pitch
-#   and the level. A fuller copy would also fit F4, the bandwidths, the voicing source and the
+# - **A better formant copy.** [Copy synthesis](#h-copy-synthesis) keeps three formants, the pitch,
+#   and the level. A fuller copy would also fit F4, the bandwidths, the voicing source, and the
 #   parallel branch for the consonants.
 # - **Other cepstra on a warped axis.** The mel-generalized cepstra of speech synthesis warp the
 #   frequency axis inside the cepstrum rather than with bands; PLP and gammatone cepstra use other
@@ -1791,13 +1856,13 @@ for ax, (label, pair), color in zip(axes, spectra.items(), ("C0", "C3"), strict=
 #   [`f0.f0_track`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/f0.py#L164)
 # - Fant (1995). The LF-model revisited. Transformations and frequency domain analysis. *STL-QPSR*
 #   36(2–3), 119–156. The Rd parameter.
-#   [`waveforms.glottal_source`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L894)
+#   [`waveforms.glottal_source`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L1015)
 # - Fant, Liljencrants & Lin (1985). A four-parameter model of glottal flow. *STL-QPSR* 26(4), 1–13.
-#   [`waveforms.lf_harmonics`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L815)
+#   [`waveforms.lf_harmonics`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L916)
 # - Klatt (1980). Software for a cascade/parallel formant synthesizer. *J. Acoust. Soc. Am.*
 #   67(3), 971–995. [doi:10.1121/1.383940](https://doi.org/10.1121/1.383940).
 #   [`klatt.klatt_synthesize`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/klatt.py#L97)
-#   [`processing.resonator`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/processing.py#L381)
+#   [`processing.resonator`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/processing.py#L382)
 # - Klatt & Klatt (1990). Analysis, synthesis, and perception of voice quality variations among
 #   female and male talkers. *J. Acoust. Soc. Am.* 87(2), 820–857.
 #   [doi:10.1121/1.398894](https://doi.org/10.1121/1.398894). The `SS` source switch.
@@ -1810,7 +1875,7 @@ for ax, (label, pair), color in zip(axes, spectra.items(), ("C0", "C3"), strict=
 # - Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis.
 #   *Speech Communication* 67, 1–7.
 #   [doi:10.1016/j.specom.2014.09.003](https://doi.org/10.1016/j.specom.2014.09.003).
-#   [`spectral_envelope.pitch_adaptive_envelope`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L342)
+#   [`spectral_envelope.pitch_adaptive_envelope`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L353)
 # - Morise (2017). Harvest: a high-performance fundamental frequency estimator from speech
 #   signals. *Proc. Interspeech 2017*, 2321–2325.
 #   [doi:10.21437/Interspeech.2017-68](https://doi.org/10.21437/Interspeech.2017-68). The stored

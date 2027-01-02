@@ -16,14 +16,14 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # streaming. Nineteen of the twenty come from Albert Bregman and Pierre Ahad's *Demonstrations of
 # Auditory Scene Analysis* (1996), a compact disc made to accompany Bregman's book *Auditory Scene
 # Analysis* (1990). The other one comes from the Acoustical Society of America's *Auditory
-# Demonstrations* (Houtsma, Rossing & Wagenaars, 1987). The demonstrations, their design and what
+# Demonstrations* (Houtsma, Rossing & Wagenaars, 1987). The demonstrations, their design, and what
 # they show are their authors' work. Bregman's laboratory publishes the original recordings and
 # booklet ([McGill](https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm)), and
 # those recordings are the ones to listen to.
 #
 # When sounds follow one another quickly, hearing sorts them into *streams*. A stream is a
 # sequence of sounds heard as coming from one source, such as one voice or one instrument. Sounds
-# that are close in pitch, timbre or location tend to be heard in one stream. Sounds that are far
+# that are close in pitch, timbre, or location tend to be heard in one stream. Sounds that are far
 # apart and played quickly tend to split into separate streams, so that the listener hears two
 # sequences at the same time. Once a sequence has split, it becomes hard to hear how the sounds in
 # one stream relate to those in the other, for example which tone came before which, or the
@@ -31,12 +31,12 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # section below changes one property that makes a sequence split or hold together.
 #
 # The page tests whether sonore's generators can rebuild each stimulus from the description in its
-# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels, and
 # timing it was built from, and says where it departs from the booklet, for example where the
 # booklet leaves a value open, where a recording is replaced by a stand-in, or where a long track
 # is shortened. Each example begins with what to listen for, which is what the booklet reports
 # that listeners hear. Nothing on this page measures what a listener hears. The script
-# `tools/check_classic_demos.py` measures 11 of the page's numbers (frequencies, timing and
+# `tools/check_classic_demos.py` measures 11 of the page's numbers (frequencies, timing, and
 # relative levels) in the sound files and compares them with the booklet values the page states.
 #
 # Use headphones for the last two sections, which send different sounds to the two ears.
@@ -69,8 +69,6 @@ def finish(snd):
 
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every sound on the page is a list of events, each a tone or a noise burst placed at its onset
 # time. The booklets give each level relative to the other sounds in the same demonstration, and
 # `finish` keeps those relations because it scales only the whole sound. The sample rate is
@@ -141,8 +139,8 @@ def show(snd, fmin=100, fmax=5000, title="Spectrogram (Hann 30 ms)"):
 # three-note tunes, one high and one low, heard at once. Try to say which low tone follows which
 # high one.
 #
-# This reproduces Bregman & Ahad's Demonstration 1. High tones of 2500, 2000 and 1600 Hz
-# alternate with low tones of 350, 430 and 550 Hz in the order H1 L1 H2 L2 H3 L3. There are no
+# This reproduces Bregman & Ahad's Demonstration 1. High tones of 2500, 2000, and 1600 Hz
+# alternate with low tones of 350, 430, and 550 Hz in the order H1 L1 H2 L2 H3 L3. There are no
 # silences between tones, the onsets and offsets last 10 ms, and the low tones are 6 dB stronger,
 # as in the booklet. The sound plays three cycles with 400 ms from one onset to the next, then a
 # second of silence, then twelve cycles with 100 ms between onsets. The booklet does not say how
@@ -253,7 +251,7 @@ fig, playhead = show(sound, fmin=500, fmax=6000)
 # This reproduces Bregman & Ahad's Demonstration 4. The gallop uses a 2000 Hz H and a 700 Hz L.
 # Each tone has a 12.5 ms rise, 88 ms at full level and a 12.5 ms decay, followed by 12 ms of
 # silence, so one unit lasts 125 ms. The low tone is 6 dB stronger. The gallop plays in runs of
-# 2, 4, 8, 16 and 32 triplets with 4 s of silence between runs. All of these values are the
+# 2, 4, 8, 16, and 32 triplets with 4 s of silence between runs. All of these values are the
 # booklet's. The booklet's reasoning is that if the tendency to split builds up while the gallop
 # plays and fades during silence, the longer runs should split more often. At 47 s this is the
 # longest sound on the page, because the long runs are needed to show the build-up.
@@ -565,7 +563,7 @@ fig, playhead = show(sound, fmin=800, fmax=4000)
 # sequence falling. The tones are 100 ms long with 10 ms rises and decays and no silences, and on a
 # spectrogram the two sequences form an X. The booklet reports that listeners follow a path that
 # bounces off the crossing (down then up, or up then down) rather than one that crosses. Once the
-# rising tones get a richer timbre (harmonics 1, 2, 4 and 8, each 20 dB below the pure tone),
+# rising tones get a richer timbre (harmonics 1, 2, 4, and 8, each 20 dB below the pure tone),
 # listeners can follow the crossing line. The disc then tests four standards against the X, before
 # and after the change of timbre. This reproduction keeps two of them, each as three cycles of the
 # standard followed by three cycles of the X. Before the change of timbre it uses the upper V (the

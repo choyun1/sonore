@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Literal
 import numpy as np
 
 from sonore.core.sound import Sound
-from sonore.core.utils import _parabola_vertex
+from sonore.core.utils import _check_long_enough, _parabola_vertex
 from sonore.frames.gabor import GaborFrame
 from sonore.views.spectra import _reassigned_frequency, _weighted_window_stfts
 from sonore.views.view import View
@@ -216,6 +216,7 @@ def partial_tracks(
     """
     if peaks not in ("reassigned", "parabolic"):
         raise ValueError(f"peaks must be 'reassigned' or 'parabolic', not {peaks!r}")
+    _check_long_enough(sound.n_samples, 1, "partial tracking")
     fs = sound.fs
     n_win, hop, _ = GaborFrame(win_dur, hop_dur).lengths(fs)
     frame = GaborFrame(win_dur, hop_dur, window=window, n_fft=2 * n_win)

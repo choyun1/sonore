@@ -17,7 +17,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # Scene Analysis* (1996), the compact disc that accompanies Bregman's book *Auditory Scene
 # Analysis* (1990). One comes from the Acoustical Society of America's *Auditory Demonstrations*
 # (Houtsma, Rossing & Wagenaars, 1987). The comodulation masking release example follows Hall,
-# Haggard & Fernandes (1984), whose stimulus is on neither disc. The demonstrations, their design
+# Haggard & Fernandes (1984), whose stimulus is on neither disc. The demonstrations, their design,
 # and what they show are their authors' work. Bregman's laboratory publishes the original
 # recordings and booklet
 # ([McGill](https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm)), and those
@@ -34,11 +34,11 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #
 # The page tests whether sonore's generators can rebuild each stimulus from the description in its
 # booklet or paper. Each example names the demonstration it reproduces, gives the frequencies,
-# levels and timing it was built from, and says where it departs from the source, for example
+# levels, and timing it was built from, and says where it departs from the source, for example
 # where the source leaves a value open, where a recording is replaced by a stand-in, or where a
 # long track is shortened. Each example begins with what to listen for, which is what the source
 # reports that listeners hear. Nothing on this page measures what a listener hears. The script
-# `tools/check_classic_demos.py` measures 8 of the page's numbers (frequencies, timing and
+# `tools/check_classic_demos.py` measures 8 of the page's numbers (frequencies, timing, and
 # relative levels) in the sound files and compares them with the values the page states.
 
 # %% [setup]
@@ -69,10 +69,8 @@ def finish(snd):
 
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Most sounds on this page are made by one call to `so.harmonic_complex`. Its `amplitudes`
-# argument can be a function of time, frequency and harmonic number, and its F0 can be a contour.
+# argument can be a function of time, frequency, and harmonic number, and its F0 can be a contour.
 # The other sounds are tones placed at their onset times, as on the [Streams](streams.html) page.
 # The booklets give each level relative to the other sounds in the same demonstration, and
 # `finish` keeps those relations because it scales only the whole sound. Like every sonore
@@ -225,9 +223,9 @@ fig, playhead = show(sound, fmin=100, fmax=2000)
 #
 # This reproduces Bregman & Ahad's Demonstration 19. The sound is harmonics 1 to 8 of 400 Hz at
 # equal amplitude in sine phase, 6.2 s long with a 40 ms rise and decay. After 2 s at a steady
-# pitch, harmonics 2, 4 and 8 follow a fundamental that moves in straight lines up to 600 Hz and
+# pitch, harmonics 2, 4, and 8 follow a fundamental that moves in straight lines up to 600 Hz and
 # down to 300 Hz four times, with 0.25 s for each rise and each fall, and then returns to 400 Hz.
-# Meanwhile harmonics 1, 3, 5, 6 and 7 stay where they are. All of these values are the booklet's.
+# Meanwhile harmonics 1, 3, 5, 6, and 7 stay where they are. All of these values are the booklet's.
 # The booklet reports that the two sets are heard as separate sounds while they move apart, and as
 # one tone again when they come back together. The booklet plays the pattern twice, and here it
 # plays once.
@@ -253,7 +251,7 @@ fig, playhead = show(sound, fmin=200, fmax=6000)
 # back in 1.25 s. The fast pattern moves between 400 and 660 Hz five times, with 0.25 s for each
 # rise and each fall. Each sound lasts 2.5 s with a 40 ms rise and decay. In the first sound both
 # sets follow the fast pattern, and in the second both follow the slow one, so that together they
-# are harmonics 1, 3, 4 and 5 of one moving fundamental. In the third sound set 1 follows the slow
+# are harmonics 1, 3, 4, and 5 of one moving fundamental. In the third sound set 1 follows the slow
 # pattern and set 2 the fast one, as in the booklet's technical details. The booklet plays that
 # third sound twice. This reproduction plays it once and then adds a fourth sound with the rates
 # swapped, so that set 1 moves fast and set 2 slowly. The booklet's text describes the slow tone
@@ -290,17 +288,17 @@ fig, playhead = show(sound, fmin=300, fmax=5000)
 # with FM synthesis. Each example has three stages. A pure tone plays first. Then the same tone is
 # joined by its harmonics at the levels they would have in a vowel. Finally all of the harmonics
 # are modulated by one pattern of vibrato and random micromodulation. As in the booklet, the pure
-# tones are 400, 500 and 600 Hz and the vowels are "oh" (as in more), "ah" (bomb) and "e" (bed).
+# tones are 400, 500, and 600 Hz and the vowels are "oh" (as in more), "ah" (bomb) and "e" (bed).
 # The booklet reports that the pure tone is heard continuing into the steady rich tone, which is
 # the old-plus-new principle that the demonstrations on capture are about. Once the harmonics
 # start to move together, the booklet reports, the tone can no longer be heard on its own and a
 # voice emerges. These are not Chowning's tones, and the following choices are ours. The harmonic
 # levels come from three resonances at Peterson & Barney's (1952) average formants for women, for
-# "aw" (the closest vowel to "oh" as in more), "ah" and "eh", with bandwidths of 80, 90 and 150
+# "aw" (the closest vowel to "oh" as in more), "ah", and "eh", with bandwidths of 80, 90, and 150
 # Hz. The source falls 6 dB per octave, and the fundamental is kept at the pure tone's level. The
 # vibrato has a rate of 5 to 6 Hz and a depth of ±2 %, and the random micromodulation is 0.5 % RMS
 # below 8 Hz. The booklet's timing is 5 s of pure tone, 5 s of steady spectrum and 10 s of
-# modulation, and here it is 3, 3 and 6 s.
+# modulation, and here it is 3, 3, and 6 s.
 
 # %% [demo fu5] A voice emerging from a 400 Hz tone
 VOWELS = {  # pure tone and fundamental, formant frequencies (Peterson & Barney, women)
@@ -396,7 +394,7 @@ fig, playhead = show(sound, fmin=300, fmax=5000)
 # **Listen for** the order of the two middle notes in each pair of clusters, and decide whether it
 # is the same in both clusters or different. The booklet reports that as the notes start more
 # abruptly they sound clearer and more bell-like, and their order gets easier to hear. In this
-# reproduction the answers for the four pairs are different, same, different and different.
+# reproduction the answers for the four pairs are different, same, different, and different.
 #
 # This reproduces Bregman & Ahad's Demonstration 21, which follows Bregman, Ahad & Kim (1994).
 # Each cluster has four pure tones. Each tone starts 120 ms after the one before, and all of them
@@ -406,7 +404,7 @@ fig, playhead = show(sound, fmin=300, fmax=5000)
 # first tone takes 1 s. The later tones rise at the same rate, but each stops rising where it
 # meets the first tone's falling line and then follows that line down, so no later tone is ever
 # louder than an earlier one. With a 125 ms rise, their peaks are 0.88, 0.76 and 0.64 of the first
-# tone's, as in the booklet. The first tone's rise is 250, 125, 50 and 10 ms in successive pairs.
+# tone's, as in the booklet. The first tone's rise is 250, 125, 50, and 10 ms in successive pairs.
 # The choice of which pairs are the same is ours, and so are the silences, 0.5 s within a pair and
 # 1.5 s between pairs.
 
@@ -451,7 +449,7 @@ fig, playhead = show(sound, fmin=500, fmax=1200, log=False)
 # This reproduces Bregman & Ahad's Demonstration 22, called rhythmic masking release. The targets
 # and the maskers are 1000 Hz tones with a 5 ms rise and decay and equal amplitude. The targets
 # are 50 ms long, with a regular 0.5 s from one onset to the next. The flankers are the maskers'
-# partners, tones at 250, 500, 2000 and 4000 Hz, each 12 dB below the masker. All of these values
+# partners, tones at 250, 500, 2000, and 4000 Hz, each 12 dB below the masker. All of these values
 # are the booklet's. The sound has four parts. Ten targets play alone, then with the maskers, then
 # with the maskers and flankers, and finally with the flankers delayed. Several choices are ours.
 # There is one masker in each gap between targets, at a random time (seed 22), and each masker is
@@ -491,7 +489,7 @@ fig, playhead = show(sound, fmin=150, fmax=5000)
 # every 0.8 s. It starts at the level of the noise band it sits in and steps down 3 dB at each
 # beep. The noise is a 1000 Hz carrier multiplied by a slowly fluctuating envelope (low-pass
 # Gaussian noise below 25 Hz), which makes a band about 50 Hz wide. In the first part this band
-# plays alone. In the second part, four more bands at 500, 700, 1400 and 2000 Hz are added, all
+# plays alone. In the second part, four more bands at 500, 700, 1400, and 2000 Hz are added, all
 # with the same envelope, which is what comodulated means. In the third part the same four bands
 # each have an envelope of their own.
 
@@ -542,7 +540,7 @@ fig, playhead = show(sound, fmin=300, fmax=3000)
 # and Philip Rubin, and we do not have the rights to use them. This reproduction makes the
 # sine-wave speech from the male talker's recorded sentence (CMU ARCTIC, speaker bdl).
 # `so.formant_track` follows the first three formants, and each formant becomes a pure tone that
-# glides along it. The tones' levels follow the sentence's short-time RMS, at 0, -6 and -12 dB,
+# glides along it. The tones' levels follow the sentence's short-time RMS, at 0, -6, and -12 dB,
 # and these levels are ours. The tones are switched off where `so.f0_track` finds no voicing or a
 # formant track has a gap. The booklet's examples put steady tones in noisy stretches such as "s"
 # instead, so this version has gaps there.

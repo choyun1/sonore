@@ -106,6 +106,62 @@ class TestQuilt:
             assert all(b != a + 1 for a, b in pairwise(order))
             assert last not in order[:-1]
 
+    def test_reuse_makes_a_quilt_longer_than_the_sound(self):
+        # 3 s of 60 ms segments (50) quilted to 9 s (150 segments)
+        a = so.quilt(self.source, 0.06, 9.0, rng=1, reuse=True)
+        b = so.quilt(self.source, 0.06, 9.0, rng=1, reuse=True)
+        assert len(a) == 9 * FS
+        np.testing.assert_array_equal(a.data, b.data)
+        assert 0.7 < a.rms / self.source.rms < 1.4
+
+    @pytest.mark.parametrize("n_segments", [5, 8, 40])
+    def test_the_reuse_order_is_legal_and_does_not_loop(self, n_segments):
+        # on random border changes, 10 times the sound: a segment returns only after half
+        # the sound's segments, never the sound's own next one, the last only at the end,
+        # and each next one is among the three closest matches
+        from sonore.views.quilting import _choose_order_with_reuse
+
+        last = n_segments - 1
+        n_needed = 10 * n_segments
+        for seed in range(50):
+            change = np.random.default_rng(seed).random((n_segments, n_segments))
+            order = _choose_order_with_reuse(change, n_needed, np.random.default_rng(seed))
+            assert len(order) == n_needed
+            assert all(b != a + 1 for a, b in pairwise(order))
+            assert last not in order[:-1]
+            for position, segment in enumerate(order):
+                previous = order[max(0, position - n_segments // 2) : position]
+                assert segment not in previous
+            for position, (k, chosen) in enumerate(pairwise(order), start=1):
+                recent = order[max(0, position - n_segments // 2) : position]
+                final = position == n_needed - 1
+                free = [
+                    m for m in range(n_segments) if m not in recent and m != k + 1 and (m != last or final)
+                ]
+                mismatch = sorted(abs(change[k, m] - change[k, k + 1]) for m in free)
+                assert abs(change[k, chosen] - change[k, k + 1]) <= mismatch[min(2, len(mismatch) - 1)]
+
+    def test_reuse_does_not_repeat_long_runs(self):
+        # the paper's best-match rule with reuse repeats runs of hundreds of segments;
+        # this rule's longest run heard twice, over 300 segments of a 50-segment sound
+        from sonore.views.quilting import _border_changes, _choose_order_with_reuse
+
+        n = int(0.06 * FS)
+        env = so.cosine_filterbank(30, 20, 8000).analyze(self.source).envelopes().data[:, :, 0]
+        change = _border_changes(env, n, int(0.03 * FS))
+        order = _choose_order_with_reuse(change, 300, np.random.default_rng(0))
+        runs = {tuple(order[i : i + 12]) for i in range(len(order) - 11)}
+        assert len(runs) == len(order) - 11
+
+    def test_reuse_needs_five_segments(self):
+        with pytest.raises(ValueError, match="at least 5 segments"):
+            so.quilt(so.Sound(speechlike(0.3, 1).data[: int(0.24 * FS)], FS), 0.06, 1.0, reuse=True)
+        assert len(so.quilt(speechlike(0.3, 1), 0.06, 1.0, rng=0, reuse=True)) == FS
+
+    def test_the_refusal_points_to_reuse(self):
+        with pytest.raises(ValueError, match="reuse=True"):
+            so.quilt(self.source, 0.12, 4.0, rng=0)
+
     @pytest.mark.parametrize(
         "options, message",
         [

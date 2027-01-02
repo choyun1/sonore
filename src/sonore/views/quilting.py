@@ -22,6 +22,13 @@ from sonore.frames.filterbank import Filterbank, cosine_filterbank
 
 __all__ = ["quilt"]
 
+# With reuse, the next segment is drawn from this many closest matches; with
+# only the closest, the order loops (docs/design/views/quilting.md, D9).
+_REUSE_CANDIDATES = 3
+# With the half-the-sound gap, the sound's own next segment and its last one
+# blocked, five segments leave at least one choice at every step.
+_MIN_SEGMENTS_FOR_REUSE = 5
+
 
 def quilt(
     sound: Sound,
@@ -34,6 +41,7 @@ def quilt(
     crossfade: float = 0.03,
     max_shift: float = 0.015,
     fade: Literal["adaptive", "equal_gain"] = "adaptive",
+    reuse: bool = False,
 ) -> Sound:
     """A sound quilt of ``sound``, ``duration`` [s] long, made of segments
     ``segment_dur`` [s] long (Overath et al., 2015).
@@ -66,6 +74,18 @@ def quilt(
     must have at least one segment more than the quilt needs: with none to
     spare, the rule can be left with only the sound's own next segment for
     the last place, on some seeds and not others. Mono only.
+
+    ``reuse=True`` lets a quilt use a segment more than once, so it can be
+    longer than the sound; this is sonore's own rule, not the paper's. The
+    paper's rule always takes the closest match, so with reuse it would
+    fall into a loop that repeats long runs of segments. Instead, the next
+    segment is drawn at random from the three closest matches, and a
+    segment may return only after half the sound's segments have followed
+    it (docs/design/views/quilting.md, "Quilts longer than the source",
+    measures runs of about 5 segments heard twice). The sound's own next
+    segment and its last segment are kept out as above. The whole quilt
+    follows this rule, so ``reuse=True`` changes a quilt that would also
+    fit without it. The sound needs at least five segments.
     """
     if sound.n_channels != 1:
         raise ValueError(f"quilt needs a mono sound, not {sound.n_channels} channels")
@@ -81,15 +101,22 @@ def quilt(
     n_needed = math.ceil(n_out / n_segment)
     if n_out < 1:
         raise ValueError("duration is shorter than one sample")
-    if n_needed >= n_segments:
+    if reuse and n_segments < _MIN_SEGMENTS_FOR_REUSE:
+        raise ValueError(
+            f"a quilt with reuse needs a sound of at least {_MIN_SEGMENTS_FOR_REUSE} segments, "
+            f"but it ({len(sound) / fs:g} s) has {n_segments} of {segment_dur:g} s"
+        )
+    if not reuse and n_needed >= n_segments:
         raise ValueError(
             f"a {duration:g} s quilt of {segment_dur:g} s segments needs {n_needed} segments, "
-            f"so the sound must have at least {n_needed + 1}, but it ({len(sound) / fs:g} s) has {n_segments}"
+            f"so the sound must have at least {n_needed + 1}, but it ({len(sound) / fs:g} s) has "
+            f"{n_segments} (reuse=True allows a quilt longer than the sound)"
         )
 
     bank = filterbank if filterbank is not None else cosine_filterbank(30, 20, min(10000, fs / 2))
     change = _border_changes(bank.analyze(sound).envelopes().data[:, :, 0], n_segment, n_border)
-    order = _choose_order(change, n_needed, as_rng(rng))
+    choose = _choose_order_with_reuse if reuse else _choose_order
+    order = choose(change, n_needed, as_rng(rng))
     starts = np.array(order) * n_segment / fs
     joined = splice(sound, starts, n_segment / fs, crossfade=crossfade, max_shift=max_shift, fade=fade)
     return Sound(joined.data[:n_out], fs)
@@ -136,4 +163,37 @@ def _choose_order(change: np.ndarray, n_needed: int, rng: np.random.Generator) -
         current = int(np.argmin(mismatch))
         order.append(current)
         used[current] = True
+    return order
+
+
+def _choose_order_with_reuse(change: np.ndarray, n_needed: int, rng: np.random.Generator) -> list[int]:
+    """sonore's rule for quilts that reuse segments: a random first segment
+    (not the last), then each time one of the ``_REUSE_CANDIDATES`` segments
+    whose change from the current one is closest to the change the sound
+    made after it, at random. A segment may return only once half the
+    sound's segments have followed it; the sound's own next segment is never
+    chosen, and the last segment only ends the order.
+
+    At most ``n_segments // 2`` recent segments (the current one among
+    them), the next one and the last one are blocked, so with at least five
+    segments a choice is always left."""
+    n_segments = len(change)
+    last = n_segments - 1
+    min_gap = n_segments // 2
+    current = int(rng.integers(last))
+    order = [current]
+    last_position = np.full(n_segments, -n_segments)
+    last_position[current] = 0
+    for position in range(1, n_needed):
+        mismatch = np.abs(change[current] - change[current, current + 1])
+        blocked = position - last_position <= min_gap
+        blocked[current + 1] = True
+        if position < n_needed - 1:
+            blocked[last] = True
+        mismatch[blocked] = np.inf
+        n_free = int(np.count_nonzero(~blocked))
+        closest = np.argsort(mismatch, kind="stable")[: min(_REUSE_CANDIDATES, n_free)]
+        current = int(rng.choice(closest))
+        order.append(current)
+        last_position[current] = position
     return order

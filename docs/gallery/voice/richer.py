@@ -19,14 +19,11 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # voicing is all or nothing, and the phases are chosen rather than measured. This page takes them
 # in that order, and then puts a voice back together from all three.
 #
-# Each method is built up the same way: what goes wrong without the step, the step in one
-# sentence, its equation with every symbol named, and what it does to one time window. The names
-# are those of sonore's code. A symbol is used only where an equation needs one, and is defined
-# beside it.
+# Each method is built up the same way: what goes wrong without the step, the step in plain words,
+# and what it does to one time window. The equations, with every symbol named, are folded away
+# under "Show mathematical detail". The names are those of sonore's code.
 
 # %% [markdown]
-# ## The sentence, the vowel, and code the examples share
-#
 # The examples use the sentence both talkers read ([What is a voice](whatisavoice.html)), with
 # `so.f0_track`'s pitch track and the track WORLD's Harvest (Morise, 2017) measured on each
 # recording, stored with it.
@@ -82,8 +79,6 @@ for label, speaker in SPEAKERS.items():
         fetch(f"docs/speech/{speaker}_arctic_a0131_f0.csv"), delimiter=",", skiprows=2
     ).T
     harvest[label] = (harvest_times, harvest_f0)
-for label, f0 in medians.items():
-    print(f"{label}: median F0 {f0:.1f} Hz")
 
 FS = 16000
 DUR = 1.0
@@ -195,18 +190,27 @@ inside = (window_times > 0.1) & (window_times < 0.9)  # time windows away from t
 pitch_names = {label: f"the {label.lower()}'s pitch, {f0:.0f} Hz" for label, f0 in medians.items()}
 
 # %% [markdown]
+# The median pitches of the recordings, and so the pitches of the synthetic vowel, are
+# {{ f"{medians['Male talker']:.1f}" }} Hz for the male talker and
+# {{ f"{medians['Female talker']:.1f}" }} Hz for the female talker.
+
+# %% [markdown]
 # ## An envelope measured to the pitch period
 #
 # The spectral envelope is the smooth curve the vocal tract lays over the harmonics. Measured from
 # one time window, it has to come from a spectrum that is not smooth: the harmonics of a voiced
 # sound sample the envelope only every $F_0$ hertz. Every method below starts from the power
-# spectrum of the sound under a window $w$, centered at time $t$ and scaled to unit energy so that
-# its level does not depend on the window's length,
+# spectrum of the sound seen through a window centered at a time $t$, $P(t, f)$, scaled so that its
+# level does not depend on the window's length.
+
+# %% [math]
+# With the window $w$ scaled to unit energy,
 #
 # $$P(t, f) = \frac{\bigl|\sum_n w(n - t f_s)\, x(n)\, e^{-2\pi i f n / f_s}\bigr|^2}{\sum_n w(n)^2},$$
 #
 # with $x(n)$ the sound's samples and $f_s$ the sampling rate.
-#
+
+# %% [markdown]
 # ### A fixed window ripples
 #
 # For a periodic sound no window length gives a smooth envelope. A window shorter than a period
@@ -215,7 +219,7 @@ pitch_names = {label: f"the {label.lower()}'s pitch, {f0:.0f} Hz" for label, f0 
 # and falls with period $1/F_0$ as the window slides. A window several periods long holds the same
 # amount of the sound wherever it is, so the power is steady over time, but it resolves the
 # harmonics, and the spectrum ripples across frequency, high at each harmonic and low between. The
-# cell measures both on the vowel's buzz alone (harmonics, no noise) at each talker's pitch, for
+# table below measures both on the vowel's buzz alone (harmonics, no noise) at each talker's pitch, for
 # Hann windows of one to six periods. Across frequency it measures the standard deviation of the
 # spectrum's distance from the true envelope from 200 Hz to 4 kHz. Over time it measures the
 # standard deviation of each frequency's level as the window slides over one period, and takes the
@@ -265,19 +269,25 @@ def ripples(label, periods, shape="hann", pair=False):
     return levels, across, over_time
 
 
-print(f"{'[dB]':<34}{'off the envelope':>18}{'flicker':>12}")
 ripple = {}
+ripple_rows = []  # window, departure from the envelope across frequency, flicker over time [dB]
 for label in talkers:
     for periods in (1, 2, 3, 6):
         ripple[label, periods] = ripples(label, periods)
         _, across, over_time = ripple[label, periods]
-        print(
-            f"{label + f', Hann {periods} period' + 's' * (periods > 1):<34}{across:>18.1f}{over_time:>12.2f}"
-        )
+        ripple_rows.append([f"{label}, Hann {periods} period" + "s" * (periods > 1), across, over_time])
+
+# %% [markdown]
+# As the window grows from one period to six, its departure from the envelope across frequency
+# first falls and then rises, while its flicker over time falls at every step.
+#
+# {{ markdown_table(
+#     ["Window", "Off the envelope [dB]", "Flicker over time [dB]"], ripple_rows, digits=[None, 1, 2]
+# ) }}
 
 # %% [about]
 # The figure shows the vowel's buzz at the female talker's pitch, where the harmonics are farther
-# apart. The left panel shows one window position, for windows one, three and six periods long,
+# apart. The left panel shows one window position, for windows one, three, and six periods long,
 # against the true envelope (each shifted to it). The right panel shows the level at the harmonic
 # nearest F1 as the window slides over two periods.
 
@@ -338,36 +348,46 @@ for ax in (left, right):
 # so that the harmonics are separated equally well at every pitch. The ripple across frequency is
 # then smoothed in frequency, with a triangular kernel as wide as the harmonic spacing $F_0$,
 # which interpolates between the harmonic peaks rather than averaging them with the dips. The
-# ripple over time is filled by a second, complementary window, the first one multiplied by
-# $\sin(\pi t / T_0)$, whose power peaks where the first one's dips; the two powers $P$ and $P_c$
-# are combined as
+# ripple over time is filled by a second, complementary window whose power peaks where the first
+# one's dips, and the two powers are combined. sonore has no STRAIGHT code, and this section only
+# describes it.
+
+# %% [math]
+# The complementary window is the first one multiplied by $\sin(\pi t / T_0)$. With $P$ and $P_c$
+# the powers under the two windows,
 #
 # $$P_{\text{STRAIGHT}}(t, f) = \sqrt{P(t, f)^2 + \xi\, P_c(t, f)^2},$$
 #
-# with $\xi$ a constant the paper chose to leave the least fluctuation. sonore has no STRAIGHT
-# code, and this section only describes it.
-#
+# with $\xi$ a constant the paper chose to leave the least fluctuation.
+
+# %% [markdown]
 # ### TANDEM-STRAIGHT
 #
 # TANDEM-STRAIGHT (Kawahara et al., 2011) removes the ripple over time more simply. The flicker of
 # a window's power repeats once a period, so at two positions half a period apart its
-# fundamental is in opposite phase, and their average cancels it:
-#
-# $$P_{\text{TANDEM}}(t, f) = \tfrac12\bigl(P(t - T_0/4, f) + P(t + T_0/4, f)\bigr),$$
-#
-# with Blackman windows 2.5 periods long. [Seeing speech](speech.html#h-following-the-pitch) draws
-# this power spectrogram, as `so.tandem_power`. The cell measures the flicker of one Blackman
+# fundamental is in opposite phase, and their average cancels it. TANDEM uses Blackman windows 2.5
+# periods long. [Seeing speech](speech.html#h-following-the-pitch) draws
+# this power spectrogram, as `so.tandem_power`. The table below gives the flicker of one Blackman
 # window and of TANDEM's pair, on the same buzz.
 
+# %% [math]
+# With $T_0$ the period, the two windows sit a quarter period either side of $t$:
+#
+# $$P_{\text{TANDEM}}(t, f) = \tfrac12\bigl(P(t - T_0/4, f) + P(t + T_0/4, f)\bigr).$$
+
 # %%
-print(f"{'Ripple over time [dB]':<34}{'one window':>12}{'TANDEM pair':>13}")
+tandem_rows = []  # talker, flicker over time of one Blackman window and of TANDEM's pair [dB]
 for label in talkers:
     single, pair = ripples(label, 2.5, "blackman")[2], ripples(label, 2.5, "blackman", pair=True)[2]
-    print(f"{label + ', Blackman 2.5 periods':<34}{single:>12.2f}{pair:>13.2f}")
+    tandem_rows.append([label, single, pair])
 
 # %% [markdown]
-# One Blackman window flickers by about 1 dB at both pitches, and TANDEM's pair brings that to a
-# few hundredths of a decibel (the printout above, measured as in the first table).
+# One Blackman window 2.5 periods long flickers by about 1 dB at both pitches, and TANDEM's pair
+# brings that to a few hundredths of a decibel, measured as in the first table.
+#
+# {{ markdown_table(
+#     ["Talker", "One window, flicker [dB]", "TANDEM pair, flicker [dB]"], tandem_rows, digits=[None, 2, 2]
+# ) }}
 #
 # ### CheapTrick, step by step
 #
@@ -379,24 +399,27 @@ for label in talkers:
 #    {{ f"{ripple['Male talker', 3][2]:.2f}" }} dB at the male talker's pitch and
 #    {{ f"{ripple['Female talker', 3][2]:.2f}" }} dB at the female talker's (the first table), so
 #    no second window is needed.
-# 2. **The smoothing** is a moving average across frequency over $2F_0/3$,
+# 2. **The smoothing** is a moving average across frequency over two thirds of the harmonic
+#    spacing, which fills the dips between harmonics, so that the logarithm can be taken, without
+#    yet removing the ripple.
+# 3. **The lifter.** The log spectrum's cepstrum is multiplied by two lifters and transformed
+#    back. The smoothing lifter is a moving average over one harmonic spacing, which removes the
+#    ripple at $F_0$. The recovery lifter gives back the sharpness that the two moving averages
+#    took from the envelope's peaks; `q1` sets how much, and the paper's value is $-0.09$.
+
+# %% [math]
+# The moving average of step 2 is
 #
-#    $$P_s(f) = \frac{3}{2F_0} \int_{-F_0/3}^{F_0/3} P(f + \nu)\, d\nu,$$
+# $$P_s(f) = \frac{3}{2F_0} \int_{-F_0/3}^{F_0/3} P(f + \nu)\, d\nu.$$
 #
-#    which fills the dips between harmonics, so that the logarithm can be taken, without yet
-#    removing the ripple.
-# 3. **The lifter.** The cepstrum $c(\tau)$ of $\log P_s$, at quefrencies $\tau$ in seconds, is
-#    multiplied by two lifters and transformed back:
+# In step 3, the cepstrum $c(\tau)$ of $\log P_s$, at quefrencies $\tau$ in seconds, is
+# multiplied by the smoothing lifter $l_s$ and the recovery lifter $l_r$ and transformed back:
 #
-#    $$E(f) = \exp\Bigl(\mathcal{F}\bigl[\,l_s(\tau)\, l_r(\tau)\, c(\tau)\,\bigr]\Bigr), \qquad
-#    l_s(\tau) = \frac{\sin(\pi F_0 \tau)}{\pi F_0 \tau}, \qquad
-#    l_r(\tau) = (1 - 2q_1) + 2q_1 \cos(2\pi F_0 \tau).$$
-#
-#    The smoothing lifter $l_s$ is a moving average over one harmonic spacing, which removes the
-#    ripple at $F_0$. The recovery lifter $l_r$ gives back the sharpness that the two moving
-#    averages took from the envelope's peaks; `q1` sets how much, and the paper's value is
-#    $-0.09$.
-#
+# $$E(f) = \exp\Bigl(\mathcal{F}\bigl[\,l_s(\tau)\, l_r(\tau)\, c(\tau)\,\bigr]\Bigr), \qquad
+# l_s(\tau) = \frac{\sin(\pi F_0 \tau)}{\pi F_0 \tau}, \qquad
+# l_r(\tau) = (1 - 2q_1) + 2q_1 \cos(2\pi F_0 \tau).$$
+
+# %% [markdown]
 # The cell writes the three steps out with NumPy at one time window of the female talker's buzz,
 # and compares the result with `so.pitch_adaptive_envelope`.
 
@@ -431,23 +454,18 @@ steps = {
 library = so.pitch_adaptive_envelope(buzz_vowels[label], exact[label])
 library_db = 10 * np.log10(library(np.array([0.5]), spectrum_freqs)[0, :, 0])
 below_7k = spectrum_freqs < 7000
-print(
-    f"largest difference from so.pitch_adaptive_envelope below 7 kHz: "
-    f"{np.max(np.abs(10 * np.log10(steps['3. liftered, q1 = −0.09']) - library_db)[below_7k]):.2f} dB"
-)
+library_difference = np.max(np.abs(10 * np.log10(steps["3. liftered, q1 = −0.09"]) - library_db)[below_7k])
 truth = true_envelope_db(spectrum_freqs, label)
-for name, step in steps.items():
-    print(
-        f"{name:<28} distance from the true envelope (SD, 200 Hz to 4 kHz): "
-        f"{np.std((10 * np.log10(step + 1e-12) - truth)[band]):.1f} dB"
-    )
+# each step's distance from the true envelope: the SD of the difference from 200 Hz to 4 kHz [dB]
+step_distances = [np.std((10 * np.log10(step + 1e-12) - truth)[band]) for step in steps.values()]
 
 # %% [markdown]
-# The steps as written here differ from the library's by at most 0.14 dB below 7 kHz, because the
-# library takes the moving average as an exact integral rather than on a finer grid. Each step
-# brings the curve closer to the true envelope: the standard deviation of the difference from
-# 200 Hz to 4 kHz is 5.0 dB for the window's power, 2.1 dB after the moving average and 1.6 dB
-# after the lifters.
+# The steps as written here differ from the library's by at most
+# {{ f"{library_difference:.2f}" }} dB below 7 kHz, because the library takes the moving average
+# as an exact integral rather than on a finer grid. Each step brings the curve closer to the true
+# envelope: the standard deviation of the difference from 200 Hz to 4 kHz is
+# {{ f"{step_distances[0]:.1f}" }} dB for the window's power, {{ f"{step_distances[1]:.1f}" }} dB
+# after the moving average, and {{ f"{step_distances[2]:.1f}" }} dB after the lifters.
 
 # %% [about]
 # The figure shows the three steps at one time window of the female talker's buzz, each shifted
@@ -470,8 +488,8 @@ axes[-1].set(xlim=(0, 5000), xlabel="Frequency [Hz]")
 # ### The recovery lifter's `q1`
 #
 # With `q1` = 0 the recovery lifter is 1 and the envelope's peaks come out lower than the true
-# ones, flattened by the two moving averages. More negative values sharpen them again. The cell
-# measures how far each formant's peak lies from the true one's, after the curve is shifted onto
+# ones, flattened by the two moving averages. More negative values sharpen them again. The table
+# below gives how far each formant's peak lies from the true one's, after the curve is shifted onto
 # the true envelope, at each talker's pitch. (WORLD's code later used $-0.15$ in place of the
 # paper's value.)
 
@@ -484,7 +502,7 @@ for label in talkers:
         envelope = so.pitch_adaptive_envelope(buzz_vowels[label], exact[label], q1=q1)
         envelope_freqs = envelope.f
         q1_envelopes[label, q1] = 10 * np.log10(envelope.data[0][:, inside].mean(axis=1))
-print(f"{'Peak re the true peak [dB]':<38}{'F1':>7}{'F2':>7}{'F3':>7}")
+q1_rows = []  # talker and q1, then each of F1 to F3's peak re the true peak [dB]
 for label in talkers:
     truth = true_envelope_db(envelope_freqs, label)
     in_band = (envelope_freqs > 200) & (envelope_freqs < 4000)
@@ -495,17 +513,21 @@ for label in talkers:
         for formant, _ in HOD[label][:3]:
             near = np.abs(envelope_freqs - formant) < 0.15 * formant
             heights.append(shifted[near].max() - truth[near].max())
-        print(f"{label + f', q1 = {q1:g}':<38}" + "".join(f"{height:>7.1f}" for height in heights))
+        q1_rows.append([f"{label}, q1 = {q1:g}", *heights])
 
 # %% [markdown]
-# At the male talker's pitch `q1` = 0 leaves F1 to F3 0.7 to 1.6 dB low, the paper's $-0.09$ puts
-# them within 0.9 dB of the true peaks, and $-0.15$ puts F1 and F2 1.5 and 1.6 dB too high. That
+# At the male talker's pitch `q1` = 0 leaves F1 to F3 0.6 to 1.5 dB low, the paper's $-0.09$ puts
+# them within 0.9 dB of the true peaks, and $-0.15$ puts F1 and F2 1.6 dB too high. That
 # is why `so.pitch_adaptive_envelope` keeps the paper's value as its default. At the female
 # talker's pitch every peak comes out low whatever `q1` is, by 1.1 to 7.1 dB (1.8 to 5.9 dB with
 # the paper's value). The formants' bandwidths, 60 to 150 Hz, are narrower than that voice's
 # harmonic spacing of 183 Hz, so a true peak can fall between two harmonics, where the spectrum
 # has no power to measure. `q1` sharpens the peaks the harmonics sampled, but it cannot raise one
 # that no harmonic sampled.
+#
+# {{ markdown_table(
+#     ["Pitch and q1", "F1 re true peak [dB]", "F2 re true peak [dB]", "F3 re true peak [dB]"], q1_rows
+# ) }}
 
 # %% [about]
 # The figure shows the envelope from F1 to F3 at the male talker's pitch, for three values of
@@ -543,7 +565,7 @@ ax.grid(ls=":")
 # On the recordings there is no true envelope, but CheapTrick can be set beside the cepstral
 # lifter of [One time window](sourcefilter.html#h-one-time-window). The lifter keeps the
 # quefrencies below half a period of the log spectrum itself, so it averages the harmonic peaks
-# with the dips between them, and its envelope runs under the peaks. The cell measures how far
+# with the dips between them, and its envelope runs under the peaks. Below the figure is how far
 # above each envelope the harmonic peaks up to 4 kHz rise, in one time window of a vowel of each
 # sentence: the median, and how much that varies from harmonic to harmonic. CheapTrick's window
 # has unit energy, so its level is not comparable with the STFT's; only its spread is.
@@ -573,14 +595,14 @@ def above_envelope(label, envelope_db):
 
 
 lifted, cheaptrick_db = {}, {}
+peak_heights = {}  # (talker, envelope): the median and SD of the harmonic peaks above it [dB]
 for label, cep in cepstra.items():
     w = window[label]
     lifted[label] = 20 * np.log10(cep.lifter(w["cutoff"]).envelope()[0, :, w["i"]])
     cheaptrick_db[label] = 10 * np.log10(envelopes[label](np.array([w["t"]]), stfts[label].f)[0, :, 0])
     for name, envelope_db in (("lifter", lifted[label]), ("CheapTrick", cheaptrick_db[label])):
         gaps = above_envelope(label, envelope_db)
-        level = f"median {np.median(gaps):5.1f} dB above, " if name == "lifter" else " " * 21
-        print(f"{label:14} {name:11}: {level}spread (SD) {np.std(gaps):.1f} dB")
+        peak_heights[label, name] = np.median(gaps), np.std(gaps)
 
 # %% [about]
 # The figure shows one time window of each talker's sentence, with the log spectrum, the envelope
@@ -603,12 +625,16 @@ for ax, label in zip(fig.subplots(1, 2), talkers, strict=True):
     ax.grid(ls=":")
 
 # %% [markdown]
-# The harmonic peaks rise above the lifter's envelope by a median of 7.4 dB for the male talker
-# and 15.6 dB for the female talker. How evenly an envelope follows the peaks is the spread of
-# those heights across harmonics: 3.7 dB for the lifter and 1.8 dB for CheapTrick (male talker),
-# 5.1 dB and 1.5 dB (female talker). So CheapTrick's envelope follows the peaks two to three and a half
-# times more evenly, and the lifter falls farther behind for the higher voice. The rest of this
-# page uses CheapTrick's envelope.
+# The harmonic peaks rise above the lifter's envelope by a median of
+# {{ f"{peak_heights['Male talker', 'lifter'][0]:.1f}" }} dB for the male talker and
+# {{ f"{peak_heights['Female talker', 'lifter'][0]:.1f}" }} dB for the female talker. How evenly
+# an envelope follows the peaks is the spread (standard deviation) of those heights across
+# harmonics: {{ f"{peak_heights['Male talker', 'lifter'][1]:.1f}" }} dB for the lifter and
+# {{ f"{peak_heights['Male talker', 'CheapTrick'][1]:.1f}" }} dB for CheapTrick (male talker),
+# {{ f"{peak_heights['Female talker', 'lifter'][1]:.1f}" }} dB and
+# {{ f"{peak_heights['Female talker', 'CheapTrick'][1]:.1f}" }} dB (female talker). So CheapTrick's
+# envelope follows the peaks two to three and a half times more evenly, and the lifter falls
+# farther behind for the higher voice. The rest of this page uses CheapTrick's envelope.
 #
 # ## A source that is partly noise
 #
@@ -662,14 +688,18 @@ fig, playhead = show_pair(sounds, {label: f"Harmonics and noise, {pitch_names[la
 
 # %% [markdown]
 # Its aperiodicity is the noise's share of the source at each frequency. The harmonics and the
-# noise both pass through the same filter $H$, so the share after it is
+# noise both pass through the same vocal tract, which scales both by the same amount at each
+# frequency, so the share is the same before the filter and after it. The aperiodicity is a
+# property of the source, measured on the output, and it can be changed without touching the
+# formants, and the formants without touching it. Here it is also the same at both pitches, since
+# the noise is set against the harmonics at 4 kHz in both.
+
+# %% [math]
+# With $H$ the filter, the share after it is
 #
 # $$\frac{|H(f)|^2 N(f)}{|H(f)|^2 N(f) + |H(f)|^2 P(f)} = \frac{N(f)}{N(f) + P(f)}:$$
 #
-# the filter cancels. The aperiodicity is a property of the source, measured on the output,
-# and it can be changed without touching the formants, and the formants without touching it.
-# Here it is also the same at both pitches, since the noise is set against the harmonics at
-# 4 kHz in both.
+# the filter cancels.
 
 # %% [figure ap4] Aperiodicity of the vowel, from its source
 freqs = np.linspace(50, 7200, 1000)
@@ -708,12 +738,13 @@ segment = vowel.data[center + offsets, 0]
 root_window = np.sqrt(fit_window)  # weighted least squares: minimize the windowed residual
 weights, *_ = np.linalg.lstsq(columns * root_window[:, None], segment * root_window, rcond=None)
 residual = segment - columns @ weights
-print(f"{columns.shape[1]} columns fitted to {len(offsets)} samples")
 residual_power, signal_power = np.sum((fit_window * residual) ** 2), np.sum((fit_window * segment) ** 2)
-print(f"windowed residual power over windowed signal power: {residual_power / signal_power:.3f}")
 
 # %% [about]
-# The figure shows the time window's spectrum and the spectrum of what is left after the fit. The
+# The fit has {{ columns.shape[1] }} columns for {{ len(offsets) }} samples, and what is left
+# after it holds {{ f"{100 * residual_power / signal_power:.1f}" }}% of the time window's
+# windowed power. The figure shows the time window's spectrum and the spectrum of what is left
+# after the fit. The
 # harmonic peaks are gone from the residual, and what remains is the noise between and under them.
 # Where the noise was below the harmonics (low frequencies) the residual lies far below the time
 # window's spectrum, and above 4 kHz the two are close. Their ratio, read across frequency, is the
@@ -740,16 +771,30 @@ ax.legend(loc="upper right", fontsize=8)
 # then summed over cells two harmonics wide and put on the frequency grid of the envelope.
 #
 # At the female talker's pitch the same window, four periods long, is shorter, and the vowel has
-# fewer harmonics to fit:
+# fewer harmonics to fit.
 
 # %%
 residual_shares = {label: so.harmonic_aperiodicity(vowels[label], exact[label]) for label in vowels}
+residual_errors = {}  # talker: the lowest and highest measured minus truth, 300 to 7000 Hz [dB]
+residual_rows = []  # pitch, harmonics below 7.2 kHz, window [ms], then residual_errors
 for label, f0 in medians.items():
     share = residual_shares[label]
     error_db = 10 * np.log10(share.share[0][:, inside].mean(axis=1) / true_aperiodicity(share.f))
-    low, high = np.percentile(error_db[(share.f >= 300) & (share.f <= 7000)], [0, 100])
-    print(f"{pitch_names[label]}: {int(0.45 * FS / f0)} harmonics below 7.2 kHz, window {4000 / f0:.1f} ms")
-    print(f"  measured minus truth, 300 to 7000 Hz: {low:+.1f} to {high:+.1f} dB")
+    residual_errors[label] = np.percentile(error_db[(share.f >= 300) & (share.f <= 7000)], [0, 100])
+    residual_rows.append(
+        [f"{label}'s pitch, {f0:.0f} Hz", int(0.45 * FS / f0), 4000 / f0, *residual_errors[label]]
+    )
+
+# %% [markdown]
+# The table gives, at each pitch, the number of harmonics below 7.2 kHz, the window's length, and
+# the lowest and highest values of the measured share of noise minus the truth from 300 Hz to
+# 7 kHz.
+#
+# {{ markdown_table(
+#     ["Pitch", "Harmonics", "Window [ms]", "Lowest error [dB]", "Highest error [dB]"],
+#     residual_rows,
+#     digits=[None, None, 1, 1, 1],
+# ) }}
 
 # %% [about]
 # The figure shows the share of noise measured at each talker's pitch, averaged over the time
@@ -772,11 +817,13 @@ ax.set_title("The harmonic residual reads the vowel's aperiodicity (mean over ti
 ax.legend(loc="lower right", fontsize=8)
 
 # %% [markdown]
-# From 300 Hz to 7 kHz the measure minus the truth stays between −3.1 and +1.0 dB at the male
-# talker's pitch and between −2.0 and +3.4 dB at the female talker's (the printout above). At the
-# female talker's pitch the cells, two harmonics wide, are wider in hertz, so the curve is
-# coarser. It reads too much noise around 1.2 kHz, where at the male talker's pitch it reads too
-# little.
+# From 300 Hz to 7 kHz the measure minus the truth stays between
+# {{ f"{residual_errors['Male talker'][0]:+.1f}" }} and
+# {{ f"{residual_errors['Male talker'][1]:+.1f}" }} dB at the male talker's pitch and between
+# {{ f"{residual_errors['Female talker'][0]:+.1f}" }} and
+# {{ f"{residual_errors['Female talker'][1]:+.1f}" }} dB at the female talker's. At the
+# female talker's pitch the cells, two harmonics wide, are wider in hertz, so the curve is coarser.
+# It reads too much noise around 1.2 kHz, where at the male talker's pitch it reads too little.
 #
 # The harmonic residual computes the definition of $A(f)$ directly, so it can be checked against a
 # vowel whose noise is known, as here. It has one weakness: it needs the pitch to about a tenth of
@@ -822,13 +869,13 @@ ax.legend(loc="lower right", fontsize=8, ncol=2)
 # The harmonic residual reports the share of noise. D4C reports a value tuned so that WORLD's
 # synthesis sounds natural. Below 2 kHz it reads 26 to 31 dB less noise than the vowel has, at
 # both pitches (the table below), and its curve hardly changes with the pitch. In exchange, D4C
-# does not depend on the pitch being exact. The cell below averages both over bands and time
+# does not depend on the pitch being exact. The table below averages both over bands and time
 # windows, at each talker's pitch, with the exact pitch track and with one 1% too high.
 
 # %%
 band_edges = [0, 1000, 2000, 4000, 7000]
-bands = "".join(f"{f'{low}-{high}':>11}" for low, high in zip(band_edges[:-1], band_edges[1:], strict=True))
-print(f"{'Share of noise [dB], band [Hz]':<34}{bands}")
+band_names = [f"{low} to {high} Hz" for low, high in zip(band_edges[:-1], band_edges[1:], strict=True)]
+band_rows = []  # pitch and measure, then the share of noise in each band [dB]
 for label, vowel in vowels.items():
     track = exact[label]
     envelope = so.pitch_adaptive_envelope(vowel, track)
@@ -840,17 +887,21 @@ for label, vowel in vowels.items():
         in_band = (envelope.f >= low) & (envelope.f < high)
         share = np.sum(true_aperiodicity(envelope.f[in_band]) * weights[in_band]) / np.sum(weights[in_band])
         truth_db.append(10 * np.log10(share))
-    print(f"{label.lower()}'s pitch, {medians[label]:.0f} Hz")
-    print(f"{'  truth':<34}" + "".join(f"{value:>11.1f}" for value in truth_db))
+    pitch_name = f"{label}'s pitch"
+    band_rows.append([f"{pitch_name}, truth", *truth_db])
     wrong_track = (window_times, track[1] * 1.01)
     for name, measure in [("harmonic residual", so.harmonic_aperiodicity), ("D4C", so.band_aperiodicity)]:
         for f0_name, f0 in [("exact F0", track), ("F0 1% high", wrong_track)]:
             shares = measure(vowel, f0).bands(band_edges, envelope=envelope)[0][:, inside].mean(axis=1)
-            row = f"  {name}, {f0_name}"
-            print(f"{row:<34}" + "".join(f"{value:>11.1f}" for value in 10 * np.log10(shares)))
+            band_rows.append([f"{pitch_name}, {name}, {f0_name}", *10 * np.log10(shares)])
 
 # %% [markdown]
-# With the pitch 1% high, the harmonic residual's band from 4 to 7 kHz moves from −3.3 to −0.3 dB
+# Each entry is a band's share of noise in dB, where 0 dB is all noise.
+#
+# {{ markdown_table(["Pitch and measure", *band_names], band_rows) }}
+
+# %% [markdown]
+# With the pitch 1% high, the harmonic residual's band from 4 to 7 kHz moves from −3.2 to −0.2 dB
 # at the male talker's pitch (0 dB is all noise), as the high harmonics drift out of phase with
 # the fit. D4C's numbers do not change in any band. At the female talker's pitch the same band
 # moves less, from −2.9 to −1.7 dB. Over a window four periods long, a harmonic drifts out of
@@ -861,21 +912,20 @@ for label, vowel in vowels.items():
 #
 # On the recorded sentences, with Harvest's tracks, there is no truth to compare with, but the two
 # maps can be set side by side. Both are 1 (0 dB, all noise) where the track says unvoiced. The
-# cell prints, for each talker, the median share of noise over the voiced time windows in each
-# band.
+# table below gives, for each talker, the median share of noise over the voiced time windows in
+# each band.
 
 # %%
 harvest_envelopes = {label: so.pitch_adaptive_envelope(talkers[label], harvest[label]) for label in talkers}
 d4c_maps = {label: so.band_aperiodicity(talkers[label], harvest[label]) for label in talkers}
 residual_maps = {label: so.harmonic_aperiodicity(talkers[label], harvest[label]) for label in talkers}
 
-print(f"{'Median share of noise [dB], band [Hz]':<44}{bands}")
+map_rows = []  # talker and measure, then the median share of noise in each band [dB]
 for label in talkers:
     voiced = np.interp(d4c_maps[label].t, *harvest[label]) > 0
     for name, maps in [("D4C", d4c_maps), ("harmonic residual", residual_maps)]:
         shares = maps[label].bands(band_edges, envelope=harvest_envelopes[label])[0][:, voiced]
-        row = f"{label}, {name}"
-        print(f"{row:<44}" + "".join(f"{value:>11.1f}" for value in 10 * np.log10(np.median(shares, axis=1))))
+        map_rows.append([f"{label}, {name}", *10 * np.log10(np.median(shares, axis=1))])
 
 # %% [markdown]
 # For both talkers, in voiced time windows the harmonic residual is lowest below 1 kHz (−17.6 dB
@@ -883,6 +933,8 @@ for label in talkers:
 # 2.1 dB of 0 dB (all noise) above 2 kHz. D4C has the same shape in every voiced time window, a
 # single bend at 3 kHz, and reads about 30 dB less noise below 1 kHz (−53 dB for both). With no
 # truth for a recording, these numbers say how far apart the two measures are, not which is right.
+#
+# {{ markdown_table(["Talker and measure", *band_names], map_rows) }}
 
 # %% [figure ap8] Envelope and aperiodicities of the sentence
 fig = plt.figure(figsize=(10, 7.2), layout="constrained")
@@ -922,16 +974,17 @@ buzzes = {
     }
     for name, phases in PHASES.items()
 }
-for name, pair in buzzes.items():
-    print(
-        f"{name:9}: crest factor "
-        + ", ".join(f"{snd.peak / snd.rms:.1f} ({label})" for label, snd in pair.items())
-    )
+crest = {name: {label: snd.peak / snd.rms for label, snd in pair.items()} for name, pair in buzzes.items()}
 
 # %% [about]
 # The figure shows thirty milliseconds of each, from 0.50 s, where both talkers are voiced. In
-# each column the three have the same spectrum, and only the waveform differs. The crest factor is
-# the peak over the RMS of the whole sentence.
+# each column the three have the same spectrum, and only the waveform differs. The crest factor,
+# the peak over the RMS of the whole sentence, is {{ f"{crest['cosine']['Male talker']:.1f}" }}
+# for the male talker and {{ f"{crest['cosine']['Female talker']:.1f}" }} for the female talker
+# in cosine phase, {{ f"{crest['Schroeder']['Male talker']:.1f}" }} and
+# {{ f"{crest['Schroeder']['Female talker']:.1f}" }} in Schroeder phase, and
+# {{ f"{crest['random']['Male talker']:.1f}" }} and {{ f"{crest['random']['Female talker']:.1f}" }}
+# in random phase.
 
 # %% [figure hf0] Three phase choices, one spectrum
 fig = plt.figure(figsize=(10, 4.8), layout="constrained")
@@ -970,7 +1023,7 @@ sounds = {label: finish(snd) for label, snd in buzzes["random"].items()}
 fig, playhead = show_pair(sounds, titled("equal harmonics, random phase"), contours=tracks)
 
 # %% [markdown]
-# The crest factor (peak over RMS) is 17.0 in cosine phase for the male talker and 12.4 for the
+# The crest factor (peak over RMS) is 16.4 in cosine phase for the male talker and 12.4 for the
 # female talker, and 2.4 in Schroeder phase and 3.9 in random phase for both.
 # `so.source_filter_synthesize` uses cosine phase, so each period it makes is a pulse, peakier
 # than a voice's. Which choice sounds closest to a recorded voice is a question for listening. The
@@ -980,20 +1033,24 @@ fig, playhead = show_pair(sounds, titled("equal harmonics, random phase"), conto
 # ## Putting it back
 #
 # `so.source_filter_synthesize` puts a voice back together from the three views as two parts
-# added. With the envelope $S(t, f)$ (power per hertz), the aperiodicity $A(t, f)$ and the pitch
+# added. With the envelope $S(t, f)$ (power per hertz), the aperiodicity $A(t, f)$, and the pitch
 # track $F_0(t)$:
 #
 # - **Harmonics** on the pitch track, $\sum_n a_n \cos\bigl(n\,\Phi(t)\bigr)$, carrying the
 #   harmonics' share of the envelope, $S(1 - A)$. Harmonic $n$ stands for one harmonic spacing,
-#   $F_0$ hertz, of that power, so its amplitude is
-#
-#   $$\frac{a_n^2}{2} = \frac{2 F_0}{f_s} S(1 - A) \text{ at } f = n F_0,$$
-#
-#   with $f_s$ the sampling rate (the $2/f_s$ converts the envelope's one-sided power per FFT bin
-#   to power per hertz).
+#   $F_0$ hertz, of that power.
 # - **Noise**: white noise whose STFT magnitude is multiplied by $\sqrt{S A}$, and by $\sqrt{S}$
 #   where the track says unvoiced, then inverted.
+
+# %% [math]
+# Harmonic $n$ stands for $F_0$ hertz of the harmonics' power, so its amplitude is
 #
+# $$\frac{a_n^2}{2} = \frac{2 F_0}{f_s} S(1 - A) \text{ at } f = n F_0,$$
+#
+# with $f_s$ the sampling rate (the $2/f_s$ converts the envelope's one-sided power per FFT bin
+# to power per hertz).
+
+# %% [markdown]
 # The examples below use each talker's Harvest track and CheapTrick envelope, with four
 # aperiodicities. Time windows the track calls unvoiced are always noise.
 
@@ -1063,7 +1120,7 @@ fig, playhead = show_pair(sounds, titled("with A = 1"), fmax=8000)
 # `so.f0_track`'s track and the liftered cepstral envelope, with no aperiodicity, and its noise
 # came out too loud against its voiced stretches. The cell rebuilds each sentence from the same
 # track four ways: that simple rebuild, CheapTrick's envelope with no aperiodicity, and CheapTrick's
-# envelope with each aperiodicity. It prints, for each, the unvoiced stretches' level relative to
+# envelope with each aperiodicity. The table below gives, for each, the unvoiced stretches' level relative to
 # the voiced ones, against the recording's, and the distance from the recording: the RMS
 # difference in dB between their 40-band log mel spectrograms (the power in 40 bands spaced
 # evenly on the mel scale, in dB, as in [MFCCs: a cepstrum on the mel
@@ -1115,28 +1172,33 @@ for label, snd in talkers.items():
         ),
     }
 comparison = {}
-print(f"{'':<50}{'unvoiced re voiced':>19}{'distance, voiced':>18}{'unvoiced':>10}")
+rebuild_rows = []  # sentence, unvoiced re voiced, distance over voiced and unvoiced windows [dB]
 for label, snd in talkers.items():
-    print(f"{label + ', the recording':<50}{unvoiced_re_voiced(snd, tracks[label]):>16.1f} dB")
+    rebuild_rows.append([f"{label}, the recording", unvoiced_re_voiced(snd, tracks[label]), np.nan, np.nan])
     for name, rebuilt in rebuilds[label].items():
         balance = unvoiced_re_voiced(rebuilt, tracks[label])
         comparison[label, name] = (balance, *distances(rebuilt, label))
-        print(
-            f"{'  ' + name:<50}{balance:>16.1f} dB"
-            + "".join(f"{d:>15.2f} dB" for d in comparison[label, name][1:])
-        )
+        rebuild_rows.append([f"{label}, {name}", *comparison[label, name]])
 
 # %% [markdown]
-# CheapTrick's envelope is what fixes the balance. With it the unvoiced stretches sit 0.5 dB (male
+# The recordings have no distance in the table, since the distances are measured from them.
+#
+# {{ markdown_table(
+#     ["Sentence", "Unvoiced re voiced [dB]", "Distance, voiced [dB]", "Distance, unvoiced [dB]"],
+#     rebuild_rows,
+#     digits=[None, 1, 2, 2],
+# ) }}
+#
+# CheapTrick's envelope is what fixes the balance. With it the unvoiced stretches sit 0.3 dB (male
 # talker) and 1.9 dB (female talker) from the recording's level relative to the voiced ones, where
-# the simple rebuild had them 4.6 and 9.0 dB too loud, and the voiced distance falls from
+# the simple rebuild had them 4.9 and 9.0 dB too loud, and the voiced distance falls from
 # {{ f"{comparison['Male talker', 'simple (page 2)'][1]:.1f}" }} to
 # {{ f"{comparison['Male talker', 'CheapTrick, no aperiodicity'][1]:.1f}" }} dB for the male
 # talker and from {{ f"{comparison['Female talker', 'simple (page 2)'][1]:.1f}" }} to
 # {{ f"{comparison['Female talker', 'CheapTrick, no aperiodicity'][1]:.1f}" }} dB for the female
-# one. An aperiodicity then brings the male talker's voiced distance down by another 0.85 dB with
-# D4C and 0.70 dB with the harmonic residual, and the female talker's not at all (it rises by 0.03
-# and 0.18 dB). In the unvoiced stretches the simple rebuild is the closer, by 0.6 and 0.9 dB.
+# one. An aperiodicity then brings the male talker's voiced distance down by another 0.66 dB with
+# D4C and 0.47 dB with the harmonic residual, and the female talker's not at all (it rises by 0.03
+# and 0.18 dB). In the unvoiced stretches the simple rebuild is the closer, by 0.7 and 0.9 dB.
 # There CheapTrick analyzes the noise as if $F_0$ were 500 Hz, with a short window and wide
 # smoothing, which probably smooths away detail the 40 ms liftered spectrum keeps (an inference,
 # not measured here). These are distances between spectrograms, not judgments of how natural the
@@ -1170,7 +1232,7 @@ fig, playhead = show_pair(sounds, titled("CheapTrick and D4C"), fmax=8000, conto
 # and filters. What settles the ambiguity of splitting a sound into a source and a filter ([The
 # source-filter model](sourcefilter.html)) is, for them, a prior learned from many hours of
 # speech, where the methods on this page have a few fixed constants (`q1`, the window of three
-# periods, D4C's tuning). On this page the envelope, the aperiodicity and the phase are each an
+# periods, D4C's tuning). On this page the envelope, the aperiodicity, and the phase are each an
 # array that can be measured against a known vowel and changed on its own. In a learned vocoder
 # they are not separate arrays.
 
@@ -1212,11 +1274,11 @@ fig, playhead = show_pair(sounds, titled("CheapTrick and D4C"), fmax=8000, conto
 # - Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis.
 #   *Speech Communication* 67, 1–7.
 #   [doi:10.1016/j.specom.2014.09.003](https://doi.org/10.1016/j.specom.2014.09.003).
-#   [`spectral_envelope.pitch_adaptive_envelope`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L342)
+#   [`spectral_envelope.pitch_adaptive_envelope`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L353)
 # - Morise (2016). D4C, a band-aperiodicity estimator for high-quality speech synthesis. *Speech
 #   Communication* 84, 57–65.
 #   [doi:10.1016/j.specom.2016.09.001](https://doi.org/10.1016/j.specom.2016.09.001).
-#   [`aperiodicity.band_aperiodicity`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/aperiodicity.py#L143)
+#   [`aperiodicity.band_aperiodicity`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/aperiodicity.py#L149)
 # - Morise (2017). Harvest: a high-performance fundamental frequency estimator from speech
 #   signals. *Proc. Interspeech 2017*, 2321–2325.
 #   [doi:10.21437/Interspeech.2017-68](https://doi.org/10.21437/Interspeech.2017-68). The stored
@@ -1231,7 +1293,7 @@ fig, playhead = show_pair(sounds, titled("CheapTrick and D4C"), fmax=8000, conto
 # - Schroeder (1970). Synthesis of low-peak-factor signals and binary sequences with low
 #   autocorrelation. *IEEE Trans. Inf. Theory* 16(1), 85–89.
 #   [doi:10.1109/TIT.1970.1054411](https://doi.org/10.1109/TIT.1970.1054411).
-#   [`waveforms.schroeder_complex`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L379)
+#   [`waveforms.schroeder_complex`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L392)
 # - Valin & Skoglund (2019). LPCNet: improving neural speech synthesis through linear prediction.
 #   *Proc. ICASSP 2019*, 5891–5895. [arXiv:1810.11846](https://arxiv.org/abs/1810.11846).
 # - van den Oord et al. (2016). WaveNet: a generative model for raw audio.

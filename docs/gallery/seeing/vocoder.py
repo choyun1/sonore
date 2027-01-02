@@ -24,7 +24,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # Everything on this page is one function, `so.channel_vocode`, applied to the sentence read by
 # the [two talkers](whatisavoice.html#h-the-two-talkers) and to a short melody. The function keeps
 # only each band's envelope, lowpassed at 50 Hz unless stated otherwise, and puts it on noise or
-# tones in the same band. The sentence goes through 1, 4, 8 and 16 bands, and the figures show
+# tones in the same band. The sentence goes through 1, 4, 8, and 16 bands, and the figures show
 # what is kept. With more bands the formant movements reappear as energy moving between bands, but
 # with a 50 Hz lowpass no envelope carries either talker's pitch. Higher envelope cutoffs and
 # harmonic carriers show how much pitch the envelope alone can carry. What implant users and
@@ -54,8 +54,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   (Fu et al., 2004).
 
 # %% [markdown]
-# ## The sentence, and code the examples share
-#
 # Both talkers read the same sentence, recorded at 16 kHz. The vocoder splits each recording with
 # half-cosine filters equally spaced on the ERB scale, with neighbors overlapping by half, that
 # together cover 80 Hz to 7.6 kHz. What lies below 80 Hz, and between 7.6 kHz and the 8 kHz
@@ -172,47 +170,36 @@ def vocode_both(n_bands, **options):
 # so formants that fall in the same band can no longer be told apart.
 
 # %% [about]
-# These are the two readings as recorded, for comparison.
+# The menu plays the sentence as recorded and through one, four, eight, and sixteen bands.
+#
+# **Original.** These are the two readings as recorded, for comparison.
+#
+# **One band.** With one band, the envelope of the whole sentence is put on a single noise. It
+# keeps when the sentence is loud and when it is quiet, and its syllable rhythm, but nothing about
+# which frequencies are present.
+#
+# **Four bands.** Four bands is the largest number that Shannon et al. (1995) used, and with three
+# or four bands their listeners recognized most of the words in simple sentences. The band
+# envelopes here are four broad blocks, switching on and off with the syllables.
+#
+# **Eight bands.** Eight bands is about as many as the implant users of Friesen et al. (2001)
+# could make use of. The formant movements are now visible as energy moving from band to band.
+#
+# **Sixteen bands.** With sixteen bands, no band of noise has a pitch, and the envelopes are
+# lowpassed at 50 Hz, below both talkers' F0, so the intonation is gone from every band. What is
+# left to tell the two talkers apart is mostly where their energy sits across the bands, which
+# follows their [spectral envelopes](whatisavoice.html#h-size-the-spectral-envelopes), and how
+# fast each one reads.
 
-# %% [demo ci0] The original sentence
-sounds = talkers
-fig, playhead = show_pair(sounds, title="original")
-
-# %% [about]
-# With one band, the envelope of the whole sentence is put on a single noise. It keeps when the
-# sentence is loud and when it is quiet, and its syllable rhythm, but nothing about which
-# frequencies are present.
-
-# %% [demo ci1] One band
-sounds = vocode_both(1, rng=1)
-fig, playhead = show_pair(sounds, 1, title="one band")
-
-# %% [about]
-# Four bands is the largest number that Shannon et al. (1995) used, and with three or four bands
-# their listeners recognized most of the words in simple sentences. The band envelopes here are
-# four broad blocks, switching on and off with the syllables.
-
-# %% [demo ci4] Four bands
-sounds = vocode_both(4, rng=4)
-fig, playhead = show_pair(sounds, 4, title="four bands")
-
-# %% [about]
-# Eight bands is about as many as the implant users of Friesen et al. (2001) could make use of.
-# The formant movements are now visible as energy moving from band to band.
-
-# %% [demo ci8] Eight bands
-sounds = vocode_both(8, rng=8)
-fig, playhead = show_pair(sounds, 8, title="eight bands")
-
-# %% [about]
-# With sixteen bands, no band of noise has a pitch, and the envelopes are lowpassed at 50 Hz,
-# below both talkers' F0, so the intonation is gone from every band. What is left to tell the two
-# talkers apart is mostly where their energy sits across the bands, which follows their [spectral
-# envelopes](whatisavoice.html#h-size-the-spectral-envelopes), and how fast each one reads.
-
-# %% [demo ci16] Sixteen bands
-sounds = vocode_both(16, rng=16)
-fig, playhead = show_pair(sounds, 16, title="sixteen bands")
+# %% [demo ci0] The sentence through more and more bands
+choices = {}
+fig, playhead = show_pair(talkers, title="original")
+choices["original"] = {"sounds": talkers, "fig": fig, "playhead": playhead}
+for n_bands, label in ((1, "one band"), (4, "four bands"), (8, "eight bands"), (16, "sixteen bands")):
+    sounds = vocode_both(n_bands, rng=n_bands)
+    fig, playhead = show_pair(sounds, n_bands, title=label)
+    choices[label] = {"sounds": sounds, "fig": fig, "playhead": playhead}
+menu = "Bands"
 
 # %% [markdown]
 # ## Noise or tones
@@ -229,12 +216,19 @@ fig, playhead = show_pair(sounds, 16, title="sixteen bands")
 # the sentence's fine structure and gives it new envelopes.
 
 # %% [about]
-# This is the sentence through eight tones, at the same eight band centers as the noise vocoder
-# above.
+# **Eight noise bands.** This is the sentence through eight noise bands, as in [the section
+# above](#d-ci0), for comparison.
+#
+# **Eight tones.** This is the sentence through eight tones, at the same eight band centers as the
+# noise vocoder.
 
-# %% [demo ct8] Eight tones
-sounds = vocode_both(8, carrier="tone")
-fig, playhead = show_pair(sounds, 8, title="eight tones")
+# %% [demo ct8] Eight noise bands or eight tones
+choices = {}
+for label, options in (("eight noise bands", {"rng": 8}), ("eight tones", {"carrier": "tone"})):
+    sounds = vocode_both(8, **options)
+    fig, playhead = show_pair(sounds, 8, title=label)
+    choices[label] = {"sounds": sounds, "fig": fig, "playhead": playhead}
+menu = "Carrier"
 
 # %% [markdown]
 # ### A harmonic carrier that follows the pitch
@@ -248,11 +242,14 @@ fig, playhead = show_pair(sounds, 8, title="eight tones")
 # voice](voice.html) does the same job with a smooth spectral envelope in place of band envelopes.
 
 # %% [about]
-# This is the sentence through sixteen bands on a harmonic carrier that follows each talker's
-# pitch track, with noise where the track says the speech is unvoiced.
+# **Sixteen noise bands.** This is the sentence through sixteen noise bands, as in [the first
+# section](#d-ci0), for comparison.
+#
+# **Sixteen bands on harmonics.** This is the sentence through sixteen bands on a harmonic carrier
+# that follows each talker's pitch track, with noise where the track says the speech is unvoiced.
 
-# %% [demo he3] Sixteen bands on harmonics
-sounds = {
+# %% [demo he3] Sixteen bands on noise or on harmonics
+harmonic = {
     label: finish(
         so.channel_vocode(
             snd,
@@ -264,7 +261,14 @@ sounds = {
     )
     for label, snd in talkers.items()
 }
-fig, playhead = show_pair(sounds, 16, title="16 bands, harmonic carrier")
+choices = {}
+for label, sounds, title in (
+    ("sixteen noise bands", vocode_both(16, rng=16), "sixteen bands"),
+    ("sixteen bands on harmonics", harmonic, "16 bands, harmonic carrier"),
+):
+    fig, playhead = show_pair(sounds, 16, title=title)
+    choices[label] = {"sounds": sounds, "fig": fig, "playhead": playhead}
+menu = "Carrier"
 
 # %% [markdown]
 # ## Pitch from the envelope
@@ -276,9 +280,9 @@ fig, playhead = show_pair(sounds, 16, title="16 bands, harmonic carrier")
 # wideband spectrogram ([Seeing speech](speech.html#d-27)).
 #
 # Whether a talker's pulses get through depends on where the pitch sits relative to the cutoff.
-# The cell below prints the gain of the envelope lowpass (a fourth-order Butterworth run forward
+# The cell below works out the gain of the envelope lowpass (a fourth-order Butterworth run forward
 # and backward, so $1 / (1 + (f/f_c)^8)$ in amplitude) at the median and at the 95th percentile of
-# each talker's pitch track (see [What is a voice](whatisavoice.html#h-pitch)):
+# each talker's pitch track (see [What is a voice](whatisavoice.html#h-pitch)).
 
 
 # %%
@@ -288,14 +292,20 @@ def lowpass_gain_db(f, cutoff):
 
 
 pitch = {}
+gain_rows = []  # talker, which pitch, F0 [Hz], gain with a 50 Hz and with a 300 Hz cutoff [dB]
 for label, track in tracks.items():
     voiced = track.f0[0][track.voiced[0]]
     pitch[label] = {"median": np.median(voiced), "95th percentile": np.percentile(voiced, 95)}
     for name, f0 in pitch[label].items():
-        gains = ", ".join(f"{lowpass_gain_db(f0, cutoff):6.1f} dB at {cutoff} Hz" for cutoff in (50, 300))
-        print(f"{label}, {name:>15}: {f0:3.0f} Hz, lowpass gain {gains}")
+        gain_rows.append([label, name, f0, lowpass_gain_db(f0, 50), lowpass_gain_db(f0, 300)])
 
 # %% [markdown]
+# {{ markdown_table(
+#     ["Talker", "Pitch", "F0 [Hz]", "Gain, 50 Hz cutoff [dB]", "Gain, 300 Hz cutoff [dB]"],
+#     gain_rows,
+#     digits=[0, 0, 0, 1, 1],
+# ) }}
+#
 # With 50 Hz envelopes, the pulses of both voices are cut by at least
 # {{ f"{np.floor(-max(lowpass_gain_db(p['median'], 50) for p in pitch.values())):.0f}" }} dB at
 # the median pitch, so the noise-vocoded sentences above carry no voice pitch. With 300 Hz
@@ -336,14 +346,21 @@ for ax, (label, snd) in zip(axes, talkers.items(), strict=True):
     ax.grid(ls=":")
 
 # %% [about]
-# This version uses eight bands with envelopes lowpassed at 300 Hz instead of 50 Hz. Listen for
-# the intonation of each talker, which is faint but back. The wideband spectrograms show the
-# pulses as vertical striations again, closer together for the female talker, and you can zoom in
-# to see single ones.
+# **50 Hz envelopes.** This is the sentence through eight bands as in [the first section](#d-ci0),
+# with envelopes lowpassed at 50 Hz, for comparison.
+#
+# **300 Hz envelopes.** This version uses eight bands with envelopes lowpassed at 300 Hz instead
+# of 50 Hz. Listen for the intonation of each talker, which is faint but back. The wideband
+# spectrograms show the pulses as vertical striations again, closer together for the female
+# talker, and you can zoom in to see single ones.
 
-# %% [demo cp8] Eight bands, 300 Hz envelopes
-sounds = vocode_both(8, env_lowpass=300, rng=8)
-fig, playhead = show_pair(sounds, 8, env_lowpass=300, title="eight bands, 300 Hz envelopes")
+# %% [demo cp8] Eight bands, 50 Hz or 300 Hz envelopes
+choices = {}
+for cutoff in (50, 300):
+    sounds = vocode_both(8, env_lowpass=cutoff, rng=8)
+    fig, playhead = show_pair(sounds, 8, env_lowpass=cutoff, title=f"eight bands, {cutoff} Hz envelopes")
+    choices[f"{cutoff} Hz envelopes"] = {"sounds": sounds, "fig": fig, "playhead": playhead}
+menu = "Envelopes"
 
 # %% [markdown]
 # ## A melody through the vocoder
@@ -362,29 +379,24 @@ tones = [
 melody = finish(so.concat(tones))
 
 # %% [about]
-# This is the melody as played.
+# **As played.** This is the melody as played.
+#
+# **Eight bands, 50 Hz envelopes.** This is the melody through eight noise bands with 50 Hz
+# envelopes. Each note changes which bands are loud only a little, and the tune is close to gone.
+#
+# **Eight bands, 300 Hz envelopes.** This is the same with 300 Hz envelopes. Every band now pulses
+# at the note's fundamental, and the tune comes back as a rough, buzzy pitch.
 
-# %% [demo cm0] The melody
+# %% [demo cm0] The melody through the vocoder
+choices = {}
 fig, playhead = show(melody, title="C3 C3 G3 G3 A3 A3 G3")
-sound = melody
-
-# %% [about]
-# This is the melody through eight noise bands with 50 Hz envelopes. Each note changes which bands
-# are loud only a little, and the tune is close to gone.
-
-# %% [demo cm8] Eight bands, 50 Hz envelopes
-vocoded = finish(so.channel_vocode(melody, 8, F_LO, F_HI, rng=8))
-fig, playhead = show(vocoded, bands(melody, 8), "eight bands, 50 Hz envelopes")
-sound = vocoded
-
-# %% [about]
-# This is the same with 300 Hz envelopes. Every band now pulses at the note's fundamental, and the
-# tune comes back as a rough, buzzy pitch.
-
-# %% [demo cm8p] Eight bands, 300 Hz envelopes
-vocoded = finish(so.channel_vocode(melody, 8, F_LO, F_HI, env_lowpass=300, rng=8))
-fig, playhead = show(vocoded, bands(melody, 8, env_lowpass=300), "eight bands, 300 Hz envelopes")
-sound = vocoded
+choices["as played"] = {"sound": melody, "fig": fig, "playhead": playhead}
+for cutoff in (50, 300):
+    label = f"eight bands, {cutoff} Hz envelopes"
+    vocoded = finish(so.channel_vocode(melody, 8, F_LO, F_HI, env_lowpass=cutoff, rng=8))
+    fig, playhead = show(vocoded, bands(melody, 8, env_lowpass=cutoff), label)
+    choices[label] = {"sound": vocoded, "fig": fig, "playhead": playhead}
+menu = "Version"
 
 # %% [markdown]
 # ## What this simulation leaves out

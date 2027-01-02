@@ -81,7 +81,6 @@ def finish(snd):
 
 # %%
 hrirs = so.load_hrirs(distances="all")  # PKU-IOA KEMAR, 20 cm to 1.6 m; downloaded on first use
-print(hrirs)
 
 # The sentence, read by each of the two talkers, by the CMU ARCTIC speaker names, at 16 kHz.
 SPEAKERS = {"Male talker": "bdl", "Female talker": "slt"}
@@ -109,9 +108,6 @@ MASKERS = {
     "male": [so.load(fetch(f"docs/speech/rms_arctic_{n}.flac")) for n in ("a0132", "a0133")],
     "female": [excerpt("1462_170142", 2.8), excerpt("8842_304647", 4.8)],
 }
-for sex, recordings in MASKERS.items():
-    print(f"{sex} maskers: " + ", ".join(f"{snd.duration:.2f} s" for snd in recordings))
-
 # Equal in RMS, then all padded to the longest, centered in time.
 labels, everything = list(talkers), so.normalize([*talkers.values(), *MASKERS["male"], *MASKERS["female"]])
 everything = so.match_lengths(everything, align="center")
@@ -300,11 +296,9 @@ WALK = (300.0, 30.0)  # cm: from 3 m to 30 cm
 WALK_AZIMUTH = 30.0  # deg, to the right
 walker = talkers["Male talker"]  # the sentence without padding
 room = so.synth_ir(0.6, fs, n_channels=2, rng=1)  # RT60 0.6 s, a different tail at each ear
-print(
-    f"{(WALK[0] - WALK[1]) / 100 / walker.duration:.2f} m/s; "
-    f"direct sound {so.distance_gain_db(WALK[1] / WALK[0]):+.1f} dB from start to end, "
-    f"arriving {1e3 * (WALK[0] - WALK[1]) / 100 / so.SPEED_OF_SOUND:.1f} ms sooner"
-)
+walk_speed = (WALK[0] - WALK[1]) / 100 / walker.duration  # m/s
+walk_gain = so.distance_gain_db(WALK[1] / WALK[0])  # dB, the direct sound from start to end
+walk_sooner = 1e3 * (WALK[0] - WALK[1]) / 100 / so.SPEED_OF_SOUND  # ms, how much sooner it arrives at the end
 
 
 def walk_in(room=None):
@@ -361,8 +355,12 @@ def walk_scene():
 
 
 # %% [markdown]
+# The talker walks at {{ f"{walk_speed:.2f}" }} m/s. Between the start and the end of the walk,
+# the direct sound grows by {{ f"{walk_gain:.1f}" }} dB and arrives {{ f"{walk_sooner:.1f}" }} ms
+# sooner.
+#
 # Without a room, the listener hears only the direct sound, which grows as 1/r and arrives sooner
-# as the talker comes in (printed above). Closer than 1.6 m the measured responses (Qu et al.,
+# as the talker comes in. Closer than 1.6 m the measured responses (Qu et al.,
 # 2009) take over, and the ear on the talker's side gains more than the far ear, so the level
 # difference between the ears grows as the talker comes near. In a room, the reverberation keeps
 # about the same level wherever the talker stands, so the walk turns the sound from mostly room
@@ -399,8 +397,8 @@ sound = finish(rendered)
 # closer than the last and arrives sooner, so the waves are squeezed together, and as it recedes
 # they are stretched apart. Here a 120 Hz buzz passes 3 m in front of the listener, left to right,
 # at 15 m/s (54 km/h). Its pitch is highest while it approaches and falls as it passes, most of
-# the way in the second around the moment of passing. The cell below prints the shift at the start
-# and at the end. The renderer adds no shift of its own: the shift comes only from the delay
+# the way in the second around the moment of passing. The cell below works out the shift at the
+# start and at the end. The renderer adds no shift of its own: the shift comes only from the delay
 # changing from sample to sample.
 #
 # How much listeners use the Doppler shift depends on speed. In the studies reviewed by Carlile &
@@ -428,12 +426,13 @@ azimuth_pass = np.mod(so.rect_to_hcc(*passing(t_pass).T)[2] + 180, 360) - 180
 # received / emitted frequency = 1 / (1 + (rate of change of distance) / speed of sound)
 shift_cents = -1200 * np.log2(1 + np.gradient(distance_pass, t_pass) / so.SPEED_OF_SOUND)
 arrival = t_pass + distance_pass / so.SPEED_OF_SOUND
-print(f"approaching: {shift_cents[0]:+.0f} cents; receding: {shift_cents[-1]:+.0f} cents")
 
 
 # %% [about]
-# Here a 120 Hz buzz passes 3 m in front at 15 m/s. Its pitch falls by
-# {{ f"{shift_cents[0] - shift_cents[-1]:.0f}" }} cents in all, about a semitone and a half. The
+# Here a 120 Hz buzz passes 3 m in front at 15 m/s. Its pitch falls from
+# {{ f"{shift_cents[0]:.0f}" }} cents sharp as it approaches to {{ f"{-shift_cents[-1]:.0f}" }}
+# cents flat as it recedes, {{ f"{shift_cents[0] - shift_cents[-1]:.0f}" }} cents in all, about a
+# semitone and a half. The
 # pitch measured at the left ear (dots, by so.f0_track) follows the Doppler shift computed from
 # the path (line).
 
@@ -479,6 +478,11 @@ sound = finish(rendered)
 # The buzz stops at 5 kHz (`f_max`), so that a shift of several semitones up still keeps every
 # harmonic below 8 kHz, half the sampling rate (see [A path no source could
 # take](#h-a-path-no-source-could-take)).
+#
+# The [Draw path](https://choyun1.github.io/sonore-sketch/#tab=draw-path) tab of sonore-sketch, a
+# separate browser app built on sonore, draws a path with a mouse, seen from above, and plays a
+# sound moving along it through `so.move_sound`, with the head measurements of MIT's KEMAR
+# mannequin rather than this page's.
 
 # %%
 TOWARD_30 = np.array([np.sin(np.radians(30)), np.cos(np.radians(30))])  # 30° to the right
@@ -588,11 +592,6 @@ for title, path in PATHS.items():
         "glide": t5 - t95 if span > 1 else np.nan,
         "swing": np.ptp(np.interp([-45, 45], azimuth, arrival)) if np.all(np.diff(azimuth) >= 0) else np.nan,
     }
-    print(
-        f"{title:<25s} closest {distance.min():5.2f} m, level range {STATS[title]['level']:4.1f} dB, "
-        f"Doppler {cents[0]:+3.0f} to {cents[-1]:+3.0f} cents, 95 to 5 % of the glide in "
-        f"{STATS[title]['glide']:.2f} s"
-    )
 passing_paths = [title for title in PATHS if STATS[title]["glide"] > 0]
 crossing_position = PATHS["Crossing at an angle"](np.linspace(0, emitted, 200001))
 crossing_delay = (
@@ -600,6 +599,17 @@ crossing_delay = (
 ) * (emitted / 200000)
 
 # %% [markdown]
+# The table gives, for each path as heard, how close it comes, how far its level ranges, its
+# Doppler shift at the start and at the end, and how long its pitch takes to glide from 95% to 5%
+# of the way down. A path that does not pass the listener has no glide.
+#
+# {{ markdown_table(
+#     ["Path", "Closest [m]", "Level range [dB]", "Doppler at start [cents]", "Doppler at end [cents]",
+#      "Glide [s]"],
+#     [[title, s["closest"], s["level"], s["sharp"], s["flat"], s["glide"]] for title, s in STATS.items()],
+#     digits=[0, 2, 1, 0, 0, 2],
+# ) }}
+#
 # Every path that passes the listener starts
 # {{ f"{min(STATS[p]['sharp'] for p in passing_paths):.0f}" }} to
 # {{ f"{max(STATS[p]['sharp'] for p in passing_paths):.0f}" }} cents sharp and ends about as flat.
@@ -701,7 +711,7 @@ fig, playhead, scene, sound = render_path(5)
 # Last, a path that is continuous but that nothing in the world could follow. The buzz stays put
 # for 0.1 s, then jumps 60° to 150° around the head and to a new distance between 40 cm and 4 m,
 # in 50 ms, sixteen times over. Each jump follows a quintic "smoothstep" in azimuth and log
-# distance, so position, velocity and acceleration all change without a break. The path is smooth,
+# distance, so position, velocity, and acceleration all change without a break. The path is smooth,
 # but far faster than any real source.
 
 # %%
@@ -840,7 +850,7 @@ sound = finish(rendered)
 #   [`spatialization.HRIRSet`](https://github.com/choyun1/sonore/blob/main/src/sonore/spatial/spatialization.py#L201)
 # - Kominek & Black (2004). The CMU Arctic speech databases. *Proc. 5th ISCA Speech Synthesis
 #   Workshop*, 223–224. [ISCA Archive](https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html).
-#   The sentences, by speakers bdl, rms and slt.
+#   The sentences, by speakers bdl, rms, and slt.
 # - Neuhoff & McBeath (1997). Overcoming naïve mental models in explaining the Doppler shift: an
 #   illusion creates confusion. *Am. J. Phys.* 65(7), 618–621.
 #   [PDF](https://www.public.asu.edu/~mmcbeath/mcbeath.research/pdf/AJP000618.pdf).

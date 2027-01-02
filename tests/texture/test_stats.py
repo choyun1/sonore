@@ -27,7 +27,12 @@ def test_counts_match_paper():
 
 
 def test_filterbanks():
-    assert np.allclose(M.filterbank.cfs[[1, -2]], [51.7, 8844.5], atol=0.1)
+    # McDermott & Simoncelli (2011): bands evenly spaced in ERB number
+    # (Glasberg & Moore, 1990, 9.265 ln(1 + f / 228.8)) from 20 Hz to 10 kHz,
+    # the first and last being the low-pass and high-pass ends.
+    erb_lo, erb_hi = (9.265 * np.log1p(f / (24.7 * 9.265)) for f in (20.0, 10000.0))
+    erb_numbers = np.linspace(erb_lo, erb_hi, M.n_bands + 2)
+    np.testing.assert_allclose(M.filterbank.cfs, 24.7 * 9.265 * np.expm1(erb_numbers / 9.265), rtol=1e-12)
     assert np.allclose(M.oct_bank.cfs, 100 / 2.0 ** np.arange(6, -1, -1))
     b = M.mod_bank
     f = np.linspace(b.cfs[3], b.cfs[-4], 2000)

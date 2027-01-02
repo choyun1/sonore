@@ -148,7 +148,7 @@ sounds = talkers
 fig, playhead = show_pair(sounds)
 
 # %% [about]
-# This sound has the same magnitudes with a random modulation phase. The syllables, the pauses and
+# This sound has the same magnitudes with a random modulation phase. The syllables, the pauses, and
 # the onsets are gone from the envelopes, which change at the sentence's rates and densities but
 # never at its moments. A random phase also asks for envelopes below zero, which no envelope can
 # be, so `to_sound` clips them at zero with a warning, and that is why the measured spectrum is
@@ -165,7 +165,7 @@ fig, playhead = show_pair(sounds, targets=spectra_of)
 
 # %% [markdown]
 # The cell below compares the same draw, as envelopes, with the sentence's own envelopes. It
-# prints how many values were clipped, how closely the two arrays correlate, and how often the
+# measures how many values were clipped, how closely the two arrays correlate, and how often the
 # summed envelope is more than 30 dB below its peak, as it is in the pauses.
 
 
@@ -176,16 +176,24 @@ def summed_quiet(envelopes):
     return np.mean(summed < summed.max() * 10 ** (-30 / 20))
 
 
+twin_rows = []  # talker, clipped [%], correlation, quiet in the sentence [%], quiet in the twin [%]
 for label, snd in talkers.items():
     own = bank.analyze(snd).envelopes(fs=1000).data[:, 1:-1, 0]  # (time, band), edge bands dropped
     twin = spectra_of[label].to_envelopes(rng=0).data[:, 1:-1, 0]  # the draw mt2 heard; clipped values are 0
     clipped, correlation = np.mean(twin == 0), np.corrcoef(own.ravel(), twin.ravel())[0, 1]
-    print(
-        f"{label}: {clipped:.0%} clipped, correlation {correlation:.2f}, "
-        f"quiet {summed_quiet(own):.1%} of the time in the sentence, {summed_quiet(twin):.1%} in the twin"
-    )
+    twin_rows.append([label, 100 * clipped, correlation, 100 * summed_quiet(own), 100 * summed_quiet(twin)])
 
 # %% [markdown]
+# In the table, a quiet share is the share of the time the summed envelope is more than 30 dB
+# below its peak, in the sentence and in its twin.
+#
+# {{ markdown_table(
+#     ["Talker", "Values clipped [%]", "Correlation", "Time quiet, sentence [%]",
+#      "Time quiet, twin [%]"],
+#     twin_rows,
+#     digits=[0, 0, 2, 1, 1],
+# ) }}
+#
 # A modulation spectrum therefore fixes how a sound changes but not when the changes happen. The
 # two envelope arrays barely correlate, and the twin has no pauses. Sounds made this way, with a
 # natural sound's modulation spectrum and a random modulation phase, have been used to ask what
@@ -207,6 +215,10 @@ for label, snd in talkers.items():
 # random-phase field is close to Gaussian, whose peaks lie several standard deviations from its
 # mean, while a single ripple's peak is only $\sqrt{2}$ of them away. A drawn target that would
 # need clipping is refused, with the largest depth that fits.
+#
+# The [Draw modulation](https://choyun1.github.io/sonore-sketch/#tab=draw-modulation) tab of
+# sonore-sketch, a separate browser app built on sonore, places blobs like these with a mouse and
+# plays the sound `from_blobs` makes of them.
 
 # %% [about]
 # This target is a set of downward sweeps around 4 Hz and half a cycle per octave, on steady tones
@@ -239,7 +251,7 @@ fig, playhead = show(sound, target=target)
 # talker's envelope values below zero with this phase and is refused. A sound used as the carrier
 # lends its own modulation phase as well as its fine structure, so the sweeps now come when the
 # sentence's syllables did, in each talker's voice. The sentence keeps its fine structure and gets
-# new envelopes. A [noise vocoder](vocoder.html#d-ci8) makes the opposite trade, keeping the
+# new envelopes. A [noise vocoder](vocoder.html#d-ci0) makes the opposite trade, keeping the
 # envelopes and replacing the fine structure with noise.
 
 # %% [demo mt5] The same blob, on the sentence
@@ -252,7 +264,7 @@ sounds = {label: finish(snd) for label, snd in on_sentence.items()}
 fig, playhead = show_pair(sounds, targets=short_targets, f_lo=250)
 
 # %% [markdown]
-# The cell below prints how much of each sound's measured modulation power lies where the target
+# The cell below measures how much of each sound's measured modulation power lies where the target
 # has its power (within 20 dB of its peak), leaving out the zero-rate column, which holds the
 # long-term spectrum:
 
@@ -269,11 +281,13 @@ def share_in_target(snd, target):
 
 carriers = [("tones", on_tones, target), ("noise", on_noise, target)]
 carriers += [(label.lower(), on_sentence[label], short_targets[label]) for label in talkers]
-for name, snd, drawn in carriers:
-    print(f"{name:>13}: {share_in_target(snd, drawn):.0%}")
+shares = {name: share_in_target(snd, drawn) for name, snd, drawn in carriers}
 
 # %% [markdown]
-# The carrier matters as much as the target. A steady tone at each band's center adds almost no
+# That share is {{ f"{shares['tones']:.0%}" }} on tones, {{ f"{shares['noise']:.0%}" }} on noise,
+# {{ f"{shares['male talker']:.0%}" }} on the male talker's sentence, and
+# {{ f"{shares['female talker']:.0%}" }} on the female talker's. The carrier matters as much as
+# the target. A steady tone at each band's center adds almost no
 # modulation of its own, so the target survives. Noise and speech fluctuate inside every band,
 # and those fluctuations land in the measured spectrum on top of the drawn one; a tone vocoder
 # keeps fast envelope modulations better than a noise vocoder for the same reason
@@ -351,6 +365,10 @@ fig, playhead = show_spectrograms(env, sound)
 # speech's spectrogram in a similar way to find which modulations intelligibility needs. With the
 # sentence itself as carrier, its own modulation phase and fine structure go back under the
 # edited magnitudes, so wherever the gain is 1 the timing is kept.
+#
+# The [Erase modulation](https://choyun1.github.io/sonore-sketch/#tab=erase-modulation) tab of
+# sonore-sketch, a separate browser app built on sonore, paints out parts of a sound's measured
+# modulation spectrum with a mouse, a recording of your own included, and plays what is left.
 
 # %% [about]
 # Here the edit is put straight back on each sentence. The measured spectrum keeps some power
@@ -389,8 +407,8 @@ sounds = {label: finish(snd) for label, snd in on_tones_edit.items()}
 fig, playhead = show_pair(sounds, targets=slow)
 
 # %% [markdown]
-# The cell below prints the modulation power left between 6 and 40 Hz, relative to each talker's
-# sentence:
+# The cell below measures the modulation power left between 6 and 40 Hz in each version,
+# relative to that in each talker's sentence.
 
 
 # %%
@@ -402,12 +420,18 @@ def fast_share(snd):
     return power[:, fast].sum() / power.sum()
 
 
-for label, snd in talkers.items():
-    print(label)
-    for name, version in [("edit", edited), ("20 iterations", searched), ("on tones", on_tones_edit)]:
-        print(f"  {name:>13}: {10 * np.log10(fast_share(version[label]) / fast_share(snd)):.1f} dB")
+versions = {"edit": edited, "20 iterations": searched, "on tones": on_tones_edit}
+fast_rows = [  # talker, then each version's power at 6-40 Hz relative to the sentence's [dB]
+    [label] + [10 * np.log10(fast_share(version[label]) / fast_share(snd)) for version in versions.values()]
+    for label, snd in talkers.items()
+]
 
 # %% [markdown]
+# The table gives that power in dB, so a more negative number means less of the fast modulation
+# is left. Searching for 20 iterations removes far more of it than the edit alone does.
+#
+# {{ markdown_table(["Talker"] + [f"{name} [dB]" for name in versions], fast_rows) }}
+#
 # None of the sounds reaches the edit exactly, since the edit removed everything in that range. A
 # sound's envelopes are not free, because they come from filtering one waveform. Most arrays of
 # magnitudes therefore belong to no sound at all, and the search finds a sound whose spectrum is
@@ -538,7 +562,7 @@ fig, playhead = show(sound, f_lo=125)
 # A band-by-band twin therefore keeps a steady texture such as crickets, but not the sparse events
 # of a fire. McDermott & Simoncelli's statistics also include each band's envelope skew and
 # kurtosis, which measure sparseness, and correlations between bands, which measure how events
-# line up across them. [What the statistics do](textures.html#h-what-the-statistics-do) plays a
+# line up across them. [Sound textures](textures.html#d-t04) plays a
 # fire synthesized with some of them left out.
 
 # %% [markdown]

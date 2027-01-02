@@ -168,6 +168,46 @@ def test_featured_examples_on_the_page_are_current(landing_build):
         assert (LANDING / f"{example.key}.png").exists()
 
 
+def test_gallery_menus_on_the_page_are_current(landing_build):
+    """The front page carries the gallery's menus, made by the gallery's own code, so a page added to
+    the gallery shows up here too once docs/landing/build.py --menu runs."""
+    page = PAGE.read_text()
+    for name, block in landing_build.menus().items():
+        assert block in page, f"{name}: rerun python docs/landing/build.py --menu"
+
+
+def test_gallery_menu_links_have_targets(landing_build):
+    """Every link in the front page's menus leads to a file of the site, though the menus were
+    written for pages inside the gallery folder."""
+    docs = PAGE.parent
+    built_on_deploy = {"api/": docs / "api" / "source"}  # the API reference is built by Sphinx from here
+    menus = landing_build.menus()
+    for href in re.findall(r'href="([^"#:]+)"', menus["sidebar"] + menus["top menu"]):
+        if href in built_on_deploy:
+            assert built_on_deploy[href].exists(), href
+            continue
+        target = docs / href
+        assert (target / "index.html" if href.endswith("/") else target).exists(), href
+
+
+def test_live_page_carries_the_gallery_menus(landing_build):
+    """The live microphone page is written by hand outside the gallery folder, so the same script
+    writes the gallery's menus into it, with that page marked as the one being read."""
+    page = landing_build.LIVE_PAGE.read_text()
+    blocks = landing_build.live_menus()
+    for name, block in blocks.items():
+        assert block in page, f"{name}: rerun python docs/landing/build.py --menu"
+    assert '<a href="../live/" aria-current="page">' in blocks["sidebar"]
+    live = landing_build.LIVE_PAGE.parent
+    built_on_deploy = {"../api/": PAGE.parent / "api" / "source"}
+    for href in re.findall(r'href="([^"#:]+)"', blocks["sidebar"] + blocks["top menu"]):
+        if href in built_on_deploy:
+            assert built_on_deploy[href].exists(), href
+            continue
+        target = (live / href).resolve()
+        assert (target / "index.html" if href.endswith("/") else target).exists(), href
+
+
 def test_featured_examples_run_in_the_cell(runner, landing_build):
     """The page's button puts an example's code in the live cell; there it plays its sound."""
     for example in landing_build.EXAMPLES:
@@ -179,8 +219,12 @@ def test_front_page_lists_every_gallery_page():
     gallery = load_module("gallery_build", ROOT / "docs" / "gallery" / "build.py")
     page = PAGE.read_text()
     groups = page[page.index('<ul class="groups">') : page.index("</ul>", page.index('<ul class="groups">'))]
+    index = (ROOT / "docs" / "gallery" / "index.html").read_text()
     for group, pages in gallery.TOPICS:
-        assert f"<b>{html.escape(group)}" in groups, group
+        # Each group's name links to its section of the gallery index.
+        slug = gallery.heading_slug(html.escape(group))
+        assert f'<b><a href="gallery/index.html#{slug}">{html.escape(group)}</a>' in groups, group
+        assert f'id="{slug}"' in index, (group, slug)
         for href, _ in pages:
             target = "live/" if href == "../live/" else f"gallery/{href}"
             assert f'href="{target}"' in groups, (group, href)

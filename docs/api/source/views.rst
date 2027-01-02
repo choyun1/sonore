@@ -235,6 +235,11 @@ Reference by module
 
 .. automodule:: sonore.views.partials
 
+``sonore.views.harmonics``
+--------------------------
+
+.. automodule:: sonore.views.harmonics
+
 ``sonore.views.periods``
 ~~~~~~~~~~~~~~~~~~~~~~~~
 

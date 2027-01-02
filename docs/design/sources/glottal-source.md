@@ -286,6 +286,19 @@ harmonic 200 the phase can change by π between rows (noted 2026-12-30,
 issue #348). At 0.01 steps the levels
 are still within 0.02 dB but the phases of high harmonics wrap between
 steps (errors up to π), so the finer table is needed.
+*What came of it (2026-12-31):* issue #348 is fixed by taking each row's
+excitation delay out before unwrapping. The sharp excitation at te sets most
+of a high harmonic's phase, so as Rd moves, te's move turns harmonic k by
+2πk times its change. The table now holds c_k exp(2πik te) for each row,
+interpolates that, and puts the delay back from te at the Rd in between,
+which has a closed form. Over 960 harmonics (50 Hz at 96 kHz) and Rd 0.3–2.7,
+the largest phase step between rows above harmonic 200 falls from 3.14 to
+0.12 rad, and the worst error halfway between rows falls from −42 to −93 dB
+re the harmonics' power (−90 to −97 dB over the first 80). A source at 60 Hz
+and 48 kHz with Rd moving from 0.3 to 0.34 is now −97 dB from the exact
+coefficients at every sample, against −56 dB before
+(`tests/sources/test_glottal.py`). Measured by the C8 lines of
+`tools/check_glottal_source_claims.py`.
 
 **C9. LF's own phases matter less than its levels.** [check] At Rd 1 and
 100 Hz, the source's crest factor is 9.5 dB with LF phases and 10.5 dB with
@@ -386,10 +399,23 @@ What changed from the proposal above while writing the code:
   main (fixed and contour F0, envelope functions, noise in unvoiced gaps,
   random phases, square, sawtooth, pulse train, Schroeder, and three
   `klatt_synthesize` calls) and is bit-for-bit identical.
+- Inputs at the edges (2026-12-31, issue #349). Rd within 1e-9 of either
+  end of 0.3–2.7 is taken as that end, so `np.arange(0.3, 2.71, 0.1)`, which
+  ends at 2.7000000000000006, is accepted. With ta close to 1 − te, epsilon
+  goes to 0 and the plain return-phase formulas lost their digits (a net
+  flow of 157 at ta = 0.9999998 (1 − te), and a NaN error closer still);
+  epsilon is now solved through expm1, and the return phase's integral and
+  its Fourier coefficients are written in forms that stay accurate there,
+  so net flow stays below 1e-12 and the coefficients match their Fourier
+  integrals down to ta = (1 − 1e-10)(1 − te). Within about 1e-12 of te = 2 tp
+  the open phase cannot be solved in floating point, and the constructor
+  raises a ValueError that says so. Fixed-Rd coefficients over Rd 0.3–2.7
+  and 960 harmonics moved by at most 1.5e-15 of the largest.
 - `glottal_source` with a fixed Rd passes `2|c_k|` and `arg c_k` as plain
   amplitude and phase arrays (C7). An Rd track builds the table of C8 over
   just the range the track covers, at 0.002 steps, and interpolates log
-  level and unwrapped phase to every sample.
+  level and unwrapped phase to every sample (since 2026-12-31 with each
+  row's excitation delay taken out first; see C8).
 - `klatt_synthesize`: `SS` must be 1 or 3; 2 raises an error naming
   KLGLOTT88. With `SS = 3` the voiced source is `glottal_source(...,
   flow=True)` through the existing first difference and RMS calibration,
@@ -401,7 +427,10 @@ integration (C1), zero net flow and E(te) = −1, Fant's Fig. 5A parameters
 at Rd 1 and the pulse's own Rd (C2) (corrected 2026-12-30: Fig. 5A has no
 Rd 1 column, and the test checks Ra and Rk at Rd 1 from Eqs. 2–3, the
 formulas the code itself uses; Fant's printed Fig. 5A values are compared
-only in `tools/check_glottal_source_claims.py`), the source's line spectrum against
+only in `tools/check_glottal_source_claims.py`; since 2026-12-31, issue #349,
+the test measures tp, te and ta on the pulse itself and compares OQ, Fa, Rk
+and Rg with Fant's printed Fig. 5A values at Rd 0.3, 0.7, 1.4 and 2.7, within
+3%, and a separate test checks the pulse's own Rd), the source's line spectrum against
 `2|c_k|`, the Rd track against the exact coefficients at every sample
 (within 1e-3 of RMS), and no aliasing on a rising F0.
 `tests/sources/test_klatt.py` checks an LF vowel against LF flow ×

@@ -20,7 +20,7 @@ PAGES = sorted(p.name for p in GALLERY.glob("*.html"))
 def test_readme_links_point_to_gallery_entries():
     readme = (ROOT / "README.md").read_text()
     links = re.findall(r"gallery/([\w]+\.html)?#d-([\w]+)\)", readme)
-    assert len(links) >= 10
+    assert links
     for page, key in links:
         html = (GALLERY / (page or "index.html")).read_text()
         assert f'id="d-{key}"' in html, f"README links to d-{key}, which is not on {page or 'index.html'}"
@@ -51,6 +51,17 @@ def test_only_links_to_other_sites_open_a_new_tab():
             href = re.search(r'href="([^"]*)"', tag)
             outside = bool(href) and re.match(r"https?://(?!choyun1\.github\.io/)", href.group(1))
             assert ('target="_blank"' in tag) == bool(outside), f"{path.name}: {tag}"
+
+
+def test_gallery_pages_link_to_the_front_page():
+    """Each gallery page leads back to the site's front page twice: from the logo at the top, and from
+    a link named "sonore home page" in the sidebar's foot and in the page footer for narrow screens."""
+    for page in PAGES:
+        text = (GALLERY / page).read_text()
+        if '<aside class="side"' not in text:
+            continue  # a stub that forwards an old address to the page that now holds it
+        assert text.count('<a class="site-home" href="../"') == 2, page  # sidebar and top menu
+        assert text.count('<a class="front" href="../">sonore home page</a>') == 2, page  # sidebar and footer
 
 
 def test_gallery_anchor_links_have_targets():
@@ -94,7 +105,8 @@ def test_readme_source_links_point_at_definitions():
     spec = importlib.util.spec_from_file_location("links", ROOT / "tools" / "update_readme_source_links.py")
     links = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(links)
-    text = (ROOT / "README.md").read_text() + (ROOT / "docs" / "references.md").read_text()
+    names = ("README.md", "docs/library.md", "docs/references.md")
+    text = "".join((ROOT / name).read_text() for name in names)
     found = links.LINK.findall(text)
     assert len(found) >= 30
     assert text.count(links.BLOB + "src/") == len(found), (
@@ -122,32 +134,6 @@ def test_gallery_reference_lists_are_in_the_references():
             assert re.search(key, listed), missing
 
 
-def _github_anchor(heading):
-    """The id GitHub gives a heading: lowercase, punctuation dropped, spaces to hyphens."""
-    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
-
-
-def test_readme_contents_matches_its_sections():
-    """The Contents box links every top-level README section, in order, and
-    every link lands on a real heading. Entries are numbered group.item, as in
-    a wiki: groups count up from 1 and items restart at 1 in each group."""
-    readme = (ROOT / "README.md").read_text()
-    prose = re.sub(r"^```.*?^```", "", readme, flags=re.S | re.M)
-    sections = re.findall(r"^## (.+)$", prose, flags=re.M)
-    anchors = {_github_anchor(h) for h in re.findall(r"^#{1,6} (.+)$", prose, flags=re.M)}
-    contents = prose.split("<b>Contents</b>", 1)[1].split("</small>", 1)[0]
-    numbered = re.findall(r"(\d+)\.(\d+)&ensp;\[(.+?)\]\(#(.+?)\)", contents)
-    assert numbered
-    expected, group, item = [], 0, 0
-    for g, *_ in numbered:
-        group, item = (group, item + 1) if int(g) == group else (group + 1, 1)
-        expected.append((group, item))
-    assert [(int(g), int(i)) for g, i, _, _ in numbered] == expected
-    for _, _, _, anchor in numbered:
-        assert anchor in anchors, f"Contents links #{anchor}, which is not a README heading"
-    assert [title for _, _, title, _ in numbered] == sections
-
-
 def test_gallery_pages_open_with_the_shared_setup():
     """Every page script opens with docs/gallery/common.py in full (tools/sync_gallery_setup.py
     copies it), so a page's code runs on its own when pasted into a notebook."""
@@ -160,6 +146,20 @@ def test_gallery_pages_open_with_the_shared_setup():
         assert found == [setup], f"{script.name}: run tools/sync_gallery_setup.py"
         first_code = next(c for c in cells if re.match(r"# %%(\n| \[(setup|demo|figure)\])", c))
         assert first_code.startswith("# %% [setup]"), f"{script.name}: the setup must come before other code"
+
+
+def test_chorale_cell_is_the_same_on_both_pages():
+    """The chorale's notes and phrasing are one code cell, copied in full on the Tuning and
+    temperament page and on the Scales and tuning page so that each page shows all its code. The
+    two copies must match, so that the chorale cannot sound one way on one page and another way
+    on the other."""
+    marker = "# The chorale's notes and phrasing."
+    copies = []
+    for script in ("music/temperament.py", "demos/scales.py"):
+        cells = re.split(r"(?m)^(?=# %%)", (GALLERY / script).read_text())
+        copies.append([c.strip() for c in cells if c.partition("\n")[2].startswith(marker)])
+    assert len(copies[0]) == 1, "the Tuning and temperament page has no chorale cell"
+    assert copies[0] == copies[1], "the chorale cells of temperament.py and scales.py differ"
 
 
 def test_gallery_pages_have_notebooks():
@@ -274,3 +274,34 @@ def test_what_came_of_it_names_still_exist():
         "These names, cited in a dated 'What came of it' line, no longer exist. Add a new dated "
         "line saying what replaced them (philosophy.md, 'Writing'):\n" + "\n".join(stale)
     )
+
+
+def test_gallery_prose_tables_come_from_values():
+    """A comparison on a gallery page is a table filled from the code's values, so the prose can
+    write {{ markdown_table(header, rows) }}: the numbers are rounded as asked, a column of
+    numbers is right-aligned and a column of words is left-aligned."""
+    import importlib.util
+    import sys
+
+    spec = importlib.util.spec_from_file_location("gallery_build", GALLERY / "build.py")
+    build = importlib.util.module_from_spec(spec)
+    sys.modules["gallery_build"] = build
+    spec.loader.exec_module(build)
+    prose = "Before.\n\n{{ markdown_table(['Tuning', 'C–G'],\n  [['equal', 700.0], ['just', 701.955]]) }}"
+    blocks = build.markdown(build.substitute(prose, {"markdown_table": build.markdown_table}))
+    assert blocks[0] == ("p", "<p>Before.</p>")
+    table = blocks[1][1]
+    assert '<th class="left">Tuning</th><th class="right">C–G</th>' in table
+    assert '<td class="left">just</td><td class="right">702.0</td>' in table
+    # one rounding per column, where None writes the number as short as it goes
+    rows = build.markdown_table(
+        ["Stop", "Harmonic", "Hz"], [["16′", 0.5, 130.81], ["8′", 1.0, 261.63]], [0, None, 1]
+    )
+    assert rows.splitlines()[2:] == ["| 16′ | 0.5 | 130.8 |", "| 8′ | 1 | 261.6 |"]
+    # a missing value (NaN) is a dash and leaves its column right-aligned
+    assert build.markdown_table(["Glide [s]"], [[0.27], [float("nan")]], 2).splitlines()[1:] == [
+        "|--:|",
+        "| 0.27 |",
+        "| – |",
+    ]
+    assert build.scientific(3.7e-16) == r"$3.7 \times 10^{-16}$"

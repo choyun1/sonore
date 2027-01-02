@@ -11,7 +11,9 @@
   { displayMode: el.classList.contains("display"), throwOnError: false })); }</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="renderTex()"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script><script>(() => { const moved = {"d-f1": "sourcefilter.html#d-f1", "h-nothing-is-lost": "resynthesis.html#h-resynthesis-from-every-frame", "h-a-higher-voice": "whatisavoice.html"}; const target = moved[location.hash.slice(1)]; if (target) location.replace(target); })();</script>
+<script src="../count.js" defer></script>
 <script>try { if (localStorage.getItem("sonore-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
+<script>document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => { if (other !== event.target && !other.paused) other.pause(); }); }, true);</script>
 <style>
 :root { --paper: #ECEFF1; --plate: #FFFFFF; --ink: #16202A; --muted: #566573; --accent: #235B7C;
   --rule: #CDD4DA; --head: #235B7C; --code: #F7F9FA; --string: #2F6B3A; --number: #8A4B12;
@@ -26,31 +28,12 @@
 *, *::before, *::after { box-sizing: inherit; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; }
-main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
 header { max-width: 44rem; margin-bottom: 3.5rem; }
 h1 { font-weight: 500; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 1.25rem; }
 header p { margin: 0 0 0.9rem; }
 header ul { margin: 0 0 0.9rem; padding-left: 1.25rem; }
 header li { margin: 0 0 0.35rem; }
 header .how { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); line-height: 1.55; }
-nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
-nav.pages a { color: var(--accent); }
-nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
-nav.pages a.home { display: inline-flex; align-items: center; gap: 0.3rem; }
-nav.pages .home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
-nav.pages details { position: relative; }
-nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
-nav.pages summary::-webkit-details-marker { display: none; }
-nav.pages summary::after { content: "\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
-nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
-nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
-  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
-nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
-.links { display: flex; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
-.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
-.links svg { width: 1.15rem; height: 1.15rem; }
-footer .links { margin-top: 1rem; font-size: 0.95rem; }
 a { color: var(--accent); }
 section { border-top: 1px solid var(--rule); padding-top: 2.25rem; margin-top: 3rem; }
 h2 { font-weight: 500; font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.5rem; }
@@ -66,17 +49,31 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -88,9 +85,17 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
+details.math > summary { margin: 0.5rem 0; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -99,12 +104,40 @@ details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(-
 .tex.display { display: block; margin: 1rem 0 1.25rem; overflow-x: auto; overflow-y: hidden; }
 footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: var(--muted); max-width: 40rem; }
 @media (max-width: 54rem) { .sound, .still { grid-template-columns: minmax(0, 1fr); gap: 1rem; } audio { max-width: none; } }
+
+main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
+nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
+nav.pages a { color: var(--accent); }
+nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+nav.pages a.site-home { display: inline-flex; margin-right: -1.2rem; }
+nav.pages .site-home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
+nav.pages details { position: relative; }
+nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
+nav.pages summary::-webkit-details-marker { display: none; }
+nav.pages summary::after { content: "\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
+nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
+nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
+  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
+/* With a mouse, the top menu's title, groups and pages light up under the pointer (Cho 2027-01-01).
+   The padding is taken back by the margin, so the highlight does not move the menu. */
+nav.pages > a.home, nav.pages summary { padding: 0.15rem 0.45rem; margin: -0.15rem -0.45rem; border-radius: 4px; }
+@media (hover: hover) {
+  nav.pages > a.home:hover, nav.pages summary:hover, nav.pages details li a:hover {
+    background: var(--rule); color: var(--ink); text-decoration: none; }
+}
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
+.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
+.links svg { width: 1.15rem; height: 1.15rem; }
+footer .counted { margin: 1rem 0 0; }
+footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side { display: none; }
 @media (min-width: 75rem) {
   .layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); }
   .side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
     padding: 2.5rem 1.25rem 2rem 1.75rem; border-right: 1px solid var(--rule); font-family: var(--sans); font-size: 0.9rem; line-height: 1.4; }
-  nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
+  nav.pages > a.site-home, html:not(.side-closed) nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
   footer .links { display: none; }
   .side-repo { display: none; }
   .side-closed .side-repo { display: flex; justify-content: center; margin-top: auto; color: var(--muted); }
@@ -115,13 +148,24 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
     border-top: 1px solid var(--rule); }
   .side-closed .layout { grid-template-columns: 4.25rem minmax(0, 1fr); }
   .side { scrollbar-gutter: stable; }  /* room for a scrollbar always, so opening a list never rewraps the menu */
+  /* A thin scroll bar in the page's own colors, whose moving part has rounded ends. Chrome and
+     Safari draw it from the -webkit- rules; Chrome ignores those once the standard properties
+     are set, so those go only to browsers without them (Firefox), which cannot round the ends. */
+  .side::-webkit-scrollbar { width: 10px; }
+  .side::-webkit-scrollbar-track { background: transparent; }
+  .side::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 5px; border: 2px solid transparent;
+    background-clip: padding-box; }
+  .side::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) { .side { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; } }
   .side-closed .side { padding: 2.5rem 0 1.5rem; overflow: hidden; scrollbar-gutter: auto; }
-  .side-closed .side .home-title, .side-closed .side-body { display: none; }
+  .side-closed .side .home, .side-closed .side-body { display: none; }
   .side-closed .side-top { flex-direction: column; align-items: center; gap: 1rem; }
-  .side-closed .side .home { padding: 0; border: 0; }
-  .side-closed .side .home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
-  .side-toggle { margin-top: 3.8rem; }  /* level with where it sits under the logo in the folded strip */
-  .side-closed .side-toggle { margin-top: 0; }
+  .side-closed .side .site-home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
+  /* The fold button sits on the menu's right edge, halfway down the screen, and stays there as
+     the page and the menu scroll (Cho 2027-01-01), open or folded. */
+  .side-toggle { position: fixed; top: 50%; left: calc(17rem - 1rem); z-index: 30; transform: translateY(-50%);
+    transition: left 0.25s ease; }
+  .side-closed .side-toggle { left: calc(4.25rem - 1rem); }
   /* With the sidebar folded, the top menu stays in view while the page scrolls. */
   .side-closed nav.pages { position: sticky; top: 0; z-index: 20; background: var(--paper);
     padding: 0.9rem 0; margin-top: -0.9rem; border-bottom: 1px solid var(--rule); }
@@ -145,23 +189,28 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side .sections.open { grid-template-rows: 1fr; visibility: visible; }
 .side .sections > div { overflow: hidden; min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .layout, .side .sections, .sections-toggle::before { transition: none; }
+  .layout, .side .sections, .sections-toggle::before, .side-toggle { transition: none; }
   .side-opening .side .home-title, .side-opening .side-body, .side-closing .side .home-title, .side-closing .side-body { animation: none; }
 }
 .side a { text-decoration: none; }
 .side a:hover { text-decoration: underline; }
-.side a[aria-current] { color: var(--ink); font-weight: 700; }
+.side a[aria-current="page"] { color: var(--ink); font-weight: 700; }
 .side-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin: 0 0 1.25rem; }
 .side .home { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--ink);
   letter-spacing: -0.01em; padding-bottom: 0.9rem; border-bottom: 2px solid var(--accent); }
 .side .home:hover { color: var(--accent); text-decoration: none; }
 .side .home-title { display: block; }
-.side .home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .site-home { display: block; width: fit-content; }
+.side .site-home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .home { display: block; }
 .logo .logo-ink { stroke: var(--ink); } .logo .logo-accent { stroke: var(--accent); }
 .side .home[aria-current] { font-weight: 600; }
-.side-toggle { flex: none; font: inherit; font-size: 1.1rem; line-height: 1; color: var(--muted); background: none;
-  border: 1px solid var(--rule); border-radius: 4px; width: 1.9rem; height: 1.9rem; cursor: pointer; }
-.side-toggle:hover { color: var(--ink); border-color: var(--muted); }
+/* An opaque button drawn in the page's ink, with a shadow, so it stands out over the menu's
+   border and scroll bar in light and dark mode alike (Cho 2027-01-01). */
+.side-toggle { flex: none; font: inherit; font-size: 1.15rem; line-height: 1; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--muted); border-radius: 4px; width: 2rem; height: 2rem; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.side-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .side .group { margin: 1.1rem 0 0; }
 .side .group > summary { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
   cursor: pointer; list-style: none; padding: 0.2rem 0; margin: 0 0 0.3rem; }
@@ -175,17 +224,30 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side ul ul { margin: 0.25rem 0 0.5rem 0.2rem; padding-left: 0.75rem; border-left: 2px solid var(--rule); }
 .side ul ul a { color: var(--muted); font-size: 0.85rem; }
 .side ul ul a:hover { color: var(--ink); }
+/* The section being read (SIDE_JS): ink instead of gray, and the list's rule turns accent beside it.
+   Not bold, which would widen the words and could rewrap the menu. */
+.side ul ul a.reading { color: var(--ink); position: relative; }
+.side ul ul a.reading::before { content: ""; position: absolute; left: calc(-0.75rem - 2px); top: 0.15rem; bottom: 0.15rem;
+  width: 2px; background: var(--accent); }
 </style>
 </head>
 <body>
 <div class="layout">
-<aside class="side" aria-label="All gallery pages"><div class="side-top"><a class="home" href="index.html" aria-label="Listening gallery"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-title">Listening gallery</span></a><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details class="group here" open><summary>Seeing and changing sound</summary><ul><li class="has-sections"><a href="speech.html" aria-current="page">Seeing speech</a><button class="sections-toggle" type="button" aria-expanded="false" aria-label="Show this page's sections" title="Show this page's sections"></button><div class="sections"><div><ul><li><a href="#h-why-the-choice-of-picture-matters">Why the choice of picture matters</a></li><li><a href="#h-the-sentence-and-code-the-examples-share">The sentence, and code the examples share</a></li><li><a href="#h-the-short-time-fourier-transform-and-its-tradeoff">The short-time Fourier transform and its tradeoff</a></li><li><a href="#h-wideband-and-narrowband-spectrograms">Wideband and narrowband spectrograms</a></li><li><a href="#h-letting-the-window-scale-with-frequency">Letting the window scale with frequency</a></li><li><a href="#h-following-the-pitch">Following the pitch</a></li><li><a href="#h-how-each-analysis-tiles-the-time-frequency-plane">How each analysis tiles the time-frequency plane</a></li><li><a href="#h-reassignment">Reassignment</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details class="group"><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
+<aside class="side" aria-label="All gallery pages"><div class="side-top"><div class="side-brand"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html"><span class="home-title">Listening gallery</span></a></div><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details class="group here" open><summary>Seeing and changing sound</summary><ul><li class="has-sections"><a href="speech.html" aria-current="page">Seeing speech</a><button class="sections-toggle" type="button" aria-expanded="true" aria-label="Hide this page's sections" title="Hide this page's sections"></button><div class="sections open"><div><ul><li><a href="#h-why-the-choice-of-picture-matters">Why the choice of picture matters</a></li><li><a href="#h-the-short-time-fourier-transform-and-its-tradeoff">The short-time Fourier transform and its tradeoff</a></li><li><a href="#h-wideband-and-narrowband-spectrograms">Wideband and narrowband spectrograms</a></li><li><a href="#h-letting-the-window-scale-with-frequency">Letting the window scale with frequency</a></li><li><a href="#h-following-the-pitch">Following the pitch</a></li><li><a href="#h-how-each-analysis-tiles-the-time-frequency-plane">How each analysis tiles the time-frequency plane</a></li><li><a href="#h-reassignment">Reassignment</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li><li><a href="algebra.html">The algebra of sounds</a></li></ul></details><details class="group"><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
   const toggle = side.querySelector(".side-toggle"), groups = [...side.querySelectorAll("details.group")];
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
   const show = (closed) => { root.classList.toggle("side-closed", closed); toggle.setAttribute("aria-expanded", String(!closed));
     const label = closed ? "Show the menu" : "Hide the menu"; toggle.setAttribute("aria-label", label); toggle.title = label;
     toggle.innerHTML = closed ? "&raquo;" : "&laquo;"; };
   show(root.classList.contains("side-closed"));
+  // The menu scrolls itself, not the page, so the current page's title sits at its top and the
+  // page's sections below it are in view; a long menu would otherwise leave them below the
+  // screen (Cho 2027-01-01). This runs as the sidebar is parsed, before the first paint, and
+  // again when the folded sidebar opens. The order of the pages is unchanged.
+  const toCurrent = () => { const here = side.querySelector(".side-body a[aria-current='page']");
+    if (!here || root.classList.contains("side-closed")) return;
+    side.scrollTop += here.getBoundingClientRect().top - side.getBoundingClientRect().top - 16; };
+  toCurrent();
   // Opening widens the strip as the menu slides in; closing fades the menu out, then narrows the strip.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const after = (ms, then) => (still ? then() : setTimeout(then, ms));
@@ -193,17 +255,47 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
     save("sonore-side", closed ? "closed" : "open");
     if (closed) { root.classList.add("side-closing");
       after(150, () => { root.classList.remove("side-closing"); show(true); }); }
-    else { show(false); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
-  // The page's own sections fold under its title, folded on every page load.
+    else { show(false); toCurrent(); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
+  // The page's own sections fold under its title, open on every page load.
   const sectionsToggle = side.querySelector(".sections-toggle"), sections = side.querySelector(".sections");
   if (sectionsToggle) { const showSections = (open) => { sections.classList.toggle("open", open);
       sectionsToggle.setAttribute("aria-expanded", String(open));
       const label = open ? "Hide this page's sections" : "Show this page's sections";
       sectionsToggle.setAttribute("aria-label", label); sectionsToggle.title = label; };
-    showSections(false);
-    // Going back to a page can restore it as it was left; fold its sections then too.
-    addEventListener("pageshow", (event) => { if (event.persisted) showSections(false); });
+    showSections(true);
+    // Going back to a page can restore it as it was left; open its sections then too.
+    addEventListener("pageshow", (event) => { if (event.persisted) showSections(true); });
     sectionsToggle.addEventListener("click", () => showSections(!sections.classList.contains("open"))); }
+  // The section being read is marked in the menu (Cho 2027-01-01): the last one whose heading has
+  // reached the top quarter of the screen, or the last section once the page is scrolled to its end.
+  // If the marked link is out of view in a long menu, the menu scrolls to it, but not within two
+  // seconds of the reader scrolling the menu themselves, so it never pulls the menu from under them.
+  // The menu comes before the page's text, so the headings are looked up once the page is parsed.
+  const sectionLinks = [...side.querySelectorAll(".sections a[href^='#']")];
+  const spy = () => { const headings = sectionLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (!sectionLinks.length || !headings.every(Boolean)) return;
+    let marked = null, pending = false, readerScrolled = 0, ours = false;
+    ["wheel", "touchmove", "keydown", "pointerdown"].forEach((type) =>
+      side.addEventListener(type, () => { readerScrolled = Date.now(); }, { passive: true }));
+    side.addEventListener("scroll", () => { if (ours) ours = false; else readerScrolled = Date.now(); }, { passive: true });
+    const follow = (link) => {
+      if (root.classList.contains("side-closed") || Date.now() - readerScrolled < 2000) return;
+      const box = side.getBoundingClientRect(), at = link.getBoundingClientRect();
+      const shift = at.top < box.top + 16 ? at.top - box.top - 16 : at.bottom > box.bottom - 16 ? at.bottom - box.bottom + 16 : 0;
+      if (shift) { ours = true; side.scrollTop += shift; } };
+    const mark = () => { pending = false;
+      const line = innerHeight / 4, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      let k = -1;
+      headings.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) k = i; });
+      if (end) k = headings.length - 1;
+      const link = k >= 0 ? sectionLinks[k] : null;
+      if (link === marked) return;
+      if (marked) { marked.classList.remove("reading"); marked.removeAttribute("aria-current"); }
+      marked = link;
+      if (link) { link.classList.add("reading"); link.setAttribute("aria-current", "location"); follow(link); } };
+    const soon = () => { if (!pending) { pending = true; requestAnimationFrame(mark); } };
+    addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); mark(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", spy); else spy();
   // Only the group of the page being read starts open; groups opened on another page do not stay open.
   addEventListener("pageshow", (event) => { if (event.persisted)
     groups.forEach((group) => { group.open = group.classList.contains("here"); }); });
@@ -221,7 +313,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
       running.oncancel = () => { list.style.overflow = ""; }; }); });
 })();</script></aside>
 <main>
-<nav class="pages" aria-label="Gallery pages"><a class="home" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details class="here"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html" aria-current="page">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
+<nav class="pages" aria-label="Gallery pages"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html">Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details class="here"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html" aria-current="page">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li><li><a href="algebra.html">The algebra of sounds</a></li></ul></details><details><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
   menus.forEach((m) => m.addEventListener("toggle", () => { if (m.open) menus.forEach((o) => { if (o !== m) o.open = false; }); }));
   document.addEventListener("click", (e) => menus.forEach((m) => { if (!m.contains(e.target)) m.open = false; }));
   if (matchMedia("(hover: hover)").matches) menus.forEach((m) => { let t;
@@ -237,14 +329,13 @@ time-frequency analysis in sonore. The sentence is read by the male and the fema
 <a href="whatisavoice.html">What is a voice</a> (CMU ARCTIC speakers bdl and slt, 16 kHz; Kominek &amp; Black,
 2004), and every picture is made for both talkers side by side, because the female talker's
 higher pitch changes which picture works best.</p>
-<p>The analyses are fixed Hann windows of 5 and 33.3 ms, a Morlet and a gammatone filterbank,
-windows three pitch periods long, a TANDEM-STRAIGHT-style power spectrum, and reassignment. The
-5 ms window is shorter than either talker's pitch period and shows each glottal pulse. The 33.3
-ms window is about 45 Hz wide and resolves each harmonic. The derivations on the page show why
-no fixed window does both, and why the female talker's higher pitch moves the boundary between
-them. Windows three periods long separate neighboring harmonics equally well at every F0,
-wherever the pitch track they follow is right. Where the track jumps, at the edges of voicing,
-these windows fail with it.</p>
+<p>Every spectrogram looks at the sound through a window of some length. A short window shows each
+puff of air from the vocal folds as a separate vertical stripe but blurs the harmonics together.
+A long window separates the harmonics into horizontal lines but blurs the puffs. The page shows
+why no fixed window does both, and why the female talker's higher pitch moves the boundary
+between the two. It then draws the sentence with windows whose length changes with frequency,
+with windows that follow the pitch, and with reassignment, which sharpens what a window already
+shows. The longer definitions are folded away under "Show mathematical detail".</p>
 <p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
   axis to play from that point. Start with your volume low.</p>
 <p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/speech.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/speech.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
@@ -254,12 +345,9 @@ these windows fail with it.</p>
 <p>A spectrogram is not only something to look at. Most of what speech analysis and synthesis
 measure is measured from a time-frequency representation, and a measurement inherits whatever
 the representation smears. Here are a few examples, all from this sentence.</p>
-<ul><li><strong>Pitch.</strong> An F0 estimator finds the spacing of the harmonics or the interval between glottal pulses, so it needs one or the other resolved. Its errors grow with harmonic number: if <span class="tex">F_0</span> is off by 2%, the <span class="tex">k</span>-th harmonic is off by <span class="tex">2k</span>% of <span class="tex">F_0</span>, so the 20th harmonic is off by 40% of the gap to its neighbor, whatever the pitch. A vocoder that splits the voice into harmonics and noise on that grid counts the misplaced harmonic energy as noise (<a href="richer.html">A richer source-filter model</a>). An <em>octave error</em> is an estimate half or twice the true <span class="tex">F_0</span>, as when a tracker takes two periods for one or the second harmonic for the first; <a href="sourcefilter.html#h-measuring-the-source-pitch">Measuring the source: pitch</a> compares trackers and the errors they make.</li><li><strong>Spectral envelope.</strong> The formants are the envelope of the harmonics, and a vocoder needs that envelope without the excitation in it. A long window leaves a ripple at the harmonics; a short one flickers as pulses enter and leave it. Both come from the vocal folds, not the vocal tract, yet a synthesizer would reproduce them as if they were part of the voice's timbre. This is why STRAIGHT (Kawahara et al., 1999) and WORLD's CheapTrick (Morise, 2015) tie the analysis to the pitch period. The higher the pitch, the farther apart the harmonics, and the fewer points the envelope is seen at (<a href="sourcefilter.html#h-harmonics-sample-the-envelope">Harmonics sample the envelope</a>).</li><li><strong>Glottal pulses.</strong> Pitch-synchronous processing, such as changing pitch or duration by moving whole periods, and voice-quality measures such as jitter, the cycle-to-cycle change in period, need the instant each pulse arrives. Only short windows, or reassignment, show it sharply, and the higher the pitch, the closer together the pulses and the shorter the window has to be.</li><li><strong>Change.</strong> Each talker's pitch moves throughout the sentence (the ranges are printed below and compared on <a href="whatisavoice.html#h-pitch">What is a voice</a>), and the formants sweep at every boundary between consonant and vowel. A fixed window long enough to resolve the harmonics at the lowest pitch smears them wherever the pitch moves, and a window that suits one talker does not suit the other as well.</li></ul>
+<ul><li><strong>Pitch.</strong> An F0 estimator finds the spacing of the harmonics or the interval between glottal pulses, so it needs one or the other resolved. Its errors grow with harmonic number: if <span class="tex">F_0</span> is off by 2%, the <span class="tex">k</span>-th harmonic is off by <span class="tex">2k</span>% of <span class="tex">F_0</span>, so the 20th harmonic is off by 40% of the gap to its neighbor, whatever the pitch. A vocoder that splits the voice into harmonics and noise on that grid counts the misplaced harmonic energy as noise (<a href="richer.html">A richer source-filter model</a>). An <em>octave error</em> is an estimate half or twice the true <span class="tex">F_0</span>, as when a tracker takes two periods for one or the second harmonic for the first; <a href="sourcefilter.html#h-measuring-the-source-pitch">Measuring the source: pitch</a> compares trackers and the errors they make.</li><li><strong>Spectral envelope.</strong> The formants are the envelope of the harmonics, and a vocoder needs that envelope without the excitation in it. A long window leaves a ripple at the harmonics; a short one flickers as pulses enter and leave it. Both come from the vocal folds, not the vocal tract, yet a synthesizer would reproduce them as if they were part of the voice's timbre. This is why STRAIGHT (Kawahara et al., 1999) and WORLD's CheapTrick (Morise, 2015) tie the analysis to the pitch period. The higher the pitch, the farther apart the harmonics, and the fewer points the envelope is seen at (<a href="sourcefilter.html#h-harmonics-sample-the-envelope">Harmonics sample the envelope</a>).</li><li><strong>Glottal pulses.</strong> Pitch-synchronous processing, such as changing pitch or duration by moving whole periods, and voice-quality measures such as jitter, the cycle-to-cycle change in period, need the instant each pulse arrives. Only short windows, or reassignment, show it sharply, and the higher the pitch, the closer together the pulses and the shorter the window has to be.</li><li><strong>Change.</strong> Each talker's pitch moves throughout the sentence (the ranges are given below and compared on <a href="whatisavoice.html#h-pitch">What is a voice</a>), and the formants sweep at every boundary between consonant and vowel. A fixed window long enough to resolve the harmonics at the lowest pitch smears them wherever the pitch moves, and a window that suits one talker does not suit the other as well.</li></ul>
 <p>No single fixed window serves all of these purposes at once. The rest of the page shows why, and
 what each analysis in sonore does about it.</p>
-</section>
-<section aria-labelledby="h-the-sentence-and-code-the-examples-share">
-<h2 id="h-the-sentence-and-code-the-examples-share">The sentence, and code the examples share</h2>
 <p>Every example below is the code shown with it, run after these cells. The cells load the two
 recordings, set the level the gallery plays sounds at, and define the plotting conventions that
 all images share. Each talker has two pitch tracks. One is <code>tracks</code>, from sonore's
@@ -308,12 +396,8 @@ harvest = {
 }
 fs = talkers[&quot;Male talker&quot;].fs  # both recordings are at 16 kHz
 median_f0 = {label: float(np.median(f0[f0 &gt; 0])) for label, (_, f0) in harvest.items()}
-for label, (_, f0) in harvest.items():
-    low, high = np.percentile(f0[f0 &gt; 0], [5, 95])
-    print(
-        f&quot;{label}: median F0 {median_f0[label]:.0f} Hz (period {1e3 / median_f0[label]:.1f} ms), &quot;
-        f&quot;middle 90% of voiced frames {low:.0f} to {high:.0f} Hz&quot;
-    )
+# the range of the middle 90% of each talker&#x27;s voiced F0 values [Hz]
+f0_range = {label: np.percentile(f0[f0 &gt; 0], [5, 95]) for label, (_, f0) in harvest.items()}
 
 # Every image on the page: dB re its own maximum over 60 dB, on a linear 0 to 5 kHz axis.
 FMAX, DB = 5000, 60
@@ -350,30 +434,31 @@ def shared_time(axes, images_from=0):
         panels[0].figure.colorbar(
             sm, ax=list(panels[images_from:]), label=&quot;dB re panel maximum&quot;, shrink=0.9, aspect=40, pad=0.01
         )
-    return {label: list(panels) for label, panels in axes.items()}</code></pre></details><pre class="out">Male talker: median F0 121 Hz (period 8.3 ms), middle 90% of voiced frames 97 to 147 Hz
-Female talker: median F0 184 Hz (period 5.4 ms), middle 90% of voiced frames 142 to 268 Hz</pre></div>
+    return {label: list(panels) for label, panels in axes.items()}</code></pre></details></div>
 </section>
 <section aria-labelledby="h-the-short-time-fourier-transform-and-its-tradeoff">
 <h2 id="h-the-short-time-fourier-transform-and-its-tradeoff">The short-time Fourier transform and its tradeoff</h2>
-<p>The short-time Fourier transform (STFT) looks at the signal <span class="tex">x</span> through a window <span class="tex">w</span> slid to
-time <span class="tex">t</span>, and measures how much of each frequency <span class="tex">f</span> is in what it sees:</p>
-<div class="tex display">X(t, f) = \int x(\tau)\, w(\tau - t)\, e^{-i 2\pi f \tau}\, d\tau</div>
-<p>Each coefficient is the inner product of <span class="tex">x</span> with one <em>atom</em>, the window shifted to <span class="tex">t</span> and
-modulated to <span class="tex">f</span>. The atom has a duration, the window's, and a bandwidth, that of the window's
-spectrum <span class="tex">W</span>. Two sounds can be told apart in time only if they are farther apart than the
-window is long, and in frequency only if they are farther apart than <span class="tex">W</span> is wide.</p>
-<p>Duration and bandwidth trade against each other. Measure each as a standard deviation,
-<span class="tex">\sigma_t</span> of the energy <span class="tex">|w(\tau)|^2</span> over time and <span class="tex">\sigma_f</span> of <span class="tex">|W(f)|^2</span> over frequency.
-Then for every window</p>
+<p>The short-time Fourier transform (STFT) looks at the sound through a short window slid along it,
+and measures how much of each frequency is in what the window sees at each moment. A spectrogram
+draws the result. Two sounds can be told apart in time only if they are farther apart than the
+window is long, and in frequency only if they are farther apart than the window's bandwidth, the
+range of frequencies it smears together.</p>
+<p>Duration and bandwidth trade against each other. With <span class="tex">\sigma_t</span> the window's spread in time, in
+seconds, and <span class="tex">\sigma_f</span> its spread in frequency, in hertz, every window obeys</p>
 <div class="tex display">\sigma_t\, \sigma_f \;\ge\; \frac{1}{4\pi},</div>
-<p>with equality only for a Gaussian (Gabor, 1946). Stretching a window by a factor <span class="tex">k</span> multiplies
+<p>with equality only for a Gaussian window (Gabor, 1946). Making a window twice as long halves its
+bandwidth, and making it half as long doubles it. The windows here are Hann windows. A Hann
+window <span class="tex">L</span> seconds long passes as much noise as an ideal bandpass filter <span class="tex">1.5/L</span> Hz wide, which is
+called its equivalent noise bandwidth: 300 Hz for a 5 ms window and 45 Hz for a 33.3 ms window.
+The cell below measures <span class="tex">\sigma_t</span>, <span class="tex">\sigma_f</span>, and the noise bandwidth of the four windows this
+page uses.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>The STFT looks at the signal <span class="tex">x</span> through a window <span class="tex">w</span> slid to time <span class="tex">t</span>:</p><div class="tex display">X(t, f) = \int x(\tau)\, w(\tau - t)\, e^{-i 2\pi f \tau}\, d\tau</div><p>Each coefficient is the inner product of <span class="tex">x</span> with one <em>atom</em>, the window shifted to <span class="tex">t</span> and
+modulated to <span class="tex">f</span>. The atom has a duration, the window's, and a bandwidth, that of the window's
+spectrum <span class="tex">W</span>. The spreads are standard deviations: <span class="tex">\sigma_t</span> of the energy <span class="tex">|w(\tau)|^2</span> over
+time and <span class="tex">\sigma_f</span> of <span class="tex">|W(f)|^2</span> over frequency. Stretching a window by a factor <span class="tex">k</span> multiplies
 <span class="tex">\sigma_t</span> by <span class="tex">k</span> and divides <span class="tex">\sigma_f</span> by <span class="tex">k</span>: the product, and the area of the atom's
-footprint in the time-frequency plane, stay the same.</p>
-<p>The windows here are Hann windows, <span class="tex">w(\tau) = \sin^2(\pi \tau / L)</span> for <span class="tex">0 \le \tau \le L</span>. A
-Hann window passes as much noise as an ideal bandpass filter of width <span class="tex">1.5/L</span>, which is called
-its equivalent noise bandwidth. That bandwidth is 300 Hz for <span class="tex">L = 5</span> ms and 45 Hz for <span class="tex">L = 33.3</span>
-ms. The product <span class="tex">\sigma_t \sigma_f</span> of a Hann window is within 3% of the bound, as the cell
-below measures on the windows sonore uses.</p>
+footprint in the time-frequency plane, stay the same. The Hann window of length <span class="tex">L</span> is
+<span class="tex">w(\tau) = \sin^2(\pi \tau / L)</span> for <span class="tex">0 \le \tau \le L</span>.</p></details>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">short = so.GaborFrame(0.002, 0.0005, n_fft=2048)  # Hann 2 ms, 0.5 ms hop
 long = so.GaborFrame(0.1, 0.0005, n_fft=2048)  # Hann 100 ms
 wide = so.GaborFrame(0.005, 0.001, n_fft=1024)  # Hann 5 ms, 1 ms hop
@@ -390,19 +475,18 @@ def spread(w, fs):
     return sd_t, np.sqrt(np.sum(W2 * f**2) / np.sum(W2))
 
 
+window_rows = []  # window length [ms], σt [ms], σf [Hz], σt·σf, noise bandwidth [Hz]
 for frame in (short, wide, narrow, long):
     w = frame.window_samples(fs)
     sd_t, sd_f = spread(w, fs)
     enbw = fs * np.sum(w**2) / np.sum(w) ** 2
-    print(
-        f&quot;Hann {1e3 * frame.win_dur:5.1f} ms: σt = {1e3 * sd_t:6.3f} ms, σf = {sd_f:6.1f} Hz, &quot;
-        f&quot;σt·σf = {sd_t * sd_f:.4f}, noise bandwidth {enbw:5.0f} Hz&quot;
-    )
-print(f&quot;The bound 1/(4π) = {1 / (4 * np.pi):.4f}&quot;)</code></pre></details><pre class="out">Hann   2.0 ms: σt =  0.283 ms, σf =  288.7 Hz, σt·σf = 0.0817, noise bandwidth   750 Hz
-Hann   5.0 ms: σt =  0.707 ms, σf =  115.5 Hz, σt·σf = 0.0817, noise bandwidth   300 Hz
-Hann  33.3 ms: σt =  4.712 ms, σf =   17.3 Hz, σt·σf = 0.0817, noise bandwidth    45 Hz
-Hann 100.0 ms: σt = 14.145 ms, σf =    5.8 Hz, σt·σf = 0.0817, noise bandwidth    15 Hz
-The bound 1/(4π) = 0.0796</pre></div>
+    window_rows.append([1e3 * frame.win_dur, 1e3 * sd_t, sd_f, sd_t * sd_f, enbw])
+bound = 1 / (4 * np.pi)</code></pre></details></div>
+<p>For every Hann window the product <span class="tex">\sigma_t \sigma_f</span> is 0.0817,
+3% above the bound <span class="tex">1/(4\pi)</span> =
+0.0796, while <span class="tex">\sigma_t</span> and <span class="tex">\sigma_f</span> change in opposite directions with the
+window's length.</p>
+<div class="table"><table><thead><tr><th class="right">Hann window [ms]</th><th class="right">σt [ms]</th><th class="right">σf [Hz]</th><th class="right">σt·σf</th><th class="right">Noise bandwidth [Hz]</th></tr></thead><tbody><tr><td class="right">2.0</td><td class="right">0.283</td><td class="right">288.7</td><td class="right">0.0817</td><td class="right">750</td></tr><tr><td class="right">5.0</td><td class="right">0.707</td><td class="right">115.5</td><td class="right">0.0817</td><td class="right">300</td></tr><tr><td class="right">33.3</td><td class="right">4.712</td><td class="right">17.3</td><td class="right">0.0817</td><td class="right">45</td></tr><tr><td class="right">100.0</td><td class="right">14.145</td><td class="right">5.8</td><td class="right">0.0817</td><td class="right">15</td></tr></tbody></table></div>
 
 <article class="still" id="d-w1">
   <div class="about">
@@ -454,11 +538,9 @@ the harmonics are thin lines wherever the pitch holds still. They smear wherever
 moves, and onsets and stops spread over a tenth of a second.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/w2_too_short_and_too_long_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.07086298446884398, &quot;bottom&quot;: 0.23516120722054779, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.2824359444577851, &quot;bottom&quot;: 0.5811599858245196, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.6341221732072146, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">w2_too_short_and_too_long_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/w2_too_short_and_too_long_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.07086298446884398, &quot;bottom&quot;: 0.23516120722054779, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.2824359444577851, &quot;bottom&quot;: 0.5811599858245196, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.6341221732072146, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/w2_too_short_and_too_long_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.07086298446884398, &quot;bottom&quot;: 0.23516120722054779, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.2824359444577851, &quot;bottom&quot;: 0.5811599858245196, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.6341221732072146, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">w2_too_short_and_too_long_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/w2_too_short_and_too_long_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.07086298446884398, &quot;bottom&quot;: 0.23516120722054779, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.2824359444577851, &quot;bottom&quot;: 0.5811599858245196, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.6341221732072146, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -481,7 +563,11 @@ sounds = talkers</code></pre></details>
 <p>Speech is made of two things at two time scales. The vocal folds snap shut once per period, <span class="tex">T_0
 = 1/F_0</span>, and each pulse excites the vocal tract, whose resonances, the formants, shape the
 spectrum. The periodic pulses put energy at the harmonics <span class="tex">kF_0</span>, and the formants decide which
-harmonics are loud. At the median pitch, <span class="tex">T_0</span> is about
+harmonics are loud. The male talker's median <span class="tex">F_0</span> in the Harvest track is
+121 Hz, and nine tenths of the voiced values lie between
+97 and 147 Hz. The female talker's median is
+184 Hz, and nine tenths lie between
+142 and 268 Hz. At the median pitch, <span class="tex">T_0</span> is about
 8.3 ms for the male talker and
 5.4 ms for the female talker.</p>
 <p>A window much shorter than <span class="tex">T_0</span> sees the pulses one at a time. A window longer than a few
@@ -506,11 +592,9 @@ are also what a channel vocoder keeps when its envelopes are allowed to follow t
 through a vocoder</a>).</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/27_two_classic_spectrograms_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.07086298446884398, &quot;bottom&quot;: 0.23516120722054779, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.2824359444577851, &quot;bottom&quot;: 0.5811599858245196, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.6341221732072146, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">27_two_classic_spectrograms_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/27_two_classic_spectrograms_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.07086298446884398, &quot;bottom&quot;: 0.23516120722054779, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.2824359444577851, &quot;bottom&quot;: 0.5811599858245196, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4135080645008432, &quot;top&quot;: 0.6341221732072146, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/27_two_classic_spectrograms_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.07086298446884398, &quot;bottom&quot;: 0.23516120722054779, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.2824359444577851, &quot;bottom&quot;: 0.5811599858245196, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.6341221732072146, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">27_two_classic_spectrograms_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/27_two_classic_spectrograms_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.07086298446884398, &quot;bottom&quot;: 0.23516120722054779, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.2824359444577851, &quot;bottom&quot;: 0.5811599858245196, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9265944923082, &quot;top&quot;: 0.6341221732072146, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -539,25 +623,22 @@ for high frequencies, which catch each pulse. The <span class="tex">k</span>-th 
 relative to its frequency, <span class="tex">1/k</span>, does not depend on <span class="tex">F_0</span>, so a constant-Q analysis resolves
 the same number of harmonics at any pitch. For the female talker those harmonics reach higher in
 frequency.</p>
-<p>A Morlet wavelet with <span class="tex">c</span> cycles is a Gaussian in frequency whose width grows with <span class="tex">f_c</span>:</p>
-<div class="tex display">\Psi(f) \propto \exp\!\left(-\frac{(f - f_c)^2}{2\,(f_c / c)^2}\right),</div>
-<p>minus a small correction that makes it zero at 0 Hz. In time it is a tone at <span class="tex">f_c</span> under a
+<p>The page uses two such analyses. A Morlet wavelet is a tone under a bell-shaped envelope that is
+always about six cycles long, so it is short at high frequencies and long at low ones. The
+cochlea is roughly constant-Q too, but its filters are causal: they cannot respond before the
+sound arrives. A gammatone filter is a standard model of one place on the basilar membrane, and
+its response to a click peaks later for lower, narrower filters.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>A Morlet wavelet with <span class="tex">c</span> cycles is a Gaussian in frequency whose width grows with <span class="tex">f_c</span>:</p><div class="tex display">\Psi(f) \propto \exp\!\left(-\frac{(f - f_c)^2}{2\,(f_c / c)^2}\right),</div><p>minus a small correction that makes it zero at 0 Hz. In time it is a tone at <span class="tex">f_c</span> under a
 Gaussian envelope with a standard deviation of <span class="tex">c / (2\pi f_c)</span>, so it is always about <span class="tex">c</span>
-cycles long, and <span class="tex">c</span> is 6 here.</p>
-<p>The cochlea is roughly constant-Q too, but its filters are causal: they cannot respond before
-the sound arrives. A gammatone filter, a standard model of one place on the basilar membrane, has
-the impulse response</p>
-<div class="tex display">g(t) = t^{3}\, e^{-2\pi b t} \cos(2\pi f_c t), \qquad t \ge 0,</div>
-<p>with <span class="tex">b = 1.019\,\mathrm{ERB}(f_c)</span> and <span class="tex">\mathrm{ERB}(f) = 24.7\,(4.37 f / 1000 + 1)</span> Hz, the
+cycles long, and <span class="tex">c</span> is 6 here. A gammatone filter has the impulse response</p><div class="tex display">g(t) = t^{3}\, e^{-2\pi b t} \cos(2\pi f_c t), \qquad t \ge 0,</div><p>with <span class="tex">b = 1.019\,\mathrm{ERB}(f_c)</span> and <span class="tex">\mathrm{ERB}(f) = 24.7\,(4.37 f / 1000 + 1)</span> Hz, the
 equivalent rectangular bandwidth of the human auditory filter (Glasberg &amp; Moore, 1990). Its
-envelope peaks at <span class="tex">t = 3 / (2\pi b)</span> after a click, later for lower, narrower filters.</p>
+envelope peaks at <span class="tex">t = 3 / (2\pi b)</span> after a click, later for lower, narrower filters.</p></details>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">morlet = so.morlet_filterbank(54, 70, 7000, cycles=6)  # 54 wavelets, 70 Hz to 7 kHz, zero-phase
 gammatone = so.gammatone_filterbank(60, 70, 7000)  # 60 filters, 2 per ERB, causal
-latency = gammatone.envelope_peak_delay[1:-1]  # without the two edge filters
-print(
-    f&quot;envelope-peak latency: {1e3 * latency[0]:.1f} ms at {gammatone.cfs[1]:.0f} Hz, &quot;
-    f&quot;{1e3 * latency[-1]:.2f} ms at {gammatone.cfs[-2]:.0f} Hz&quot;
-)</code></pre></details><pre class="out">envelope-peak latency: 13.8 ms at 86 Hz, 0.63 ms at 6632 Hz</pre></div>
+latency = gammatone.envelope_peak_delay[1:-1]  # without the two edge filters</code></pre></details></div>
+<p>After a click, the envelope of the lowest of these gammatone filters, at
+86 Hz, peaks 13.8 ms later, and that of
+the highest, at 6632 Hz, 0.63 ms later.</p>
 
 <article class="sound pair" id="d-28">
   <div class="about">
@@ -571,11 +652,9 @@ same envelopes, with each band drawn earlier by its envelope-peak latency. Only 
 moves, and the data are unchanged.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/28_constant-q_and_the_cochlea_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.07086298446884376, &quot;bottom&quot;: 0.3228826029154155, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.3758447902981107, &quot;bottom&quot;: 0.6278644087446824, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.6808265961273774, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">28_constant-q_and_the_cochlea_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/28_constant-q_and_the_cochlea_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.07086298446884376, &quot;bottom&quot;: 0.3228826029154155, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.3758447902981107, &quot;bottom&quot;: 0.6278644087446824, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.6808265961273774, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/28_constant-q_and_the_cochlea_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.07086298446884376, &quot;bottom&quot;: 0.32288260291541526, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.37584479029811046, &quot;bottom&quot;: 0.6278644087446823, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.6808265961273774, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">28_constant-q_and_the_cochlea_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/28_constant-q_and_the_cochlea_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.07086298446884376, &quot;bottom&quot;: 0.32288260291541526, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.37584479029811046, &quot;bottom&quot;: 0.6278644087446823, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.6808265961273774, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -611,23 +690,24 @@ talker's harmonics are farther apart and are resolved by shorter windows, which 
 changes more closely.</p>
 <p>Any window a few periods long still flickers, because the power it collects rises and falls with
 period <span class="tex">T_0</span> as pulses enter and leave it. TANDEM-STRAIGHT (Kawahara et al., 2011) cancels the
-flicker by averaging two spectrograms half a period apart, where the flicker's fundamental is in
-opposite phase:</p>
-<div class="tex display">P(t, f) = \tfrac12\left(\,\bigl|X(t - T_0/4,\, f)\bigr|^2 + \bigl|X(t + T_0/4,\, f)\bigr|^2\right),</div>
-<p>with Blackman windows 2.5 periods long. The result is only a power spectrum, because an average
-of the magnitudes of two frames has no synthesis.</p>
+flicker by averaging two spectrograms half a period apart, where the flicker is in opposite phase.
+The result is only a power spectrum, because an average of the magnitudes of two frames has no
+synthesis.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>With <span class="tex">X</span> the STFT, the two spectrograms half a period apart are averaged as</p><div class="tex display">P(t, f) = \tfrac12\left(\,\bigl|X(t - T_0/4,\, f)\bigr|^2 + \bigl|X(t + T_0/4,\, f)\bigr|^2\right),</div><p>with Blackman windows 2.5 periods long.</p></details>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python"># t_end runs half a longest window past the end, so the last sample is covered evenly.
 adaptive = {
     label: so.TVGaborFrame.pitch_adaptive(times, f0, t_end=talkers[label].duration + 0.02, periods=3)
     for label, (times, f0) in harvest.items()
 }
-for label, frame in adaptive.items():
-    lengths = 1e3 * np.asarray(frame.win_durs)
-    print(
-        f&quot;{label}: {len(lengths)} windows, {lengths.min():.1f} to {lengths.max():.1f} ms long, &quot;
-        f&quot;{3e3 / median_f0[label]:.1f} ms at the median pitch&quot;
-    )</code></pre></details><pre class="out">Male talker: 417 windows, 15.6 to 34.2 ms long, 24.8 ms at the median pitch
-Female talker: 693 windows, 8.9 to 26.4 ms long, 16.3 ms at the median pitch</pre></div>
+window_lengths = {label: 1e3 * np.asarray(frame.win_durs) for label, frame in adaptive.items()}  # [ms]</code></pre></details></div>
+<p>The male talker's frame has 417 windows, from
+15.6 to
+34.2 ms long, and
+24.8 ms long at the median pitch. The female talker's
+has 693, from
+8.9 to
+26.4 ms long, and
+16.3 ms long at the median pitch.</p>
 
 <article class="sound pair" id="d-29">
   <div class="about">
@@ -637,18 +717,16 @@ sentence is voiced, so the line should lie on the tenth harmonic. The middle pan
 time-varying frame whose Hann windows are 3 pitch periods long, so that neighboring harmonics
 are separated equally well at every F0, for each talker. The bottom panel is the
 TANDEM-STRAIGHT-style power spectrum. It is only the power spectrum and not TANDEM-STRAIGHT
-itself, with no smoothing, no aperiodicity and no synthesis. Near 0.2, 0.7 and 2.5 s the female
+itself, with no smoothing, no aperiodicity, and no synthesis. Near 0.2, 0.7 and 2.5 s the female
 talker's Harvest track jumps well above its neighbors, at the edges of voicing. There the dashed
 line leaves the tenth harmonic, and the pitch-adaptive windows are too short. Errors like these
 are the subject of <a href="sourcefilter.html#h-measuring-the-source-pitch">Measuring the source:
 pitch</a>.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/29_following_the_pitch_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.07086298446884376, &quot;bottom&quot;: 0.3228826029154155, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.3758447902981107, &quot;bottom&quot;: 0.6278644087446824, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.6808265961273774, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">29_following_the_pitch_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/29_following_the_pitch_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.07086298446884376, &quot;bottom&quot;: 0.3228826029154155, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.3758447902981107, &quot;bottom&quot;: 0.6278644087446824, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4099857269511628, &quot;top&quot;: 0.6808265961273774, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/29_following_the_pitch_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.07086298446884376, &quot;bottom&quot;: 0.32288260291541526, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.37584479029811046, &quot;bottom&quot;: 0.6278644087446823, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.6808265961273774, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">29_following_the_pitch_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/29_following_the_pitch_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.07086298446884376, &quot;bottom&quot;: 0.32288260291541526, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.37584479029811046, &quot;bottom&quot;: 0.6278644087446823, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9231070294222222, &quot;top&quot;: 0.6808265961273774, &quot;bottom&quot;: 0.9328462145739489, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -760,13 +838,12 @@ for column, (label, (times, f0)) in zip(fig.subfigures(1, 2, wspace=0.03), harve
 <h2 id="h-reassignment">Reassignment</h2>
 <p>A spectrogram cell reports energy at its own center <span class="tex">(t, f)</span>, even when that energy comes from
 a pulse near the edge of the window or a harmonic between two bins. Reassignment moves each cell
-to the center of gravity of its energy (Kodera et al., 1978; Auger &amp; Flandrin, 1995):</p>
-<div class="tex display">\hat t = t + \mathrm{Re}\,\frac{X_{\tau w}\, X_w^*}{|X_w|^2}, \qquad
-  \hat f = f - \frac{1}{2\pi}\,\mathrm{Im}\,\frac{X_{w&#x27;}\, X_w^*}{|X_w|^2},</div>
-<p>where <span class="tex">X_w</span> is the STFT with the window <span class="tex">w</span>, <span class="tex">X_{\tau w}</span> with the time-weighted window
-<span class="tex">\tau w(\tau)</span>, and <span class="tex">X_{w&#x27;}</span> with its derivative. A pure tone lands on its frequency, an impulse
-on its time, and a linear chirp on its instantaneous frequency, whatever the window. The moved
-energy is then summed into display bins.</p>
+to the center of gravity of its energy (Kodera et al., 1978; Auger &amp; Flandrin, 1995). A pure tone
+lands on its frequency, an impulse on its time, and a linear chirp on its instantaneous
+frequency, whatever the window. The moved energy is then summed into display bins.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Each cell at <span class="tex">(t, f)</span> moves to</p><div class="tex display">\hat t = t + \mathrm{Re}\,\frac{X_{\tau w}\, X_w^*}{|X_w|^2}, \qquad
+  \hat f = f - \frac{1}{2\pi}\,\mathrm{Im}\,\frac{X_{w&#x27;}\, X_w^*}{|X_w|^2},</div><p>where <span class="tex">X_w</span> is the STFT with the window <span class="tex">w</span>, <span class="tex">X_{\tau w}</span> with the time-weighted window
+<span class="tex">\tau w(\tau)</span>, and <span class="tex">X_{w&#x27;}</span> with its derivative.</p></details>
 
 <article class="sound pair" id="d-30">
   <div class="about">
@@ -779,11 +856,9 @@ harmonics with the long one, but it does not remove the need to choose a window.
 frame and has no synthesis.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/30_reassignment_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.059589327848800444, &quot;bottom&quot;: 0.24717215008976434, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.29170853493430327, &quot;bottom&quot;: 0.4792913571752684, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.5238277420198075, &quot;bottom&quot;: 0.711410564260772, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.7559469491053108, &quot;bottom&quot;: 0.9435297713462752, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">30_reassignment_male_talker.flac, 2.5 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/30_reassignment_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.059589327848800444, &quot;bottom&quot;: 0.24717215008976434, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.29170853493430327, &quot;bottom&quot;: 0.4792913571752684, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.5238277420198075, &quot;bottom&quot;: 0.711410564260772, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.4068360419200482, &quot;top&quot;: 0.7559469491053108, &quot;bottom&quot;: 0.9435297713462752, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/30_reassignment_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9199885294222222, &quot;top&quot;: 0.059589327848800444, &quot;bottom&quot;: 0.24717215008976434, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9199885294222222, &quot;top&quot;: 0.29170853493430327, &quot;bottom&quot;: 0.4792913571752684, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9199885294222222, &quot;top&quot;: 0.5238277420198075, &quot;bottom&quot;: 0.711410564260772, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9199885294222222, &quot;top&quot;: 0.7559469491053108, &quot;bottom&quot;: 0.9435297713462752, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">30_reassignment_female_talker.flac, 2.6 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/30_reassignment_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9199885294222222, &quot;top&quot;: 0.059589327848800444, &quot;bottom&quot;: 0.24717215008976434, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9199885294222222, &quot;top&quot;: 0.29170853493430327, &quot;bottom&quot;: 0.4792913571752684, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9199885294222222, &quot;top&quot;: 0.5238277420198075, &quot;bottom&quot;: 0.711410564260772, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5531157847222223, &quot;x1&quot;: 0.9199885294222222, &quot;top&quot;: 0.7559469491053108, &quot;bottom&quot;: 0.9435297713462752, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -811,19 +886,19 @@ resynthesizes this sentence from each of these frames.</p>
 </section>
 <section aria-labelledby="h-references">
 <h2 id="h-references">References</h2>
-<ul><li>Auger &amp; Flandrin (1995). Improving the readability of time-frequency and time-scale representations by the reassignment method. <em>IEEE Trans. Signal Processing</em> 43(5). <a href="https://doi.org/10.1109/78.382394" target="_blank" rel="noopener">doi:10.1109/78.382394</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectra.py#L316" target="_blank" rel="noopener"><code>spectra.reassigned_spectrogram</code></a></li><li>Gabor (1946). Theory of communication. Part 1: The analysis of information. <em>J. IEE</em> 93(26). <a href="https://doi.org/10.1049/ji-3-2.1946.0074" target="_blank" rel="noopener">doi:10.1049/ji-3-2.1946.0074</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/frames/gabor.py#L70" target="_blank" rel="noopener"><code>gabor.GaborFrame</code></a></li><li>Glasberg &amp; Moore (1990). Derivation of auditory filter shapes from notched-noise data. <em>Hearing Research</em> 47. <a href="https://doi.org/10.1016/0378-5955%2890%2990170-T" target="_blank" rel="noopener">doi:10.1016/0378-5955(90)90170-T</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/frames/filterbank.py#L253" target="_blank" rel="noopener"><code>filterbank.Gammatone</code></a></li><li>Kawahara, Masuda-Katsuse &amp; de Cheveigné (1999). Restructuring speech representations using a pitch-adaptive time-frequency smoothing and an instantaneous-frequency-based F0 extraction. <em>Speech Communication</em> 27. <a href="https://doi.org/10.1016/S0167-6393%2898%2900085-5" target="_blank" rel="noopener">doi:10.1016/S0167-6393(98)00085-5</a>. STRAIGHT.</li><li>Kawahara et al. (2011). Technical foundations of TANDEM-STRAIGHT, a speech analysis, modification and synthesis framework. <em>Sādhanā</em> 36(5). <a href="https://doi.org/10.1007/s12046-011-0043-3" target="_blank" rel="noopener">doi:10.1007/s12046-011-0043-3</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectra.py#L234" target="_blank" rel="noopener"><code>spectra.tandem_power</code></a></li><li>Kodera, Gendrin &amp; de Villedary (1978). Analysis of time-varying signals with small BT values. <em>IEEE Trans. ASSP</em> 26(1). <a href="https://doi.org/10.1109/TASSP.1978.1163047" target="_blank" rel="noopener">doi:10.1109/TASSP.1978.1163047</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectra.py#L316" target="_blank" rel="noopener"><code>spectra.reassigned_spectrogram</code></a></li><li>Kominek &amp; Black (2004). The CMU Arctic speech databases. <em>Proc. 5th ISCA Speech Synthesis Workshop</em>, 223–224. <a href="https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html" target="_blank" rel="noopener">ISCA Archive</a>. The sentence, by speakers bdl and slt.</li><li>Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis. <em>Speech Communication</em> 67. <a href="https://doi.org/10.1016/j.specom.2014.09.003" target="_blank" rel="noopener">doi:10.1016/j.specom.2014.09.003</a>.</li><li>Morise (2017). Harvest: a high-performance fundamental frequency estimator from speech signals. <em>Proc. Interspeech 2017</em>. <a href="https://doi.org/10.21437/Interspeech.2017-68" target="_blank" rel="noopener">doi:10.21437/Interspeech.2017-68</a>. The pitch tracks drawn on this page.</li></ul>
+<ul><li>Auger &amp; Flandrin (1995). Improving the readability of time-frequency and time-scale representations by the reassignment method. <em>IEEE Trans. Signal Processing</em> 43(5). <a href="https://doi.org/10.1109/78.382394" target="_blank" rel="noopener">doi:10.1109/78.382394</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectra.py#L316" target="_blank" rel="noopener"><code>spectra.reassigned_spectrogram</code></a></li><li>Gabor (1946). Theory of communication. Part 1: The analysis of information. <em>J. IEE</em> 93(26). <a href="https://doi.org/10.1049/ji-3-2.1946.0074" target="_blank" rel="noopener">doi:10.1049/ji-3-2.1946.0074</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/frames/gabor.py#L70" target="_blank" rel="noopener"><code>gabor.GaborFrame</code></a></li><li>Glasberg &amp; Moore (1990). Derivation of auditory filter shapes from notched-noise data. <em>Hearing Research</em> 47. <a href="https://doi.org/10.1016/0378-5955%2890%2990170-T" target="_blank" rel="noopener">doi:10.1016/0378-5955(90)90170-T</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/frames/filterbank.py#L254" target="_blank" rel="noopener"><code>filterbank.Gammatone</code></a></li><li>Kawahara, Masuda-Katsuse &amp; de Cheveigné (1999). Restructuring speech representations using a pitch-adaptive time-frequency smoothing and an instantaneous-frequency-based F0 extraction. <em>Speech Communication</em> 27. <a href="https://doi.org/10.1016/S0167-6393%2898%2900085-5" target="_blank" rel="noopener">doi:10.1016/S0167-6393(98)00085-5</a>. STRAIGHT.</li><li>Kawahara et al. (2011). Technical foundations of TANDEM-STRAIGHT, a speech analysis, modification and synthesis framework. <em>Sādhanā</em> 36(5). <a href="https://doi.org/10.1007/s12046-011-0043-3" target="_blank" rel="noopener">doi:10.1007/s12046-011-0043-3</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectra.py#L234" target="_blank" rel="noopener"><code>spectra.tandem_power</code></a></li><li>Kodera, Gendrin &amp; de Villedary (1978). Analysis of time-varying signals with small BT values. <em>IEEE Trans. ASSP</em> 26(1). <a href="https://doi.org/10.1109/TASSP.1978.1163047" target="_blank" rel="noopener">doi:10.1109/TASSP.1978.1163047</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectra.py#L316" target="_blank" rel="noopener"><code>spectra.reassigned_spectrogram</code></a></li><li>Kominek &amp; Black (2004). The CMU Arctic speech databases. <em>Proc. 5th ISCA Speech Synthesis Workshop</em>, 223–224. <a href="https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html" target="_blank" rel="noopener">ISCA Archive</a>. The sentence, by speakers bdl and slt.</li><li>Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis. <em>Speech Communication</em> 67. <a href="https://doi.org/10.1016/j.specom.2014.09.003" target="_blank" rel="noopener">doi:10.1016/j.specom.2014.09.003</a>.</li><li>Morise (2017). Harvest: a high-performance fundamental frequency estimator from speech signals. <em>Proc. Interspeech 2017</em>. <a href="https://doi.org/10.21437/Interspeech.2017-68" target="_blank" rel="noopener">doi:10.21437/Interspeech.2017-68</a>. The pitch tracks drawn on this page.</li></ul>
 </section>
-<footer>This page is the script <code>docs/gallery/seeing/speech.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/seeing/speech.py</code>, or a cell at a time.<div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
+<footer>This page is the script <code>docs/gallery/seeing/speech.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/seeing/speech.py</code>, or a cell at a time.<p class="counted">This site counts visits with <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>: it keeps totals of pages viewed, sounds played and code run, sets no cookies and stores no IP addresses.</p><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
 </main>
 </div>
 <script>
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -831,6 +906,10 @@ resynthesizes this sentence from each of these frames.</p>
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -974,10 +1053,97 @@ resynthesizes this sentence from each of these frames.</p>
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -1013,6 +1179,40 @@ resynthesizes this sentence from each of these frames.</p>
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label];
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+      });
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      if (item.score) markScore(item.score, c.marked);
+      own.forEach(draw);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).

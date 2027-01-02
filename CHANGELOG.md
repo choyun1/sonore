@@ -8,6 +8,109 @@ version (0.x.y) only fixes bugs.
 
 ### Added
 
+- `so.harmonic_tracks`: one recorded note measured as harmonics of one pitch
+  contour (from `so.partial_tracks`), with the noise left over, as a
+  `HarmonicTracks` view. `HarmonicTracks.to_sound` rebuilds the note at any
+  frequency and length: "as played" with its recorded vibrato and level changes,
+  or "steady"; `keep="envelope"` holds a voice's formants in place when it moves;
+  `settled()` finds where a singer's entrance has settled. Design, and the
+  listening rounds with Cho that set its defaults:
+  docs/design/music/instrument-tones.md; checked by
+  `tools/check_instrument_tone_claims.py` (C13 to C15). No existing output changes.
+- `so.adaptive_tuning`: a frequency for every note of a score, tuned chord by
+  chord the way singers and string players tune. Each chord is pulled toward
+  spelled 5-limit just intervals, each voice's steps stay near their
+  equal-tempered sizes (leaps and half steps between two letters lean just),
+  and one voice, the lowest by default, holds the key near equal
+  temperament. It is the weighted least squares of Stange, Wick & Hinrichsen
+  (2018) with springs added for the melody and the key; the defaults are the
+  ones Cho chose by listening to a Bach chorale, and `keynote=` pulls every note
+  of the key's pitch class toward equal temperament (weight 4 by default), which
+  Cho preferred on that chorale. `so.JUST_RATIOS` is its table
+  of just sizes. Design: docs/design/music/adaptive-tuning.md; checked by
+  `tools/check_adaptive_tuning_claims.py`, which minimizes the same sum with a
+  general-purpose minimizer and agrees on every note of the chorale within
+  0.00001 cents.
+  The Tuning and temperament page plays the chorale with it as a sixth menu
+  choice, "just, with the voices tuned together"; the other five choices' sounds
+  and figures are unchanged, and their files are renamed with the demonstration's
+  new title, "The chorale in six tunings". For the new choice the score colors the
+  chords on a beat where an outer voice and another voice are more than 10 cents
+  from just, since distance from equal temperament would mark chords that are
+  within 1.3 cents of just. The section is renamed "Tuning a Bach chorale"; links to
+  its old anchor forward to it.
+
+- On the gallery pages and the front page, starting a sound pauses any
+  other that is playing. The sidebar's list of the current page's sections
+  starts open, and the code a gallery page's examples share ends the page's
+  opening instead of being a section of its own.
+  The gallery pages no longer print a line under each player giving the
+  sound's file name, duration, and channels; the player shows the duration,
+  and a two-channel sound still has the headphones mark beside its title.
+  That mark now carries the words "Use headphones", on the gallery pages and
+  the front page, since its tooltip never shows on a touch screen.
+  The sidebar's fold button now sits on the sidebar's right edge, halfway
+  down the screen, and stays there as the page scrolls, open or folded; the
+  sidebar's scroll bar is thin, in the page's colors, with rounded ends. The
+  button is opaque, drawn in the page's ink with a shadow.
+  The live microphone page now has the gallery's menus too, written by
+  `docs/landing/build.py --menu` with the front page's.
+  The sidebar marks the section being read: its link turns from gray to ink,
+  with an accent bar beside it, and a long menu scrolls to keep it in view,
+  except within two seconds of the reader scrolling the menu.
+  With a mouse, the top menu's title, groups, and pages are highlighted
+  under the pointer.
+
+- Gallery, Tuning and temperament: a Bach chorale (St. Matthew Passion no. 10, in F
+  as The Hymnal 1982 prints it) in the four tunings, beside Twinkle. Every sound on
+  the page now uses a rounder tone, harmonics falling as 1/n^1.5 instead of 1/n, so
+  the 5th harmonic is 21 dB below the fundamental instead of 14 dB.
+  The chorale is one demo with a menu of the four tunings: its score, engraved in F
+  from the notes the page plays (`tools/engrave_chorale.py`), sits on top with a
+  marker that follows the sound. Equal temperament is the baseline: the score colors
+  the chords on a beat where the soprano or the bass and another voice, at any
+  interval, are more than 16 cents wider or narrower apart than in equal temperament
+  (`tools/check_chorale_claims.py` measures them).
+  A fifth menu choice plays the chorale as singers can tune it: the bass in equal
+  temperament, so the key cannot drift, and every other note a 5-limit just interval
+  above the bass note sounding when it starts. The four keyboard tunings' sounds are
+  unchanged; their files are renamed with the demonstration's title, "The chorale in
+  five tunings". The gallery builder has
+  this as a general demo type: a script that leaves `choices` gets one panel with a
+  menu, and the score and Lissajous figure are optional parts of it.
+
+- Gallery, Tuning and temperament: a reproduction of Demonstration 31 of the ASA
+  *Auditory Demonstrations* disc (Houtsma, Rossing & Wagenaars, 1987), the chorale
+  with partials, scale, both, or neither stretched to an "octave" of 2.1. New
+  sounds only; the page's other sounds are unchanged.
+
+- `snd.ramp(onset, offset)` fades the two ends by different amounts, for
+  example a 5 ms onset with a 200 ms decay, and either may be 0 to fade one
+  end only. With one duration it fades both ends alike, and its output is
+  unchanged. The first parameter is now called `onset` (it was `duration`),
+  so a call that named it, `ramp(duration=...)`, needs the new name. A
+  negative duration is now an error.
+- `so.quilt(..., reuse=True)` makes a quilt longer than its sound by
+  reusing segments, with sonore's own rule (a random pick among the three
+  closest matches, and half the sound's segments before one returns),
+  since the paper's best-match rule loops once segments may return
+  (#330). Quilts without `reuse` are unchanged; the error for a quilt
+  that does not fit now names the option.
+
+- The site's front page (choyun1.github.io/sonore) carries the gallery's
+  menus: the sidebar on a wide screen and the group menus along the top on
+  a narrower one (not on a phone). `docs/landing/build.py --menu` writes them
+  from the gallery's `build.py`, so the two stay the same.
+- Gallery pages lead back to the front page: sonore's logo links there, and
+  the sidebar's foot (the footer on narrow screens) has a "sonore home page"
+  link. The API reference's sidebar has the same link.
+- The front page's missing fundamental example fades each tone in and out
+  over 10 ms; it started and stopped at about a quarter of full scale, which
+  clicked. Its sound file changed; the other three examples already began and
+  ended at zero. The front page also starts loading Python once it has
+  loaded (about 35 MB), has the gallery's width, and calls the texture group
+  "Sound textures", as the gallery's menus now do.
+
 - `docs/examples/psychopy_ripple_detection.py`: a complete PsychoPy
   experiment (ripple detection with a 2-down 1-up staircase) whose stimuli
   come from sonore, linked from `docs/psychopy.md`.
@@ -19,6 +122,116 @@ version (0.x.y) only fixes bugs.
   through PsychoPy into a virtual sound card and reads back what arrived.
 
 ### Fixed
+
+- Gallery, Tuning and temperament: the Twinkle at 440 Hz then 432 Hz example
+  played at the chorale's tempo (8.9 s had become 15.3 s), because the two shared
+  one name for the beat. Twinkle has its own again.
+
+- `pitch_adaptive_envelope` and `band_aperiodicity` set their power floor
+  at 1e-12 times each channel's mean power instead of an absolute 1e-12
+  (#352), so a sound scaled by g has an envelope exactly g² times as large
+  (within 0.001 dB) and the same aperiodicity. With the absolute floor, the
+  stored sentence excerpt scaled down by 40, 60 and 80 dB moved its
+  envelope by up to 25, 45 and 65 dB. Sounds with an RMS of 1 (every sonore
+  generator's output) are unchanged. On the gallery's male and female
+  sentences (about -22 dB RMS), 0.36% and 0.23% of the envelope's
+  time-frequency cells move by more than 0.1 dB, all of them at -98 dB re 1
+  or below before the fix (digital silence and the zeros past the ends,
+  now about 21 dB lower), and the aperiodicity moves by at most 0.0001 dB.
+  `tools/measure_envelope_level.py` measures all of this.
+- `glottal_source` with an Rd track (and `klatt_synthesize` with `SS = 3`
+  and an `RD` track) is now accurate on every harmonic below Nyquist, not
+  only the first 80 (#348). Above about harmonic 200 the phase of the Rd
+  table could turn by π between rows and be unwrapped on the wrong branch;
+  each row's excitation delay is now taken out before interpolating. At
+  60 Hz and 48 kHz with Rd moving from 0.3 to 0.34, the source's
+  difference from the exact coefficients falls from −56 to −97 dB re its
+  power. Sounds with an Rd track move by −67 to −104 dB re their RMS in
+  the three cases measured (16 kHz at 100 Hz, 48 kHz at 60 Hz, 96 kHz at
+  50 Hz); sounds with a fixed Rd move by rounding only (at most 1.5e-15 of
+  the largest coefficient).
+- `lf_pulse`, `lf_harmonics` and `glottal_source` accept Rd within 1e-9 of
+  either end of 0.3–2.7 as that end, so `np.arange(0.3, 2.71, 0.1)`'s last
+  value, 2.7000000000000006, is no longer refused (#349).
+- LF pulses whose return time ta nearly fills the closed phase, 1 − te,
+  now have zero net flow and correct coefficients (#349): the return
+  phase's formulas lost their digits as epsilon went to 0, giving a net
+  flow of 157 at ta = 0.9999998 (1 − te) and a NaN error closer still.
+  Timings within about 1e-12 of te = 2 tp, which floating point cannot
+  solve, raise a ValueError that says so.
+
+- `klatt_synthesize`'s docstring no longer says that equal levels mean
+  equal source levels without limits (#351). It now says that 60 dB is
+  RMS 1 at the lips for voicing and for unvoiced noise, that the 50%
+  modulation lowers noise by 2.0 dB while voiced, and that after the
+  formants the voicing-to-noise balance depends on F0 (−2.4 to +0.3 dB
+  through an /a/, `tools/check_klatt_claims.py`, C7). No output changes.
+
+- `f0_track` removes each scored stretch's mean before the periodicity
+  correlation, as Boersma (1993) does (#366). A constant offset repeats
+  every period, so it counted as periodic: with a DC offset of 0.01 and
+  noise at 1e-4 RMS, 87% of the time windows in pauses came out voiced
+  (now none), and on a vowel 10 dB above white noise an offset equal to
+  the vowel's RMS raised the mean HNR from 9.8 to 12.9 dB (now 9.8).
+  Sounds without an offset move little: the mean HNR of the voice-measure
+  checker's vowels moves by at most 0.01 dB from 5 to 30 dB, the gallery
+  sentence's share of Harvest-voiced time windows that are voiced goes
+  from 83.1% to 83.3%, and the FDA voicing errors are unchanged. At an
+  HNR of 0 dB, which is the voicing threshold itself, the tracker now
+  voices none of the time windows of that checker's vowel instead of a
+  third. Deciding 50 ms late (`delay=0.05`, `F0TrackStream`'s default)
+  now differs from the whole-track pass on 3 of the 12,505 time windows
+  of `tools/check_streaming_claims.py`, where it differed on none; at
+  100 ms it still differs on none.
+- `period_marks` keeps a stretch voiced from the sound's first sample
+  (#367). Before, the stretch lost all its marks whenever the first
+  period's peak fell in its first half, where the window centered on it
+  does not fit, so `jitter` and `shimmer` were NaN for half of the 0.3 s
+  cuts of a voiced ARCTIC stretch tried, and for
+  `harmonic_complex(1, 16000, 120)`. Such a first mark now moves to the
+  same peak one cycle later. Stretches that start later are
+  unchanged.
+
+- `pure_tone`, `linear_chirp` and `exponential_chirp` refuse a frequency
+  at or above Nyquist, which they used to return aliased (#368).
+  `harmonic_complex` refuses a fixed F0 that leaves no harmonic below
+  Nyquist, and `gaussian_noise` (and the noises built on it) a `band` that
+  holds no frequency from 0 to Nyquist, such as one with its edges
+  swapped; both used to return silence (#369).
+- A sound too short for a function now raises an error that gives its
+  length in samples and the length needed, from one shared check, instead
+  of failing inside SciPy with a message about `padlen`, `m_num` or `N`
+  (#371). This covers `butter_filter` and `bandpass` (zero phase),
+  `log_attack_time` and `attack_segment`, the temporal envelope's low-pass,
+  `time_stretch` (also when the factor makes the result shorter than half
+  a window), `pitch_shift`, `pv_analyze`, and an empty sound in
+  `Sound.envelope`, `Filterbank.analyze` and `partial_tracks`. The STFT's
+  existing check now uses the same helper; its message is unchanged.
+
+- The gallery's voice pages (What is a voice, The source-filter model, A
+  richer source-filter model, Rebuilding and changing a voice) and the
+  Phase vocoder and Fusion pages are rebuilt on the current library. The
+  `f0_track` fix above (#366) voices one more time window of the male
+  talker's sentence (at 0.12 s, 137.4 Hz, where Harvest also reads it
+  voiced at 138.2 Hz), and every sound rebuilt from that track moves: 32
+  sound files, almost all of the male talker. Their samples differ
+  throughout, because pulse times and noise draws shift, but their band
+  levels differ by a median of 0.0 to 0.4 dB; Fusion's sentence as three
+  whistles differs only in its first 0.2 s. The pages' printed numbers
+  for the male talker move a little: its median F0 reads 120 Hz instead of
+  119 Hz, and on A richer source-filter model its unvoiced stretches sit
+  at −15.4 dB re the voiced ones instead of −14.9 dB, so CheapTrick's
+  rebuild now lands 0.3 dB from the recording there instead of 0.5 dB. The
+  page text that cites these numbers is updated. The female talker's
+  sounds do not change.
+
+- `source_filter_synthesize` reads the envelope once for every voiced time
+  window together, instead of once per window. Each read takes the logarithm
+  of the whole envelope, so the time grew with the square of the duration:
+  sonore-sketch's Draw a voice took 0.59 s at 2 s, 8.4 s at 10 s, and about
+  93 s at 30 s natively, and now takes 0.36 s, 1.5 s, and 5.4 s
+  (sonore-sketch issue #153; one run each on a cloud container). The
+  output differs only by rounding, at most 1.8e-15 on samples of peak 5.6.
 
 - `klatt_synthesize`'s parallel branch now follows Klatt's (1980) program.
   The frication reaches formants 2–6 as white noise instead of differenced,
@@ -41,6 +254,44 @@ version (0.x.y) only fixes bugs.
   sample.
 
 ### Changed
+
+- Gallery, Rebuilding and changing a voice: each comparison is one panel with a
+  menu: pitch and formants one at a time, the rebuild against the phase vocoder,
+  the pitch ranges, the aperiodicity kept or warped, the steps toward the other
+  talker, and the cepstral-MFCC mixture unchanged or changed. Each panel starts
+  with the version it is compared with. The sounds are the committed files byte
+  for byte under new names (rebuilt here, the female talker's resyntheses differ
+  from them by at most one 16-bit step, about −108 dB, so the committed files were
+  kept), the printed measurements are unchanged, and the old anchors land on the
+  panels.
+
+- Gallery, Vocoder: the band counts (original, 1, 4, 8, and 16 bands), noise or
+  tones, noise or harmonics, 50 or 300 Hz envelopes, and the melody's three
+  versions are each one panel with a menu; each comparison panel starts with the
+  noise-vocoded version it is compared with. Every sound is the same file byte for
+  byte under a new name except the male talker's 16 bands on harmonics, which is
+  re-rendered: since the F0 fix in #370 the tracker marks one of the 505 points of
+  that reading's track differently as voiced or unvoiced (F0 elsewhere unchanged,
+  0 cents), which moves where the carrier switches to noise and so changes its
+  noise from there on. Links to the old anchors (#d-ci1 to #d-ci16, #d-cm8,
+  #d-cm8p) land on the panels.
+
+- Gallery, Rooms: every example is now in a panel with a menu. The starter pistol
+  is heard dry and in the natural room in one panel, the sentence nearby and four
+  times farther in another, and the six unnatural rooms in two more, one playing
+  the starter pistol and one the sentence by both talkers, each menu starting with
+  the natural room for comparison. The sounds are the same files byte for byte
+  under new names; links to the old anchors (#d-17, #d-r1, #d-19 to #d-23,
+  #d-r5 to #d-r9) land on the panels. The gallery builder's menu panel now takes
+  several sounds per version (`sounds`, a player each against one figure), as a
+  pair of talkers has.
+
+- Gallery, Sound textures: each texture's versions (the recording, its synthesis,
+  the fire's synthesis from a pop start, and the syntheses from fewer statistics of
+  the applause, stream, and fire) are one panel with a menu, so they can be compared
+  in place; "What the statistics do" joined "Originals and syntheses". The sounds
+  are the same files byte for byte under new names (t00_rain_original.flac, ...),
+  and links to the old anchors (#d-t04c, #d-u21, ...) land on the texture's panel.
 
 - `ModulationSpectrogram.valid` now stops a band's rates where its filter
   passes a modulation at a tenth (−20 dB) of its depth, read from the

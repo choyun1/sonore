@@ -51,9 +51,6 @@ time it runs.
 # frequencies (Monson et al., 2012). And every voice keeps the same level however many others
 # talk.
 
-# %% [markdown]
-# ## Code the examples share
-
 # %% [setup]
 import os
 import urllib.request
@@ -85,7 +82,6 @@ def finish(snd):
 from matplotlib.collections import LineCollection
 
 hrirs = so.load_hrirs(distances="all")  # PKU-IOA KEMAR, 20 cm to 1.6 m; downloaded on first use
-print(hrirs)
 fs = 16000
 
 # %%

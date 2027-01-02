@@ -1,4 +1,4 @@
-"""sonore: signals and stimuli for auditory research.
+"""sonore: making, changing, and analyzing the sounds used in hearing research.
 
 Typical use in a notebook::
 
@@ -6,7 +6,7 @@ Typical use in a notebook::
     from sonore import dB
 
     x = so.pure_tone(1.0, 44100, 440).ramp(0.01)
-    y = x + (so.gaussian_noise(1.0, 44100, rng=0) - 10 * dB)   # tone at +10 dB SNR
+    y = x + (so.gaussian_noise(1.0, 44100, rng=0) - 10*dB)     # tone at +10 dB SNR
     y                      # displays an audio player
     so.overview(y)         # waveform, spectrum, spectrogram, modulation spectrum
 """
@@ -31,6 +31,7 @@ from sonore.core.processing import (
 )
 from sonore.core.sound import Sound, load
 from sonore.core.stream import SlidingWindowStream, Streamable, WindowState, blocks, stream
+from sonore.core.tuning import JUST_RATIOS, adaptive_tuning
 from sonore.core.units import Decibels, dB
 from sonore.core.utils import (
     FrequencyScale,
@@ -110,6 +111,7 @@ from sonore.views.cepstrum import Cepstrum
 from sonore.views.chroma import Chroma, chroma
 from sonore.views.envelope_peaks import EnvelopePeaks, envelope_peaks
 from sonore.views.f0 import F0State, F0Track, F0TrackStream, f0_track, scale_f0
+from sonore.views.harmonics import HarmonicTracks, harmonic_tracks
 from sonore.views.lpc import LPC, FormantTrack, formant_track, levinson
 from sonore.views.mask import Mask, ideal_binary_mask, ideal_ratio_mask
 from sonore.views.mfcc import MFCC
@@ -177,6 +179,8 @@ __all__ = [
     "ratio_to_cents",
     "cents_to_ratio",
     "note_to_freq",
+    "adaptive_tuning",
+    "JUST_RATIOS",
     "Filterbank",
     "FilterbankState",
     "DecimatedFilterbank",
@@ -205,6 +209,8 @@ __all__ = [
     "pitch_adaptive_envelope",
     "band_aperiodicity",
     "harmonic_aperiodicity",
+    "HarmonicTracks",
+    "harmonic_tracks",
     "source_filter_synthesize",
     "scale_f0",
     "warp_frequency",

@@ -21,6 +21,7 @@ import html
 import io
 import json
 import os
+import posixpath
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -93,6 +94,9 @@ def file_name(key: str, title: str) -> str:
 #
 #   # %% [markdown]            prose: "# Title" names the page, "## Heading" starts a section
 #   # %% [about]               the description of the example that follows
+#   # %% [math]                prose folded away under "Show mathematical detail" (or under a label given
+#                              after the brackets) until the reader opens it: the longer definitions and
+#                              derivations, so that a page reads in plain words first
 #   # %% [demo KEY] Title      code that leaves `sound`, `fig` and `playhead` (the axes the playhead follows),
 #                              or, to hear several sounds against one figure (the two talkers, say),
 #                              `sounds` and `playhead` as dicts from each sound's label to the sound and to its axes,
@@ -100,15 +104,17 @@ def file_name(key: str, title: str) -> str:
 #                              and `live`, an image that changes frame by frame as the sound plays,
 #                              and `lissajous`, two notes drawn against each other as the sound plays,
 #                              and `reveal`, a label: the example is folded away under it (an answer, say)
-#   # %% [figure KEY] Title    code that leaves `fig`: a figure without sound
+#   # %% [figure KEY] Title    code that leaves `fig`: a figure without sound, and optionally `reveal`, as for a demo
 #   # %% [setup]               the setup every page opens with: docs/gallery/common.py, copied in full
 #                              (tools/sync_gallery_setup.py copies it, tests/test_docs.py checks the copies)
 #   # %%                       any other code; what it prints is shown under it
 #
 # Every code cell is shown on the page exactly as it ran, so a reader can paste the cells into a notebook
 # and get the same sounds and figures; each page is also written out as a notebook, in NOTEBOOKS. Prose may use $TeX$, $$display TeX$$,
-# `code`, **bold**, *italic*, [links](url), "- " lists, and {{ expression }}, which is evaluated
-# where the cell stands. The scripts run from the repository root.
+# `code`, **bold**, *italic*, [links](url), "- " lists, "| a | b |" tables, and {{ expression }}, which is
+# evaluated where the cell stands. Numbers a reader needs go into the prose this way, and a comparison goes
+# into a table made by {{ markdown_table(header, rows) }}, so both come from the code and cannot go out of
+# date; {{ scientific(value) }} writes a very small number as 3.7 × 10⁻¹⁶. What a code cell prints is still shown under it. The scripts run from the repository root.
 EXAMPLE_PAGES = [
     "whatisavoice",
     "speech",
@@ -117,6 +123,7 @@ EXAMPLE_PAGES = [
     "voice",
     "modspectrogram",
     "modtargets",
+    "algebra",
     "resynthesis",
     "pv",
     "ripples",
@@ -127,6 +134,7 @@ EXAMPLE_PAGES = [
     "complexpitch",
     "masking",
     "twoears",
+    "scales",
     "binaural",
     "classic",
     "textures",
@@ -150,7 +158,7 @@ CELL = re.compile(r"# %%(?: \[(\w+)(?: (\w+))?\])?(?: (.*))?")
 
 @dataclass
 class Cell:
-    kind: str  # markdown, about, demo, figure, setup or code
+    kind: str  # markdown, about, math, demo, figure, setup or code
     source: str
     key: str = ""
     title: str = ""
@@ -167,7 +175,7 @@ def read_cells(path: Path) -> list[Cell]:
             raise ValueError(f"{path.name}: bad cell header {head!r}")
         kind = m.group(1) or "code"
         body = body.strip("\n")
-        if kind in ("markdown", "about"):
+        if kind in ("markdown", "about", "math"):
             body = "\n".join(re.sub(r"^# ?", "", line) for line in body.splitlines())
         cells.append(Cell(kind, body, m.group(2) or "", (m.group(3) or "").strip()))
     return cells
@@ -210,6 +218,8 @@ def markdown(text: str) -> list[tuple[str, str]]:
             blocks.append((f"h{len(m.group(1))}", inline(m.group(2).strip())))
         elif block.startswith("$$") and block.endswith("$$"):
             blocks.append(("p", f'<div class="tex display">{html.escape(block[2:-2].strip())}</div>'))
+        elif all(line.startswith("|") for line in lines) and len(lines) > 2:
+            blocks.append(("p", table_html(lines)))
         elif lines[0].startswith("- "):
             items = re.split(r"(?m)^- ", block)[1:]
             lis = "".join(f"<li>{inline(' '.join(i.split()))}</li>" for i in items)
@@ -219,8 +229,60 @@ def markdown(text: str) -> list[tuple[str, str]]:
     return blocks
 
 
+def table_html(lines: list[str]) -> str:
+    """A table written as Markdown pipe rows: a header, a rule such as |:--|--:| whose colons
+    set each column's alignment, then the body."""
+    rows = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
+    header, rule, body = rows[0], rows[1], rows[2:]
+    align = ["right" if cell.endswith(":") else "left" for cell in rule]
+
+    def row(cells, tag):
+        return (
+            "<tr>"
+            + "".join(f'<{tag} class="{a}">{inline(c)}</{tag}>' for c, a in zip(cells, align, strict=True))
+            + "</tr>"
+        )
+
+    head = f"<thead>{row(header, 'th')}</thead>"
+    return (
+        f'<div class="table"><table>{head}<tbody>{"".join(row(r, "td") for r in body)}</tbody></table></div>'
+    )
+
+
+def markdown_table(header: list[str], rows: list[list], digits: int | list[int | None] = 1) -> str:
+    """Rows of values as a Markdown pipe table, for prose to fill in with {{ markdown_table(...) }}
+    so the numbers on the page are the ones the code above computed. Numbers are rounded to
+    ``digits`` places, one count for every column or a list with one per column, where None
+    writes a number as short as it goes (0.5, 2), a NaN is written as a dash, and a column whose
+    body is all numbers, or text that starts with a number, is right-aligned."""
+    places = digits if isinstance(digits, list) else [digits] * len(header)
+
+    def text(value, column):
+        if isinstance(value, str):
+            return value
+        if value != value:  # NaN: no value for this row
+            return "–"
+        written = f"{value:g}" if places[column] is None else f"{value:.{places[column]}f}"
+        return written.removeprefix("-") if float(written) == 0 else written  # no "-0.0"
+
+    def is_number(value):  # a number, or text that starts with one, such as "95 to 144"
+        return not isinstance(value, str) or bool(re.match(r"[-−]?\d", value))
+
+    numeric = [all(is_number(r[i]) for r in rows) for i in range(len(header))]
+    lines = ["| " + " | ".join(header) + " |", "|" + "|".join("--:" if n else ":--" for n in numeric) + "|"]
+    lines += ["| " + " | ".join(text(value, i) for i, value in enumerate(r)) + " |" for r in rows]
+    return "\n".join(lines)
+
+
+def scientific(value: float, digits: int = 1) -> str:
+    """A number in TeX as 3.7 × 10⁻¹⁶, for prose to write a very small or large value readably
+    with {{ scientific(value) }}."""
+    mantissa, exponent = f"{value:.{digits}e}".split("e")
+    return rf"${mantissa} \times 10^{{{int(exponent)}}}$"
+
+
 def substitute(text: str, ns: dict) -> str:
-    return re.sub(r"\{\{(.+?)\}\}", lambda m: str(eval(m.group(1), ns)), text)  # noqa: S307
+    return re.sub(r"\{\{(.+?)\}\}", lambda m: str(eval(m.group(1).strip(), ns)), text, flags=re.S)  # noqa: S307
 
 
 def code_block(source: str) -> str:
@@ -230,19 +292,33 @@ def code_block(source: str) -> str:
 def example_page(path: Path) -> dict:
     """Run a page script cell by cell. Returns its title, intro and sections, where each
     part is either HTML or an example (a dict with the media to write)."""
-    ns: dict = {"__name__": "__gallery__", "__file__": str(path)}
+    # markdown_table and scientific are for the prose only: a code cell that used them would not run in
+    # the notebook.
+    ns: dict = {
+        "__name__": "__gallery__",
+        "__file__": str(path),
+        "markdown_table": markdown_table,
+        "scientific": scientific,
+    }
     title, intro, sections, about, about_cell = "", [], [], "", 0
     cells = []  # the page as a notebook: (kind, source) with kind "markdown" or "code"
     cwd = Path.cwd()
     os.chdir(ROOT)
     try:
         for cell in read_cells(path):
-            if cell.kind in ("markdown", "about"):
+            if cell.kind in ("markdown", "about", "math"):
                 prose = substitute(cell.source, ns)
                 if cell.kind == "about":
                     about_cell = len(cells)
                 cells.append(("markdown", prose))
                 blocks = markdown(prose)
+                if cell.kind == "math":  # one fold, closed until the reader opens it; no headings inside
+                    if any(kind in ("h1", "h2", "h3") for kind, _ in blocks):
+                        raise ValueError(f"{path.name}: a [math] cell cannot hold a heading")
+                    label = html.escape(cell.title or "Show mathematical detail")
+                    fold = f'<details class="reveal math"><summary>{label}</summary>{"".join(h for _, h in blocks)}</details>'
+                    (sections[-1]["parts"] if sections else intro).append(fold)
+                    continue
                 if cell.kind == "about":
                     about = "".join(h for _, h in blocks)
                     continue
@@ -265,12 +341,17 @@ def example_page(path: Path) -> dict:
             # A demo's last line plays its sound in a notebook; the figure shows by itself.
             pair = re.search(r"(?m)^[\w, ]*\bsounds\b[\w, ]*=[^=]", cell.source)
             play = "\ndisplay(*sounds.values())" if pair else "\nsound"
+            if re.search(r"(?m)^choices\b", cell.source):  # one sound and figure per choice
+                play = '\nfor choice in choices.values():\n    display(choice["sound"], choice["fig"])'
+
             cells.append(("code", cell.source + (play if cell.kind == "demo" else "")))
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 exec(compile(cell.source, f"{path.name}, cell {cell.key or cell.title}", "exec"), ns)  # noqa: S102
             part = {"key": cell.key, "title": cell.title, "about": about, "code": code_block(cell.source)}
-            if cell.kind == "demo":
+            if cell.kind == "demo" and "choices" in ns:
+                part.update(choice_part(ns, about))
+            elif cell.kind == "demo":
                 snd = ns.pop("sounds") if "sounds" in ns else ns.pop("sound")
                 ns.pop("sound", None)
                 png, regions, size = encode_figure(ns.pop("fig"), ns.pop("playhead"))
@@ -294,6 +375,8 @@ def example_page(path: Path) -> dict:
             elif cell.kind == "figure":
                 png, _, size = encode_figure(ns.pop("fig"), [])
                 part.update(png=png, size=size)
+                if "reveal" in ns:
+                    part["reveal"] = ns.pop("reveal")
             else:
                 printed = out.getvalue().rstrip()
                 label = "Setup, the same on every page" if cell.kind == "setup" else "Code"
@@ -305,6 +388,51 @@ def example_page(path: Path) -> dict:
     finally:
         os.chdir(cwd)
     return {"title": title, "intro": intro, "sections": sections, "cells": cells}
+
+
+def choice_part(ns: dict, about: str) -> dict:
+    """A demo that offers several versions of one example, to be picked from a menu: the script
+    leaves ``choices``, a dict by label of dicts with ``sound`` (or ``sounds``, several by label,
+    with ``playhead`` then a dict by the same labels), ``fig``, ``playhead`` and
+    optionally ``lissajous`` and ``marked``, and optionally ``score``, a dict with ``svg``, the
+    path of a score engraved by tools/engrave_chorale.py, and ``timeline``, rows (time [s],
+    beat) that tie the sound to the score's beats. A paragraph of the description that starts
+    with a choice's label in bold ("**Just intonation.** ...") is shown only with that choice;
+    the rest is shown with all of them. ``marked`` lists rows (beat, voices): the score colors
+    those voices' notes sounding on that beat while that choice is shown, and ``menu``, if the script sets it, names the menu."""
+    choices = {}
+    for label, choice in ns.pop("choices").items():
+        png, regions, size = encode_figure(choice["fig"], choice["playhead"])
+        # A choice has one sound, or several (``sounds``, by label) against one figure, as a pair has.
+        snd = choice["sounds"] if "sounds" in choice else choice["sound"]
+        choices[label] = {
+            "sound": snd,
+            "audio": {k: flac_bytes(v) for k, v in snd.items()} if isinstance(snd, dict) else flac_bytes(snd),
+            "png": png,
+            "regions": regions,
+            "size": size,
+            "lissajous": lissajous_json(choice["lissajous"]) if "lissajous" in choice else None,
+            "marked": [[float(beat), list(voices)] for beat, voices in choice.get("marked", [])],
+        }
+    for name in ("sound", "sounds", "fig", "playhead", "lissajous"):
+        ns.pop(name, None)
+    shared, own = [], {label: [] for label in choices}
+    for block in re.findall(r"<p>.*?</p>|<ul>.*?</ul>|<div.*?</div>", about, flags=re.S):
+        m = re.match(r"<p><strong>(.+?)\.</strong>", block)
+        label = next((k for k in choices if m and m.group(1).lower() == k.lower()), None)
+        (own[label] if label else shared).append(block)
+    part = {
+        "about": "".join(shared),
+        "choices": choices,
+        "menu": ns.pop("menu", "Version"),
+        "choice_about": {k: "".join(v) for k, v in own.items()},
+    }
+    if "score" in ns:
+        score = ns.pop("score")
+        svg = (ROOT / score["svg"]).read_text()
+        timeline = [[round(float(t), 4), float(beat)] for t, beat in score["timeline"]]
+        part["score"] = {"svg": svg, "timeline": timeline}
+    return part
 
 
 def notebook(name: str, title: str, cells: list[tuple[str, str]]) -> str:
@@ -345,7 +473,7 @@ def notebook(name: str, title: str, cells: list[tuple[str, str]]) -> str:
 
 
 # ---------------------------------------------------------------------- page
-CSS = """
+CSS_PAGE = """
 :root { --paper: #ECEFF1; --plate: #FFFFFF; --ink: #16202A; --muted: #566573; --accent: #235B7C;
   --rule: #CDD4DA; --head: #235B7C; --code: #F7F9FA; --string: #2F6B3A; --number: #8A4B12;
   --serif: "Spectral", Georgia, "Times New Roman", serif;
@@ -359,31 +487,12 @@ CSS = """
 *, *::before, *::after { box-sizing: inherit; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; }
-main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
 header { max-width: 44rem; margin-bottom: 3.5rem; }
 h1 { font-weight: 500; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 1.25rem; }
 header p { margin: 0 0 0.9rem; }
 header ul { margin: 0 0 0.9rem; padding-left: 1.25rem; }
 header li { margin: 0 0 0.35rem; }
 header .how { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); line-height: 1.55; }
-nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
-nav.pages a { color: var(--accent); }
-nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
-nav.pages a.home { display: inline-flex; align-items: center; gap: 0.3rem; }
-nav.pages .home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
-nav.pages details { position: relative; }
-nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
-nav.pages summary::-webkit-details-marker { display: none; }
-nav.pages summary::after { content: "\\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
-nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
-nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
-  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
-nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
-.links { display: flex; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
-.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
-.links svg { width: 1.15rem; height: 1.15rem; }
-footer .links { margin-top: 1rem; font-size: 0.95rem; }
 a { color: var(--accent); }
 section { border-top: 1px solid var(--rule); padding-top: 2.25rem; margin-top: 3rem; }
 h2 { font-weight: 500; font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.5rem; }
@@ -399,17 +508,31 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -421,9 +544,17 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
+details.math > summary { margin: 0.5rem 0; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -432,12 +563,45 @@ details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(-
 .tex.display { display: block; margin: 1rem 0 1.25rem; overflow-x: auto; overflow-y: hidden; }
 footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: var(--muted); max-width: 40rem; }
 @media (max-width: 54rem) { .sound, .still { grid-template-columns: minmax(0, 1fr); gap: 1rem; } audio { max-width: none; } }
+"""
+
+# The menus: the dropdowns at the top of the page and the sidebar of a wide screen, with the page's
+# main column, whose width decides where the top menu sits. The front page (docs/index.html) uses
+# them too, written there by docs/landing/build.py, so the menus stay in the same place from page to page.
+MENU_CSS = """
+main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
+nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
+nav.pages a { color: var(--accent); }
+nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+nav.pages a.site-home { display: inline-flex; margin-right: -1.2rem; }
+nav.pages .site-home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
+nav.pages details { position: relative; }
+nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
+nav.pages summary::-webkit-details-marker { display: none; }
+nav.pages summary::after { content: "\\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
+nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
+nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
+  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
+/* With a mouse, the top menu's title, groups and pages light up under the pointer (Cho 2027-01-01).
+   The padding is taken back by the margin, so the highlight does not move the menu. */
+nav.pages > a.home, nav.pages summary { padding: 0.15rem 0.45rem; margin: -0.15rem -0.45rem; border-radius: 4px; }
+@media (hover: hover) {
+  nav.pages > a.home:hover, nav.pages summary:hover, nav.pages details li a:hover {
+    background: var(--rule); color: var(--ink); text-decoration: none; }
+}
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
+.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
+.links svg { width: 1.15rem; height: 1.15rem; }
+footer .counted { margin: 1rem 0 0; }
+footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side { display: none; }
 @media (min-width: 75rem) {
   .layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); }
   .side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
     padding: 2.5rem 1.25rem 2rem 1.75rem; border-right: 1px solid var(--rule); font-family: var(--sans); font-size: 0.9rem; line-height: 1.4; }
-  nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
+  nav.pages > a.site-home, html:not(.side-closed) nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
   footer .links { display: none; }
   .side-repo { display: none; }
   .side-closed .side-repo { display: flex; justify-content: center; margin-top: auto; color: var(--muted); }
@@ -448,13 +612,24 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
     border-top: 1px solid var(--rule); }
   .side-closed .layout { grid-template-columns: 4.25rem minmax(0, 1fr); }
   .side { scrollbar-gutter: stable; }  /* room for a scrollbar always, so opening a list never rewraps the menu */
+  /* A thin scroll bar in the page's own colors, whose moving part has rounded ends. Chrome and
+     Safari draw it from the -webkit- rules; Chrome ignores those once the standard properties
+     are set, so those go only to browsers without them (Firefox), which cannot round the ends. */
+  .side::-webkit-scrollbar { width: 10px; }
+  .side::-webkit-scrollbar-track { background: transparent; }
+  .side::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 5px; border: 2px solid transparent;
+    background-clip: padding-box; }
+  .side::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) { .side { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; } }
   .side-closed .side { padding: 2.5rem 0 1.5rem; overflow: hidden; scrollbar-gutter: auto; }
-  .side-closed .side .home-title, .side-closed .side-body { display: none; }
+  .side-closed .side .home, .side-closed .side-body { display: none; }
   .side-closed .side-top { flex-direction: column; align-items: center; gap: 1rem; }
-  .side-closed .side .home { padding: 0; border: 0; }
-  .side-closed .side .home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
-  .side-toggle { margin-top: 3.8rem; }  /* level with where it sits under the logo in the folded strip */
-  .side-closed .side-toggle { margin-top: 0; }
+  .side-closed .side .site-home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
+  /* The fold button sits on the menu's right edge, halfway down the screen, and stays there as
+     the page and the menu scroll (Cho 2027-01-01), open or folded. */
+  .side-toggle { position: fixed; top: 50%; left: calc(17rem - 1rem); z-index: 30; transform: translateY(-50%);
+    transition: left 0.25s ease; }
+  .side-closed .side-toggle { left: calc(4.25rem - 1rem); }
   /* With the sidebar folded, the top menu stays in view while the page scrolls. */
   .side-closed nav.pages { position: sticky; top: 0; z-index: 20; background: var(--paper);
     padding: 0.9rem 0; margin-top: -0.9rem; border-bottom: 1px solid var(--rule); }
@@ -478,23 +653,28 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side .sections.open { grid-template-rows: 1fr; visibility: visible; }
 .side .sections > div { overflow: hidden; min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .layout, .side .sections, .sections-toggle::before { transition: none; }
+  .layout, .side .sections, .sections-toggle::before, .side-toggle { transition: none; }
   .side-opening .side .home-title, .side-opening .side-body, .side-closing .side .home-title, .side-closing .side-body { animation: none; }
 }
 .side a { text-decoration: none; }
 .side a:hover { text-decoration: underline; }
-.side a[aria-current] { color: var(--ink); font-weight: 700; }
+.side a[aria-current="page"] { color: var(--ink); font-weight: 700; }
 .side-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin: 0 0 1.25rem; }
 .side .home { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--ink);
   letter-spacing: -0.01em; padding-bottom: 0.9rem; border-bottom: 2px solid var(--accent); }
 .side .home:hover { color: var(--accent); text-decoration: none; }
 .side .home-title { display: block; }
-.side .home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .site-home { display: block; width: fit-content; }
+.side .site-home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .home { display: block; }
 .logo .logo-ink { stroke: var(--ink); } .logo .logo-accent { stroke: var(--accent); }
 .side .home[aria-current] { font-weight: 600; }
-.side-toggle { flex: none; font: inherit; font-size: 1.1rem; line-height: 1; color: var(--muted); background: none;
-  border: 1px solid var(--rule); border-radius: 4px; width: 1.9rem; height: 1.9rem; cursor: pointer; }
-.side-toggle:hover { color: var(--ink); border-color: var(--muted); }
+/* An opaque button drawn in the page's ink, with a shadow, so it stands out over the menu's
+   border and scroll bar in light and dark mode alike (Cho 2027-01-01). */
+.side-toggle { flex: none; font: inherit; font-size: 1.15rem; line-height: 1; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--muted); border-radius: 4px; width: 2rem; height: 2rem; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.side-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .side .group { margin: 1.1rem 0 0; }
 .side .group > summary { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
   cursor: pointer; list-style: none; padding: 0.2rem 0; margin: 0 0 0.3rem; }
@@ -508,16 +688,23 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side ul ul { margin: 0.25rem 0 0.5rem 0.2rem; padding-left: 0.75rem; border-left: 2px solid var(--rule); }
 .side ul ul a { color: var(--muted); font-size: 0.85rem; }
 .side ul ul a:hover { color: var(--ink); }
+/* The section being read (SIDE_JS): ink instead of gray, and the list's rule turns accent beside it.
+   Not bold, which would widen the words and could rewrap the menu. */
+.side ul ul a.reading { color: var(--ink); position: relative; }
+.side ul ul a.reading::before { content: ""; position: absolute; left: calc(-0.75rem - 2px); top: 0.15rem; bottom: 0.15rem;
+  width: 2px; background: var(--accent); }
 """
+
+CSS = CSS_PAGE + MENU_CSS
 
 JS = """
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -525,6 +712,10 @@ JS = """
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -668,10 +859,97 @@ JS = """
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -707,6 +985,40 @@ JS = """
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label];
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+      });
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      if (item.score) markScore(item.score, c.marked);
+      own.forEach(draw);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).
@@ -760,6 +1072,7 @@ TITLES = {
     "complexpitch.html": "Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars",
     "masking.html": "Levels and masking: reproducing Houtsma, Rossing & Wagenaars",
     "twoears.html": "Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad",
+    "scales.html": "Scales and tuning: reproducing Houtsma, Rossing & Wagenaars",
     "binaural.html": "Binaural cues",
     "textures.html": "Sound textures",
     "events.html": "Events and pops",
@@ -770,6 +1083,7 @@ TITLES = {
     "modtargets.html": "Hearing a modulation spectrum",
     "../live/": "Live, on your microphone",  # docs/live/, written by hand (docs/design/live-page.md)
     "pv.html": "Phase vocoder",
+    "algebra.html": "The algebra of sounds",
     "whatisavoice.html": "What is a voice",
     "sourcefilter.html": "The source-filter model",
     "richer.html": "A richer source-filter model",
@@ -837,6 +1151,11 @@ TOPICS = [
                 " time and level, masking level differences, the octave illusion, and fusion by"
                 " correlation.",
             ),
+            (
+                "scales.html",
+                "sonore's reproductions of the ASA demonstrations of musical scales: a melody a semitone"
+                " away from its bass, and scales with equal ratios and with equal differences.",
+            ),
         ],
     ),
     (
@@ -864,10 +1183,15 @@ TOPICS = [
                 "sonore's streams on your microphone, in the browser: a cochleagram and an F0 track as you"
                 " sing or speak.",
             ),
+            (
+                "algebra.html",
+                "which rules of arithmetic mixing, level changes, products, convolution, and shifts in time"
+                " and frequency follow.",
+            ),
         ],
     ),
     (
-        "Textures",
+        "Sound textures",
         [
             ("textures.html", "recordings and their syntheses from statistics."),
             ("events.html", "one event copied into a texture, and the power law of a fire's pops."),
@@ -968,9 +1292,22 @@ NAV_JS = """(() => { const menus = [...document.querySelectorAll("nav.pages deta
 })();"""
 
 
+# One sound at a time, on every page of the site: starting any <audio> or <video> pauses the
+# others, where they are, so two sounds never play over each other by accident. "play" events do
+# not bubble, so the listener catches them on the way down; it also covers players added later,
+# such as the front page's live cell output. The gallery's own player script also pauses the
+# other sounds of its figures; this rule covers every other player. It runs in <head>, before
+# any sound can start. The front page (docs/index.html) carries it too, written there by
+# docs/landing/build.py.
+ONE_SOUND_JS = (
+    'document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => '
+    "{ if (other !== event.target && !other.paused) other.pause(); }); }, true);"
+)
+
 # The sidebar folds to a narrow strip, with a short slide and fade either way, and each of
-# its groups slides shut on its own, as does the list of the current page's sections (folded at
-# first); all three are remembered in the browser between pages. The group holding the page being read always
+# its groups slides shut on its own, as does the list of the current page's sections, which starts
+# open so the page's contents show at a glance (Cho 2027-01-01, reversing the folded start of 2026-10-11).
+# Only the sidebar's folding is remembered in the browser between pages. The group holding the page being read always
 # starts open. While the sidebar is folded, the menus at the top of the page come back.
 # SIDE_HEAD_JS runs in <head>, so a folded sidebar does not flash open as the page loads.
 SIDE_HEAD_JS = (
@@ -984,6 +1321,14 @@ SIDE_JS = """(() => { const root = document.documentElement, side = document.cur
     const label = closed ? "Show the menu" : "Hide the menu"; toggle.setAttribute("aria-label", label); toggle.title = label;
     toggle.innerHTML = closed ? "&raquo;" : "&laquo;"; };
   show(root.classList.contains("side-closed"));
+  // The menu scrolls itself, not the page, so the current page's title sits at its top and the
+  // page's sections below it are in view; a long menu would otherwise leave them below the
+  // screen (Cho 2027-01-01). This runs as the sidebar is parsed, before the first paint, and
+  // again when the folded sidebar opens. The order of the pages is unchanged.
+  const toCurrent = () => { const here = side.querySelector(".side-body a[aria-current='page']");
+    if (!here || root.classList.contains("side-closed")) return;
+    side.scrollTop += here.getBoundingClientRect().top - side.getBoundingClientRect().top - 16; };
+  toCurrent();
   // Opening widens the strip as the menu slides in; closing fades the menu out, then narrows the strip.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const after = (ms, then) => (still ? then() : setTimeout(then, ms));
@@ -991,17 +1336,47 @@ SIDE_JS = """(() => { const root = document.documentElement, side = document.cur
     save("sonore-side", closed ? "closed" : "open");
     if (closed) { root.classList.add("side-closing");
       after(150, () => { root.classList.remove("side-closing"); show(true); }); }
-    else { show(false); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
-  // The page's own sections fold under its title, folded on every page load.
+    else { show(false); toCurrent(); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
+  // The page's own sections fold under its title, open on every page load.
   const sectionsToggle = side.querySelector(".sections-toggle"), sections = side.querySelector(".sections");
   if (sectionsToggle) { const showSections = (open) => { sections.classList.toggle("open", open);
       sectionsToggle.setAttribute("aria-expanded", String(open));
       const label = open ? "Hide this page's sections" : "Show this page's sections";
       sectionsToggle.setAttribute("aria-label", label); sectionsToggle.title = label; };
-    showSections(false);
-    // Going back to a page can restore it as it was left; fold its sections then too.
-    addEventListener("pageshow", (event) => { if (event.persisted) showSections(false); });
+    showSections(true);
+    // Going back to a page can restore it as it was left; open its sections then too.
+    addEventListener("pageshow", (event) => { if (event.persisted) showSections(true); });
     sectionsToggle.addEventListener("click", () => showSections(!sections.classList.contains("open"))); }
+  // The section being read is marked in the menu (Cho 2027-01-01): the last one whose heading has
+  // reached the top quarter of the screen, or the last section once the page is scrolled to its end.
+  // If the marked link is out of view in a long menu, the menu scrolls to it, but not within two
+  // seconds of the reader scrolling the menu themselves, so it never pulls the menu from under them.
+  // The menu comes before the page's text, so the headings are looked up once the page is parsed.
+  const sectionLinks = [...side.querySelectorAll(".sections a[href^='#']")];
+  const spy = () => { const headings = sectionLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (!sectionLinks.length || !headings.every(Boolean)) return;
+    let marked = null, pending = false, readerScrolled = 0, ours = false;
+    ["wheel", "touchmove", "keydown", "pointerdown"].forEach((type) =>
+      side.addEventListener(type, () => { readerScrolled = Date.now(); }, { passive: true }));
+    side.addEventListener("scroll", () => { if (ours) ours = false; else readerScrolled = Date.now(); }, { passive: true });
+    const follow = (link) => {
+      if (root.classList.contains("side-closed") || Date.now() - readerScrolled < 2000) return;
+      const box = side.getBoundingClientRect(), at = link.getBoundingClientRect();
+      const shift = at.top < box.top + 16 ? at.top - box.top - 16 : at.bottom > box.bottom - 16 ? at.bottom - box.bottom + 16 : 0;
+      if (shift) { ours = true; side.scrollTop += shift; } };
+    const mark = () => { pending = false;
+      const line = innerHeight / 4, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      let k = -1;
+      headings.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) k = i; });
+      if (end) k = headings.length - 1;
+      const link = k >= 0 ? sectionLinks[k] : null;
+      if (link === marked) return;
+      if (marked) { marked.classList.remove("reading"); marked.removeAttribute("aria-current"); }
+      marked = link;
+      if (link) { link.classList.add("reading"); link.setAttribute("aria-current", "location"); follow(link); } };
+    const soon = () => { if (!pending) { pending = true; requestAnimationFrame(mark); } };
+    addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); mark(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", spy); else spy();
   // Only the group of the page being read starts open; groups opened on another page do not stay open.
   addEventListener("pageshow", (event) => { if (event.persisted)
     groups.forEach((group) => { group.open = group.classList.contains("here"); }); });
@@ -1020,13 +1395,28 @@ SIDE_JS = """(() => { const root = document.documentElement, side = document.cur
 })();"""
 
 
-def nav(current: str) -> str:
+def at(base: str, href: str) -> str:
+    """A gallery link as written on a page in another folder: base is the path from that page to the
+    gallery, such as "gallery/" on the front page, or "" on the gallery's own pages."""
+    if not base:
+        return href
+    return posixpath.normpath(base + href) + ("/" if href.endswith("/") else "")
+
+
+def nav(current: str | None, base: str = "") -> str:
+    """The menus along the top: sonore's logo, which leads to the site's front page, the gallery's title,
+    then one dropdown per group. A wide screen shows none of them while the sidebar is open, and the
+    title and menus while it is folded (the folded strip keeps the logo); a narrow one has no sidebar."""
+
     def link(href: str) -> str:
         here = ' aria-current="page"' if href == current else ""
-        return f'<a href="{href}"{here}>{TITLES[href]}</a>'
+        return f'<a href="{at(base, href)}"{here}>{TITLES[href]}</a>'
 
     here = ' aria-current="page"' if current == "index.html" else ""
-    parts = [f'<a class="home" href="index.html"{here}>{LOGO_MARK}{TITLES["index.html"]}</a>']
+    parts = [
+        site_home(base),
+        f'<a class="home" href="{at(base, "index.html")}"{here}>{TITLES["index.html"]}</a>',
+    ]
     for group, pages in TOPICS:
         hrefs = [href for href, _ in pages]
         here = ' class="here"' if current in hrefs else ""
@@ -1035,29 +1425,46 @@ def nav(current: str) -> str:
     return f'<nav class="pages" aria-label="Gallery pages">{"".join(parts)}<script>{NAV_JS}</script></nav>'
 
 
-def links() -> str:
-    """The GitHub and API reference links: at the foot of the sidebar, and in the page footer on narrow
-    screens, which have no sidebar."""
+SITE_HOME = "../"  # the site's front page, docs/index.html, from the gallery folder
+
+
+def site_home(base: str = "") -> str:
+    """sonore's logo as a link to the site's front page, as on most sites. Its label names where it goes,
+    since the gallery's title beside it leads somewhere else, to the gallery's index."""
     return (
-        f'<div class="links"><a class="repo" href="https://github.com/choyun1/sonore">{GITHUB_MARK}GitHub</a>'
-        '<a class="ref" href="../api/">API reference</a></div>'
+        f'<a class="site-home" href="{at(base, SITE_HOME)}" title="sonore home page" '
+        f'aria-label="sonore home page">{LOGO_MARK}</a>'
     )
 
 
-def sidebar(current: str, sections_html: str) -> str:
+def links(base: str = "", home: bool = True) -> str:
+    """The links out of the gallery: the site's front page (left out on the front page itself), GitHub,
+    and the API reference. They sit at the foot of the sidebar, and in the page footer on narrow
+    screens, which have no sidebar. The front page link is written out as well as being the logo, so a
+    reader who does not think to click the logo still finds it."""
+    front = f'<a class="front" href="{at(base, SITE_HOME)}">sonore home page</a>' if home else ""
+    return (
+        f'<div class="links">{front}<a class="repo" href="https://github.com/choyun1/sonore">{GITHUB_MARK}GitHub</a>'
+        f'<a class="ref" href="{at(base, "../api/")}">API reference</a></div>'
+    )
+
+
+def sidebar(current: str | None, sections_html: str, base: str = "") -> str:
     """The menu down the left of a wide screen: every page by group, and under the page
-    being read, its sections. The menu and each group fold away (SIDE_JS). Narrow screens keep only the menus at the top."""
+    being read, its sections. The menu and each group fold away (SIDE_JS). Narrow screens keep only the menus at the top.
+    The front page passes no current page, since it is not a gallery page, and the path to the gallery as base;
+    its sidebar then leaves out the link to itself."""
 
     def link(href: str) -> str:
         here = ' aria-current="page"' if href == current else ""
-        item = f'<a href="{href}"{here}>{TITLES[href]}</a>'
+        item = f'<a href="{at(base, href)}"{here}>{TITLES[href]}</a>'
         if href == current:
             sections = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', sections_html)
             if sections:
                 item += (
-                    '<button class="sections-toggle" type="button" aria-expanded="false" '
-                    'aria-label="Show this page\'s sections" title="Show this page\'s sections"></button>'
-                    '<div class="sections"><div><ul>'
+                    '<button class="sections-toggle" type="button" aria-expanded="true" '
+                    'aria-label="Hide this page\'s sections" title="Hide this page\'s sections"></button>'
+                    '<div class="sections open"><div><ul>'
                     + "".join(f'<li><a href="#{slug}">{title}</a></li>' for slug, title in sections)
                     + "</ul></div></div>"
                 )
@@ -1066,8 +1473,8 @@ def sidebar(current: str, sections_html: str) -> str:
 
     here = ' aria-current="page"' if current == "index.html" else ""
     top = (
-        f'<div class="side-top"><a class="home" href="index.html"{here} aria-label="{TITLES["index.html"]}">{LOGO_MARK}'
-        f'<span class="home-title">{TITLES["index.html"]}</span></a>'
+        f'<div class="side-top"><div class="side-brand">{site_home(base)}'
+        f'<a class="home" href="{at(base, "index.html")}"{here}><span class="home-title">{TITLES["index.html"]}</span></a></div>'
         '<button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" '
         'title="Hide the menu">&laquo;</button></div>'
     )
@@ -1080,7 +1487,7 @@ def sidebar(current: str, sections_html: str) -> str:
             f'<details class="{css_class}"{is_open}><summary>{html.escape(group)}</summary>'
             f"<ul>{''.join(link(href) for href, _ in pages)}</ul></details>"
         )
-    body = f'<div class="side-body">{"".join(groups)}<div class="side-foot">{links()}</div></div>'
+    body = f'<div class="side-body">{"".join(groups)}<div class="side-foot">{links(base, home=current is not None)}</div></div>'
     repo = (  # the folded strip keeps only the GitHub mark, at its foot
         f'<a class="side-repo" href="https://github.com/choyun1/sonore" title="sonore on GitHub" '
         f'aria-label="sonore on GitHub">{GITHUB_MARK}</a>'
@@ -1109,6 +1516,17 @@ def outside_links(page_html: str) -> str:
     return OUTSIDE_LINK.sub(r'<a \1href="\2" target="_blank" rel="noopener"\3>', page_html)
 
 
+# Every page loads the site's visitor counter, docs/count.js, and says in its footer what the counter
+# keeps, so a reader can see what is counted without looking for a policy page. The counter sends
+# nothing from a page opened locally.
+COUNT_SCRIPT = '<script src="../count.js" defer></script>'
+COUNT_NOTE = (
+    '<p class="counted">This site counts visits with '
+    '<a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>: it keeps totals of pages viewed, '
+    "sounds played and code run, sets no cookies and stores no IP addresses.</p>"
+)
+
+
 def page(title: str, current: str, header: str, sections_html: str, head: str = "", footer: str = "") -> str:
     fonts = (
         '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" '
@@ -1129,7 +1547,9 @@ def page(title: str, current: str, header: str, sections_html: str, head: str = 
 <link rel="icon" href="../logo/sonore-mark.svg" type="image/svg+xml">
 {fonts}
 {head}
+{COUNT_SCRIPT}
 <script>{SIDE_HEAD_JS}</script>
+<script>{ONE_SOUND_JS}</script>
 <style>{CSS}</style>
 </head>
 <body>
@@ -1142,7 +1562,7 @@ def page(title: str, current: str, header: str, sections_html: str, head: str = 
 {header}
 </header>
 {sections_html}
-<footer>{footer}{links()}</footer>
+<footer>{footer}{COUNT_NOTE}{links()}</footer>
 </main>
 </div>
 <script>{JS}</script>
@@ -1251,9 +1671,10 @@ HEADPHONES = "Headphones required for binaural sounds"
 
 def headphones(binaural: bool) -> str:
     """The headphones mark after a demo's title. Every two-channel demo is binaural: its effect
-    is lost over speakers."""
+    is lost over speakers. The mark carries the words "Use headphones" as well as a tooltip,
+    because a tooltip never shows on a touch screen."""
     return (
-        f' <span class="headphones" title="{HEADPHONES}" role="img" aria-label="{HEADPHONES}">🎧</span>'
+        f' <span class="headphones" title="{HEADPHONES}"><span aria-hidden="true">🎧</span> Use headphones</span>'
         if binaural
         else ""
     )
@@ -1274,7 +1695,7 @@ def sound_article(
     live=None,
     lissajous=None,
 ) -> str:
-    name, (w, h) = file_name(key, title), size
+    w, h = size
     if isinstance(scene, dict):  # a pair: one view from above, showing the scene of whichever sound plays
         scene = (
             f'\n    <canvas class="scene" data-scenes="{html.escape(json.dumps([scene[label] for label in snd]))}" '
@@ -1302,8 +1723,7 @@ def sound_article(
         players = "".join(
             f'''
     <div><p class="track">{html.escape(label)}</p>
-    <audio controls preload="metadata" src="{audio_src[label]}" data-regions="{html.escape(json.dumps(regions[label]))}"></audio>
-    <p class="file">{html.escape(audio_src[label].rpartition("/")[2] if not audio_src[label].startswith("data:") else name)}, {s.duration:.1f} s, {"stereo" if s.n_channels == 2 else "mono"}</p></div>'''
+    <audio controls preload="metadata" src="{audio_src[label]}" data-regions="{html.escape(json.dumps(regions[label]))}"></audio></div>'''
             for label, s in snd.items()
         )
         code = f'\n  <details class="code"><summary>Code</summary>{code}</details>' if code else ""
@@ -1320,21 +1740,109 @@ def sound_article(
     <div class="heads" aria-hidden="true"></div>
   </div></figure>{code}
 </article>"""
-    chan = "stereo" if snd.n_channels == 2 else "mono"
-    phones = headphones(chan == "stereo")
+    phones = headphones(snd.n_channels == 2)
     code = f'\n  <details class="code"><summary>Code</summary>{code}</details>' if code else ""
     return f"""
 <article class="sound" id="d-{key}" data-regions="{html.escape(json.dumps(regions))}">
   <div class="about">
     <h3>{html.escape(title)}{phones}</h3>{extra}
     {desc_html}
-    <audio controls preload="metadata" src="{audio_src}"></audio>
-    <p class="file">{html.escape(name)}.flac, {snd.duration:.1f} s, {chan}</p>{scene}
+    <audio controls preload="metadata" src="{audio_src}"></audio>{scene}
   </div>
   <figure class="plot"><div class="plate">
     <img src="{img_src}" width="{w}" height="{h}" alt="Plots of the {html.escape(title.lower())} sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>{code}
+</article>"""
+
+
+def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
+    """One demo with a menu of versions (see choice_part): the score on top, if there is one,
+    with a marker that follows the sound; the menu, description, player and Lissajous figure
+    beside the figure, all swapped for the chosen version's."""
+    choices = part["choices"]
+    first = next(iter(choices))
+
+    def track(audio, regions):
+        """One player's sound: its source and playhead regions."""
+        return {"audio": audio, "regions": regions}
+
+    data = {}
+    for label, c in choices.items():
+        if isinstance(c["sound"], dict):  # several players, each swapped for the chosen version's
+            tracks = [track(srcs[label][0][t], c["regions"][t]) for t in c["sound"]]
+        else:
+            tracks = [track(srcs[label][0], c["regions"])]
+        data[label] = {
+            "img": srcs[label][1],
+            "size": c["size"],
+            "lissajous": c["lissajous"],
+            "marked": c["marked"],
+            "tracks": tracks,
+        }
+    pair = isinstance(choices[first]["sound"], dict)
+    options = "".join(
+        f'<option value="{html.escape(label)}">{html.escape(label[0].upper() + label[1:])}</option>'
+        for label in choices
+    )
+    descs = "".join(
+        f'<div class="choice-desc" data-choice="{html.escape(label)}"{"" if label == first else " hidden"}>{part["choice_about"][label]}</div>'
+        for label in choices
+    )
+    score = ""
+    if "score" in part:
+        score = (
+            f'\n  <figure class="notation" data-timeline="{html.escape(json.dumps(part["score"]["timeline"]))}">'
+            f'<div class="notation-plate">{part["score"]["svg"]}<div class="notation-head" aria-hidden="true"></div></div></figure>'
+        )
+    lissajous = data[first]["lissajous"]
+    figure = (
+        f'\n    <canvas class="lissajous" data-lissajous="{html.escape(lissajous)}" role="img" '
+        f'aria-label="A Lissajous figure of two notes, changing as the sound plays"></canvas>'
+        if lissajous
+        else ""
+    )
+    w, h = data[first]["size"]
+    menu_id = f"menu-{key}"
+    menu = f'<p class="choose"><label for="{menu_id}">{html.escape(part["menu"])}</label> <select id="{menu_id}">{options}</select></p>'
+    first_tracks = data[first]["tracks"]
+    if pair:  # the menu alone on its row, and a player for each sound beside the description
+        labels = list(choices[first]["sound"])
+        players = "".join(
+            f'''
+    <div><p class="track">{html.escape(t)}</p>
+    <audio controls preload="metadata" src="{tr["audio"]}" data-regions="{html.escape(json.dumps(tr["regions"]))}"></audio></div>'''
+            for t, tr in zip(labels, first_tracks, strict=True)
+        )
+        controls = f"""
+  <div class="controls">
+    {menu}
+  </div>
+  <div class="about">
+    <div class="desc">{descs}</div>
+    <div class="players">{players}
+    </div>
+  </div>"""
+    else:
+        controls = f'''
+  <div class="controls">
+    {menu}
+    <audio controls preload="metadata" src="{first_tracks[0]["audio"]}"></audio>
+  </div>
+  <div class="about">
+    <div class="desc">{descs}</div>{figure}
+  </div>'''
+    return f"""
+<article class="sound choice{" pair" if pair else ""}" id="d-{key}" data-regions="{html.escape(json.dumps(first_tracks[0]["regions"]))}" data-choices="{html.escape(json.dumps(data))}">
+  <div class="choice-head">
+    <h3>{html.escape(title)}</h3>
+    <div class="desc">{part["about"]}</div>
+  </div>{score}{controls}
+  <figure class="plot"><div class="plate">
+    <img src="{data[first]["img"]}" width="{w}" height="{h}" alt="Plots of the {html.escape(title.lower())} sound" loading="lazy">
+    <div class="heads" aria-hidden="true"></div>
+  </div></figure>
+  <details class="code"><summary>Code</summary>{part["code"]}</details>
 </article>"""
 
 
@@ -1433,6 +1941,19 @@ def build_example_page(site: Site, name: str) -> list[str]:
             continue
         key, title = part["key"], part["title"]
         keys.append(key)
+        if "choices" in part:  # a file pair for each choice, one article with a menu
+            media = {
+                label: site.media(f"{file_name(key, title)}_{file_name('', label)[1:]}", c["audio"], c["png"])
+                for label, c in part["choices"].items()
+            }
+            rendered[id(part)] = [
+                choice_article(key, title, part, {label: m[v] for label, m in media.items()})
+                if any(m[v] for m in media.values())
+                else ""
+                for v in (0, 1)
+            ]
+            print(f"  {name}: {file_name(key, title)}")
+            continue
         srcs = site.media(file_name(key, title), part.get("audio"), part["png"])
         variants = []
         for src in srcs:
@@ -1458,7 +1979,10 @@ def build_example_page(site: Site, name: str) -> list[str]:
                     article = f'<details class="reveal"><summary>{html.escape(part["reveal"])}</summary>{article}</details>'
                 variants.append(article)
             else:
-                variants.append(still_article(key, title, part["about"], src[0], part["size"], part["code"]))
+                article = still_article(key, title, part["about"], src[0], part["size"], part["code"])
+                if part.get("reveal"):  # folded away until the reader asks
+                    article = f'<details class="reveal"><summary>{html.escape(part["reveal"])}</summary>{article}</details>'
+                variants.append(article)
         rendered[id(part)] = variants
         print(f"  {name}: {file_name(key, title)}")
 
@@ -1523,15 +2047,16 @@ def _merged(anchors: str, others: dict[str, str], default: str) -> dict[str, str
     return {
         "": f"{SF}#{default}",
         **{a: f"{SF}#{a}" for a in anchors.split()},
-        **{a: f"{SF}#{b}" for a, b in others.items()},
+        **{a: f"{SF}#{b}" if b else SF for a, b in others.items()},  # no anchor: the page's top
     }
 
 
 MOVED = {
     "harmonics": {
         "": "voice.html",
-        **{f"d-{key}": f"voice.html#d-{key}" for key in ("hm3", "hm4")},
-        "d-he2": "vocoder.html#d-ci16",
+        "d-hm3": "voice.html#d-vc9",
+        "d-hm4": "voice.html#d-hm4",
+        "d-he2": "vocoder.html#d-ci0",
         "d-he3": "vocoder.html#d-he3",
         **{f"d-hf{i}": f"{RICHER}#d-hf{i}" for i in range(4)},
         "d-he1": f"{SF}#d-he1",
@@ -1565,10 +2090,23 @@ MOVED = {
         "h-harmonics-sample-the-envelope": f"{SF}#h-harmonics-sample-the-envelope",
     },
     "sourcefilter": {"d-fq3": f"{WHAT}#d-fq3"},
+    # Demonstration 31 (stretched partials) moved to the Scales and tuning page (2027-01-01).
+    "temperament": {
+        "d-tt14": "scales.html#d-sc4",
+        "d-tt15": "scales.html#d-sc5",
+        "h-stretched-partials-and-a-stretched-scale": "scales.html#h-stretched-partials-and-a-stretched-scale",
+        # The chorale's section was renamed when it gained a sixth tuning (2027-01-01).
+        "h-a-bach-chorale-in-four-tunings": "#h-tuning-a-bach-chorale",
+    },
     "voice": {
         "d-vc13": "voice.html#d-vc1",
+        # Each comparison became one panel with a menu (2027-01-01).
+        **{f"d-{key}": "voice.html#d-vc3" for key in ("vc4", "vc5")},
+        **{f"d-{key}": "voice.html#d-vc9" for key in ("vc10", "hm3")},
+        **{f"d-{key}": "voice.html#d-vc14" for key in ("vc15", "vc19")},
+        "d-vc18": "voice.html#d-vc17",
         "d-vc16": f"{WHAT}#h-size-the-spectral-envelopes",
-        "d-he2": "vocoder.html#d-ci16",
+        "d-he2": "vocoder.html#d-ci0",
         "d-he3": "vocoder.html#d-he3",
         "h-envelopes-on-harmonics-and-on-noise": "vocoder.html#h-a-harmonic-carrier-that-follows-the-pitch",
         "d-he1": f"{SF}#d-he1",
@@ -1594,7 +2132,7 @@ MOVED = {
             "d-ft2": "d-ft1",
             "d-ft3": "d-ft1",
             "h-finding-the-formants-again": "h-linear-prediction",
-            "h-code-the-examples-share": "h-the-sentence-and-code-the-examples-share",
+            "h-code-the-examples-share": "",  # the shared code ends the page's opening now
         },
         "h-synthesis-by-rule",
     )
@@ -1610,7 +2148,7 @@ MOVED = {
         {
             "d-ft2": "d-ft1",
             "d-ft3": "d-ft1",
-            "h-code-the-examples-share": "h-the-sentence-and-code-the-examples-share",
+            "h-code-the-examples-share": "",  # the shared code ends the page's opening now
         },
         "h-measuring-the-filter-formants",
     ),
@@ -1638,22 +2176,34 @@ MOVED = {
         },
         "h-what-world-reports": f"{RICHER}#h-what-d4c-reports",
         "h-listening": f"{RICHER}#h-putting-it-back",
-        "h-the-vowel-and-code-the-examples-share": f"{RICHER}#h-the-sentence-the-vowel-and-code-the-examples-share",
+        "h-the-vowel-and-code-the-examples-share": RICHER,  # the shared code ends the page's opening now
         "h-a-higher-voice": WHAT,
     },
     "pv": {"d-p4": "pv.html#d-p1", "d-p5": "pv.html#d-p3", "h-a-higher-voice": "pv.html#d-p3"},
     "vocoder": {
         "d-cf0": "vocoder.html#d-ci0",
-        "d-cf8": "vocoder.html#d-ci8",
+        "d-cf8": "vocoder.html#d-ci0",
         "d-cf8p": "vocoder.html#d-cp8",
         "h-a-higher-voice": "vocoder.html#h-pitch-from-the-envelope",
+        # The band counts and the melody's versions became panels with a menu (2027-01-01).
+        **{f"d-ci{n}": "vocoder.html#d-ci0" for n in (1, 4, 8, 16)},
+        **{f"d-{key}": "vocoder.html#d-cm0" for key in ("cm8", "cm8p")},
     },
     "classic": {
         "d-k2": f"{SF}#d-tk4",
         "d-b4": "binaural.html#d-b4",
         "h-binaural-beats": "binaural.html#d-b4",
     },
-    "reverb": {"d-r3": "reverb.html#d-r1"},
+    "reverb": {
+        "d-r3": "reverb.html#d-r2",
+        # The rooms became panels with a menu (2027-01-01): the pistol dry and in the natural room
+        # (d-16), the sentence nearby and farther (d-r2), and the unnatural rooms, one panel for
+        # the starter pistol (d-18) and one for the sentence (d-r4).
+        "d-17": "reverb.html#d-16",
+        "d-r1": "reverb.html#d-r2",
+        **{f"d-{n}": "reverb.html#d-18" for n in range(19, 24)},
+        **{f"d-r{n}": "reverb.html#d-r4" for n in range(5, 10)},
+    },
     "moving": {
         "d-m8": "moving.html#d-m2",
         "d-m9": "moving.html#d-m3",
@@ -1681,6 +2231,11 @@ MOVED = {
                 "background-plus-pops",
             )
         },
+        # Each texture's versions became one panel with a menu (2027-01-01): the original and
+        # its syntheses (t00a, t00b, ...) and the syntheses from fewer statistics (u00, ...).
+        **{f"d-t0{i}{v}": f"textures.html#d-t0{i}" for i in range(7) for v in "abc"},
+        **{f"d-u{i}{j}": f"textures.html#d-t0{(3, 1, 4)[i]}" for i in range(3) for j in range(2)},
+        "h-what-the-statistics-do": "textures.html#h-originals-and-syntheses",
     },
 }
 

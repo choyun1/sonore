@@ -11,7 +11,9 @@
   { displayMode: el.classList.contains("display"), throwOnError: false })); }</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="renderTex()"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script>
+<script src="../count.js" defer></script>
 <script>try { if (localStorage.getItem("sonore-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
+<script>document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => { if (other !== event.target && !other.paused) other.pause(); }); }, true);</script>
 <style>
 :root { --paper: #ECEFF1; --plate: #FFFFFF; --ink: #16202A; --muted: #566573; --accent: #235B7C;
   --rule: #CDD4DA; --head: #235B7C; --code: #F7F9FA; --string: #2F6B3A; --number: #8A4B12;
@@ -26,31 +28,12 @@
 *, *::before, *::after { box-sizing: inherit; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; }
-main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
 header { max-width: 44rem; margin-bottom: 3.5rem; }
 h1 { font-weight: 500; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 1.25rem; }
 header p { margin: 0 0 0.9rem; }
 header ul { margin: 0 0 0.9rem; padding-left: 1.25rem; }
 header li { margin: 0 0 0.35rem; }
 header .how { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); line-height: 1.55; }
-nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
-nav.pages a { color: var(--accent); }
-nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
-nav.pages a.home { display: inline-flex; align-items: center; gap: 0.3rem; }
-nav.pages .home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
-nav.pages details { position: relative; }
-nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
-nav.pages summary::-webkit-details-marker { display: none; }
-nav.pages summary::after { content: "\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
-nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
-nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
-  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
-nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
-.links { display: flex; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
-.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
-.links svg { width: 1.15rem; height: 1.15rem; }
-footer .links { margin-top: 1rem; font-size: 0.95rem; }
 a { color: var(--accent); }
 section { border-top: 1px solid var(--rule); padding-top: 2.25rem; margin-top: 3rem; }
 h2 { font-weight: 500; font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.5rem; }
@@ -66,7 +49,8 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
@@ -76,7 +60,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -99,12 +82,40 @@ details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(-
 .tex.display { display: block; margin: 1rem 0 1.25rem; overflow-x: auto; overflow-y: hidden; }
 footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: var(--muted); max-width: 40rem; }
 @media (max-width: 54rem) { .sound, .still { grid-template-columns: minmax(0, 1fr); gap: 1rem; } audio { max-width: none; } }
+
+main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
+nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
+nav.pages a { color: var(--accent); }
+nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+nav.pages a.site-home { display: inline-flex; margin-right: -1.2rem; }
+nav.pages .site-home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
+nav.pages details { position: relative; }
+nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
+nav.pages summary::-webkit-details-marker { display: none; }
+nav.pages summary::after { content: "\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
+nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
+nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
+  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
+/* With a mouse, the top menu's title, groups and pages light up under the pointer (Cho 2027-01-01).
+   The padding is taken back by the margin, so the highlight does not move the menu. */
+nav.pages > a.home, nav.pages summary { padding: 0.15rem 0.45rem; margin: -0.15rem -0.45rem; border-radius: 4px; }
+@media (hover: hover) {
+  nav.pages > a.home:hover, nav.pages summary:hover, nav.pages details li a:hover {
+    background: var(--rule); color: var(--ink); text-decoration: none; }
+}
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
+.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
+.links svg { width: 1.15rem; height: 1.15rem; }
+footer .counted { margin: 1rem 0 0; }
+footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side { display: none; }
 @media (min-width: 75rem) {
   .layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); }
   .side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
     padding: 2.5rem 1.25rem 2rem 1.75rem; border-right: 1px solid var(--rule); font-family: var(--sans); font-size: 0.9rem; line-height: 1.4; }
-  nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
+  nav.pages > a.site-home, html:not(.side-closed) nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
   footer .links { display: none; }
   .side-repo { display: none; }
   .side-closed .side-repo { display: flex; justify-content: center; margin-top: auto; color: var(--muted); }
@@ -115,13 +126,24 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
     border-top: 1px solid var(--rule); }
   .side-closed .layout { grid-template-columns: 4.25rem minmax(0, 1fr); }
   .side { scrollbar-gutter: stable; }  /* room for a scrollbar always, so opening a list never rewraps the menu */
+  /* A thin scroll bar in the page's own colors, whose moving part has rounded ends. Chrome and
+     Safari draw it from the -webkit- rules; Chrome ignores those once the standard properties
+     are set, so those go only to browsers without them (Firefox), which cannot round the ends. */
+  .side::-webkit-scrollbar { width: 10px; }
+  .side::-webkit-scrollbar-track { background: transparent; }
+  .side::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 5px; border: 2px solid transparent;
+    background-clip: padding-box; }
+  .side::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) { .side { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; } }
   .side-closed .side { padding: 2.5rem 0 1.5rem; overflow: hidden; scrollbar-gutter: auto; }
-  .side-closed .side .home-title, .side-closed .side-body { display: none; }
+  .side-closed .side .home, .side-closed .side-body { display: none; }
   .side-closed .side-top { flex-direction: column; align-items: center; gap: 1rem; }
-  .side-closed .side .home { padding: 0; border: 0; }
-  .side-closed .side .home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
-  .side-toggle { margin-top: 3.8rem; }  /* level with where it sits under the logo in the folded strip */
-  .side-closed .side-toggle { margin-top: 0; }
+  .side-closed .side .site-home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
+  /* The fold button sits on the menu's right edge, halfway down the screen, and stays there as
+     the page and the menu scroll (Cho 2027-01-01), open or folded. */
+  .side-toggle { position: fixed; top: 50%; left: calc(17rem - 1rem); z-index: 30; transform: translateY(-50%);
+    transition: left 0.25s ease; }
+  .side-closed .side-toggle { left: calc(4.25rem - 1rem); }
   /* With the sidebar folded, the top menu stays in view while the page scrolls. */
   .side-closed nav.pages { position: sticky; top: 0; z-index: 20; background: var(--paper);
     padding: 0.9rem 0; margin-top: -0.9rem; border-bottom: 1px solid var(--rule); }
@@ -145,23 +167,28 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side .sections.open { grid-template-rows: 1fr; visibility: visible; }
 .side .sections > div { overflow: hidden; min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .layout, .side .sections, .sections-toggle::before { transition: none; }
+  .layout, .side .sections, .sections-toggle::before, .side-toggle { transition: none; }
   .side-opening .side .home-title, .side-opening .side-body, .side-closing .side .home-title, .side-closing .side-body { animation: none; }
 }
 .side a { text-decoration: none; }
 .side a:hover { text-decoration: underline; }
-.side a[aria-current] { color: var(--ink); font-weight: 700; }
+.side a[aria-current="page"] { color: var(--ink); font-weight: 700; }
 .side-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin: 0 0 1.25rem; }
 .side .home { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--ink);
   letter-spacing: -0.01em; padding-bottom: 0.9rem; border-bottom: 2px solid var(--accent); }
 .side .home:hover { color: var(--accent); text-decoration: none; }
 .side .home-title { display: block; }
-.side .home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .site-home { display: block; width: fit-content; }
+.side .site-home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .home { display: block; }
 .logo .logo-ink { stroke: var(--ink); } .logo .logo-accent { stroke: var(--accent); }
 .side .home[aria-current] { font-weight: 600; }
-.side-toggle { flex: none; font: inherit; font-size: 1.1rem; line-height: 1; color: var(--muted); background: none;
-  border: 1px solid var(--rule); border-radius: 4px; width: 1.9rem; height: 1.9rem; cursor: pointer; }
-.side-toggle:hover { color: var(--ink); border-color: var(--muted); }
+/* An opaque button drawn in the page's ink, with a shadow, so it stands out over the menu's
+   border and scroll bar in light and dark mode alike (Cho 2027-01-01). */
+.side-toggle { flex: none; font: inherit; font-size: 1.15rem; line-height: 1; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--muted); border-radius: 4px; width: 2rem; height: 2rem; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.side-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .side .group { margin: 1.1rem 0 0; }
 .side .group > summary { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
   cursor: pointer; list-style: none; padding: 0.2rem 0; margin: 0 0 0.3rem; }
@@ -175,17 +202,30 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side ul ul { margin: 0.25rem 0 0.5rem 0.2rem; padding-left: 0.75rem; border-left: 2px solid var(--rule); }
 .side ul ul a { color: var(--muted); font-size: 0.85rem; }
 .side ul ul a:hover { color: var(--ink); }
+/* The section being read (SIDE_JS): ink instead of gray, and the list's rule turns accent beside it.
+   Not bold, which would widen the words and could rewrap the menu. */
+.side ul ul a.reading { color: var(--ink); position: relative; }
+.side ul ul a.reading::before { content: ""; position: absolute; left: calc(-0.75rem - 2px); top: 0.15rem; bottom: 0.15rem;
+  width: 2px; background: var(--accent); }
 </style>
 </head>
 <body>
 <div class="layout">
-<aside class="side" aria-label="All gallery pages"><div class="side-top"><a class="home" href="index.html" aria-label="Listening gallery"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-title">Listening gallery</span></a><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group here" open><summary>Classic demonstrations</summary><ul><li class="has-sections"><a href="streams.html" aria-current="page">Streams: reproducing Bregman & Ahad</a><button class="sections-toggle" type="button" aria-expanded="false" aria-label="Show this page's sections" title="Show this page's sections"></button><div class="sections"><div><ul><li><a href="#h-code-the-examples-share">Code the examples share</a></li><li><a href="#h-splitting-by-frequency-and-speed">Splitting by frequency and speed</a></li><li><a href="#h-splitting-builds-up-over-several-seconds">Splitting builds up over several seconds</a></li><li><a href="#h-a-melody-hidden-among-other-tones">A melody hidden among other tones</a></li><li><a href="#h-splitting-by-spectrum-at-one-pitch">Splitting by spectrum at one pitch</a></li><li><a href="#h-glides-between-tones-and-timing-across-streams">Glides between tones, and timing across streams</a></li><li><a href="#h-how-other-tones-change-which-tones-group">How other tones change which tones group</a></li><li><a href="#h-two-interleaved-musical-parts">Two interleaved musical parts</a></li><li><a href="#h-splitting-by-the-side-a-sound-comes-from">Splitting by the side a sound comes from</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details class="group"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details class="group"><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
+<aside class="side" aria-label="All gallery pages"><div class="side-top"><div class="side-brand"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html"><span class="home-title">Listening gallery</span></a></div><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group here" open><summary>Classic demonstrations</summary><ul><li class="has-sections"><a href="streams.html" aria-current="page">Streams: reproducing Bregman & Ahad</a><button class="sections-toggle" type="button" aria-expanded="true" aria-label="Hide this page's sections" title="Hide this page's sections"></button><div class="sections open"><div><ul><li><a href="#h-splitting-by-frequency-and-speed">Splitting by frequency and speed</a></li><li><a href="#h-splitting-builds-up-over-several-seconds">Splitting builds up over several seconds</a></li><li><a href="#h-a-melody-hidden-among-other-tones">A melody hidden among other tones</a></li><li><a href="#h-splitting-by-spectrum-at-one-pitch">Splitting by spectrum at one pitch</a></li><li><a href="#h-glides-between-tones-and-timing-across-streams">Glides between tones, and timing across streams</a></li><li><a href="#h-how-other-tones-change-which-tones-group">How other tones change which tones group</a></li><li><a href="#h-two-interleaved-musical-parts">Two interleaved musical parts</a></li><li><a href="#h-splitting-by-the-side-a-sound-comes-from">Splitting by the side a sound comes from</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details class="group"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li><li><a href="algebra.html">The algebra of sounds</a></li></ul></details><details class="group"><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
   const toggle = side.querySelector(".side-toggle"), groups = [...side.querySelectorAll("details.group")];
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
   const show = (closed) => { root.classList.toggle("side-closed", closed); toggle.setAttribute("aria-expanded", String(!closed));
     const label = closed ? "Show the menu" : "Hide the menu"; toggle.setAttribute("aria-label", label); toggle.title = label;
     toggle.innerHTML = closed ? "&raquo;" : "&laquo;"; };
   show(root.classList.contains("side-closed"));
+  // The menu scrolls itself, not the page, so the current page's title sits at its top and the
+  // page's sections below it are in view; a long menu would otherwise leave them below the
+  // screen (Cho 2027-01-01). This runs as the sidebar is parsed, before the first paint, and
+  // again when the folded sidebar opens. The order of the pages is unchanged.
+  const toCurrent = () => { const here = side.querySelector(".side-body a[aria-current='page']");
+    if (!here || root.classList.contains("side-closed")) return;
+    side.scrollTop += here.getBoundingClientRect().top - side.getBoundingClientRect().top - 16; };
+  toCurrent();
   // Opening widens the strip as the menu slides in; closing fades the menu out, then narrows the strip.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const after = (ms, then) => (still ? then() : setTimeout(then, ms));
@@ -193,17 +233,47 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
     save("sonore-side", closed ? "closed" : "open");
     if (closed) { root.classList.add("side-closing");
       after(150, () => { root.classList.remove("side-closing"); show(true); }); }
-    else { show(false); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
-  // The page's own sections fold under its title, folded on every page load.
+    else { show(false); toCurrent(); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
+  // The page's own sections fold under its title, open on every page load.
   const sectionsToggle = side.querySelector(".sections-toggle"), sections = side.querySelector(".sections");
   if (sectionsToggle) { const showSections = (open) => { sections.classList.toggle("open", open);
       sectionsToggle.setAttribute("aria-expanded", String(open));
       const label = open ? "Hide this page's sections" : "Show this page's sections";
       sectionsToggle.setAttribute("aria-label", label); sectionsToggle.title = label; };
-    showSections(false);
-    // Going back to a page can restore it as it was left; fold its sections then too.
-    addEventListener("pageshow", (event) => { if (event.persisted) showSections(false); });
+    showSections(true);
+    // Going back to a page can restore it as it was left; open its sections then too.
+    addEventListener("pageshow", (event) => { if (event.persisted) showSections(true); });
     sectionsToggle.addEventListener("click", () => showSections(!sections.classList.contains("open"))); }
+  // The section being read is marked in the menu (Cho 2027-01-01): the last one whose heading has
+  // reached the top quarter of the screen, or the last section once the page is scrolled to its end.
+  // If the marked link is out of view in a long menu, the menu scrolls to it, but not within two
+  // seconds of the reader scrolling the menu themselves, so it never pulls the menu from under them.
+  // The menu comes before the page's text, so the headings are looked up once the page is parsed.
+  const sectionLinks = [...side.querySelectorAll(".sections a[href^='#']")];
+  const spy = () => { const headings = sectionLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (!sectionLinks.length || !headings.every(Boolean)) return;
+    let marked = null, pending = false, readerScrolled = 0, ours = false;
+    ["wheel", "touchmove", "keydown", "pointerdown"].forEach((type) =>
+      side.addEventListener(type, () => { readerScrolled = Date.now(); }, { passive: true }));
+    side.addEventListener("scroll", () => { if (ours) ours = false; else readerScrolled = Date.now(); }, { passive: true });
+    const follow = (link) => {
+      if (root.classList.contains("side-closed") || Date.now() - readerScrolled < 2000) return;
+      const box = side.getBoundingClientRect(), at = link.getBoundingClientRect();
+      const shift = at.top < box.top + 16 ? at.top - box.top - 16 : at.bottom > box.bottom - 16 ? at.bottom - box.bottom + 16 : 0;
+      if (shift) { ours = true; side.scrollTop += shift; } };
+    const mark = () => { pending = false;
+      const line = innerHeight / 4, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      let k = -1;
+      headings.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) k = i; });
+      if (end) k = headings.length - 1;
+      const link = k >= 0 ? sectionLinks[k] : null;
+      if (link === marked) return;
+      if (marked) { marked.classList.remove("reading"); marked.removeAttribute("aria-current"); }
+      marked = link;
+      if (link) { link.classList.add("reading"); link.setAttribute("aria-current", "location"); follow(link); } };
+    const soon = () => { if (!pending) { pending = true; requestAnimationFrame(mark); } };
+    addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); mark(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", spy); else spy();
   // Only the group of the page being read starts open; groups opened on another page do not stay open.
   addEventListener("pageshow", (event) => { if (event.persisted)
     groups.forEach((group) => { group.open = group.classList.contains("here"); }); });
@@ -221,7 +291,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
       running.oncancel = () => { list.style.overflow = ""; }; }); });
 })();</script></aside>
 <main>
-<nav class="pages" aria-label="Gallery pages"><a class="home" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="here"><summary>Classic demonstrations</summary><ul><li><a href="streams.html" aria-current="page">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
+<nav class="pages" aria-label="Gallery pages"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html">Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="here"><summary>Classic demonstrations</summary><ul><li><a href="streams.html" aria-current="page">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li><li><a href="algebra.html">The algebra of sounds</a></li></ul></details><details><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
   menus.forEach((m) => m.addEventListener("toggle", () => { if (m.open) menus.forEach((o) => { if (o !== m) o.open = false; }); }));
   document.addEventListener("click", (e) => menus.forEach((m) => { if (!m.contains(e.target)) m.open = false; }));
   if (matchMedia("(hover: hover)").matches) menus.forEach((m) => { let t;
@@ -236,25 +306,25 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 streaming. Nineteen of the twenty come from Albert Bregman and Pierre Ahad's <em>Demonstrations of
 Auditory Scene Analysis</em> (1996), a compact disc made to accompany Bregman's book <em>Auditory Scene
 Analysis</em> (1990). The other one comes from the Acoustical Society of America's <em>Auditory
-Demonstrations</em> (Houtsma, Rossing &amp; Wagenaars, 1987). The demonstrations, their design and what
+Demonstrations</em> (Houtsma, Rossing &amp; Wagenaars, 1987). The demonstrations, their design, and what
 they show are their authors' work. Bregman's laboratory publishes the original recordings and
 booklet (<a href="https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm" target="_blank" rel="noopener">McGill</a>), and
 those recordings are the ones to listen to.</p>
 <p>When sounds follow one another quickly, hearing sorts them into <em>streams</em>. A stream is a
 sequence of sounds heard as coming from one source, such as one voice or one instrument. Sounds
-that are close in pitch, timbre or location tend to be heard in one stream. Sounds that are far
+that are close in pitch, timbre, or location tend to be heard in one stream. Sounds that are far
 apart and played quickly tend to split into separate streams, so that the listener hears two
 sequences at the same time. Once a sequence has split, it becomes hard to hear how the sounds in
 one stream relate to those in the other, for example which tone came before which, or the
 rhythm that the tones make together. Bregman called this <em>auditory stream segregation</em>. Each
 section below changes one property that makes a sequence split or hold together.</p>
 <p>The page tests whether sonore's generators can rebuild each stimulus from the description in its
-booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+booklet. Each example names the demonstration it reproduces, gives the frequencies, levels, and
 timing it was built from, and says where it departs from the booklet, for example where the
 booklet leaves a value open, where a recording is replaced by a stand-in, or where a long track
 is shortened. Each example begins with what to listen for, which is what the booklet reports
 that listeners hear. Nothing on this page measures what a listener hears. The script
-<code>tools/check_classic_demos.py</code> measures 11 of the page's numbers (frequencies, timing and
+<code>tools/check_classic_demos.py</code> measures 11 of the page's numbers (frequencies, timing, and
 relative levels) in the sound files and compares them with the booklet values the page states.</p>
 <p>Use headphones for the last two sections, which send different sounds to the two ears.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
@@ -281,12 +351,6 @@ def finish(snd):
     &quot;&quot;&quot;How every sound in the gallery is played: 5 ms ramps, RMS 0.1, peak at most 0.95.&quot;&quot;&quot;
     snd = snd.ramp(5e-3).normalize(rms=0.1)
     return snd.normalize(peak=0.95) if snd.peak &gt; 0.95 else snd</code></pre></details></div>
-<p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
-  axis to play from that point. The audio is lossless, since compression would alter the binaural sounds. Start with your volume low.</p>
-<p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/streams.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/streams.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
-</header>
-<section aria-labelledby="h-code-the-examples-share">
-<h2 id="h-code-the-examples-share">Code the examples share</h2>
 <p>Every sound on the page is a list of events, each a tone or a noise burst placed at its onset
 time. The booklets give each level relative to the other sounds in the same demonstration, and
 <code>finish</code> keeps those relations because it scales only the whole sound. The sample rate is
@@ -340,7 +404,10 @@ def show(snd, fmin=100, fmax=5000, title=&quot;Spectrogram (Hann 30 ms)&quot;):
         ax.set(ylim=(fmin, fmax), ylabel=&quot;Frequency [Hz]&quot;, title=title + side)
     axes[-1, 0].set(xlabel=&quot;Time [s]&quot;, xlim=(0, snd.duration))
     return fig, list(axes[:, 0])</code></pre></details></div>
-</section>
+<p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
+  axis to play from that point. The audio is lossless, since compression would alter the binaural sounds. Start with your volume low.</p>
+<p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/streams.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/streams.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
+</header>
 <section aria-labelledby="h-splitting-by-frequency-and-speed">
 <h2 id="h-splitting-by-frequency-and-speed">Splitting by frequency and speed</h2>
 <p>Bregman &amp; Ahad's first demonstration, after an experiment by Bregman &amp; Campbell (1971), is a
@@ -354,14 +421,13 @@ listeners find it hard to report the order of the high and low tones.</p>
     <h3>A six-tone cycle, slow then fast</h3>
     <div class="desc"><p><strong>Listen for</strong> the slow cycle as one six-note tune, and the fast one splitting into two
 three-note tunes, one high and one low, heard at once. Try to say which low tone follows which
-high one.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 1. High tones of 2500, 2000 and 1600 Hz
-alternate with low tones of 350, 430 and 550 Hz in the order H1 L1 H2 L2 H3 L3. There are no
+high one.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 1. High tones of 2500, 2000, and 1600 Hz
+alternate with low tones of 350, 430, and 550 Hz in the order H1 L1 H2 L2 H3 L3. There are no
 silences between tones, the onsets and offsets last 10 ms, and the low tones are 6 dB stronger,
 as in the booklet. The sound plays three cycles with 400 ms from one onset to the next, then a
 second of silence, then twelve cycles with 100 ms between onsets. The booklet does not say how
 many cycles to play, so these counts are ours.</p></div>
     <audio controls preload="metadata" src="audio/sg1_a_six-tone_cycle_slow_then_fast.flac"></audio>
-    <p class="file">sg1_a_six-tone_cycle_slow_then_fast.flac, 15.4 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg1_a_six-tone_cycle_slow_then_fast.png" width="1000" height="420" alt="Plots of the a six-tone cycle, slow then fast sound" loading="lazy">
@@ -395,7 +461,6 @@ hard. The booklet also changes the full pattern so that its across-stream standa
 spaced in time. This reproduction keeps the strict alternation, so its across-stream standard is
 not evenly spaced.</p></div>
     <audio controls preload="metadata" src="audio/sg2_standards_within_and_across_streams.flac"></audio>
-    <p class="file">sg2_standards_within_and_across_streams.flac, 12.6 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg2_standards_within_and_across_streams.png" width="1000" height="420" alt="Plots of the standards within and across streams sound" loading="lazy">
@@ -427,7 +492,6 @@ high stream and a slow low one, while the second keeps galloping. The booklet do
 quickly the gallop speeds up. Here it speeds up over 20 triplets and then stays at the fastest
 rate for 6 more.</p></div>
     <audio controls preload="metadata" src="audio/sg3_a_gallop_that_speeds_up.flac"></audio>
-    <p class="file">sg3_a_gallop_that_speeds_up.flac, 32.1 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg3_a_gallop_that_speeds_up.png" width="1000" height="420" alt="Plots of the a gallop that speeds up sound" loading="lazy">
@@ -461,7 +525,6 @@ while B is near A and two separate sequences while they are far apart. The bookl
 the tone length nor the rate. Here the tones are 50 ms long with 5 ms ramps, their onsets are
 100 ms apart, and B moves by one semitone per triplet.</p></div>
     <audio controls preload="metadata" src="audio/sg4_b_sweeps_past_a.flac"></audio>
-    <p class="file">sg4_b_sweeps_past_a.flac, 19.5 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg4_b_sweeps_past_a.png" width="1000" height="420" alt="Plots of the b sweeps past a sound" loading="lazy">
@@ -489,12 +552,11 @@ a few seconds of listening.</p>
 beat during the long ones.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 4. The gallop uses a 2000 Hz H and a 700 Hz L.
 Each tone has a 12.5 ms rise, 88 ms at full level and a 12.5 ms decay, followed by 12 ms of
 silence, so one unit lasts 125 ms. The low tone is 6 dB stronger. The gallop plays in runs of
-2, 4, 8, 16 and 32 triplets with 4 s of silence between runs. All of these values are the
+2, 4, 8, 16, and 32 triplets with 4 s of silence between runs. All of these values are the
 booklet's. The booklet's reasoning is that if the tendency to split builds up while the gallop
 plays and fades during silence, the longer runs should split more often. At 47 s this is the
 longest sound on the page, because the long runs are needed to show the build-up.</p></div>
     <audio controls preload="metadata" src="audio/sg5_runs_of_2_to_32_gallops.flac"></audio>
-    <p class="file">sg5_runs_of_2_to_32_gallops.flac, 47.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg5_runs_of_2_to_32_gallops.png" width="1000" height="420" alt="Plots of the runs of 2 to 32 gallops sound" loading="lazy">
@@ -530,7 +592,6 @@ easier to hear as it moves away. The booklet names the tune only on its last pag
 below names it. The booklet gives its choices only in part, so the tune and the random seed for
 the distractors are ours.</p></div>
     <audio controls preload="metadata" src="audio/sg6_a_melody_pulling_away_from_its_distractors.flac"></audio>
-    <p class="file">sg6_a_melody_pulling_away_from_its_distractors.flac, 29.4 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg6_a_melody_pulling_away_from_its_distractors.png" width="1000" height="420" alt="Plots of the a melody pulling away from its distractors sound" loading="lazy">
@@ -570,7 +631,6 @@ bright and dull tones separate as the gallop speeds up. The booklet does not nam
 filter. Here the filter is <code>so.resonator</code>, which is Klatt's second-order resonator, and the
 number of triplets (40) is ours.</p></div>
     <audio controls preload="metadata" src="audio/sg7_one_pitch_two_spectral_peaks.flac"></audio>
-    <p class="file">sg7_one_pitch_two_spectral_peaks.flac, 18.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg7_one_pitch_two_spectral_peaks.png" width="1000" height="420" alt="Plots of the one pitch, two spectral peaks sound" loading="lazy">
@@ -604,7 +664,6 @@ Barney's averages for men. Peterson &amp; Barney measured no diphthongs, so we m
 diphthongs glide between two of their vowels. Each vowel lasts 150 ms, the decline falls to half
 amplitude, and each pair alternates 16 times instead of the booklet's 32.</p></div>
     <audio controls preload="metadata" src="audio/sg8_vowels_in_alternation.flac"></audio>
-    <p class="file">sg8_vowels_in_alternation.flac, 22.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg8_vowels_in_alternation.png" width="1000" height="420" alt="Plots of the vowels in alternation sound" loading="lazy">
@@ -652,7 +711,6 @@ high one. This gives flat bands with sharp edges, and both bands have the same s
 The silences between elements (a burst, or the 50 ms gap after a triplet) shrink from 140 to
 10 ms over 52 triplets. The booklet reports that the bands split in the same way as tones.</p></div>
     <audio controls preload="metadata" src="audio/sg9_high_and_low_bands_of_noise.flac"></audio>
-    <p class="file">sg9_high_and_low_bands_of_noise.flac, 20.6 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg9_high_and_low_bands_of_noise.png" width="1000" height="420" alt="Plots of the high and low bands of noise sound" loading="lazy">
@@ -701,7 +759,6 @@ out, so each 200 ms slot holds a 100 ms tone with 10 ms rises and decays, and th
 slot is silent. The booklet reports that the joined sequence is heard as more coherent, and that
 streaming builds up faster without the glides.</p></div>
     <audio controls preload="metadata" src="audio/sg10_tones_joined_by_glides_then_not.flac"></audio>
-    <p class="file">sg10_tones_joined_by_glides_then_not.flac, 17.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg10_tones_joined_by_glides_then_not.png" width="1000" height="420" alt="Plots of the tones joined by glides, then not sound" loading="lazy">
@@ -735,7 +792,6 @@ fourth time at 600 Hz and centered. The booklet reports that the off-center L is
 of its own. The booklet does not say how long H plays alone between the sets, so the five
 triplets used here are ours.</p></div>
     <audio controls preload="metadata" src="audio/sg11_where_the_low_tone_falls.flac"></audio>
-    <p class="file">sg11_where_the_low_tone_falls.flac, 28.6 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg11_where_the_low_tone_falls.png" width="1000" height="420" alt="Plots of the where the low tone falls sound" loading="lazy">
@@ -775,7 +831,6 @@ version, where A and B form a stream of their own, and hard in the second, where
 B goes with Y. The booklet does not say how many times the standard plays first, so the six
 repetitions used here are ours.</p></div>
     <audio controls preload="metadata" src="audio/sg12_a_and_b_isolated_or_absorbed.flac"></audio>
-    <p class="file">sg12_a_and_b_isolated_or_absorbed.flac, 23.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg12_a_and_b_isolated_or_absorbed.png" width="1000" height="420" alt="Plots of the a and b, isolated or absorbed sound" loading="lazy">
@@ -819,7 +874,6 @@ have the same frequency as X and the same spacing (C--C--C--C--XABX--C--C). The 
 that the captors make the order of A and B easy to hear again. The 0.8 s silence between the
 parts is ours.</p></div>
     <audio controls preload="metadata" src="audio/sg13_a_two-tone_order_hidden_and_freed.flac"></audio>
-    <p class="file">sg13_a_two-tone_order_hidden_and_freed.flac, 4.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg13_a_two-tone_order_hidden_and_freed.png" width="1000" height="420" alt="Plots of the a two-tone order, hidden and freed sound" loading="lazy">
@@ -851,7 +905,7 @@ sequence rising from 400 to 1600 Hz in seven equal log steps is interleaved with
 sequence falling. The tones are 100 ms long with 10 ms rises and decays and no silences, and on a
 spectrogram the two sequences form an X. The booklet reports that listeners follow a path that
 bounces off the crossing (down then up, or up then down) rather than one that crosses. Once the
-rising tones get a richer timbre (harmonics 1, 2, 4 and 8, each 20 dB below the pure tone),
+rising tones get a richer timbre (harmonics 1, 2, 4, and 8, each 20 dB below the pure tone),
 listeners can follow the crossing line. The disc then tests four standards against the X, before
 and after the change of timbre. This reproduction keeps two of them, each as three cycles of the
 standard followed by three cycles of the X. Before the change of timbre it uses the upper V (the
@@ -859,7 +913,6 @@ falling tones above the crossing, then the rising ones) and the whole rising lin
 change it uses only the rising line. At this page's sample rate the eighth harmonic of the two
 highest rising tones does not fit, so it is left out.</p></div>
     <audio controls preload="metadata" src="audio/sg14_an_x_that_bounces_and_one_that_crosses.flac"></audio>
-    <p class="file">sg14_an_x_that_bounces_and_one_that_crosses.flac, 36.6 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg14_an_x_that_bounces_and_one_that_crosses.png" width="1000" height="420" alt="Plots of the an x that bounces, and one that crosses sound" loading="lazy">
@@ -925,7 +978,6 @@ part plays alone, then the second part joins it, then the second part plays alon
 play again, for two cycles each. The booklet reports that when the parts play together, neither
 player's melody or even rhythm can be heard.</p></div>
     <audio controls preload="metadata" src="audio/sg15_two_interleaved_parts.flac"></audio>
-    <p class="file">sg15_two_interleaved_parts.flac, 22.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg15_two_interleaved_parts.png" width="1000" height="420" alt="Plots of the two interleaved parts sound" loading="lazy">
@@ -970,7 +1022,6 @@ that the second part is an octave up.</p><p>This follows Bregman &amp; Ahad's De
 that the second part is an octave higher. The booklet reports that each player's part can now be
 heard with its own even rhythm when the two play together.</p></div>
     <audio controls preload="metadata" src="audio/sg16_the_second_part_an_octave_up.flac"></audio>
-    <p class="file">sg16_the_second_part_an_octave_up.flac, 22.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg16_the_second_part_an_octave_up.png" width="1000" height="420" alt="Plots of the the second part an octave up sound" loading="lazy">
@@ -990,7 +1041,6 @@ fundamental and second harmonic) and the second is brittle (strong high inharmon
 a weak fundamental). The booklet reports that the two parts split by timbre. The partials of
 both timbres are our choice.</p></div>
     <audio controls preload="metadata" src="audio/sg17_the_two_parts_in_two_timbres.flac"></audio>
-    <p class="file">sg17_the_two_parts_in_two_timbres.flac, 22.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg17_the_two_parts_in_two_timbres.png" width="1000" height="420" alt="Plots of the the two parts in two timbres sound" loading="lazy">
@@ -1016,7 +1066,7 @@ from different sides split into streams in the same way as sounds of different p
 
 <article class="sound" id="d-sg18" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04475033524904193, &quot;bottom&quot;: 0.4457494608327347, &quot;t0&quot;: 0.0, &quot;t1&quot;: 15.85002267573696}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5133219068037596, &quot;bottom&quot;: 0.9143210323874521, &quot;t0&quot;: 0.0, &quot;t1&quot;: 15.85002267573696}]">
   <div class="about">
-    <h3>Noise bursts that move apart <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>Noise bursts that move apart <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> the gallop splitting into a fast beat on the left and a slow one on the right as
 the bursts move apart, and coming back when they return to the center.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 38. Bursts of white noise play in an ABA-
 gallop. Each burst is 50 ms long with 1 ms onsets and offsets and is followed by 50 ms of
@@ -1028,7 +1078,6 @@ the center. The booklet moves the bursts by changing their level only. The speed
 (over ten triplets, then holding for ten) and the constant-power pan are our choices, and the
 sequence plays once instead of twice.</p></div>
     <audio controls preload="metadata" src="audio/sg18_noise_bursts_that_move_apart.flac"></audio>
-    <p class="file">sg18_noise_bursts_that_move_apart.flac, 15.9 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg18_noise_bursts_that_move_apart.png" width="1000" height="580" alt="Plots of the noise bursts that move apart sound" loading="lazy">
@@ -1049,7 +1098,7 @@ fig, playhead = show(sound, fmin=100, fmax=8000)</code></pre></details>
 
 <article class="sound" id="d-sg19" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.04475033524904193, &quot;bottom&quot;: 0.4457494608327347, &quot;t0&quot;: 0.0, &quot;t1&quot;: 22.000045351473922}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.5133219068037596, &quot;bottom&quot;: 0.9143210323874521, &quot;t0&quot;: 0.0, &quot;t1&quot;: 22.000045351473922}]">
   <div class="about">
-    <h3>A middle burst on time or late <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>A middle burst on time or late <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> whether the middle burst is late. This should be easy to hear when everything is
 in one ear and harder when B is in the other ear.</p><p>This reproduces Bregman &amp; Ahad's Demonstration 39. Bursts of white noise 40 ms long play as A,
 then B, then A, with 200 ms from the end of one A to the start of the next. B either sits in the
@@ -1060,7 +1109,6 @@ right, with B first late and then in the middle, which is the order the booklet'
 The booklet reports that a late B is harder to notice when it comes from the other side. The
 number of bursts (six A bursts alone before and after, and eight triplets) is ours.</p></div>
     <audio controls preload="metadata" src="audio/sg19_a_middle_burst_on_time_or_late.flac"></audio>
-    <p class="file">sg19_a_middle_burst_on_time_or_late.flac, 22.0 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg19_a_middle_burst_on_time_or_late.png" width="1000" height="580" alt="Plots of the a middle burst on time or late sound" loading="lazy">
@@ -1089,14 +1137,13 @@ fig, playhead = show(sound, fmin=100, fmax=8000)</code></pre></details>
 
 <article class="sound" id="d-sg20" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9863702134558594, &quot;top&quot;: 0.04475033524904193, &quot;bottom&quot;: 0.44937766178759597, &quot;t0&quot;: 0.0, &quot;t1&quot;: 20.080997732426304}, {&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9863702134558594, &quot;top&quot;: 0.5096937058488986, &quot;bottom&quot;: 0.9143210323874521, &quot;t0&quot;: 0.0, &quot;t1&quot;: 20.080997732426304}]">
   <div class="about">
-    <h3>The two parts moving apart <span class="headphones" title="Headphones required for binaural sounds" role="img" aria-label="Headphones required for binaural sounds">🎧</span></h3>
+    <h3>The two parts moving apart <span class="headphones" title="Headphones required for binaural sounds"><span aria-hidden="true">🎧</span> Use headphones</span></h3>
     <div class="desc"><p><strong>Listen for</strong> the two parts, once in opposite ears, each heard with its own even rhythm.</p><p>This follows Bregman &amp; Ahad's Demonstration 41, using the interleaved parts of the stand-in
 above. Both parts are sent equally to both ears for two cycles. Over the next three cycles the
 first part moves to the left ear and the second to the right, and they stay apart for two more
 cycles. The booklet reports that once the parts are apart, each is heard with its own even
 rhythm.</p></div>
     <audio controls preload="metadata" src="audio/sg20_the_two_parts_moving_apart.flac"></audio>
-    <p class="file">sg20_the_two_parts_moving_apart.flac, 20.1 s, stereo</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/sg20_the_two_parts_moving_apart.png" width="1000" height="580" alt="Plots of the the two parts moving apart sound" loading="lazy">
@@ -1121,7 +1168,7 @@ fig, playhead = show(sound, fmin=150, fmax=3000)</code></pre></details>
 parameters on this page come from Bregman &amp; Ahad's and Houtsma et al.'s booklets, not from
 the papers.</p>
 </section>
-<footer>This page is the script <code>docs/gallery/demos/streams.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/demos/streams.py</code>, or a cell at a time.<div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
+<footer>This page is the script <code>docs/gallery/demos/streams.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/demos/streams.py</code>, or a cell at a time.<p class="counted">This site counts visits with <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>: it keeps totals of pages viewed, sounds played and code run, sets no cookies and stores no IP addresses.</p><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
 </main>
 </div>
 <script>

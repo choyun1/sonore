@@ -98,6 +98,11 @@ the synthesis port was removed in favor of sonore's own
 `so.source_filter_synthesize`. Aperiodicity is explained on A richer
 source-filter model.
 
+**What came of it (2026-12-31).** The envelope's and aperiodicity's power
+floor is now relative to the sound's level (issue #352), so a quiet
+recording is analyzed as it would be at full scale; see the note of that
+date under "Amendment, 2026-10-28".
+
 ## Terms
 
 - **F0 track**: F0 in Hz every 5 ms, 0 where unvoiced (`views/f0.md`).
@@ -738,6 +743,17 @@ scaled down by 40, 60 and 80 dB the 95th percentile grows from 0.11 dB to
 checked; the agreement holds for sounds near full scale. Measured by the
 review scripts `edges.py` and `scale.py` in the project notes
 (`notes/design-doc-review/2026-12-30-batch2/world/`).
+
+*Added 2026-12-31* (issue #352): the floor is now 1e-12 times each
+channel's mean power, in both the envelope and the band aperiodicity, so
+scaling a sound by g scales its envelope by g² (within 0.001 dB) and
+leaves its aperiodicity as it was. Against pyworld on the stored sentence
+the 95th percentile is now 0.11, 0.10, 1.0 and 11 dB at 0, -40, -60 and
+-80 dB. What is left at low levels is WORLD's own: its envelope at -60 and
+-80 dB, scaled back, differs from its envelope at full scale by 0.61 and
+11 dB (95th percentiles), so WORLD's floor is absolute too. Measured by
+`tools/measure_envelope_level.py`, which also gives the change at each
+sentence's own level (CHANGELOG, Unreleased).
 
 *Corrected 2026-12-30* (an adversarial review, a fresh Claude reviewer, so
 still Claude checking Claude): the 48 kHz gap is not steady. It is WORLD's

@@ -15,7 +15,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # The sounds on this page are sonore's reproductions of demonstrations from the Acoustical Society
 # of America's *Auditory Demonstrations* (Houtsma, Rossing & Wagenaars, 1987), the compact disc
 # made at the Institute for Perception Research (IPO) in Eindhoven. The demonstrations, their
-# design and what they show are their authors' work. Their booklet is published by the Eindhoven
+# design, and what they show are their authors' work. Their booklet is published by the Eindhoven
 # University of Technology
 # ([TU/e](https://research.tue.nl/en/publications/auditory-demonstrations)).
 #
@@ -31,12 +31,12 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # [Iterated rippled noise](irn.html) page takes repetition pitch further.
 #
 # The page tests whether sonore's generators can rebuild each stimulus from the description in the
-# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels, and
 # timing it was built from, and says where it departs from the booklet, for example where the
 # booklet leaves a value open or where a long track is shortened. Each example begins with what to
 # listen for, which is what the booklet reports that listeners hear. Nothing on this page measures
 # what a listener hears. The script `tools/check_classic_demos.py` measures 10 of the page's
-# numbers (frequencies, timing and relative levels) in the sound files and compares them with the
+# numbers (frequencies, timing, and relative levels) in the sound files and compares them with the
 # booklet values the page states.
 
 # %% [setup]
@@ -67,8 +67,6 @@ def finish(snd):
 
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Tones are placed at their onset times, as on the [Streams](streams.html) page. Like every sonore
 # generator, `so.pure_tone` and `so.harmonic_complex` scale their output to RMS 1, so a pure tone
 # here has RMS 1, and `partials` gives each partial of a complex tone RMS 1 as well. The booklet's
@@ -146,12 +144,12 @@ def show(snd, fmin=50, fmax=5000, title="Spectrogram (Hann 30 ms)", log=True, wi
 
 # %% [about]
 # **Listen for** the moment a click turns into a tone. Each of the three series plays bursts of
-# one tone lasting 1, 2, 4 and on up to 128 periods, first at 300 Hz, then at 1000 Hz and then at
+# one tone lasting 1, 2, 4, and on up to 128 periods, first at 300 Hz, then at 1000 Hz, and then at
 # 3000 Hz. The booklet asks how many periods it takes to establish a sense of pitch, and describes
 # the shortest bursts as clicks that take on a pitch as they get longer.
 #
 # This reproduces Houtsma, Rossing & Wagenaars's Demonstration 13, which follows Doughty & Garner
-# (1948). As in the booklet, the bursts last 1, 2, 4, 8, 16, 32, 64 and 128 periods of 300, 1000
+# (1948). As in the booklet, the bursts last 1, 2, 4, 8, 16, 32, 64, and 128 periods of 300, 1000,
 # and 3000 Hz, and each starts and ends at a zero crossing of a sine, with no ramps. Our choices
 # are that the bursts start 0.6 s apart, that 1 s separates the series, and that each series plays
 # once where the disc plays it twice.
@@ -212,7 +210,7 @@ fig, playhead = show(sound, fmin=50, fmax=3000)
 
 # %% [about]
 # **Listen for** a low pitch that rises a little at each step. Three partials 200 Hz apart, at
-# 800, 1000 and 1200 Hz, all move up 20 Hz at a time until they reach 1000, 1200 and 1400 Hz. Each
+# 800, 1000, and 1200 Hz, all move up 20 Hz at a time until they reach 1000, 1200, and 1400 Hz. Each
 # partial rises by 200 Hz in all, but the booklet expects the low pitch to rise only from 200 Hz
 # to about 241 Hz, which is close to a common factor of the three. It notes that a second or even
 # a third rising pitch may be heard as well. A difference tone made by distortion would stay at
@@ -230,7 +228,7 @@ fig, playhead = show(sound, fmin=100, fmax=2000)
 
 # %% [about]
 # **Listen for** the pitch of each three-partial tone compared with the harmonic tone after it.
-# First 800, 1000 and 1200 Hz are followed by a harmonic tone on 200 Hz. Then 850, 1050 and 1250
+# First 800, 1000, and 1200 Hz are followed by a harmonic tone on 200 Hz. Then 850, 1050, and 1250
 # Hz are followed by a harmonic tone on 210 Hz. The booklet reports that the low pitches of the
 # two three-partial tones are well matched by the two harmonic tones, although the second set is
 # not harmonic and its spacing is still 200 Hz.
@@ -284,7 +282,7 @@ fig, playhead = show(sound, fmin=100, fmax=3000)
 # frequencies.
 #
 # This reproduces Houtsma, Rossing & Wagenaars's Demonstration 22. As in the booklet, each note is
-# a pure tone followed by a complex of its 4th, 5th and 6th harmonics. The notes are our choice,
+# a pure tone followed by a complex of its 4th, 5th, and 6th harmonics. The notes are our choice,
 # the first two changes of the Westminster Quarters, G#4 F#4 E4 B3 and E4 G#4 F#4 B3, in equal
 # temperament (247 to 415 Hz). Each tone is 0.4 s long with 20 ms ramps, the tones of a pair are
 # 0.1 s apart, and a pair starts every 1.1 s. The complex tones have the same RMS as the pure
@@ -348,7 +346,7 @@ fig, playhead = show(sound, fmin=100, fmax=5000)
 # This reproduces Houtsma, Rossing & Wagenaars's Demonstration 23, which follows Houtsma (1984).
 # As in the booklet, each note is made of three successive harmonics with harmonic numbers between
 # 2 and 6. The tune and its timing (0.4 s notes, one every 0.5 s), the random draws (seed 231),
-# the equal amplitudes and the 20 ms ramps are ours.
+# the equal amplitudes, and the 20 ms ramps are ours.
 #
 # The three figures share one frequency axis. Above each note are its harmonic numbers, and the
 # dashed line is its fundamental, which is not in the sound.
@@ -525,12 +523,12 @@ fig, playhead = show(sound, fmin=500, fmax=2500)
 
 # %% [about]
 # **Listen for** beats again, four a second, in three pairs of tones that are far apart, a little
-# more than an octave, a fifth and a fourth. The booklet invites you to compare how strong these
+# more than an octave, a fifth, and a fourth. The booklet invites you to compare how strong these
 # beats are with those of the first part, where the two tones were 4 Hz apart.
 #
 # This is the second part of Houtsma, Rossing & Wagenaars's Demonstration 32. As in the booklet, a
-# 1000 Hz tone plays with 2004, 1502 and 1334.67 Hz in turn. Each of these is mistuned from 2/1,
-# 3/2 and 4/3 so that the second-order beats come 4 times a second. Our choices are equal levels,
+# 1000 Hz tone plays with 2004, 1502, and 1334.67 Hz in turn. Each of these is mistuned from 2/1,
+# 3/2, and 4/3 so that the second-order beats come 4 times a second. Our choices are equal levels,
 # 2.7 s for each pair, 20 ms ramps and 0.5 s pauses.
 
 # %% [demo pk9b] Beats of mistuned consonances
@@ -567,7 +565,7 @@ fig, playhead = show(sound, fmin=500, fmax=2500)
 # This is the second part of Houtsma, Rossing & Wagenaars's Demonstration 34. As in the booklet, a
 # steady 1000 Hz tone plays with a second tone gliding from 1200 to 1600 Hz and back. The booklet
 # says only that the glide is slow. Our choices are 8 s up and 8 s down in a straight line, equal
-# levels and 20 ms ramps.
+# levels, and 20 ms ramps.
 
 # %% [demo pk10b] Combination tones moving
 times = np.array([0.0, 8.0, 16.0])

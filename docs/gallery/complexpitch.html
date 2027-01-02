@@ -11,7 +11,9 @@
   { displayMode: el.classList.contains("display"), throwOnError: false })); }</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="renderTex()"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script>
+<script src="../count.js" defer></script>
 <script>try { if (localStorage.getItem("sonore-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
+<script>document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => { if (other !== event.target && !other.paused) other.pause(); }); }, true);</script>
 <style>
 :root { --paper: #ECEFF1; --plate: #FFFFFF; --ink: #16202A; --muted: #566573; --accent: #235B7C;
   --rule: #CDD4DA; --head: #235B7C; --code: #F7F9FA; --string: #2F6B3A; --number: #8A4B12;
@@ -26,31 +28,12 @@
 *, *::before, *::after { box-sizing: inherit; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; }
-main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
 header { max-width: 44rem; margin-bottom: 3.5rem; }
 h1 { font-weight: 500; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 1.25rem; }
 header p { margin: 0 0 0.9rem; }
 header ul { margin: 0 0 0.9rem; padding-left: 1.25rem; }
 header li { margin: 0 0 0.35rem; }
 header .how { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); line-height: 1.55; }
-nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
-nav.pages a { color: var(--accent); }
-nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
-nav.pages a.home { display: inline-flex; align-items: center; gap: 0.3rem; }
-nav.pages .home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
-nav.pages details { position: relative; }
-nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
-nav.pages summary::-webkit-details-marker { display: none; }
-nav.pages summary::after { content: "\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
-nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
-nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
-  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
-nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
-.links { display: flex; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
-.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
-.links svg { width: 1.15rem; height: 1.15rem; }
-footer .links { margin-top: 1rem; font-size: 0.95rem; }
 a { color: var(--accent); }
 section { border-top: 1px solid var(--rule); padding-top: 2.25rem; margin-top: 3rem; }
 h2 { font-weight: 500; font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.5rem; }
@@ -66,7 +49,8 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
@@ -76,7 +60,6 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -99,12 +82,40 @@ details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(-
 .tex.display { display: block; margin: 1rem 0 1.25rem; overflow-x: auto; overflow-y: hidden; }
 footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: var(--muted); max-width: 40rem; }
 @media (max-width: 54rem) { .sound, .still { grid-template-columns: minmax(0, 1fr); gap: 1rem; } audio { max-width: none; } }
+
+main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
+nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
+nav.pages a { color: var(--accent); }
+nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+nav.pages a.site-home { display: inline-flex; margin-right: -1.2rem; }
+nav.pages .site-home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
+nav.pages details { position: relative; }
+nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
+nav.pages summary::-webkit-details-marker { display: none; }
+nav.pages summary::after { content: "\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
+nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
+nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
+  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
+/* With a mouse, the top menu's title, groups and pages light up under the pointer (Cho 2027-01-01).
+   The padding is taken back by the margin, so the highlight does not move the menu. */
+nav.pages > a.home, nav.pages summary { padding: 0.15rem 0.45rem; margin: -0.15rem -0.45rem; border-radius: 4px; }
+@media (hover: hover) {
+  nav.pages > a.home:hover, nav.pages summary:hover, nav.pages details li a:hover {
+    background: var(--rule); color: var(--ink); text-decoration: none; }
+}
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
+.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
+.links svg { width: 1.15rem; height: 1.15rem; }
+footer .counted { margin: 1rem 0 0; }
+footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side { display: none; }
 @media (min-width: 75rem) {
   .layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); }
   .side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
     padding: 2.5rem 1.25rem 2rem 1.75rem; border-right: 1px solid var(--rule); font-family: var(--sans); font-size: 0.9rem; line-height: 1.4; }
-  nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
+  nav.pages > a.site-home, html:not(.side-closed) nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
   footer .links { display: none; }
   .side-repo { display: none; }
   .side-closed .side-repo { display: flex; justify-content: center; margin-top: auto; color: var(--muted); }
@@ -115,13 +126,24 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
     border-top: 1px solid var(--rule); }
   .side-closed .layout { grid-template-columns: 4.25rem minmax(0, 1fr); }
   .side { scrollbar-gutter: stable; }  /* room for a scrollbar always, so opening a list never rewraps the menu */
+  /* A thin scroll bar in the page's own colors, whose moving part has rounded ends. Chrome and
+     Safari draw it from the -webkit- rules; Chrome ignores those once the standard properties
+     are set, so those go only to browsers without them (Firefox), which cannot round the ends. */
+  .side::-webkit-scrollbar { width: 10px; }
+  .side::-webkit-scrollbar-track { background: transparent; }
+  .side::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 5px; border: 2px solid transparent;
+    background-clip: padding-box; }
+  .side::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) { .side { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; } }
   .side-closed .side { padding: 2.5rem 0 1.5rem; overflow: hidden; scrollbar-gutter: auto; }
-  .side-closed .side .home-title, .side-closed .side-body { display: none; }
+  .side-closed .side .home, .side-closed .side-body { display: none; }
   .side-closed .side-top { flex-direction: column; align-items: center; gap: 1rem; }
-  .side-closed .side .home { padding: 0; border: 0; }
-  .side-closed .side .home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
-  .side-toggle { margin-top: 3.8rem; }  /* level with where it sits under the logo in the folded strip */
-  .side-closed .side-toggle { margin-top: 0; }
+  .side-closed .side .site-home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
+  /* The fold button sits on the menu's right edge, halfway down the screen, and stays there as
+     the page and the menu scroll (Cho 2027-01-01), open or folded. */
+  .side-toggle { position: fixed; top: 50%; left: calc(17rem - 1rem); z-index: 30; transform: translateY(-50%);
+    transition: left 0.25s ease; }
+  .side-closed .side-toggle { left: calc(4.25rem - 1rem); }
   /* With the sidebar folded, the top menu stays in view while the page scrolls. */
   .side-closed nav.pages { position: sticky; top: 0; z-index: 20; background: var(--paper);
     padding: 0.9rem 0; margin-top: -0.9rem; border-bottom: 1px solid var(--rule); }
@@ -145,23 +167,28 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side .sections.open { grid-template-rows: 1fr; visibility: visible; }
 .side .sections > div { overflow: hidden; min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .layout, .side .sections, .sections-toggle::before { transition: none; }
+  .layout, .side .sections, .sections-toggle::before, .side-toggle { transition: none; }
   .side-opening .side .home-title, .side-opening .side-body, .side-closing .side .home-title, .side-closing .side-body { animation: none; }
 }
 .side a { text-decoration: none; }
 .side a:hover { text-decoration: underline; }
-.side a[aria-current] { color: var(--ink); font-weight: 700; }
+.side a[aria-current="page"] { color: var(--ink); font-weight: 700; }
 .side-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin: 0 0 1.25rem; }
 .side .home { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--ink);
   letter-spacing: -0.01em; padding-bottom: 0.9rem; border-bottom: 2px solid var(--accent); }
 .side .home:hover { color: var(--accent); text-decoration: none; }
 .side .home-title { display: block; }
-.side .home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .site-home { display: block; width: fit-content; }
+.side .site-home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .home { display: block; }
 .logo .logo-ink { stroke: var(--ink); } .logo .logo-accent { stroke: var(--accent); }
 .side .home[aria-current] { font-weight: 600; }
-.side-toggle { flex: none; font: inherit; font-size: 1.1rem; line-height: 1; color: var(--muted); background: none;
-  border: 1px solid var(--rule); border-radius: 4px; width: 1.9rem; height: 1.9rem; cursor: pointer; }
-.side-toggle:hover { color: var(--ink); border-color: var(--muted); }
+/* An opaque button drawn in the page's ink, with a shadow, so it stands out over the menu's
+   border and scroll bar in light and dark mode alike (Cho 2027-01-01). */
+.side-toggle { flex: none; font: inherit; font-size: 1.15rem; line-height: 1; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--muted); border-radius: 4px; width: 2rem; height: 2rem; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.side-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .side .group { margin: 1.1rem 0 0; }
 .side .group > summary { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
   cursor: pointer; list-style: none; padding: 0.2rem 0; margin: 0 0 0.3rem; }
@@ -175,17 +202,30 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side ul ul { margin: 0.25rem 0 0.5rem 0.2rem; padding-left: 0.75rem; border-left: 2px solid var(--rule); }
 .side ul ul a { color: var(--muted); font-size: 0.85rem; }
 .side ul ul a:hover { color: var(--ink); }
+/* The section being read (SIDE_JS): ink instead of gray, and the list's rule turns accent beside it.
+   Not bold, which would widen the words and could rewrap the menu. */
+.side ul ul a.reading { color: var(--ink); position: relative; }
+.side ul ul a.reading::before { content: ""; position: absolute; left: calc(-0.75rem - 2px); top: 0.15rem; bottom: 0.15rem;
+  width: 2px; background: var(--accent); }
 </style>
 </head>
 <body>
 <div class="layout">
-<aside class="side" aria-label="All gallery pages"><div class="side-top"><a class="home" href="index.html" aria-label="Listening gallery"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-title">Listening gallery</span></a><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group here" open><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li class="has-sections"><a href="complexpitch.html" aria-current="page">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a><button class="sections-toggle" type="button" aria-expanded="false" aria-label="Show this page's sections" title="Show this page's sections"></button><div class="sections"><div><ul><li><a href="#h-code-the-examples-share">Code the examples share</a></li><li><a href="#h-pitch-of-short-tones-and-of-octaves">Pitch of short tones and of octaves</a></li><li><a href="#h-pitch-without-a-fundamental">Pitch without a fundamental</a></li><li><a href="#h-melodies-of-virtual-pitch">Melodies of virtual pitch</a></li><li><a href="#h-pitch-from-a-sound-and-its-delayed-copy">Pitch from a sound and its delayed copy</a></li><li><a href="#h-beats-and-combination-tones">Beats and combination tones</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details class="group"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details class="group"><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
+<aside class="side" aria-label="All gallery pages"><div class="side-top"><div class="side-brand"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html"><span class="home-title">Listening gallery</span></a></div><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group here" open><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li class="has-sections"><a href="complexpitch.html" aria-current="page">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a><button class="sections-toggle" type="button" aria-expanded="true" aria-label="Hide this page's sections" title="Hide this page's sections"></button><div class="sections open"><div><ul><li><a href="#h-pitch-of-short-tones-and-of-octaves">Pitch of short tones and of octaves</a></li><li><a href="#h-pitch-without-a-fundamental">Pitch without a fundamental</a></li><li><a href="#h-melodies-of-virtual-pitch">Melodies of virtual pitch</a></li><li><a href="#h-pitch-from-a-sound-and-its-delayed-copy">Pitch from a sound and its delayed copy</a></li><li><a href="#h-beats-and-combination-tones">Beats and combination tones</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details class="group"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li><li><a href="algebra.html">The algebra of sounds</a></li></ul></details><details class="group"><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group"><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
   const toggle = side.querySelector(".side-toggle"), groups = [...side.querySelectorAll("details.group")];
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
   const show = (closed) => { root.classList.toggle("side-closed", closed); toggle.setAttribute("aria-expanded", String(!closed));
     const label = closed ? "Show the menu" : "Hide the menu"; toggle.setAttribute("aria-label", label); toggle.title = label;
     toggle.innerHTML = closed ? "&raquo;" : "&laquo;"; };
   show(root.classList.contains("side-closed"));
+  // The menu scrolls itself, not the page, so the current page's title sits at its top and the
+  // page's sections below it are in view; a long menu would otherwise leave them below the
+  // screen (Cho 2027-01-01). This runs as the sidebar is parsed, before the first paint, and
+  // again when the folded sidebar opens. The order of the pages is unchanged.
+  const toCurrent = () => { const here = side.querySelector(".side-body a[aria-current='page']");
+    if (!here || root.classList.contains("side-closed")) return;
+    side.scrollTop += here.getBoundingClientRect().top - side.getBoundingClientRect().top - 16; };
+  toCurrent();
   // Opening widens the strip as the menu slides in; closing fades the menu out, then narrows the strip.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const after = (ms, then) => (still ? then() : setTimeout(then, ms));
@@ -193,17 +233,47 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
     save("sonore-side", closed ? "closed" : "open");
     if (closed) { root.classList.add("side-closing");
       after(150, () => { root.classList.remove("side-closing"); show(true); }); }
-    else { show(false); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
-  // The page's own sections fold under its title, folded on every page load.
+    else { show(false); toCurrent(); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
+  // The page's own sections fold under its title, open on every page load.
   const sectionsToggle = side.querySelector(".sections-toggle"), sections = side.querySelector(".sections");
   if (sectionsToggle) { const showSections = (open) => { sections.classList.toggle("open", open);
       sectionsToggle.setAttribute("aria-expanded", String(open));
       const label = open ? "Hide this page's sections" : "Show this page's sections";
       sectionsToggle.setAttribute("aria-label", label); sectionsToggle.title = label; };
-    showSections(false);
-    // Going back to a page can restore it as it was left; fold its sections then too.
-    addEventListener("pageshow", (event) => { if (event.persisted) showSections(false); });
+    showSections(true);
+    // Going back to a page can restore it as it was left; open its sections then too.
+    addEventListener("pageshow", (event) => { if (event.persisted) showSections(true); });
     sectionsToggle.addEventListener("click", () => showSections(!sections.classList.contains("open"))); }
+  // The section being read is marked in the menu (Cho 2027-01-01): the last one whose heading has
+  // reached the top quarter of the screen, or the last section once the page is scrolled to its end.
+  // If the marked link is out of view in a long menu, the menu scrolls to it, but not within two
+  // seconds of the reader scrolling the menu themselves, so it never pulls the menu from under them.
+  // The menu comes before the page's text, so the headings are looked up once the page is parsed.
+  const sectionLinks = [...side.querySelectorAll(".sections a[href^='#']")];
+  const spy = () => { const headings = sectionLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (!sectionLinks.length || !headings.every(Boolean)) return;
+    let marked = null, pending = false, readerScrolled = 0, ours = false;
+    ["wheel", "touchmove", "keydown", "pointerdown"].forEach((type) =>
+      side.addEventListener(type, () => { readerScrolled = Date.now(); }, { passive: true }));
+    side.addEventListener("scroll", () => { if (ours) ours = false; else readerScrolled = Date.now(); }, { passive: true });
+    const follow = (link) => {
+      if (root.classList.contains("side-closed") || Date.now() - readerScrolled < 2000) return;
+      const box = side.getBoundingClientRect(), at = link.getBoundingClientRect();
+      const shift = at.top < box.top + 16 ? at.top - box.top - 16 : at.bottom > box.bottom - 16 ? at.bottom - box.bottom + 16 : 0;
+      if (shift) { ours = true; side.scrollTop += shift; } };
+    const mark = () => { pending = false;
+      const line = innerHeight / 4, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      let k = -1;
+      headings.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) k = i; });
+      if (end) k = headings.length - 1;
+      const link = k >= 0 ? sectionLinks[k] : null;
+      if (link === marked) return;
+      if (marked) { marked.classList.remove("reading"); marked.removeAttribute("aria-current"); }
+      marked = link;
+      if (link) { link.classList.add("reading"); link.setAttribute("aria-current", "location"); follow(link); } };
+    const soon = () => { if (!pending) { pending = true; requestAnimationFrame(mark); } };
+    addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); mark(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", spy); else spy();
   // Only the group of the page being read starts open; groups opened on another page do not stay open.
   addEventListener("pageshow", (event) => { if (event.persisted)
     groups.forEach((group) => { group.open = group.classList.contains("here"); }); });
@@ -221,7 +291,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
       running.oncancel = () => { list.style.overflow = ""; }; }); });
 })();</script></aside>
 <main>
-<nav class="pages" aria-label="Gallery pages"><a class="home" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="here"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html" aria-current="page">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
+<nav class="pages" aria-label="Gallery pages"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html">Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="here"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html" aria-current="page">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li><li><a href="algebra.html">The algebra of sounds</a></li></ul></details><details><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details><summary>Voices</summary><ul><li><a href="whatisavoice.html">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
   menus.forEach((m) => m.addEventListener("toggle", () => { if (m.open) menus.forEach((o) => { if (o !== m) o.open = false; }); }));
   document.addEventListener("click", (e) => menus.forEach((m) => { if (!m.contains(e.target)) m.open = false; }));
   if (matchMedia("(hover: hover)").matches) menus.forEach((m) => { let t;
@@ -235,7 +305,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 <p>The sounds on this page are sonore's reproductions of demonstrations from the Acoustical Society
 of America's <em>Auditory Demonstrations</em> (Houtsma, Rossing &amp; Wagenaars, 1987), the compact disc
 made at the Institute for Perception Research (IPO) in Eindhoven. The demonstrations, their
-design and what they show are their authors' work. Their booklet is published by the Eindhoven
+design, and what they show are their authors' work. Their booklet is published by the Eindhoven
 University of Technology
 (<a href="https://research.tue.nl/en/publications/auditory-demonstrations" target="_blank" rel="noopener">TU/e</a>).</p>
 <p>A tone made of many harmonics of one fundamental is heard with a single pitch, the pitch of the
@@ -249,12 +319,12 @@ all. The examples below build each of these cases from the booklet's numbers. Th
 and height</a> page has the Shepard and Risset tones (Demonstration 27), and the
 <a href="irn.html">Iterated rippled noise</a> page takes repetition pitch further.</p>
 <p>The page tests whether sonore's generators can rebuild each stimulus from the description in the
-booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+booklet. Each example names the demonstration it reproduces, gives the frequencies, levels, and
 timing it was built from, and says where it departs from the booklet, for example where the
 booklet leaves a value open or where a long track is shortened. Each example begins with what to
 listen for, which is what the booklet reports that listeners hear. Nothing on this page measures
 what a listener hears. The script <code>tools/check_classic_demos.py</code> measures 10 of the page's
-numbers (frequencies, timing and relative levels) in the sound files and compares them with the
+numbers (frequencies, timing, and relative levels) in the sound files and compares them with the
 booklet values the page states.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
@@ -280,12 +350,6 @@ def finish(snd):
     &quot;&quot;&quot;How every sound in the gallery is played: 5 ms ramps, RMS 0.1, peak at most 0.95.&quot;&quot;&quot;
     snd = snd.ramp(5e-3).normalize(rms=0.1)
     return snd.normalize(peak=0.95) if snd.peak &gt; 0.95 else snd</code></pre></details></div>
-<p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
-  axis to play from that point. Start with your volume low.</p>
-<p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/complexpitch.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/complexpitch.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
-</header>
-<section aria-labelledby="h-code-the-examples-share">
-<h2 id="h-code-the-examples-share">Code the examples share</h2>
 <p>Tones are placed at their onset times, as on the <a href="streams.html">Streams</a> page. Like every sonore
 generator, <code>so.pure_tone</code> and <code>so.harmonic_complex</code> scale their output to RMS 1, so a pure tone
 here has RMS 1, and <code>partials</code> gives each partial of a complex tone RMS 1 as well. The booklet's
@@ -351,7 +415,10 @@ def show(snd, fmin=50, fmax=5000, title=&quot;Spectrogram (Hann 30 ms)&quot;, lo
     ax.set(ylim=(fmin, fmax), ylabel=&quot;Frequency [Hz]&quot;, title=title)
     ax.set(xlabel=&quot;Time [s]&quot;, xlim=(0, snd.duration))
     return fig, [ax]</code></pre></details></div>
-</section>
+<p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
+  axis to play from that point. Start with your volume low.</p>
+<p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/complexpitch.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/complexpitch.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
+</header>
 <section aria-labelledby="h-pitch-of-short-tones-and-of-octaves">
 <h2 id="h-pitch-of-short-tones-and-of-octaves">Pitch of short tones and of octaves</h2>
 <p>The booklet reports that a pitch needs some time to form, and that the octave a listener hears
@@ -361,15 +428,14 @@ as correct is not exactly the 2 to 1 frequency ratio.</p>
   <div class="about">
     <h3>Tone bursts from one period to 128</h3>
     <div class="desc"><p><strong>Listen for</strong> the moment a click turns into a tone. Each of the three series plays bursts of
-one tone lasting 1, 2, 4 and on up to 128 periods, first at 300 Hz, then at 1000 Hz and then at
+one tone lasting 1, 2, 4, and on up to 128 periods, first at 300 Hz, then at 1000 Hz, and then at
 3000 Hz. The booklet asks how many periods it takes to establish a sense of pitch, and describes
 the shortest bursts as clicks that take on a pitch as they get longer.</p><p>This reproduces Houtsma, Rossing &amp; Wagenaars's Demonstration 13, which follows Doughty &amp; Garner
-(1948). As in the booklet, the bursts last 1, 2, 4, 8, 16, 32, 64 and 128 periods of 300, 1000
+(1948). As in the booklet, the bursts last 1, 2, 4, 8, 16, 32, 64, and 128 periods of 300, 1000,
 and 3000 Hz, and each starts and ends at a zero crossing of a sine, with no ramps. Our choices
 are that the bursts start 0.6 s apart, that 1 s separates the series, and that each series plays
 once where the disc plays it twice.</p></div>
     <audio controls preload="metadata" src="audio/pk1_tone_bursts_from_one_period_to_128.flac"></audio>
-    <p class="file">pk1_tone_bursts_from_one_period_to_128.flac, 15.8 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk1_tone_bursts_from_one_period_to_128.png" width="1000" height="320" alt="Plots of the tone bursts from one period to 128 sound" loading="lazy">
@@ -396,7 +462,6 @@ in the booklet, a 500 Hz tone lasting 1 s alternates with a 1 s tone that steps 
 Hz in 5 Hz steps. Our choices are equal levels, 20 ms ramps, 0.2 s between the tones of a pair,
 0.5 s between pairs, and one pass where the disc plays two.</p></div>
     <audio controls preload="metadata" src="audio/pk2_matching_an_octave.flac"></audio>
-    <p class="file">pk2_matching_an_octave.flac, 29.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk2_matching_an_octave.png" width="1000" height="320" alt="Plots of the matching an octave sound" loading="lazy">
@@ -427,7 +492,6 @@ choices are ours. The steps continue until only harmonics 7 to 10 are left. The 
 long, 1.2 s apart, in sine phase with 20 ms ramps. The noise's -10 dB is taken relative to the
 full ten-harmonic tone.</p></div>
     <audio controls preload="metadata" src="audio/pk3_harmonics_removed_from_the_bottom.flac"></audio>
-    <p class="file">pk3_harmonics_removed_from_the_bottom.flac, 8.4 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk3_harmonics_removed_from_the_bottom.png" width="1000" height="320" alt="Plots of the harmonics removed from the bottom sound" loading="lazy">
@@ -444,7 +508,7 @@ fig, playhead = show(sound, fmin=50, fmax=3000)</code></pre></details>
   <div class="about">
     <h3>Three partials shifted off the harmonic series</h3>
     <div class="desc"><p><strong>Listen for</strong> a low pitch that rises a little at each step. Three partials 200 Hz apart, at
-800, 1000 and 1200 Hz, all move up 20 Hz at a time until they reach 1000, 1200 and 1400 Hz. Each
+800, 1000, and 1200 Hz, all move up 20 Hz at a time until they reach 1000, 1200, and 1400 Hz. Each
 partial rises by 200 Hz in all, but the booklet expects the low pitch to rise only from 200 Hz
 to about 241 Hz, which is close to a common factor of the three. It notes that a second or even
 a third rising pitch may be heard as well. A difference tone made by distortion would stay at
@@ -453,7 +517,6 @@ a third rising pitch may be heard as well. A difference tone made by distortion 
 up in ten steps of 20 Hz. Our choices are 20 ms ramps, a 0.25 s pause between tones, and one
 pass where the disc plays two.</p></div>
     <audio controls preload="metadata" src="audio/pk4_three_partials_shifted_off_the_harmonic_series.flac"></audio>
-    <p class="file">pk4_three_partials_shifted_off_the_harmonic_series.flac, 8.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk4_three_partials_shifted_off_the_harmonic_series.png" width="1000" height="320" alt="Plots of the three partials shifted off the harmonic series sound" loading="lazy">
@@ -468,7 +531,7 @@ fig, playhead = show(sound, fmin=100, fmax=2000)</code></pre></details>
   <div class="about">
     <h3>Matching the shifted pitch</h3>
     <div class="desc"><p><strong>Listen for</strong> the pitch of each three-partial tone compared with the harmonic tone after it.
-First 800, 1000 and 1200 Hz are followed by a harmonic tone on 200 Hz. Then 850, 1050 and 1250
+First 800, 1000, and 1200 Hz are followed by a harmonic tone on 200 Hz. Then 850, 1050, and 1250
 Hz are followed by a harmonic tone on 210 Hz. The booklet reports that the low pitches of the
 two three-partial tones are well matched by the two harmonic tones, although the second set is
 not harmonic and its spacing is still 200 Hz.</p><p>This is the second part of Houtsma, Rossing &amp; Wagenaars's Demonstration 21. The partials and
@@ -476,7 +539,6 @@ fundamentals are the booklet's. Our choices are that the matching tones have har
 at equal amplitude, that every tone is 0.5 s long, and that the pauses are 0.25 s within a pair
 and 0.75 s between pairs.</p></div>
     <audio controls preload="metadata" src="audio/pk4b_matching_the_shifted_pitch.flac"></audio>
-    <p class="file">pk4b_matching_the_shifted_pitch.flac, 3.3 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk4b_matching_the_shifted_pitch.png" width="1000" height="320" alt="Plots of the matching the shifted pitch sound" loading="lazy">
@@ -503,7 +565,6 @@ noise plays behind them.</p><p>This reproduces Houtsma, Rossing &amp; Wagenaars'
 s long with 20 ms ramps and 0.1 s apart, one pair every 1.5 s, and noise from 100 to 5000 Hz at
 20 dB below one tone.</p></div>
     <audio controls preload="metadata" src="audio/pk5_up_or_down.flac"></audio>
-    <p class="file">pk5_up_or_down.flac, 6.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk5_up_or_down.png" width="1000" height="320" alt="Plots of the up or down sound" loading="lazy">
@@ -531,13 +592,12 @@ but noise that covers the harmonics does.</p>
 as a pure tone and then as a tone made of three high harmonics with the same pitch. The two
 versions carry the same melody, although the second has no energy at any of the notes'
 frequencies.</p><p>This reproduces Houtsma, Rossing &amp; Wagenaars's Demonstration 22. As in the booklet, each note is
-a pure tone followed by a complex of its 4th, 5th and 6th harmonics. The notes are our choice,
+a pure tone followed by a complex of its 4th, 5th, and 6th harmonics. The notes are our choice,
 the first two changes of the Westminster Quarters, G#4 F#4 E4 B3 and E4 G#4 F#4 B3, in equal
 temperament (247 to 415 Hz). Each tone is 0.4 s long with 20 ms ramps, the tones of a pair are
 0.1 s apart, and a pair starts every 1.1 s. The complex tones have the same RMS as the pure
 tones.</p></div>
     <audio controls preload="metadata" src="audio/pk6_a_tune_in_pure_tones_and_in_high_harmonics.flac"></audio>
-    <p class="file">pk6_a_tune_in_pure_tones_and_in_high_harmonics.flac, 8.8 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk6_a_tune_in_pure_tones_and_in_high_harmonics.png" width="1000" height="320" alt="Plots of the a tune in pure tones and in high harmonics sound" loading="lazy">
@@ -574,7 +634,6 @@ added. The booklet does not describe the noise. Here it runs from 20 to 600 Hz, 
 harmonic of the complex tones (988 Hz), at 15 dB above a pure tone's RMS, and these values are
 ours.</p></div>
     <audio controls preload="metadata" src="audio/pk6b_the_tune_under_low_noise.flac"></audio>
-    <p class="file">pk6b_the_tune_under_low_noise.flac, 8.8 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk6b_the_tune_under_low_noise.png" width="1000" height="320" alt="Plots of the the tune under low noise sound" loading="lazy">
@@ -593,7 +652,6 @@ tones. The booklet reports that the pure-tone melody is still heard.</p><p>This 
 added. Our noise runs from 800 to 5000 Hz, above the highest pure tone, at 20 dB above a pure
 tone's RMS.</p></div>
     <audio controls preload="metadata" src="audio/pk6c_the_tune_under_high_noise.flac"></audio>
-    <p class="file">pk6c_the_tune_under_high_noise.flac, 8.8 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk6c_the_tune_under_high_noise.png" width="1000" height="320" alt="Plots of the the tune under high noise sound" loading="lazy">
@@ -613,10 +671,9 @@ that the melody stays clearly recognizable, which shows that listeners do not fo
 tracking any one harmonic from note to note.</p><p>This reproduces Houtsma, Rossing &amp; Wagenaars's Demonstration 23, which follows Houtsma (1984).
 As in the booklet, each note is made of three successive harmonics with harmonic numbers between
 2 and 6. The tune and its timing (0.4 s notes, one every 0.5 s), the random draws (seed 231),
-the equal amplitudes and the 20 ms ramps are ours.</p><p>The three figures share one frequency axis. Above each note are its harmonic numbers, and the
+the equal amplitudes, and the 20 ms ramps are ours.</p><p>The three figures share one frequency axis. Above each note are its harmonic numbers, and the
 dashed line is its fundamental, which is not in the sound.</p></div>
     <audio controls preload="metadata" src="audio/pk7_the_tune_on_random_low_harmonics.flac"></audio>
-    <p class="file">pk7_the_tune_on_random_low_harmonics.flac, 3.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk7_the_tune_on_random_low_harmonics.png" width="1000" height="320" alt="Plots of the the tune on random low harmonics sound" loading="lazy">
@@ -661,7 +718,6 @@ fig, playhead = show_harmonics(sound, firsts)</code></pre></details>
     <div class="desc"><p><strong>Listen for</strong> the tune again, with harmonics drawn from the fifth to the ninth.</p><p>This is the second part of Houtsma, Rossing &amp; Wagenaars's Demonstration 23, with harmonic
 numbers between 5 and 9. Our choices are the same as before, with seed 232.</p></div>
     <audio controls preload="metadata" src="audio/pk7b_the_tune_on_random_middle_harmonics.flac"></audio>
-    <p class="file">pk7b_the_tune_on_random_middle_harmonics.flac, 3.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk7b_the_tune_on_random_middle_harmonics.png" width="1000" height="320" alt="Plots of the the tune on random middle harmonics sound" loading="lazy">
@@ -679,7 +735,6 @@ fig, playhead = show_harmonics(sound, firsts)</code></pre></details>
 are the highest and most closely spaced of the three sets.</p><p>This is the third part of Houtsma, Rossing &amp; Wagenaars's Demonstration 23, with harmonic numbers
 between 8 and 12. Our choices are the same as before, with seed 233.</p></div>
     <audio controls preload="metadata" src="audio/pk7c_the_tune_on_random_high_harmonics.flac"></audio>
-    <p class="file">pk7c_the_tune_on_random_high_harmonics.flac, 3.9 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk7c_the_tune_on_random_high_harmonics.png" width="1000" height="320" alt="Plots of the the tune on random high harmonics sound" loading="lazy">
@@ -709,7 +764,6 @@ temperament. The pairs repeat regularly at 25 a second, which is too slow to giv
 own. Each note lasts 0.25 s. The clicks are band-limited, so that delays that fall between
 samples are exact.</p></div>
     <audio controls preload="metadata" src="audio/pk8_a_scale_of_click_pairs.flac"></audio>
-    <p class="file">pk8_a_scale_of_click_pairs.flac, 9.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk8_a_scale_of_click_pairs.png" width="1000" height="320" alt="Plots of the a scale of click pairs sound" loading="lazy">
@@ -757,7 +811,6 @@ four octaves is played with pairs that start at the times of a Poisson process, 
 goes from 15 ms to 15/16 = 0.94 ms (the booklet gives 0.95 ms). Our choices are an average of
 100 pairs a second and notes of 0.25 s.</p></div>
     <audio controls preload="metadata" src="audio/pk8b_a_scale_of_click_pairs_at_random_times.flac"></audio>
-    <p class="file">pk8b_a_scale_of_click_pairs_at_random_times.flac, 7.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk8b_a_scale_of_click_pairs_at_random_times.png" width="1000" height="320" alt="Plots of the a scale of click pairs at random times sound" loading="lazy">
@@ -777,7 +830,6 @@ itself delayed by the same amounts.</p><p>This is the third part of Houtsma, Ros
 white noise echoed 15 ms to 0.94 ms later. Our choices are 0.25 s bursts with 10 ms ramps and a
 delay made exact by a phase shift in the frequency domain.</p></div>
     <audio controls preload="metadata" src="audio/pk8c_a_scale_of_echoed_noise.flac"></audio>
-    <p class="file">pk8c_a_scale_of_echoed_noise.flac, 7.2 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk8c_a_scale_of_echoed_noise.png" width="1000" height="320" alt="Plots of the a scale of echoed noise sound" loading="lazy">
@@ -813,7 +865,6 @@ pure tones of 1000 and 1004 Hz play first separately and then together, which gi
 Hz. Our choices are equal levels, 2 s for each tone alone and 4 s together, 20 ms ramps, 0.5 s
 pauses, and one pass where the disc plays two.</p></div>
     <audio controls preload="metadata" src="audio/pk9_primary_beats.flac"></audio>
-    <p class="file">pk9_primary_beats.flac, 9.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk9_primary_beats.png" width="1000" height="320" alt="Plots of the primary beats sound" loading="lazy">
@@ -828,13 +879,12 @@ fig, playhead = show(sound, fmin=500, fmax=2500)</code></pre></details>
   <div class="about">
     <h3>Beats of mistuned consonances</h3>
     <div class="desc"><p><strong>Listen for</strong> beats again, four a second, in three pairs of tones that are far apart, a little
-more than an octave, a fifth and a fourth. The booklet invites you to compare how strong these
+more than an octave, a fifth, and a fourth. The booklet invites you to compare how strong these
 beats are with those of the first part, where the two tones were 4 Hz apart.</p><p>This is the second part of Houtsma, Rossing &amp; Wagenaars's Demonstration 32. As in the booklet, a
-1000 Hz tone plays with 2004, 1502 and 1334.67 Hz in turn. Each of these is mistuned from 2/1,
-3/2 and 4/3 so that the second-order beats come 4 times a second. Our choices are equal levels,
+1000 Hz tone plays with 2004, 1502, and 1334.67 Hz in turn. Each of these is mistuned from 2/1,
+3/2, and 4/3 so that the second-order beats come 4 times a second. Our choices are equal levels,
 2.7 s for each pair, 20 ms ramps and 0.5 s pauses.</p></div>
     <audio controls preload="metadata" src="audio/pk9b_beats_of_mistuned_consonances.flac"></audio>
-    <p class="file">pk9b_beats_of_mistuned_consonances.flac, 9.1 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk9b_beats_of_mistuned_consonances.png" width="1000" height="320" alt="Plots of the beats of mistuned consonances sound" loading="lazy">
@@ -858,7 +908,6 @@ booklet's text calls 800 Hz the quadratic difference tone, but it is the cubic o
 The quadratic one, f2 - f1, is at 200 Hz. Our choices are equal levels for the two tones, the
 probe 20 dB below them, 2 s of the two tones before the probe joins for 4 s, and 20 ms ramps.</p></div>
     <audio controls preload="metadata" src="audio/pk10_a_probe_beating_with_a_tone_that_is_not_there.flac"></audio>
-    <p class="file">pk10_a_probe_beating_with_a_tone_that_is_not_there.flac, 6.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk10_a_probe_beating_with_a_tone_that_is_not_there.png" width="1000" height="320" alt="Plots of the a probe beating with a tone that is not there sound" loading="lazy">
@@ -880,9 +929,8 @@ two should cross when the upper tone is at 1500 Hz, where both are at 500 Hz. Ne
 in the sound.</p><p>This is the second part of Houtsma, Rossing &amp; Wagenaars's Demonstration 34. As in the booklet, a
 steady 1000 Hz tone plays with a second tone gliding from 1200 to 1600 Hz and back. The booklet
 says only that the glide is slow. Our choices are 8 s up and 8 s down in a straight line, equal
-levels and 20 ms ramps.</p></div>
+levels, and 20 ms ramps.</p></div>
     <audio controls preload="metadata" src="audio/pk10b_combination_tones_moving.flac"></audio>
-    <p class="file">pk10b_combination_tones_moving.flac, 16.0 s, mono</p>
   </div>
   <figure class="plot"><div class="plate">
     <img src="img/pk10b_combination_tones_moving.png" width="1000" height="320" alt="Plots of the combination tones moving sound" loading="lazy">
@@ -901,7 +949,7 @@ fig, playhead = show(sound, fmin=800, fmax=1800, log=False, win=0.1, title=&quot
 <p>The papers were checked for their publication details only; the parameters on this page come
 from the booklet, and those marked as ours are choices made for this page.</p>
 </section>
-<footer>This page is the script <code>docs/gallery/demos/complexpitch.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/demos/complexpitch.py</code>, or a cell at a time.<div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
+<footer>This page is the script <code>docs/gallery/demos/complexpitch.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/demos/complexpitch.py</code>, or a cell at a time.<p class="counted">This site counts visits with <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>: it keeps totals of pages viewed, sounds played and code run, sets no cookies and stores no IP addresses.</p><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
 </main>
 </div>
 <script>

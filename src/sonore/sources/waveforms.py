@@ -54,8 +54,17 @@ def silence(duration: float, fs: float, *, n_channels: int = 1) -> Sound:
     return Sound(np.zeros((n_samples(duration, fs), n_channels)), fs)
 
 
+def _check_below_nyquist(fs: float, **freqs: float) -> None:
+    """Refuse a frequency at or above Nyquist: sampled, it would come out as
+    another, lower frequency (aliasing)."""
+    for name, freq in freqs.items():
+        if not abs(freq) < fs / 2:
+            raise ValueError(f"{name}={freq:g} Hz is not below Nyquist ({fs / 2:g} Hz) and would alias")
+
+
 def pure_tone(duration: float, fs: float, freq: float, *, phase: float = 0.0) -> Sound:
-    """``cos(2*pi*freq*t + phase)``."""
+    """``cos(2*pi*freq*t + phase)``, for ``freq`` below Nyquist."""
+    _check_below_nyquist(fs, freq=freq)
     t = time_axis(n_samples(duration, fs), fs)
     return _finish(np.cos(2 * np.pi * freq * t + phase), fs)
 
@@ -309,6 +318,10 @@ def harmonic_complex(
         if f0 <= 0:
             raise ValueError(f"f0 must be positive, got {f0:g}")
         harmonics = np.arange(1, int(np.ceil((fs / 2 if f_max is None else f_max) / f0)))
+        if not len(harmonics):
+            raise ValueError(
+                f"f0={f0:g} Hz leaves no harmonic below {'Nyquist' if f_max is None else 'f_max'}"
+            )
     harmonics = np.atleast_1d(np.asarray(harmonics))
     gains = _gains(amplitudes, harmonics)
     start_phases = _harmonic_phases(harmonics, phases, rng)
@@ -490,13 +503,15 @@ def pulse_train(
 
 
 def linear_chirp(duration: float, fs: float, f0: float, f1: float, *, phase: float = 0.0) -> Sound:
-    """Linear frequency sweep from ``f0`` to ``f1``."""
+    """Linear frequency sweep from ``f0`` to ``f1``, both below Nyquist."""
+    _check_below_nyquist(fs, f0=f0, f1=f1)
     t = time_axis(n_samples(duration, fs), fs)
     return _finish(chirp(t, f0, duration, f1, "linear", phi=np.degrees(phase)), fs)
 
 
 def exponential_chirp(duration: float, fs: float, f0: float, f1: float, *, phase: float = 0.0) -> Sound:
-    """Exponential (log-frequency) sweep from ``f0`` to ``f1``."""
+    """Exponential (log-frequency) sweep from ``f0`` to ``f1``, both below Nyquist."""
+    _check_below_nyquist(fs, f0=f0, f1=f1)
     t = time_axis(n_samples(duration, fs), fs)
     return _finish(chirp(t, f0, duration, f1, "logarithmic", phi=np.degrees(phase)), fs)
 
@@ -525,7 +540,12 @@ def _spectral_gain(
     gain = np.ones_like(freqs)
     if band is not None:
         f_lo, f_hi = band
-        gain[(freqs < f_lo) | (freqs > f_hi)] = 0.0
+        in_band = (freqs >= f_lo) & (freqs <= f_hi)
+        if not in_band.any():
+            raise ValueError(
+                f"band {band} holds no frequency between 0 and Nyquist; give (f_lo, f_hi) with f_lo < f_hi"
+            )
+        gain[~in_band] = 0.0
     if tilt:
         with np.errstate(divide="ignore"):
             # any reference frequency would do, since the output is scaled to RMS 1
@@ -668,24 +688,63 @@ RD_RANGE = (0.3, 2.7)
 _RD_STEP = 0.002
 
 
-def _check_rd(rd_values: ArrayLike) -> None:
+#: How far past either end of RD_RANGE a value may lie and still be taken as
+#: that end: enough for rounding, as in ``np.arange(0.3, 2.71, 0.1)``, whose
+#: last value is 2.7000000000000006.
+_RD_ROUNDING = 1e-9
+
+
+def _check_rd(rd_values: ArrayLike) -> np.ndarray:
+    """Rd values as an array, refused outside Fant's range and clipped to it
+    when they lie past an end by rounding only."""
     values = np.atleast_1d(np.asarray(rd_values, float))
-    outside = values[~((values >= RD_RANGE[0]) & (values <= RD_RANGE[1]))]
+    low, high = RD_RANGE
+    outside = values[~((values >= low - _RD_ROUNDING) & (values <= high + _RD_ROUNDING))]
     if outside.size:
         raise ValueError(
-            f"Rd = {outside[0]:g} is outside Fant's (1995) range {RD_RANGE[0]}-{RD_RANGE[1]}, "
+            f"Rd = {outside[0]:g} is outside Fant's (1995) range {low}-{high}, "
             "the range his predictions of Ra, Rg and Rk were fitted to"
         )
+    return np.clip(values, low, high)
 
 
-def _r_parameters(rd: float) -> tuple[float, float, float]:
+def _excitation_times(rd_values: ArrayLike) -> np.ndarray:
+    """The excitation time te, in fractions of a period, for each Rd, from
+    Fant's (1995) prediction: te = tp (1 + Rk) with tp = 1 / (2 Rg)."""
+    _, rg, rk = _r_parameters(rd_values)
+    return (1 + rk) / (2 * rg)
+
+
+def _r_parameters(rd_values: ArrayLike) -> tuple:
     """Fant's (1995) prediction of (Ra, Rg, Rk) from Rd: his Eqs. 2 and 3 for
-    Ra and Rk, and Rg from his Eq. 4 given those."""
-    _check_rd(rd)
+    Ra and Rk, and Rg from his Eq. 4 given those. A single Rd gives floats,
+    an array of them gives arrays."""
+    rd = _check_rd(rd_values)
     ra = (-1 + 4.8 * rd) / 100
     rk = (22.4 + 11.8 * rd) / 100
     rg = rk * (0.5 + 1.2 * rk) / (4 * (0.11 * rd - ra * (0.5 + 1.2 * rk)))
+    if np.ndim(rd_values) == 0:
+        return float(ra[0]), float(rg[0]), float(rk[0])
     return ra, rg, rk
+
+
+def _exp_remainder(z: ArrayLike) -> np.ndarray:
+    """R(z) = (exp(-z) - 1 + z) / z^2 for z >= 0, which falls from 1/2 at z = 0.
+
+    The LF return phase's integral uses it for z < 1. Below z = 0.1 it is summed as its
+    Taylor series, sum over n >= 2 of (-z)^(n - 2) / n!, because the plain
+    form loses its digits to cancellation there; twelve terms leave less
+    than 1e-16 of relative error.
+    """
+    z = np.asarray(z, float)
+    small = z < 0.1
+    series = np.zeros_like(z)
+    term = np.full_like(z, 0.5)
+    for n in range(2, 14):
+        series = series + term
+        term = term * (-z) / (n + 1)
+    safe_z = np.where(small, 1.0, z)
+    return np.where(small, series, (np.expm1(-safe_z) + safe_z) / safe_z**2)
 
 
 class _LFShape:
@@ -719,19 +778,43 @@ class _LFShape:
         self.e0 = -1.0 / (np.exp(self.alpha * te) * np.sin(self.omega_g * te))
 
     def _solve_epsilon(self) -> float:
+        # epsilon ta = 1 - exp(-epsilon (1 - te)), written as g(z) = ta / (1 - te) with
+        # z = epsilon (1 - te) and g(z) = (1 - exp(-z)) / z, which falls from 1 at z = 0
+        # toward 0. Since g(z) >= 1 - z/2, g at z = 1 - ratio is above the ratio by half
+        # that shortfall; at z = 2 / ratio, g is at most ratio / 2. So the root lies between.
+        # expm1 keeps g accurate when ta nears 1 - te and z is tiny, where the plain
+        # form loses every digit to cancellation.
         closed_length = 1 - self.te
+        ratio = self.ta / closed_length
+        shortfall = (closed_length - self.ta) / closed_length
 
-        def mismatch(epsilon):
-            return epsilon * self.ta - 1 + np.exp(-epsilon * closed_length)
+        def mismatch(z):
+            return -np.expm1(-z) / z - ratio
 
-        # 0 at epsilon = 0, negative just above it, positive at 2 / ta
-        lower = 1e-3 * (closed_length - self.ta) / closed_length**2
-        return brentq(mismatch, lower, 2 / self.ta, xtol=1e-14, rtol=1e-15)
+        z = brentq(mismatch, shortfall, 2 / ratio, xtol=1e-300, rtol=1e-15)
+        return z / closed_length
+
+    def _return_integral(self, since_te: np.ndarray) -> np.ndarray:
+        """The integral of the return phase from te to te + s, for s = ``since_te``.
+
+        Written plainly it is -(s (g(epsilon s) - exp(-epsilon (1 - te)))) / (epsilon ta),
+        with g(y) = (1 - exp(-y)) / y, which is accurate once epsilon s >= 1. Below
+        that the two terms nearly cancel, and the same integral is taken as
+        -s (ta - s R(epsilon s)) / ta (``_exp_remainder``), using epsilon ta =
+        1 - exp(-epsilon (1 - te)); this keeps every digit as ta nears 1 - te,
+        where epsilon goes to 0.
+        """
+        since_te = np.asarray(since_te, float)
+        scaled = self.epsilon * since_te
+        near = scaled < 1
+        near_form = since_te * (self.ta - since_te * _exp_remainder(scaled)) / self.ta
+        far_scaled = np.where(near, 1.0, scaled)
+        tail = np.exp(-self.epsilon * (1 - self.te))
+        far_form = since_te * (-np.expm1(-far_scaled) / far_scaled - tail) / (self.epsilon * self.ta)
+        return -np.where(near, near_form, far_form)
 
     def _return_area(self) -> float:
-        epsilon, closed_length = self.epsilon, 1 - self.te
-        tail = np.exp(-epsilon * closed_length)
-        return -((1 - tail) / epsilon - closed_length * tail) / (epsilon * self.ta)
+        return float(self._return_integral(np.array(1 - self.te)))
 
     def _open_area(self, alpha: float) -> float:
         omega_g, te = self.omega_g, self.te
@@ -742,37 +825,47 @@ class _LFShape:
 
     def _solve_alpha(self) -> float:
         target = -self._return_area()
+        refusal = ValueError(
+            f"no LF pulse with tp = {self.tp:g}, te = {self.te:g}, ta = {self.ta:g} has zero net "
+            "flow that floating point can find (te is too close to tp or to 2 tp)"
+        )
 
         def mismatch(alpha):
-            return self._open_area(alpha) - target
+            with np.errstate(all="ignore"):
+                value = self._open_area(alpha) - target
+            if not np.isfinite(value):
+                raise refusal
+            return value
 
         lower, upper = -1.0, 1.0
         while mismatch(lower) * mismatch(upper) > 0:
             lower, upper = 2 * lower, 2 * upper
             if upper > 1e4:
-                raise ValueError("no LF pulse with these parameters has zero net flow")
-        return brentq(mismatch, lower, upper, xtol=1e-14, rtol=1e-15)
+                raise refusal
+        alpha = brentq(mismatch, lower, upper, xtol=1e-14, rtol=1e-15)
+        # the root must leave a net flow small beside the return phase's own area
+        if abs(mismatch(alpha)) > 1e-9 * abs(target) + 1e-15:
+            raise refusal
+        return alpha
 
     def derivative(self, x: np.ndarray) -> np.ndarray:
         x = np.mod(x, 1.0)
         open_part = self.e0 * np.exp(self.alpha * x) * np.sin(self.omega_g * x)
-        return_part = -(np.exp(-self.epsilon * (x - self.te)) - np.exp(-self.epsilon * (1 - self.te))) / (
-            self.epsilon * self.ta
-        )
+        # exp(-a) - exp(-b) as expm1(-a) - expm1(-b), accurate when epsilon is tiny
+        since_te = np.maximum(x - self.te, 0.0)
+        decay = np.expm1(-self.epsilon * since_te) - np.expm1(-self.epsilon * (1 - self.te))
+        return_part = -decay / (self.epsilon * self.ta)
         return np.where(x <= self.te, open_part, return_part)
 
     def flow(self, x: np.ndarray) -> np.ndarray:
         x = np.mod(x, 1.0)
-        alpha, omega_g, te, epsilon = self.alpha, self.omega_g, self.te, self.epsilon
+        alpha, omega_g, te = self.alpha, self.omega_g, self.te
 
         def open_flow(position):
             oscillation = alpha * np.sin(omega_g * position) - omega_g * np.cos(omega_g * position)
             return self.e0 * (np.exp(alpha * position) * oscillation + omega_g) / (alpha**2 + omega_g**2)
 
-        since_te = np.maximum(x - te, 0.0)
-        return_flow = open_flow(te) - (
-            (1 - np.exp(-epsilon * since_te)) / epsilon - since_te * np.exp(-epsilon * (1 - te))
-        ) / (epsilon * self.ta)
+        return_flow = open_flow(te) + self._return_integral(np.maximum(x - te, 0.0))
         return np.where(x <= te, open_flow(np.minimum(x, te)), return_flow)
 
     def harmonics(self, numbers: np.ndarray) -> np.ndarray:
@@ -786,10 +879,18 @@ class _LFShape:
         rising = exp_integral(alpha + 1j * (omega_g - beta), te)
         falling = exp_integral(alpha - 1j * (omega_g + beta), te)
         open_part = self.e0 * (rising - falling) / 2j
-        rate = epsilon + 1j * beta
-        decay = np.exp(-1j * beta * te) * (1 - np.exp(-rate * (1 - te))) / rate
-        floor = np.exp(-epsilon * (1 - te)) * (np.exp(-1j * beta * te) - np.exp(-1j * beta)) / (1j * beta)
-        return open_part - (decay - floor) / (epsilon * self.ta)
+        # The return phase, -(exp(-epsilon s) - exp(-epsilon (1 - te))) / (epsilon ta) for
+        # s = x - te, has the integral exp(-i beta te) (F(epsilon) - exp(-epsilon (1 - te)) F(0))
+        # / (epsilon ta), with F(a) the integral of exp(-(a + i beta) s) from 0 to 1 - te.
+        # Taken apart as written that loses its digits when epsilon is tiny; dividing out
+        # epsilon by hand and using epsilon ta = 1 - exp(-epsilon (1 - te)) leaves this form.
+        closed_length, ta = 1 - te, self.ta
+        rotation = 1j * beta
+        wrap = np.exp(-rotation * closed_length)
+        whole_return = (1 - wrap) / rotation  # F(0)
+        quotient = (-(1 - wrap) + rotation * ta * wrap) / (rotation * (epsilon + rotation))
+        quotient = quotient + ta * whole_return
+        return open_part - np.exp(-1j * beta * te) * quotient / ta
 
 
 @lru_cache(maxsize=4096)
@@ -871,22 +972,42 @@ def lf_pulse(
 def _rd_track_gains(rd_times: np.ndarray, rd_values: np.ndarray, harmonic_numbers: np.ndarray, flow: bool):
     """A gain function ``(t, f, n)`` giving harmonic ``n``'s complex
     coefficient at Rd(t): a table over Rd at ``_RD_STEP`` spacing,
-    interpolated in log level and unwrapped phase."""
+    interpolated in log level and unwrapped phase.
+
+    Before the phases are unwrapped, each row is advanced by the delay of
+    its own excitation, ``exp(2 pi i n te)``, and the same delay is put back
+    at every sample from te at Rd(t), which has a closed form. The sharp
+    excitation at te sets most of a high harmonic's phase, so as Rd moves te
+    turns harmonic n's phase by 2 pi n times te's change; above about
+    harmonic 200 that reaches pi between rows of the table, and unwrapping
+    could then take either branch. What is left after removing the delay
+    turns slowly (at most 0.12 rad between rows for 960 harmonics), so
+    interpolating it is safe for every harmonic below Nyquist.
+    """
     low, high = float(rd_values.min()), float(rd_values.max())
     grid = low + _RD_STEP * np.arange(int(np.ceil((high - low) / _RD_STEP)) + 1)
     # the last row may lie up to one step past high, and so past Fant's range;
     # it is only interpolated toward, so take it at the range's end there
-    table = np.array([lf_harmonics(harmonic_numbers, min(rd, RD_RANGE[1]), flow=flow) for rd in grid])
+    grid = np.minimum(grid, RD_RANGE[1])
+    table = np.array([lf_harmonics(harmonic_numbers, rd, flow=flow) for rd in grid])
+    table = table * np.exp(2j * np.pi * np.outer(_excitation_times(grid), harmonic_numbers))
     log_levels = np.log(np.abs(table))
     phases = np.unwrap(np.angle(table), axis=0)
     grid_index = np.arange(len(grid))
     column = {int(number): position for position, number in enumerate(harmonic_numbers)}
+    cache: dict = {}
 
     def gain(t, freq, number):
-        position = (np.interp(t, rd_times, rd_values) - low) / _RD_STEP
+        if cache.get("t") is not t:  # Rd(t) and te(t) once per call of harmonic_complex
+            rd_at_sample = np.interp(t, rd_times, rd_values)
+            cache.update(
+                t=t, position=(rd_at_sample - low) / _RD_STEP, excitation=_excitation_times(rd_at_sample)
+            )
+        position = cache["position"]
         index = column[int(number)]
         level = np.exp(np.interp(position, grid_index, log_levels[:, index]))
-        return 2 * level * np.exp(1j * np.interp(position, grid_index, phases[:, index]))
+        phase = np.interp(position, grid_index, phases[:, index]) - 2 * np.pi * number * cache["excitation"]
+        return 2 * level * np.exp(1j * phase)
 
     return gain
 
@@ -951,7 +1072,7 @@ def glottal_source(
         raise ValueError("rd must be a number or a (times, values) pair") from None
     if rd_times.ndim != 1 or rd_times.shape != rd_values.shape or len(rd_times) == 0:
         raise ValueError("an rd track needs one value per time")
-    _check_rd(rd_values)
+    rd_values = _check_rd(rd_values)
     gains = _rd_track_gains(rd_times, rd_values, harmonic_numbers, flow)
     return harmonic_complex(
         duration, fs, f0, harmonics=harmonic_numbers, amplitudes=gains, f_max=f_max, ramp=ramp

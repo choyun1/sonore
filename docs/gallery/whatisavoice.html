@@ -11,7 +11,9 @@
   { displayMode: el.classList.contains("display"), throwOnError: false })); }</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="renderTex()"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous" onload="hljs.highlightAll()"></script>
+<script src="../count.js" defer></script>
 <script>try { if (localStorage.getItem("sonore-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
+<script>document.addEventListener("play", (event) => { document.querySelectorAll("audio, video").forEach((other) => { if (other !== event.target && !other.paused) other.pause(); }); }, true);</script>
 <style>
 :root { --paper: #ECEFF1; --plate: #FFFFFF; --ink: #16202A; --muted: #566573; --accent: #235B7C;
   --rule: #CDD4DA; --head: #235B7C; --code: #F7F9FA; --string: #2F6B3A; --number: #8A4B12;
@@ -26,31 +28,12 @@
 *, *::before, *::after { box-sizing: inherit; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; }
-main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
 header { max-width: 44rem; margin-bottom: 3.5rem; }
 h1 { font-weight: 500; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 1.25rem; }
 header p { margin: 0 0 0.9rem; }
 header ul { margin: 0 0 0.9rem; padding-left: 1.25rem; }
 header li { margin: 0 0 0.35rem; }
 header .how { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); line-height: 1.55; }
-nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
-nav.pages a { color: var(--accent); }
-nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
-nav.pages a.home { display: inline-flex; align-items: center; gap: 0.3rem; }
-nav.pages .home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
-nav.pages details { position: relative; }
-nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
-nav.pages summary::-webkit-details-marker { display: none; }
-nav.pages summary::after { content: "\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
-nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
-nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
-  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
-nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
-.links { display: flex; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
-.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
-.links svg { width: 1.15rem; height: 1.15rem; }
-footer .links { margin-top: 1rem; font-size: 0.95rem; }
 a { color: var(--accent); }
 section { border-top: 1px solid var(--rule); padding-top: 2.25rem; margin-top: 3rem; }
 h2 { font-weight: 500; font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.5rem; }
@@ -66,17 +49,31 @@ h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem
 h3.sub { font-weight: 500; font-size: 1.45rem; margin: 2.5rem 0 0.5rem; }
 .desc { margin: 0 0 1rem; }
 .desc p { margin: 0 0 0.75rem; }
-.headphones { font-size: 1rem; font-weight: 400; margin-left: 0.35rem; cursor: help; }
+.headphones { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem;
+  white-space: nowrap; cursor: help; }
 audio { width: 100%; max-width: 19rem; display: block; }
 .track { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0.9rem 0 0.3rem; }
 .sound.pair { grid-template-columns: minmax(0, 1fr); }
+.choice .choice-head, .choice .notation, .choice .controls { grid-column: 1 / -1; }
+.choice .choice-head .desc { max-width: 42rem; margin: 0; }
+.choice .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.choice .controls .choose { margin: 0; }
+.choice .controls audio { flex: 1 1 18rem; max-width: 30rem; }
+.notation { overflow-x: auto; }
+.notation-plate { position: relative; min-width: 36rem; color: var(--ink); fill: currentColor; }
+.notation-plate svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.notation-plate .note.marked { color: var(--mark, #B4412D); fill: var(--mark, #B4412D); }
+.notation-head { position: absolute; width: 3px; margin-left: -1px; background: var(--accent); opacity: 0.45; border-radius: 2px;
+  pointer-events: none; display: none; }
+.choose { font-family: var(--sans); margin: 0 0 0.75rem; }
+.choose label { font-weight: 700; margin-right: 0.4rem; }
+.choose select { font: inherit; padding: 0.2rem 0.4rem; }
 .pair .desc { max-width: 42rem; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.file { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 figure { margin: 0; }
 .plate { position: relative; width: fit-content; max-width: 100%; background: var(--plate); border-radius: 2px; cursor: crosshair; }
 .still .plate { cursor: auto; }
@@ -88,9 +85,17 @@ pre { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background:
   border-radius: 3px; padding: 0.85rem 1rem; margin: 0; overflow-x: auto; }
 pre code { font-size: inherit; }
 pre.out { background: transparent; border-style: dashed; margin-top: 0.5rem; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+.table table { border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.table th { font-weight: 600; border-bottom-color: var(--muted); }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
 .cell { padding: 1.25rem 0; }
 details.code { grid-column: 1 / -1; }
 details.reveal > summary { font-family: var(--sans); color: var(--accent); font-weight: 600; cursor: pointer; margin: 1rem 0; }
+details.math { max-width: 44rem; border-left: 2px solid var(--rule); padding-left: 1rem; margin: 0 0 1rem; }
+details.math > summary { margin: 0.5rem 0; }
 details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); cursor: pointer; margin: 0 0 0.5rem; }
 .hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--accent); }
 .hljs-string { color: var(--string); }
@@ -99,12 +104,40 @@ details.code summary { font-family: var(--sans); font-size: 0.9rem; color: var(-
 .tex.display { display: block; margin: 1rem 0 1.25rem; overflow-x: auto; overflow-y: hidden; }
 footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: var(--muted); max-width: 40rem; }
 @media (max-width: 54rem) { .sound, .still { grid-template-columns: minmax(0, 1fr); gap: 1rem; } audio { max-width: none; } }
+
+main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
+nav.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-family: var(--sans); font-size: 0.95rem; margin: 0 0 2rem; }
+nav.pages a { color: var(--accent); }
+nav.pages a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+nav.pages a.site-home { display: inline-flex; margin-right: -1.2rem; }
+nav.pages .site-home .logo { width: 2.1rem; height: 2.1rem; margin: -0.5rem 0 -0.5rem -0.4rem; }
+nav.pages details { position: relative; }
+nav.pages summary { color: var(--accent); cursor: pointer; list-style: none; }
+nav.pages summary::-webkit-details-marker { display: none; }
+nav.pages summary::after { content: "\25BE"; margin-left: 0.3rem; font-size: 0.8em; }
+nav.pages details.here > summary { color: var(--ink); font-weight: 700; }
+nav.pages details ul { position: absolute; z-index: 10; top: calc(100% + 0.4rem); left: 0; min-width: 15rem; margin: 0;
+  padding: 0.4rem 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+nav.pages details li a { display: block; padding: 0.35rem 0.9rem; white-space: nowrap; }
+/* With a mouse, the top menu's title, groups and pages light up under the pointer (Cho 2027-01-01).
+   The padding is taken back by the margin, so the highlight does not move the menu. */
+nav.pages > a.home, nav.pages summary { padding: 0.15rem 0.45rem; margin: -0.15rem -0.45rem; border-radius: 4px; }
+@media (hover: hover) {
+  nav.pages > a.home:hover, nav.pages summary:hover, nav.pages details li a:hover {
+    background: var(--rule); color: var(--ink); text-decoration: none; }
+}
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-family: var(--sans); }
+.links a { display: inline-flex; align-items: center; gap: 0.45rem; }
+.links svg { width: 1.15rem; height: 1.15rem; }
+footer .counted { margin: 1rem 0 0; }
+footer .links { margin-top: 1rem; font-size: 0.95rem; }
 .side { display: none; }
 @media (min-width: 75rem) {
   .layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); }
   .side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
     padding: 2.5rem 1.25rem 2rem 1.75rem; border-right: 1px solid var(--rule); font-family: var(--sans); font-size: 0.9rem; line-height: 1.4; }
-  nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
+  nav.pages > a.site-home, html:not(.side-closed) nav.pages > a.home, html:not(.side-closed) nav.pages details { display: none; }
   footer .links { display: none; }
   .side-repo { display: none; }
   .side-closed .side-repo { display: flex; justify-content: center; margin-top: auto; color: var(--muted); }
@@ -115,13 +148,24 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
     border-top: 1px solid var(--rule); }
   .side-closed .layout { grid-template-columns: 4.25rem minmax(0, 1fr); }
   .side { scrollbar-gutter: stable; }  /* room for a scrollbar always, so opening a list never rewraps the menu */
+  /* A thin scroll bar in the page's own colors, whose moving part has rounded ends. Chrome and
+     Safari draw it from the -webkit- rules; Chrome ignores those once the standard properties
+     are set, so those go only to browsers without them (Firefox), which cannot round the ends. */
+  .side::-webkit-scrollbar { width: 10px; }
+  .side::-webkit-scrollbar-track { background: transparent; }
+  .side::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 5px; border: 2px solid transparent;
+    background-clip: padding-box; }
+  .side::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) { .side { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; } }
   .side-closed .side { padding: 2.5rem 0 1.5rem; overflow: hidden; scrollbar-gutter: auto; }
-  .side-closed .side .home-title, .side-closed .side-body { display: none; }
+  .side-closed .side .home, .side-closed .side-body { display: none; }
   .side-closed .side-top { flex-direction: column; align-items: center; gap: 1rem; }
-  .side-closed .side .home { padding: 0; border: 0; }
-  .side-closed .side .home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
-  .side-toggle { margin-top: 3.8rem; }  /* level with where it sits under the logo in the folded strip */
-  .side-closed .side-toggle { margin-top: 0; }
+  .side-closed .side .site-home .logo { width: 2.8rem; height: 2.8rem; margin: 0; }
+  /* The fold button sits on the menu's right edge, halfway down the screen, and stays there as
+     the page and the menu scroll (Cho 2027-01-01), open or folded. */
+  .side-toggle { position: fixed; top: 50%; left: calc(17rem - 1rem); z-index: 30; transform: translateY(-50%);
+    transition: left 0.25s ease; }
+  .side-closed .side-toggle { left: calc(4.25rem - 1rem); }
   /* With the sidebar folded, the top menu stays in view while the page scrolls. */
   .side-closed nav.pages { position: sticky; top: 0; z-index: 20; background: var(--paper);
     padding: 0.9rem 0; margin-top: -0.9rem; border-bottom: 1px solid var(--rule); }
@@ -145,23 +189,28 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side .sections.open { grid-template-rows: 1fr; visibility: visible; }
 .side .sections > div { overflow: hidden; min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .layout, .side .sections, .sections-toggle::before { transition: none; }
+  .layout, .side .sections, .sections-toggle::before, .side-toggle { transition: none; }
   .side-opening .side .home-title, .side-opening .side-body, .side-closing .side .home-title, .side-closing .side-body { animation: none; }
 }
 .side a { text-decoration: none; }
 .side a:hover { text-decoration: underline; }
-.side a[aria-current] { color: var(--ink); font-weight: 700; }
+.side a[aria-current="page"] { color: var(--ink); font-weight: 700; }
 .side-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin: 0 0 1.25rem; }
 .side .home { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--ink);
   letter-spacing: -0.01em; padding-bottom: 0.9rem; border-bottom: 2px solid var(--accent); }
 .side .home:hover { color: var(--accent); text-decoration: none; }
 .side .home-title { display: block; }
-.side .home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .site-home { display: block; width: fit-content; }
+.side .site-home .logo { display: block; width: 2.6rem; height: 2.6rem; margin: -0.4rem 0 0.1rem -0.35rem; }
+.side .home { display: block; }
 .logo .logo-ink { stroke: var(--ink); } .logo .logo-accent { stroke: var(--accent); }
 .side .home[aria-current] { font-weight: 600; }
-.side-toggle { flex: none; font: inherit; font-size: 1.1rem; line-height: 1; color: var(--muted); background: none;
-  border: 1px solid var(--rule); border-radius: 4px; width: 1.9rem; height: 1.9rem; cursor: pointer; }
-.side-toggle:hover { color: var(--ink); border-color: var(--muted); }
+/* An opaque button drawn in the page's ink, with a shadow, so it stands out over the menu's
+   border and scroll bar in light and dark mode alike (Cho 2027-01-01). */
+.side-toggle { flex: none; font: inherit; font-size: 1.15rem; line-height: 1; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--muted); border-radius: 4px; width: 2rem; height: 2rem; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.side-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .side .group { margin: 1.1rem 0 0; }
 .side .group > summary { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
   cursor: pointer; list-style: none; padding: 0.2rem 0; margin: 0 0 0.3rem; }
@@ -175,17 +224,30 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 .side ul ul { margin: 0.25rem 0 0.5rem 0.2rem; padding-left: 0.75rem; border-left: 2px solid var(--rule); }
 .side ul ul a { color: var(--muted); font-size: 0.85rem; }
 .side ul ul a:hover { color: var(--ink); }
+/* The section being read (SIDE_JS): ink instead of gray, and the list's rule turns accent beside it.
+   Not bold, which would widen the words and could rewrap the menu. */
+.side ul ul a.reading { color: var(--ink); position: relative; }
+.side ul ul a.reading::before { content: ""; position: absolute; left: calc(-0.75rem - 2px); top: 0.15rem; bottom: 0.15rem;
+  width: 2px; background: var(--accent); }
 </style>
 </head>
 <body>
 <div class="layout">
-<aside class="side" aria-label="All gallery pages"><div class="side-top"><a class="home" href="index.html" aria-label="Listening gallery"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-title">Listening gallery</span></a><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details class="group"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details class="group"><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group here" open><summary>Voices</summary><ul><li class="has-sections"><a href="whatisavoice.html" aria-current="page">What is a voice</a><button class="sections-toggle" type="button" aria-expanded="false" aria-label="Show this page's sections" title="Show this page's sections"></button><div class="sections"><div><ul><li><a href="#h-what-makes-a-voice">What makes a voice</a></li><li><a href="#h-the-two-talkers">The two talkers</a></li><li><a href="#h-how-voices-differ">How voices differ</a></li><li><a href="#h-eight-measures-on-both-talkers">Eight measures on both talkers</a></li><li><a href="#h-what-this-page-leaves-out">What this page leaves out</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
+<aside class="side" aria-label="All gallery pages"><div class="side-top"><div class="side-brand"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html"><span class="home-title">Listening gallery</span></a></div><button class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the menu" title="Hide the menu">&laquo;</button></div><div class="side-body"><details class="group"><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details class="group"><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details class="group"><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li><li><a href="algebra.html">The algebra of sounds</a></li></ul></details><details class="group"><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="group here" open><summary>Voices</summary><ul><li class="has-sections"><a href="whatisavoice.html" aria-current="page">What is a voice</a><button class="sections-toggle" type="button" aria-expanded="true" aria-label="Hide this page's sections" title="Hide this page's sections"></button><div class="sections open"><div><ul><li><a href="#h-the-two-talkers">The two talkers</a></li><li><a href="#h-what-makes-a-voice">What makes a voice</a></li><li><a href="#h-how-voices-differ">How voices differ</a></li><li><a href="#h-eight-measures-on-both-talkers">Eight measures on both talkers</a></li><li><a href="#h-what-this-page-leaves-out">What this page leaves out</a></li><li><a href="#h-references">References</a></li></ul></div></div></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details class="group"><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details class="group"><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><div class="side-foot"><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></div></div><a class="side-repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener" title="sonore on GitHub" aria-label="sonore on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><script>(() => { const root = document.documentElement, side = document.currentScript.parentElement;
   const toggle = side.querySelector(".side-toggle"), groups = [...side.querySelectorAll("details.group")];
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
   const show = (closed) => { root.classList.toggle("side-closed", closed); toggle.setAttribute("aria-expanded", String(!closed));
     const label = closed ? "Show the menu" : "Hide the menu"; toggle.setAttribute("aria-label", label); toggle.title = label;
     toggle.innerHTML = closed ? "&raquo;" : "&laquo;"; };
   show(root.classList.contains("side-closed"));
+  // The menu scrolls itself, not the page, so the current page's title sits at its top and the
+  // page's sections below it are in view; a long menu would otherwise leave them below the
+  // screen (Cho 2027-01-01). This runs as the sidebar is parsed, before the first paint, and
+  // again when the folded sidebar opens. The order of the pages is unchanged.
+  const toCurrent = () => { const here = side.querySelector(".side-body a[aria-current='page']");
+    if (!here || root.classList.contains("side-closed")) return;
+    side.scrollTop += here.getBoundingClientRect().top - side.getBoundingClientRect().top - 16; };
+  toCurrent();
   // Opening widens the strip as the menu slides in; closing fades the menu out, then narrows the strip.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const after = (ms, then) => (still ? then() : setTimeout(then, ms));
@@ -193,17 +255,47 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
     save("sonore-side", closed ? "closed" : "open");
     if (closed) { root.classList.add("side-closing");
       after(150, () => { root.classList.remove("side-closing"); show(true); }); }
-    else { show(false); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
-  // The page's own sections fold under its title, folded on every page load.
+    else { show(false); toCurrent(); root.classList.add("side-opening"); after(250, () => root.classList.remove("side-opening")); } });
+  // The page's own sections fold under its title, open on every page load.
   const sectionsToggle = side.querySelector(".sections-toggle"), sections = side.querySelector(".sections");
   if (sectionsToggle) { const showSections = (open) => { sections.classList.toggle("open", open);
       sectionsToggle.setAttribute("aria-expanded", String(open));
       const label = open ? "Hide this page's sections" : "Show this page's sections";
       sectionsToggle.setAttribute("aria-label", label); sectionsToggle.title = label; };
-    showSections(false);
-    // Going back to a page can restore it as it was left; fold its sections then too.
-    addEventListener("pageshow", (event) => { if (event.persisted) showSections(false); });
+    showSections(true);
+    // Going back to a page can restore it as it was left; open its sections then too.
+    addEventListener("pageshow", (event) => { if (event.persisted) showSections(true); });
     sectionsToggle.addEventListener("click", () => showSections(!sections.classList.contains("open"))); }
+  // The section being read is marked in the menu (Cho 2027-01-01): the last one whose heading has
+  // reached the top quarter of the screen, or the last section once the page is scrolled to its end.
+  // If the marked link is out of view in a long menu, the menu scrolls to it, but not within two
+  // seconds of the reader scrolling the menu themselves, so it never pulls the menu from under them.
+  // The menu comes before the page's text, so the headings are looked up once the page is parsed.
+  const sectionLinks = [...side.querySelectorAll(".sections a[href^='#']")];
+  const spy = () => { const headings = sectionLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (!sectionLinks.length || !headings.every(Boolean)) return;
+    let marked = null, pending = false, readerScrolled = 0, ours = false;
+    ["wheel", "touchmove", "keydown", "pointerdown"].forEach((type) =>
+      side.addEventListener(type, () => { readerScrolled = Date.now(); }, { passive: true }));
+    side.addEventListener("scroll", () => { if (ours) ours = false; else readerScrolled = Date.now(); }, { passive: true });
+    const follow = (link) => {
+      if (root.classList.contains("side-closed") || Date.now() - readerScrolled < 2000) return;
+      const box = side.getBoundingClientRect(), at = link.getBoundingClientRect();
+      const shift = at.top < box.top + 16 ? at.top - box.top - 16 : at.bottom > box.bottom - 16 ? at.bottom - box.bottom + 16 : 0;
+      if (shift) { ours = true; side.scrollTop += shift; } };
+    const mark = () => { pending = false;
+      const line = innerHeight / 4, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      let k = -1;
+      headings.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) k = i; });
+      if (end) k = headings.length - 1;
+      const link = k >= 0 ? sectionLinks[k] : null;
+      if (link === marked) return;
+      if (marked) { marked.classList.remove("reading"); marked.removeAttribute("aria-current"); }
+      marked = link;
+      if (link) { link.classList.add("reading"); link.setAttribute("aria-current", "location"); follow(link); } };
+    const soon = () => { if (!pending) { pending = true; requestAnimationFrame(mark); } };
+    addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); mark(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", spy); else spy();
   // Only the group of the page being read starts open; groups opened on another page do not stay open.
   addEventListener("pageshow", (event) => { if (event.persisted)
     groups.forEach((group) => { group.open = group.classList.contains("here"); }); });
@@ -221,7 +313,7 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
       running.oncancel = () => { list.style.overflow = ""; }; }); });
 })();</script></aside>
 <main>
-<nav class="pages" aria-label="Gallery pages"><a class="home" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li></ul></details><details><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li></ul></details><details><summary>Textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="here"><summary>Voices</summary><ul><li><a href="whatisavoice.html" aria-current="page">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
+<nav class="pages" aria-label="Gallery pages"><a class="site-home" href="../" title="sonore home page" aria-label="sonore home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 104 104" class="logo" aria-hidden="true"><path d="M-27,8 V44" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-20,4 V40" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M-13,12 V48" stroke="#7D8891" stroke-width="5" stroke-linecap="round"/><path d="M0,0 H36 C42,0 50,16 56,16 H60" class="logo-accent" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,32 H2 C10,32 10,16 18,16 H24 C32,16 32,32 40,32 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,52 H60" class="logo-ink" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="home" href="index.html">Listening gallery</a><details><summary>Synthetic sounds</summary><ul><li><a href="classic.html">Tones and noises</a></li><li><a href="irn.html">Iterated rippled noise</a></li><li><a href="ripples.html">Spectrotemporal ripples</a></li></ul></details><details><summary>Classic demonstrations</summary><ul><li><a href="streams.html">Streams: reproducing Bregman & Ahad</a></li><li><a href="fusion.html">Fusion: reproducing Bregman & Ahad</a></li><li><a href="continuity.html">Continuity and capture: reproducing Bregman & Ahad</a></li><li><a href="complexpitch.html">Pitch of complex tones: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="masking.html">Levels and masking: reproducing Houtsma, Rossing & Wagenaars</a></li><li><a href="twoears.html">Two ears: reproducing Houtsma, Rossing & Wagenaars and Bregman & Ahad</a></li><li><a href="scales.html">Scales and tuning: reproducing Houtsma, Rossing & Wagenaars</a></li></ul></details><details><summary>Seeing and changing sound</summary><ul><li><a href="speech.html">Seeing speech</a></li><li><a href="resynthesis.html">Analysis and resynthesis</a></li><li><a href="pv.html">Phase vocoder</a></li><li><a href="vocoder.html">Hearing through a vocoder</a></li><li><a href="modspectrogram.html">Modulation spectrogram</a></li><li><a href="modtargets.html">Hearing a modulation spectrum</a></li><li><a href="../live/">Live, on your microphone</a></li><li><a href="algebra.html">The algebra of sounds</a></li></ul></details><details><summary>Sound textures</summary><ul><li><a href="textures.html">Sound textures</a></li><li><a href="events.html">Events and pops</a></li><li><a href="quilts.html">Sound quilts</a></li></ul></details><details class="here"><summary>Voices</summary><ul><li><a href="whatisavoice.html" aria-current="page">What is a voice</a></li><li><a href="sourcefilter.html">The source-filter model</a></li><li><a href="richer.html">A richer source-filter model</a></li><li><a href="voice.html">Rebuilding and changing a voice</a></li></ul></details><details><summary>Spatial hearing</summary><ul><li><a href="binaural.html">Binaural cues</a></li><li><a href="reverb.html">Rooms</a></li><li><a href="moving.html">Moving talkers</a></li><li><a href="cocktail.html">A "cocktail party"</a></li></ul></details><details><summary>Music</summary><ul><li><a href="timbre.html">Timbre</a></li><li><a href="temperament.html">Tuning and temperament</a></li><li><a href="chroma.html">Pitch class and height</a></li><li><a href="organ.html">The pipe organ</a></li></ul></details><script>(() => { const menus = [...document.querySelectorAll("nav.pages details")];
   menus.forEach((m) => m.addEventListener("toggle", () => { if (m.open) menus.forEach((o) => { if (o !== m) o.open = false; }); }));
   document.addEventListener("click", (e) => menus.forEach((m) => { if (!m.contains(e.target)) m.open = false; }));
   if (matchMedia("(hover: hover)").matches) menus.forEach((m) => { let t;
@@ -232,56 +324,16 @@ footer { margin-top: 4rem; font-family: var(--sans); font-size: 0.85rem; color: 
 })();</script></nav>
 <header>
   <h1>What is a voice</h1>
-<p>This page introduces the terms the other three voice pages use. It says what makes a voice,
-describes the ways voices differ and how each difference is measured, and introduces the two
-talkers whose one sentence every speech page in this gallery analyzes. It is mostly prose, with
-a few figures and sounds. The model itself is built on <a href="sourcefilter.html">The source-filter
-model</a>, refined on <a href="richer.html">A richer source-filter model</a>, and used to
-change a voice on <a href="voice.html">Rebuilding and changing a voice</a>.</p>
-<p>A voice is a source, either the vocal folds' buzz at the fundamental frequency <span class="tex">F_0</span> or a hiss
-of turbulent air, shaped by the resonances of the vocal tract, the formants. A synthetic vowel
-played at three levels of jitter, and again at three levels of shimmer, lets you hear
-cycle-to-cycle irregularity and checks that sonore measures what it was given. A table near the
-end gives eight measures for both talkers. On a read sentence, jitter, shimmer and the
-harmonics-to-noise ratio mostly reflect where voicing starts and stops rather than the voice
-itself, and clinics measure them on a sustained vowel.</p>
-<p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
-  axis to play from that point. Start with your volume low.</p>
-<p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/whatisavoice.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/whatisavoice.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
-</header>
-<section aria-labelledby="h-what-makes-a-voice">
-<h2 id="h-what-makes-a-voice">What makes a voice</h2>
-<p>Air from the lungs flows up the windpipe and through the larynx, where the two vocal folds
-sit across the airway. Held together under the right tension, they open and close in a
-regular cycle, letting air through in puffs: a buzz at the <strong>fundamental frequency</strong> <span class="tex">F_0</span>, the
-rate of the puffs, with harmonics at every multiple of it. Held apart, the air rushes through
-as turbulence, a hiss. Either way the larynx is the <strong>source</strong>. Above it, the throat, mouth
-and (when the velum is open) the nose form a tube from the larynx to the lips, the <strong>vocal
-tract</strong>, which resonates at a few frequencies set by its shape, the <strong>formants</strong>, and so passes
-some frequencies of the source more than others. The tract is the <strong>filter</strong>. At the lips the
-sound radiates into the air, which favors high frequencies by about 6 dB per octave.</p>
-<p>In symbols, the vocal folds open once every period <span class="tex">T_0</span>, so the source repeats with the
-fundamental frequency <span class="tex">F_0 = 1/T_0</span> and its spectrum <span class="tex">E(f)</span> has a line at every harmonic <span class="tex">kF_0</span>.
-The tract multiplies it by its gain <span class="tex">H(f)</span>, and the lips by the radiation <span class="tex">R(f)</span>:</p>
-<div class="tex display">S(f) = E(f)\,H(f)\,R(f), \qquad E(f) = \sum_{k \ge 1} E_k\, \delta(f - kF_0).</div>
-<p><a href="sourcefilter.html">The source-filter model</a> writes the same product as <span class="tex">S = EH</span>, with the
-radiation folded into the other two. In decibels the product becomes a sum, so the level of
-harmonic <span class="tex">k</span> is the source's level plus the two gains at its frequency:</p>
-<div class="tex display">L_k = 20\log_{10}|E_k| + 20\log_{10}|H(kF_0)| + 20\log_{10}|R(kF_0)|.</div>
-<p>The tract below is five formants in cascade, each the second-order resonator of Klatt's (1980)
-synthesizer. For a formant at <span class="tex">F_i</span> Hz with bandwidth <span class="tex">b_i</span> Hz, sampled at <span class="tex">f_s</span>,</p>
-<div class="tex display">H(f) = \prod_{i=1}^{5} \left|\frac{A_i}{1 - B_i z^{-1} - C_i z^{-2}}\right|_{z = e^{j 2\pi f / f_s}},</div>
-<p>with <span class="tex">C_i = -e^{-2\pi b_i / f_s}</span>, <span class="tex">B_i = 2 e^{-\pi b_i / f_s} \cos(2\pi F_i / f_s)</span> and
-<span class="tex">A_i = 1 - B_i - C_i</span>, which makes the gain 1 at 0 Hz. Each formant is a pair of poles of <span class="tex">H</span> at
-<span class="tex">z = e^{-\pi b_i / f_s}\, e^{\pm j 2\pi F_i / f_s}</span>: the angle sets the frequency, and the
-closer the poles lie to the unit circle, the narrower the bandwidth and the sharper the peak.
-The lips act as a first difference,</p>
-<div class="tex display">R(f) = \left|1 - e^{-j 2\pi f / f_s}\right| = 2 \sin(\pi f / f_s),</div>
-<p>which doubles, that is rises by 6 dB, with every octave well below <span class="tex">f_s / 2</span>.</p>
-<p>The diagram below draws the chain for one vowel: the harmonics of a glottal pulse, the vocal
-tract's gain, and their product, which is what reaches a listener. Everything that follows on
-the voice pages is about measuring the source and the filter from their product, changing one,
-and putting them back together.</p>
+<p>A voice begins as a buzz made by the vocal folds in the larynx, and the throat and mouth shape
+that buzz into the vowels and consonants of speech. This page describes the ways two voices can
+differ: in pitch, in how steady each cycle of the buzz is, in how much breath noise it carries,
+in how pressed or relaxed it sounds, and in the size of the speaker's vocal tract. Each section
+plays the difference, on short vowels or on a recorded sentence, describes it in words, and then
+defines the number that measures it. The longer definitions are folded away under "Show
+mathematical detail" and open with a click. The other three voice pages build on the terms introduced here:
+<a href="sourcefilter.html">The source-filter model</a> builds the model, <a href="richer.html">A richer source-filter
+model</a> refines it, and <a href="voice.html">Rebuilding and changing a voice</a> uses it to
+change a voice.</p>
 <div class="cell"><details class="code"><summary>Setup, the same on every page</summary><pre><code class="language-python">import os
 import urllib.request
 
@@ -306,6 +358,85 @@ def finish(snd):
     &quot;&quot;&quot;How every sound in the gallery is played: 5 ms ramps, RMS 0.1, peak at most 0.95.&quot;&quot;&quot;
     snd = snd.ramp(5e-3).normalize(rms=0.1)
     return snd.normalize(peak=0.95) if snd.peak &gt; 0.95 else snd</code></pre></details></div>
+<p class="how">Press play and a line follows the sound across every time axis in its plots. Click any time
+  axis to play from that point. Start with your volume low.</p>
+<p class="how">To run this page yourself, open it as a notebook <a href="https://colab.research.google.com/github/choyun1/sonore/blob/main/docs/gallery/notebooks/whatisavoice.ipynb" target="_blank" rel="noopener">in Colab</a> or <a href="notebooks/whatisavoice.ipynb" download>download it</a>. It is the same code, and it fetches the recordings it needs from the sonore repository.</p>
+</header>
+<section aria-labelledby="h-the-two-talkers">
+<h2 id="h-the-two-talkers">The two talkers</h2>
+<p>Every page about speech in this gallery uses one sentence, "Providence had delivered him
+through the maelstrom," read by two talkers from the CMU ARCTIC corpus (Kominek and Black,
+2004): a male talker (speaker bdl) and a female talker (speaker slt), both recorded at 16 kHz.
+Each analysis is shown on both, because what an analysis gets right on one voice it can get
+wrong on another, and the most common reason is pitch. Each talker is one person: the numbers
+on this page describe these two recordings, not men and women in general. Where a page needs
+averages over many talkers, it cites them.</p>
+<p>The code every speech page starts from: the two recordings, each with the pitch track that
+<code>so.f0_track</code> measures (see <a href="sourcefilter.html#h-measuring-the-source-pitch">Measuring the source:
+pitch</a>), and a figure with one column per talker.</p>
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python"># The two talkers, by the CMU ARCTIC speaker names. Sources: docs/speech/SOURCES.md.
+SPEAKERS = {&quot;Male talker&quot;: &quot;bdl&quot;, &quot;Female talker&quot;: &quot;slt&quot;}
+talkers = {
+    label: finish(so.load(fetch(f&quot;docs/speech/{speaker}_arctic_a0131.flac&quot;)))
+    for label, speaker in SPEAKERS.items()
+}
+tracks = {label: so.f0_track(snd) for label, snd in talkers.items()}
+
+
+def show_pair(sounds, title, contours=None, fmax=5000):
+    &quot;&quot;&quot;One column per talker: the waveform, and a narrowband spectrogram (Hann 33 ms, which
+    resolves the harmonics of both voices) with the pitch track over it if one is given.
+    Returns the figure and, for each talker, the panels the playhead follows.&quot;&quot;&quot;
+    fig = plt.figure(figsize=(10, 4.4), layout=&quot;constrained&quot;)
+    columns = fig.subfigures(1, 2)
+    playhead = {}
+    for column, (label, snd) in zip(columns, sounds.items(), strict=True):
+        top, bottom = column.subplots(2, 1, sharex=True, height_ratios=[0.4, 1])
+        snd.plot(top, color=&quot;k&quot;, lw=0.4)
+        top.set(title=f&quot;{label}: {title}&quot;, xlabel=&quot;&quot;, ylabel=&quot;&quot;)
+        so.STFT(snd, win_dur=0.0333, hop_dur=0.002).plot(bottom, db_range=70, colorbar=False, fmax=fmax)
+        bottom.set_title(&quot;Spectrogram (Hann 33 ms)&quot;)
+        if contours is not None:
+            track = contours[label]
+            bottom.plot(track.t, np.where(track.voiced[0], track.f0[0], np.nan), color=&quot;c&quot;, lw=1.2)
+        for ax in (top, bottom):
+            ax.set_xlim(0, snd.duration)
+        playhead[label] = [top, bottom]
+    return fig, playhead</code></pre></details></div>
+
+<article class="sound pair" id="d-tk1">
+  <div class="about">
+    <h3>The sentence, read by each talker</h3>
+    <div class="desc"><p>Here each talker reads the sentence. The words line up closely, and the female talker's reading
+is 0.1 s longer. The female talker's harmonics, the horizontal lines, are visibly farther apart.</p></div>
+    <div class="players">
+    <div><p class="track">Male talker</p>
+    <audio controls preload="metadata" src="audio/tk1_the_sentence_read_by_each_talker_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio></div>
+    <div><p class="track">Female talker</p>
+    <audio controls preload="metadata" src="audio/tk1_the_sentence_read_by_each_talker_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio></div>
+    </div>
+  </div>
+  <figure class="plot"><div class="plate">
+    <img src="img/tk1_the_sentence_read_by_each_talker.png" width="1000" height="440" alt="Plots of the the sentence, read by each talker sounds" loading="lazy">
+    <div class="heads" aria-hidden="true"></div>
+  </div></figure>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = talkers
+fig, playhead = show_pair(sounds, &quot;the sentence&quot;)</code></pre></details>
+</article>
+</section>
+<section aria-labelledby="h-what-makes-a-voice">
+<h2 id="h-what-makes-a-voice">What makes a voice</h2>
+<p>Air from the lungs flows up the windpipe and through the larynx, where the two vocal folds
+sit across the airway. Held together under the right tension, they open and close in a
+regular cycle, letting air through in puffs: a buzz at the <strong>fundamental frequency</strong> <span class="tex">F_0</span>, the
+rate of the puffs, with harmonics at every multiple of it. Held apart, the air rushes through
+as turbulence, a hiss. Either way the larynx is the <strong>source</strong>. Above it, the throat, mouth,
+and (when the velum is open) the nose form a tube from the larynx to the lips, the <strong>vocal
+tract</strong>, which resonates at a few frequencies set by its shape, the <strong>formants</strong>, and so passes
+some frequencies of the source more than others. The tract is the <strong>filter</strong>. At the lips the
+sound radiates into the air, which favors high frequencies by about 6 dB per octave.</p>
+<p>The diagram below draws this chain for one vowel: the harmonics of the buzz, the gain of the
+vocal tract, and their product, which is what reaches a listener.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">FS = 16000
 # The vowel of &quot;hod&quot; as five formants (frequency, bandwidth) in Hz: Peterson and Barney&#x27;s (1952)
 # male and female F1 to F3, with F4 and F5 as on the source-filter page.
@@ -362,70 +493,24 @@ for ax in axes:
 for x in (0.345, 0.675):
     fig.text(x, 0.5, &quot;→&quot;, fontsize=22, ha=&quot;center&quot;, va=&quot;center&quot;)</code></pre></details>
 </article>
-</section>
-<section aria-labelledby="h-the-two-talkers">
-<h2 id="h-the-two-talkers">The two talkers</h2>
-<p>Every page about speech in this gallery uses one sentence, "Providence had delivered him
-through the maelstrom," read by two talkers from the CMU ARCTIC corpus (Kominek and Black,
-2004): a male talker (speaker bdl) and a female talker (speaker slt), both recorded at 16 kHz.
-Each analysis is shown on both, because what an analysis gets right on one voice it can get
-wrong on another, and the most common reason is pitch. Each talker is one person: the numbers
-on this page describe these two recordings, not men and women in general. Where a page needs
-averages over many talkers, it cites them.</p>
-<p>The code every speech page starts from: the two recordings, each with the pitch track that
-<code>so.f0_track</code> measures (see <a href="sourcefilter.html#h-measuring-the-source-pitch">Measuring the source:
-pitch</a>), and a figure with one column per talker.</p>
-<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python"># The two talkers, by the CMU ARCTIC speaker names. Sources: docs/speech/SOURCES.md.
-SPEAKERS = {&quot;Male talker&quot;: &quot;bdl&quot;, &quot;Female talker&quot;: &quot;slt&quot;}
-talkers = {
-    label: finish(so.load(fetch(f&quot;docs/speech/{speaker}_arctic_a0131.flac&quot;)))
-    for label, speaker in SPEAKERS.items()
-}
-tracks = {label: so.f0_track(snd) for label, snd in talkers.items()}
-
-
-def show_pair(sounds, title, contours=None, fmax=5000):
-    &quot;&quot;&quot;One column per talker: the waveform, and a narrowband spectrogram (Hann 33 ms, which
-    resolves the harmonics of both voices) with the pitch track over it if one is given.
-    Returns the figure and, for each talker, the panels the playhead follows.&quot;&quot;&quot;
-    fig = plt.figure(figsize=(10, 4.4), layout=&quot;constrained&quot;)
-    columns = fig.subfigures(1, 2)
-    playhead = {}
-    for column, (label, snd) in zip(columns, sounds.items(), strict=True):
-        top, bottom = column.subplots(2, 1, sharex=True, height_ratios=[0.4, 1])
-        snd.plot(top, color=&quot;k&quot;, lw=0.4)
-        top.set(title=f&quot;{label}: {title}&quot;, xlabel=&quot;&quot;, ylabel=&quot;&quot;)
-        so.STFT(snd, win_dur=0.0333, hop_dur=0.002).plot(bottom, db_range=70, colorbar=False, fmax=fmax)
-        bottom.set_title(&quot;Spectrogram (Hann 33 ms)&quot;)
-        if contours is not None:
-            track = contours[label]
-            bottom.plot(track.t, np.where(track.voiced[0], track.f0[0], np.nan), color=&quot;c&quot;, lw=1.2)
-        for ax in (top, bottom):
-            ax.set_xlim(0, snd.duration)
-        playhead[label] = [top, bottom]
-    return fig, playhead</code></pre></details></div>
-
-<article class="sound pair" id="d-tk1">
-  <div class="about">
-    <h3>The sentence, read by each talker</h3>
-    <div class="desc"><p>Here each talker reads the sentence. The words line up closely, and the female talker's reading
-is 0.1 s longer. The female talker's harmonics, the horizontal lines, are visibly farther apart.</p></div>
-    <div class="players">
-    <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/tk1_the_sentence_read_by_each_talker_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.48566091023631774, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.525}]"></audio>
-    <p class="file">tk1_the_sentence_read_by_each_talker_male_talker.flac, 2.5 s, mono</p></div>
-    <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/tk1_the_sentence_read_by_each_talker_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 2.6350625}]"></audio>
-    <p class="file">tk1_the_sentence_read_by_each_talker_female_talker.flac, 2.6 s, mono</p></div>
-    </div>
-  </div>
-  <figure class="plot"><div class="plate">
-    <img src="img/tk1_the_sentence_read_by_each_talker.png" width="1000" height="440" alt="Plots of the the sentence, read by each talker sounds" loading="lazy">
-    <div class="heads" aria-hidden="true"></div>
-  </div></figure>
-  <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = talkers
-fig, playhead = show_pair(sounds, &quot;the sentence&quot;)</code></pre></details>
-</article>
+<p>In symbols, the spectrum <span class="tex">S(f)</span> that reaches a listener is the spectrum of the source, <span class="tex">E(f)</span>,
+multiplied by the gain of the vocal tract, <span class="tex">H(f)</span>, and by the gain of the radiation from the
+lips, <span class="tex">R(f)</span>:</p>
+<div class="tex display">S(f) = E(f)\,H(f)\,R(f).</div>
+<p>On a decibel scale the product becomes a sum, and that is what the diagram shows: each
+harmonic's level is the source's level plus the two gains at its frequency. Everything that
+follows on the voice pages is about measuring the source and the filter from their product,
+changing one, and putting them back together.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>The vocal folds open once every period <span class="tex">T_0</span>, so the source repeats with the fundamental
+frequency <span class="tex">F_0 = 1/T_0</span>, and its spectrum has a line at every harmonic <span class="tex">kF_0</span>, with complex
+amplitude <span class="tex">E_k</span>:</p><div class="tex display">E(f) = \sum_{k \ge 1} E_k\, \delta(f - kF_0).</div><p><a href="sourcefilter.html">The source-filter model</a> writes the same product as <span class="tex">S = EH</span>, with the
+radiation folded into the other two. In decibels the product becomes a sum, so the level of
+harmonic <span class="tex">k</span> is the source's level plus the two gains at its frequency:</p><div class="tex display">L_k = 20\log_{10}|E_k| + 20\log_{10}|H(kF_0)| + 20\log_{10}|R(kF_0)|.</div><p>The tract in the diagram is five formants in cascade, each the second-order resonator of Klatt's (1980)
+synthesizer. For a formant at <span class="tex">F_i</span> Hz with bandwidth <span class="tex">b_i</span> Hz, sampled at <span class="tex">f_s</span>,</p><div class="tex display">H(f) = \prod_{i=1}^{5} \left|\frac{A_i}{1 - B_i z^{-1} - C_i z^{-2}}\right|_{z = e^{j 2\pi f / f_s}},</div><p>with <span class="tex">C_i = -e^{-2\pi b_i / f_s}</span>, <span class="tex">B_i = 2 e^{-\pi b_i / f_s} \cos(2\pi F_i / f_s)</span>, and
+<span class="tex">A_i = 1 - B_i - C_i</span>, which makes the gain 1 at 0 Hz. Each formant is a pair of poles of <span class="tex">H</span> at
+<span class="tex">z = e^{-\pi b_i / f_s}\, e^{\pm j 2\pi F_i / f_s}</span>: the angle sets the frequency, and the
+closer the poles lie to the unit circle, the narrower the bandwidth and the sharper the peak.
+The lips act as a first difference,</p><div class="tex display">R(f) = \left|1 - e^{-j 2\pi f / f_s}\right| = 2 \sin(\pi f / f_s),</div><p>which doubles, that is rises by 6 dB, with every octave well below <span class="tex">f_s / 2</span>.</p></details>
 </section>
 <section aria-labelledby="h-how-voices-differ">
 <h2 id="h-how-voices-differ">How voices differ</h2>
@@ -438,37 +523,46 @@ not, that is said. Clinical voice reports also rate voices by ear, on scales suc
 This page makes no claim about how its sounds would be rated.</p>
 <h3 class="sub" id="h-pitch">Pitch</h3>
 <p>Pitch is a property of the source. It is the rate at which the vocal folds open and close,
-<span class="tex">F_0</span>, which is set by their length, mass and tension. Longer and heavier folds vibrate more
+<span class="tex">F_0</span>, which is set by their length, mass, and tension. Longer and heavier folds vibrate more
 slowly, which is most of why adult male voices are lower (Titze, 1989). A voice has a level
-(where <span class="tex">F_0</span> sits), a range (how far it moves) and a variability (how much it moves from moment
-to moment). All three are <strong>measured</strong> from an F0 track, <span class="tex">F_0[n]</span> at its <span class="tex">N</span> voiced time
-windows. The interval between two frequencies, in semitones, is</p>
-<div class="tex display">\Delta(f_1, f_2) = 12 \log_2 \frac{f_2}{f_1},</div>
-<p>so an octave is 12 semitones and a fifth about 7. The level is the median <span class="tex">\tilde F_0</span>. The
-range is the middle 90%, from the 5th percentile <span class="tex">P_5</span> to the 95th <span class="tex">P_{95}</span>, which is
-<span class="tex">\Delta(P_5, P_{95})</span> semitones wide. The variability is the standard deviation of the track in
-semitones,</p>
-<div class="tex display">\sigma = \sqrt{\frac{1}{N} \sum_{n=1}^{N} \left(s_n - \bar s\right)^2}, \qquad
-s_n = 12 \log_2 \frac{F_0[n]}{\tilde F_0},</div>
-<p>with <span class="tex">\bar s</span> the mean of the <span class="tex">s_n</span>. The reference <span class="tex">\tilde F_0</span> only sets where zero is, so it
-does not change <span class="tex">\sigma</span>.</p>
+(where <span class="tex">F_0</span> sits), a range (how far it moves), and a variability (how much it moves from moment
+to moment). All three are <strong>measured</strong> from an F0 track, the pitch measured every few
+milliseconds over the voiced parts of the sound.</p>
+<p>Voice science measures the distance between two pitches in semitones, as musicians do, because
+a semitone is the same ratio of frequencies wherever it lies. The interval from <span class="tex">f_1</span> to <span class="tex">f_2</span> is</p>
+<div class="tex display">\Delta(f_1, f_2) = 12 \log_2 \frac{f_2}{f_1}</div>
+<p>semitones, so an octave (a doubling of frequency) is 12 semitones and a fifth (a ratio of 3/2)
+about 7. The level in the table below is the median of the track, the range is the middle 90%
+of it, and the variability is its standard deviation in semitones, the typical distance of the
+pitch from its median.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>The track gives <span class="tex">F_0[n]</span> at its <span class="tex">N</span> voiced time windows. The level is the median <span class="tex">\tilde F_0</span>.
+The range runs from the 5th percentile <span class="tex">P_5</span> to the 95th <span class="tex">P_{95}</span> and is <span class="tex">\Delta(P_5, P_{95})</span>
+semitones wide. The variability is the standard deviation of the track in semitones,</p><div class="tex display">\sigma = \sqrt{\frac{1}{N} \sum_{n=1}^{N} \left(s_n - \bar s\right)^2}, \qquad
+s_n = 12 \log_2 \frac{F_0[n]}{\tilde F_0},</div><p>with <span class="tex">\bar s</span> the mean of the <span class="tex">s_n</span>. The reference <span class="tex">\tilde F_0</span> only sets where zero is, so it
+does not change <span class="tex">\sigma</span>.</p></details>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">voiced_f0 = {label: track.f0[0][track.voiced[0]] for label, track in tracks.items()}
 pitch_stats = {}
 for label, f0 in voiced_f0.items():
     low, middle, high = np.percentile(f0, [5, 50, 95])
     pitch_stats[label] = dict(median=middle, low=low, high=high, sd=np.std(12 * np.log2(f0 / middle)))
-    print(
-        f&quot;{label}: median {middle:.0f} Hz, middle 90% {low:.0f} to {high:.0f} Hz &quot;
-        f&quot;({12 * np.log2(high / low):.1f} semitones), SD {pitch_stats[label][&#x27;sd&#x27;]:.1f} semitones&quot;
-    )
 ratio = pitch_stats[&quot;Female talker&quot;][&quot;median&quot;] / pitch_stats[&quot;Male talker&quot;][&quot;median&quot;]
-print(f&quot;female / male median: {ratio:.2f}, {12 * np.log2(ratio):.1f} semitones&quot;)</code></pre></details><pre class="out">Male talker: median 119 Hz, middle 90% 95 to 144 Hz (7.2 semitones), SD 2.2 semitones
-Female talker: median 183 Hz, middle 90% 164 to 210 Hz (4.3 semitones), SD 1.3 semitones
-female / male median: 1.53, 7.4 semitones</pre></div>
+
+
+NOTE_NAMES = [&quot;C&quot;, &quot;C♯&quot;, &quot;D&quot;, &quot;E♭&quot;, &quot;E&quot;, &quot;F&quot;, &quot;F♯&quot;, &quot;G&quot;, &quot;A♭&quot;, &quot;A&quot;, &quot;B♭&quot;, &quot;B&quot;]
+
+
+def note_name(frequency):
+    &quot;&quot;&quot;The nearest note of the equal-tempered scale with A4 at 440 Hz, and how many cents (hundredths
+    of a semitone) the frequency lies above (+) or below (-) it.&quot;&quot;&quot;
+    semitones_above_c0 = 12 * np.log2(frequency / 440) + 57  # A4 is 57 semitones above C0
+    nearest = round(semitones_above_c0)
+    return f&quot;{NOTE_NAMES[nearest % 12]}{nearest // 12}, {100 * (semitones_above_c0 - nearest):+.0f} cents&quot;</code></pre></details></div>
+<div class="table"><table><thead><tr><th class="left">Talker</th><th class="right">Median [Hz]</th><th class="left">Median as a note</th><th class="right">Middle 90% [Hz]</th><th class="right">Middle 90% [semitones]</th><th class="right">SD [semitones]</th></tr></thead><tbody><tr><td class="left">Male talker</td><td class="right">120</td><td class="left">B♭2, +44 cents</td><td class="right">95 to 144</td><td class="right">7.2</td><td class="right">2.2</td></tr><tr><td class="left">Female talker</td><td class="right">183</td><td class="left">F♯3, -22 cents</td><td class="right">164 to 210</td><td class="right">4.3</td><td class="right">1.3</td></tr></tbody></table></div>
 <p>The female talker's voice is about half as high again as the male talker's. The ratio is
-1.53, a little more than a fifth (seven semitones, 1.50) and well short of an
-octave. The male talker's pitch also moves more: 2.2
-semitones of standard deviation against 1.3.</p>
+1.53, or 7.3 semitones, a little more than a fifth
+(seven semitones, 1.50) and well short of an octave. The male talker's pitch also moves more:
+2.2 semitones of standard deviation against
+1.3.</p>
 
 <article class="still" id="d-tk2">
   <div class="about">
@@ -498,21 +592,24 @@ right.set(xlabel=&quot;Share of voiced windows&quot;, title=&quot;Distribution&q
 right.set_xticks([])</code></pre></details>
 </article>
 <h3 class="sub" id="h-cycle-to-cycle-irregularity">Cycle-to-cycle irregularity</h3>
-<p>Cycle-to-cycle irregularity is also a property of the source. No two glottal cycles are the same
-length or the same strength. <strong>Jitter</strong> is the perturbation of the period from one cycle to the
-next, and <strong>shimmer</strong> the same for the cycles' peak amplitudes. With <span class="tex">T_i</span> the length of the
-<span class="tex">i</span>-th of <span class="tex">N</span> consecutive periods and <span class="tex">A_i</span> its peak amplitude, the local jitter and shimmer
-that Praat's voice report gives (Boersma &amp; Weenink, manual pages "Voice 2. Jitter" and "Voice 3.
-Shimmer") are the mean absolute difference between neighbors over the mean,</p>
+<p>Cycle-to-cycle irregularity is also a property of the source. No two cycles of the vocal folds
+are exactly the same length or the same strength. <strong>Jitter</strong> measures how much the length of a
+cycle changes from one cycle to the next, and <strong>shimmer</strong> how much its peak amplitude changes.
+Both are usually given in percent: a local jitter of 1% means that neighboring cycles differ in
+length by 1% of the average cycle, on average. With <span class="tex">T_i</span> the length of the <span class="tex">i</span>-th of <span class="tex">N</span>
+consecutive periods and <span class="tex">A_i</span> its peak amplitude, the local jitter and shimmer that Praat's voice
+report gives (Boersma &amp; Weenink, manual pages "Voice 2. Jitter" and "Voice 3. Shimmer") are the
+mean absolute difference between neighbors over the mean,</p>
 <div class="tex display">J = \frac{\frac{1}{N-1} \sum_{i=2}^{N} |T_i - T_{i-1}|}{\frac{1}{N} \sum_{i=1}^{N} T_i},
 \qquad
-S = \frac{\frac{1}{N-1} \sum_{i=2}^{N} |A_i - A_{i-1}|}{\frac{1}{N} \sum_{i=1}^{N} A_i},</div>
-<p>usually given in percent, and shimmer is also given in decibels, as the mean of
-<span class="tex">|20 \log_{10}(A_i / A_{i-1})|</span>. Both are read from marks on each individual cycle of the
-waveform. Clinical reports give them for a sustained vowel, where the voice is meant to be
-steady. The other variants in Praat's report average over more neighbors: RAP over three periods
-and PPQ5 over five for jitter, APQ3, APQ5 and APQ11 for shimmer.</p>
-<p>In sonore, <code>so.period_marks</code> puts one mark on each glottal cycle along the voiced stretches of a
+S = \frac{\frac{1}{N-1} \sum_{i=2}^{N} |A_i - A_{i-1}|}{\frac{1}{N} \sum_{i=1}^{N} A_i}.</div>
+<p>Clinical reports give them for a sustained vowel, where the voice is meant to be steady.</p>
+<p>The vowel of "hod" below is held for a second at a steady pitch, three times, with the cycle
+lengths drawn at random so that the local jitter is about 0.3%, 1%, and 3%.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Shimmer is also given in decibels, as the mean of <span class="tex">|20 \log_{10}(A_i / A_{i-1})|</span>. Both
+are read from marks on each individual cycle of the waveform. The other variants in Praat's
+report average over more neighbors: RAP over three periods and PPQ5 over five for jitter, APQ3,
+APQ5, and APQ11 for shimmer.</p><p>In sonore, <code>so.period_marks</code> puts one mark on each glottal cycle along the voiced stretches of a
 <code>so.f0_track</code> track. From each mark it steps one tracked period ahead and moves the next mark to
 where the period's waveform best matches the one before it (waveform matching, Titze &amp; Liang,
 1993). <code>PeriodMarks.jitter</code> and <code>PeriodMarks.shimmer</code> then give the variants above, written from
@@ -522,13 +619,11 @@ RMS. The checks against Praat and against synthetic vowels whose cycles are know
 design note
 <a href="https://github.com/choyun1/sonore/blob/main/docs/design/views/voice-measures.md" target="_blank" rel="noopener">voice-measures.md</a>.
 Elsewhere in the gallery, what jitter and shimmer do to an analysis is read as noise (<a href="richer.html#h-fit-the-harmonics-keep-the-rest">Fit the
-harmonics, keep the rest</a>).</p>
-<p>The vowel of "hod" below is held for a second at a steady pitch, three times, with the cycle
-lengths drawn at random so that the local jitter is about 0.3%, 1% and 3%. The pulse is an LF
-pulse at <span class="tex">R_d = 1</span> (<code>so.glottal_source</code>), each cycle stretched to its own length, through the
-five formant resonators of "hod". A stretched pulse closes at the same fraction <span class="tex">t_e</span> of its
-length, so the interval between two closures, which is what a mark on the waveform sees, is
-<span class="tex">(1 - t_e) T_i + t_e T_{i+1}</span>; the jitter set below is the jitter of those intervals.</p>
+harmonics, keep the rest</a>).</p><p>The vowels below use an LF pulse at <span class="tex">R_d = 1</span> (<code>so.glottal_source</code>), each cycle stretched to its
+own length, through the five formant resonators of "hod". A stretched pulse closes at the same
+fraction <span class="tex">t_e</span> of its length, so the interval between two closures, which is what a mark on the
+waveform sees, is <span class="tex">(1 - t_e) T_i + t_e T_{i+1}</span>; the jitter set below is the jitter of those
+intervals.</p></details>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">JITTERS = (0.003, 0.01, 0.03)
 VOWEL_PITCH = {&quot;Male talker&quot;: 110, &quot;Female talker&quot;: 200}
 pulse_phase = np.linspace(0, 1, 100_001)[:-1]
@@ -568,18 +663,17 @@ vowels = {
     label: [jittered_vowel(label, jitter, seed) for seed, jitter in enumerate(JITTERS)] for label in talkers
 }
 vowel_jitter = {}  # label -&gt; (jitter set, jitter measured) per level, in percent
-print(f&quot;{&#x27;&#x27;:&lt;16}{&#x27;jitter set&#x27;:&gt;12}{&#x27;measured&#x27;:&gt;10}{&#x27;shimmer&#x27;:&gt;10}{&#x27;HNR [dB]&#x27;:&gt;10}{&#x27;voiced&#x27;:&gt;8}&quot;)
+jitter_rows = []  # vowel, jitter set, measured, shimmer [%], HNR [dB], voiced [%]
 for label, made in vowels.items():
     vowel_jitter[label] = []
     for snd, jitter_set in made:
         vowel_track = so.f0_track(snd)
         marks = so.period_marks(snd, vowel_track)
         vowel_jitter[label].append((100 * jitter_set, 100 * marks.jitter()[0]))
-        print(
-            f&quot;{label:&lt;16}{100 * jitter_set:&gt;11.2f}%{100 * marks.jitter()[0]:&gt;9.2f}%&quot;
-            f&quot;{100 * marks.shimmer()[0]:&gt;9.2f}%{np.nanmedian(vowel_track.hnr[0]):&gt;10.1f}&quot;
-            f&quot;{100 * vowel_track.voiced[0].mean():&gt;7.0f}%&quot;
-        )
+        jitter_rows.append(
+            [f&quot;{label}&#x27;s&quot;, 100 * jitter_set, 100 * marks.jitter()[0], 100 * marks.shimmer()[0],
+             np.nanmedian(vowel_track.hnr[0]), 100 * vowel_track.voiced[0].mean()]
+        )  # fmt: skip
 
 # The 3% vowel at 200 Hz again, with the first two formants&#x27; bandwidths widened so that they ring
 # for a shorter time than a period.
@@ -587,34 +681,24 @@ BROAD = [(850, 250), (1220, 375)] + HOD[&quot;Female talker&quot;][2:]
 broad, broad_set = jittered_vowel(&quot;Female talker&quot;, JITTERS[2], 2, formants=BROAD)
 broad_track = so.f0_track(broad)
 broad_measured = 100 * so.period_marks(broad, broad_track).jitter()[0]
-print(
-    f&quot;{&#x27;Broad F1 and F2&#x27;:&lt;16}{100 * broad_set:&gt;11.2f}%{broad_measured:&gt;9.2f}%{&#x27;&#x27;:&gt;10}{&#x27;&#x27;:&gt;10}&quot;
-    f&quot;{100 * broad_track.voiced[0].mean():&gt;7.0f}%&quot;
+broad_voiced = 100 * broad_track.voiced[0].mean()
+jitter_rows.append(
+    [&quot;Female talker&#x27;s, F1 and F2 broad&quot;, 100 * broad_set, broad_measured, np.nan, np.nan, broad_voiced]
 )
-(male_set, male_measured), (female_set, female_measured) = (vowel_jitter[label][2] for label in talkers)</code></pre></details><pre class="out">                  jitter set  measured   shimmer  HNR [dB]  voiced
-Male talker            0.30%     0.30%     1.57%      25.5    100%
-Male talker            0.93%     0.94%     4.03%      16.3    100%
-Male talker            3.02%     2.74%     8.26%       7.3     94%
-Female talker          0.28%     0.26%     2.65%      24.8    100%
-Female talker          0.98%     0.88%     8.69%      15.3    100%
-Female talker          2.99%     1.95%    15.07%       7.1     77%
-Broad F1 and F2        2.99%     2.98%                        100%</pre></div>
+(male_set, male_measured), (female_set, female_measured) = (vowel_jitter[label][2] for label in talkers)</code></pre></details></div>
 
 <article class="sound pair" id="d-jt1">
   <div class="about">
     <h3>One vowel, three jitters</h3>
     <div class="desc"><p>Here the vowel of "hod" is held for a second, three times, with the cycle lengths jittered by
-about 0.3%, 1% and 3%. Nothing else changes: the pulse shape is the same, every cycle has the
-same strength, and no noise is added. The table above gives the jitter set and the jitter
-<code>so.period_marks</code> measures on each.</p><p><strong>Listen for:</strong> the buzz growing rougher from the first vowel to the third, at the same pitch
+about 0.3%, 1%, and 3%. Nothing else changes: the pulse shape is the same, every cycle has the
+same strength, and no noise is added.</p><p><strong>Listen for:</strong> the buzz growing rougher from the first vowel to the third, at the same pitch
 and the same vowel.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/jt1_one_vowel_three_jitters_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio>
-    <p class="file">jt1_one_vowel_three_jitters_male_talker.flac, 3.4 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/jt1_one_vowel_three_jitters_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/jt1_one_vowel_three_jitters_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio>
-    <p class="file">jt1_one_vowel_three_jitters_female_talker.flac, 3.4 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/jt1_one_vowel_three_jitters_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -627,6 +711,10 @@ and the same vowel.</p></div>
 }
 fig, playhead = show_pair(sounds, &quot;jitter 0.3%, 1%, 3%&quot;)</code></pre></details>
 </article>
+<p>The table gives, for each vowel, the jitter set and the jitter <code>so.period_marks</code> measures, with
+the shimmer, the median HNR, and the share of the vowel the tracker calls voiced. The last row is
+the 3% vowel at the female pitch with its first two formants broadened.</p>
+<div class="table"><table><thead><tr><th class="left">Pitch and formants</th><th class="right">Jitter set [%]</th><th class="right">Jitter measured [%]</th><th class="right">Shimmer [%]</th><th class="right">HNR [dB]</th><th class="right">Voiced [%]</th></tr></thead><tbody><tr><td class="left">Male talker's</td><td class="right">0.30</td><td class="right">0.30</td><td class="right">1.57</td><td class="right">25.6</td><td class="right">100</td></tr><tr><td class="left">Male talker's</td><td class="right">0.93</td><td class="right">0.94</td><td class="right">4.03</td><td class="right">16.3</td><td class="right">100</td></tr><tr><td class="left">Male talker's</td><td class="right">3.02</td><td class="right">2.74</td><td class="right">8.26</td><td class="right">7.3</td><td class="right">94</td></tr><tr><td class="left">Female talker's</td><td class="right">0.28</td><td class="right">0.26</td><td class="right">2.65</td><td class="right">24.8</td><td class="right">100</td></tr><tr><td class="left">Female talker's</td><td class="right">0.98</td><td class="right">0.88</td><td class="right">8.69</td><td class="right">15.3</td><td class="right">100</td></tr><tr><td class="left">Female talker's</td><td class="right">2.99</td><td class="right">1.95</td><td class="right">15.07</td><td class="right">7.1</td><td class="right">77</td></tr><tr><td class="left">Female talker's, F1 and F2 broad</td><td class="right">2.99</td><td class="right">2.98</td><td class="right">–</td><td class="right">–</td><td class="right">100</td></tr></tbody></table></div>
 <p>At the lowest level the measured jitter is within a few hundredths of a percent of the jitter set
 for both pitches. It reads lower than the jitter set as the jitter grows, a little at the male
 pitch, 110 Hz (2.74% for 3.02% set), and by about a third at
@@ -646,7 +734,7 @@ in. The harmonics-to-noise ratio, defined next, counts all of the jitter as nois
 and 1.09 times, the two rising and falling together (claim C8 there). So a jitter reading on one
 vowel is good to within a few tens of percent, from either program.</p>
 <p>Shimmer can be heard the same way. The vowel below keeps every cycle the same length and instead
-scales each cycle's pulse by a random gain, so that the local shimmer of the gains is about 2%, 6%
+scales each cycle's pulse by a random gain, so that the local shimmer of the gains is about 2%, 6%,
 and 15%.</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">SHIMMERS = (0.02, 0.06, 0.15)
 
@@ -679,7 +767,7 @@ loud_vowels = {
     for label in talkers
 }
 vowel_shimmer = {}  # label -&gt; (shimmer set, peak shimmer measured, RMS shimmer measured), in percent
-print(f&quot;{&#x27;&#x27;:&lt;16}{&#x27;shimmer set&#x27;:&gt;12}{&#x27;peak&#x27;:&gt;8}{&#x27;RMS&#x27;:&gt;8}{&#x27;jitter&#x27;:&gt;8}{&#x27;HNR [dB]&#x27;:&gt;10}&quot;)
+shimmer_rows = []  # vowel, shimmer set, peak and RMS shimmer measured, jitter [%], HNR [dB]
 for label, made in loud_vowels.items():
     vowel_shimmer[label] = []
     for snd, shimmer_set in made:
@@ -687,34 +775,25 @@ for label, made in loud_vowels.items():
         marks = so.period_marks(snd, vowel_track)
         peak, rms = 100 * marks.shimmer()[0], 100 * marks.shimmer(amplitude=&quot;rms&quot;)[0]
         vowel_shimmer[label].append((100 * shimmer_set, peak, rms))
-        print(
-            f&quot;{label:&lt;16}{100 * shimmer_set:&gt;11.2f}%{peak:&gt;7.2f}%{rms:&gt;7.2f}%&quot;
-            f&quot;{100 * marks.jitter()[0]:&gt;7.2f}%{np.nanmedian(vowel_track.hnr[0]):&gt;10.1f}&quot;
-        )
+        shimmer_rows.append(
+            [f&quot;{label}&#x27;s&quot;, 100 * shimmer_set, peak, rms,
+             100 * marks.jitter()[0], np.nanmedian(vowel_track.hnr[0])]
+        )  # fmt: skip
 (_, male_peak, male_rms), (_, female_peak, female_rms) = (vowel_shimmer[label][2] for label in talkers)
-male_high_set, female_high_set = (vowel_shimmer[label][2][0] for label in talkers)</code></pre></details><pre class="out">                 shimmer set    peak     RMS  jitter  HNR [dB]
-Male talker            1.92%   2.05%   1.90%   0.02%      37.5
-Male talker            5.28%   5.47%   5.00%   0.05%      28.2
-Male talker           14.99%  14.41%  13.66%   0.14%      19.3
-Female talker          1.88%   1.85%   1.66%   0.05%      35.8
-Female talker          5.70%   5.30%   4.85%   0.14%      26.0
-Female talker         15.51%  13.47%  11.83%   0.37%      17.7</pre></div>
+male_high_set, female_high_set = (vowel_shimmer[label][2][0] for label in talkers)</code></pre></details></div>
 
 <article class="sound pair" id="d-sh1">
   <div class="about">
     <h3>One vowel, three shimmers</h3>
     <div class="desc"><p>Here the vowel of "hod" is held for a second, three times, with each glottal cycle's strength
-scaled at random by about 2%, 6% and 15% from one cycle to the next. Nothing else changes: every
-cycle has the same length and the same pulse shape, and no noise is added. The table above gives
-the shimmer set and the shimmer <code>so.period_marks</code> measures on each.</p><p><strong>Listen for:</strong> the level flickering from cycle to cycle, from not at all in the first vowel to
+scaled at random by about 2%, 6%, and 15% from one cycle to the next. Nothing else changes: every
+cycle has the same length and the same pulse shape, and no noise is added.</p><p><strong>Listen for:</strong> the level flickering from cycle to cycle, from not at all in the first vowel to
 a rough, uneven buzz in the third, at the same pitch and the same vowel.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/sh1_one_vowel_three_shimmers_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio>
-    <p class="file">sh1_one_vowel_three_shimmers_male_talker.flac, 3.4 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sh1_one_vowel_three_shimmers_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/sh1_one_vowel_three_shimmers_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio>
-    <p class="file">sh1_one_vowel_three_shimmers_female_talker.flac, 3.4 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/sh1_one_vowel_three_shimmers_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -727,6 +806,9 @@ a rough, uneven buzz in the third, at the same pitch and the same vowel.</p></di
 }
 fig, playhead = show_pair(sounds, &quot;shimmer 2%, 6%, 15%&quot;)</code></pre></details>
 </article>
+<p>The table gives, for each vowel, the shimmer set and the shimmer <code>so.period_marks</code> measures from
+each cycle's peak and from its RMS, with the jitter and the median HNR.</p>
+<div class="table"><table><thead><tr><th class="left">Pitch and formants</th><th class="right">Shimmer set [%]</th><th class="right">Peak shimmer [%]</th><th class="right">RMS shimmer [%]</th><th class="right">Jitter [%]</th><th class="right">HNR [dB]</th></tr></thead><tbody><tr><td class="left">Male talker's</td><td class="right">1.92</td><td class="right">2.05</td><td class="right">1.90</td><td class="right">0.02</td><td class="right">37.6</td></tr><tr><td class="left">Male talker's</td><td class="right">5.28</td><td class="right">5.47</td><td class="right">5.00</td><td class="right">0.05</td><td class="right">28.2</td></tr><tr><td class="left">Male talker's</td><td class="right">14.99</td><td class="right">14.41</td><td class="right">13.66</td><td class="right">0.14</td><td class="right">19.3</td></tr><tr><td class="left">Female talker's</td><td class="right">1.88</td><td class="right">1.85</td><td class="right">1.66</td><td class="right">0.05</td><td class="right">35.8</td></tr><tr><td class="left">Female talker's</td><td class="right">5.70</td><td class="right">5.30</td><td class="right">4.85</td><td class="right">0.14</td><td class="right">26.0</td></tr><tr><td class="left">Female talker's</td><td class="right">15.51</td><td class="right">13.47</td><td class="right">11.83</td><td class="right">0.37</td><td class="right">17.7</td></tr></tbody></table></div>
 <p>Here the peak shimmer follows the shimmer set within about 7% at the male pitch
 (14.4% for 15.0% set at the highest level) and reads lower at
 the female pitch (13.5% for 15.5%), probably for the same
@@ -737,57 +819,43 @@ every cycle has the same length.</p>
 <p>Noise in the voice is also a property of the source. Turbulence at the glottis adds a hiss to
 the buzz, which is heard as breathiness, and irregular vibration adds a rougher kind of noise,
 heard as hoarseness. Two measures are common.</p>
-<p>The <strong>harmonics-to-noise ratio</strong> (HNR; Yumoto, Gould &amp; Baer, 1982) is the power of the periodic
-part over the power of the rest, in dB, which needs the periodic part separated out. Yumoto et
-al. took <span class="tex">n</span> consecutive periods <span class="tex">x_i(t)</span>, <span class="tex">0 \le t &lt; T_0</span>, of a sustained vowel, called their
-average <span class="tex">\bar x(t) = \frac{1}{n} \sum_i x_i(t)</span> the harmonic part and the differences from it the
-noise:</p>
-<div class="tex display">\mathrm{HNR} = 10 \log_{10} \frac{n \int_0^{T_0} \bar x(t)^2 \, dt}
-{\sum_{i=1}^{n} \int_0^{T_0} \left(x_i(t) - \bar x(t)\right)^2 dt} \ \text{dB}.</div>
-<p><a href="richer.html#h-a-source-that-is-partly-noise">A source that is partly noise</a> separates the two
+<p>The <strong>harmonics-to-noise ratio</strong> (HNR; Yumoto, Gould &amp; Baer, 1982) compares the power of the
+periodic part of the voice, <span class="tex">P_H</span>, with the power of the rest, <span class="tex">P_N</span>, in decibels:</p>
+<div class="tex display">\mathrm{HNR} = 10 \log_{10} \frac{P_H}{P_N} \ \text{dB}.</div>
+<p>An HNR of 20 dB means that the periodic part carries 100 times the power of the noise. The
+measure depends on how the periodic part is separated from the rest; the fold below gives three
+ways of doing it, and the last is the one sonore uses.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Yumoto et al. took <span class="tex">n</span> consecutive periods <span class="tex">x_i(t)</span>, <span class="tex">0 \le t &lt; T_0</span>, of a sustained vowel,
+called their average <span class="tex">\bar x(t) = \frac{1}{n} \sum_i x_i(t)</span> the harmonic part and the
+differences from it the noise:</p><div class="tex display">\mathrm{HNR} = 10 \log_{10} \frac{n \int_0^{T_0} \bar x(t)^2 \, dt}
+{\sum_{i=1}^{n} \int_0^{T_0} \left(x_i(t) - \bar x(t)\right)^2 dt} \ \text{dB}.</div><p><a href="richer.html#h-a-source-that-is-partly-noise">A source that is partly noise</a> separates the two
 frequency by frequency instead, as an aperiodicity: at each time and frequency, the share of the
 power that is noise, <span class="tex">a^2 = P_N / (P_H + P_N)</span> for harmonic power <span class="tex">P_H</span> and noise power <span class="tex">P_N</span>.
-Where the share is <span class="tex">a^2</span>, the HNR is</p>
-<div class="tex display">\mathrm{HNR} = 10 \log_{10} \frac{1 - a^2}{a^2} \ \text{dB},</div>
-<p>so a noise share of -20 dB (1% of the power) is an HNR of about 20 dB.</p>
-<p><code>F0Track.hnr</code> reads a broadband HNR in every time window from the score <span class="tex">r</span> that <code>so.f0_track</code>
+Where the share is <span class="tex">a^2</span>, the HNR is</p><div class="tex display">\mathrm{HNR} = 10 \log_{10} \frac{1 - a^2}{a^2} \ \text{dB},</div><p>so a noise share of -20 dB (1% of the power) is an HNR of about 20 dB.</p><p><code>F0Track.hnr</code> reads a broadband HNR in every time window from the score <span class="tex">r</span> that <code>so.f0_track</code>
 already computes, the correlation between a stretch of the sound and the same stretch one
 period later. For a periodic sound plus independent noise, <span class="tex">r</span> is the periodic part's share of
-the power, <span class="tex">P_H / (P_H + P_N)</span>, so (Boersma, 1993)</p>
-<div class="tex display">\mathrm{HNR} = 10 \log_{10} \frac{r}{1 - r} \ \text{dB}.</div>
-<p><strong>Cepstral peak prominence</strong> (CPP; Hillenbrand, Cleveland &amp; Erickson, 1994) is the height of the
-cepstrum's pitch peak above the trend of the rest of the cepstrum. With the cepstrum of a time
-window <span class="tex">c(q) = \mathcal{F}^{-1}\{\ln |X(f)|\}(q)</span> (<a href="sourcefilter.html#h-pitch-from-the-cepstrum">Pitch from the
-cepstrum</a>) taken in decibels, <span class="tex">C(q) = 20 \log_{10}
-|c(q)|</span>, and <span class="tex">\hat C(q) = \alpha q + \beta</span> the straight line fitted to <span class="tex">C</span> by least squares,</p>
-<div class="tex display">\mathrm{CPP} = C(q^*) - \hat C(q^*), \qquad
-q^* = \arg\max_{1/F_{\max} \,\le\, q \,\le\, 1/F_{\min}} C(q),</div>
-<p>in dB, the peak searched for among the periods a voice can have. A regular voice with strong
-harmonics has a tall peak, and noise and irregularity both flatten it. It needs no pitch track,
-and it is among the acoustic measures clinical studies most often report against ratings of
-breathiness and overall dysphonia. <code>Cepstrum.peak_prominence</code> computes it in every time window,
-and both measures are in the table below.</p>
+the power, <span class="tex">P_H / (P_H + P_N)</span>, so (Boersma, 1993)</p><div class="tex display">\mathrm{HNR} = 10 \log_{10} \frac{r}{1 - r} \ \text{dB}.</div></details>
+<p><strong>Cepstral peak prominence</strong> (CPP; Hillenbrand, Cleveland &amp; Erickson, 1994) needs no pitch
+track. The cepstrum is, loosely, the spectrum of the log spectrum: the evenly spaced harmonics of
+a voice make a ripple in the log spectrum, and the ripple makes a peak in the cepstrum at the
+period of the voice (<a href="sourcefilter.html#h-pitch-from-the-cepstrum">Pitch from the cepstrum</a>).
+CPP is the height of that peak above the trend of the rest of the cepstrum, in dB. A regular
+voice with strong harmonics has a tall peak, and noise and irregularity both flatten it. It is
+among the acoustic measures clinical studies most often report against ratings of breathiness
+and overall dysphonia. <code>Cepstrum.peak_prominence</code> computes it in every time window, and both
+measures are in the table at the end of the page.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>With the cepstrum of a time window <span class="tex">c(q) = \mathcal{F}^{-1}\{\ln |X(f)|\}(q)</span>, taken in
+decibels, <span class="tex">C(q) = 20 \log_{10} |c(q)|</span>, and <span class="tex">\hat C(q) = \alpha q + \beta</span> the straight line
+fitted to <span class="tex">C</span> by least squares,</p><div class="tex display">\mathrm{CPP} = C(q^*) - \hat C(q^*), \qquad
+q^* = \arg\max_{1/F_{\max} \,\le\, q \,\le\, 1/F_{\min}} C(q),</div><p>in dB, the peak searched for among the periods a voice can have.</p></details>
 <h3 class="sub" id="h-phonation-type">Phonation type</h3>
 <p>Phonation type is a property of the source too. How the vocal folds are held changes the shape
 of each glottal pulse. Pressed together, they close abruptly, and the sharp closure makes strong
 high harmonics. Held loosely, they close gradually, leaving little but the fundamental and
 letting air leak through as noise. Voice scientists describe the range from pressed (or tense,
-strained) through modal to breathy (lax), and <strong>measure</strong> it on the source spectrum's tilt:
-<strong>H1–H2</strong>, the level of the first harmonic over the second, which rises as the voice gets
-breathier, and <strong>H1–A3</strong>, the first harmonic over the strongest harmonic of the third formant
-(Hanson, 1997). With <span class="tex">L(f)</span> the spectrum of a time window in dB and <span class="tex">L_k</span> the level of harmonic
-<span class="tex">k</span>, taken as the largest value of <span class="tex">L</span> within <span class="tex">F_0/4</span> of <span class="tex">kF_0</span>,</p>
-<div class="tex display">L_k = \max_{|f - kF_0| &lt; F_0/4} L(f), \qquad \mathrm{H1{-}H2} = L_1 - L_2, \qquad
-\mathrm{H1{-}A3} = L_1 - \max_{k \in \mathcal{K}_3} L_k,</div>
-<p>with <span class="tex">\mathcal{K}_3</span> the harmonics under the third formant. In the LF model of the glottal pulse
-the whole shape is one number (Fant, 1995),</p>
-<div class="tex display">R_d = \frac{U_0}{0.11\, E_e T_0},</div>
-<p>with <span class="tex">U_0</span> the peak glottal flow, <span class="tex">E_e</span> the strength of the closure (the negative peak of the
-flow's derivative) and <span class="tex">T_0</span> the period. It runs from about 0.3 (pressed) to 2.7 (breathy), and
-Fant fitted H1–H2 to it as</p>
-<div class="tex display">\mathrm{H1{-}H2} \approx -7.6 + 11.1\, R_d \ \text{dB}.</div>
-<p><a href="sourcefilter.html#h-voice-quality">Voice quality</a> draws the pulses and their spectra; the vowel
-below puts three of them on the same vocal tract.</p>
+strained) through modal to breathy (lax). The LF model of the glottal pulse sums up the shape of
+the pulse in one number, <span class="tex">R_d</span>, which runs from about 0.3 for a pressed voice to 2.7 for a
+breathy one (Fant, 1995).</p>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">VOWEL_DUR = 1.0
 RDS = {0.5: &quot;tense, Rd 0.5&quot;, 1.0: &quot;modal, Rd 1&quot;, 2.5: &quot;lax, Rd 2.5&quot;}
 PITCHES = {&quot;Male talker&quot;: ([0, VOWEL_DUR], [130, 100]), &quot;Female talker&quot;: ([0, VOWEL_DUR], [230, 200])}
@@ -822,11 +890,9 @@ soft rather than breathy. Klatt &amp; Klatt (1990) found aspiration noise the mo
 breathiness, which is why <a href="sourcefilter.html#d-fn3">A breathy vowel</a> adds it.</p></div>
     <div class="players">
     <div><p class="track">Male talker</p>
-    <audio controls preload="metadata" src="audio/fq3_one_vowel_three_voices_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio>
-    <p class="file">fq3_one_vowel_three_voices_male_talker.flac, 3.4 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/fq3_one_vowel_three_voices_male_talker.flac" data-regions="[{&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.0662958519965278, &quot;x1&quot;: 0.490833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio></div>
     <div><p class="track">Female talker</p>
-    <audio controls preload="metadata" src="audio/fq3_one_vowel_three_voices_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio>
-    <p class="file">fq3_one_vowel_three_voices_female_talker.flac, 3.4 s, mono</p></div>
+    <audio controls preload="metadata" src="audio/fq3_one_vowel_three_voices_female_talker.flac" data-regions="[{&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.05898907828282818, &quot;bottom&quot;: 0.2728642073638168, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}, {&quot;x0&quot;: 0.5712958519965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.3523717199900792, &quot;bottom&quot;: 0.8870595426925505, &quot;t0&quot;: 0.0, &quot;t1&quot;: 3.4}]"></audio></div>
     </div>
   </div>
   <figure class="plot"><div class="plate">
@@ -836,44 +902,53 @@ breathiness, which is why <a href="sourcefilter.html#d-fn3">A breathy vowel</a> 
   <details class="code"><summary>Code</summary><pre><code class="language-python">sounds = {label: hod_vowels(label) for label in talkers}
 fig, playhead = show_pair(sounds, &quot;Rd 0.5, 1, 2.5&quot;)</code></pre></details>
 </article>
+<p>Phonation type is <strong>measured</strong> on the tilt of the source spectrum. The most common measure is
+<strong>H1–H2</strong>, the level of the first harmonic minus the level of the second, in dB,</p>
+<div class="tex display">\mathrm{H1{-}H2} = L_1 - L_2,</div>
+<p>which rises as the voice gets breathier. A second measure, <strong>H1–A3</strong>, compares the first
+harmonic with the strongest harmonic near the third formant (Hanson, 1997). <a href="sourcefilter.html#h-voice-quality">Voice
+quality</a> draws the pulses and their spectra.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>With <span class="tex">L(f)</span> the spectrum of a time window in dB and <span class="tex">L_k</span> the level of harmonic <span class="tex">k</span>, taken as
+the largest value of <span class="tex">L</span> within <span class="tex">F_0/4</span> of <span class="tex">kF_0</span>,</p><div class="tex display">L_k = \max_{|f - kF_0| &lt; F_0/4} L(f), \qquad \mathrm{H1{-}H2} = L_1 - L_2, \qquad
+\mathrm{H1{-}A3} = L_1 - \max_{k \in \mathcal{K}_3} L_k,</div><p>with <span class="tex">\mathcal{K}_3</span> the harmonics under the third formant. The LF model's single number for
+the shape of the pulse is (Fant, 1995)</p><div class="tex display">R_d = \frac{U_0}{0.11\, E_e T_0},</div><p>with <span class="tex">U_0</span> the peak glottal flow, <span class="tex">E_e</span> the strength of the closure (the negative peak of the
+flow's derivative) and <span class="tex">T_0</span> the period. Fant fitted H1–H2 to it as</p><div class="tex display">\mathrm{H1{-}H2} \approx -7.6 + 11.1\, R_d \ \text{dB}.</div></details>
 <h3 class="sub" id="h-vocal-effort">Vocal effort</h3>
 <p>Vocal effort changes both the source and the filter. A voice raised to be heard over noise or
 distance is not only louder. The glottal pulses close more sharply, so the spectrum flattens and
 the high harmonics gain more than the low ones. <span class="tex">F_0</span> rises, and the mouth opens wider and the
 first formant rises with it (Traunmüller &amp; Eriksson, 2000). So effort is read from the spectral
-tilt, the pitch and F1 together, relative to the same talker speaking normally. The <strong>tilt</strong> is
-the slope <span class="tex">b</span>, in dB per octave, of the straight line that best fits a spectrum's level <span class="tex">L(f)</span>
-against log frequency over a band <span class="tex">\Phi</span>:</p>
-<div class="tex display">(a, b) = \arg\min_{a, b} \sum_{f \in \Phi} \left(L(f) - a - b \log_2 f\right)^2.</div>
+tilt, the pitch, and F1 together, relative to the same talker speaking normally. The <strong>tilt</strong> is
+the slope, in dB per octave, of the straight line that best fits a spectrum's level against
+log frequency.</p>
 <p>A single recording with no quiet or loud counterpart gives no effort measure, so effort is <strong>not
 measured</strong> here.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Over a band of frequencies <span class="tex">\Phi</span>, with <span class="tex">L(f)</span> the level in dB, the tilt is the slope <span class="tex">b</span> of</p><div class="tex display">(a, b) = \arg\min_{a, b} \sum_{f \in \Phi} \left(L(f) - a - b \log_2 f\right)^2.</div></details>
 <h3 class="sub" id="h-size-the-spectral-envelopes">Size: the spectral envelopes</h3>
 <p>Size is a property of the filter. A longer vocal tract resonates lower. The simplest tract, a
 uniform tube of length <span class="tex">\ell</span> closed at the glottis and open at the lips, resonates where a
 quarter wavelength, or an odd multiple of one, fits in it (Fant, 1960):</p>
 <div class="tex display">F_k = \frac{(2k - 1)\, c}{4 \ell}, \qquad k = 1, 2, 3, \dots,</div>
-<p>with <span class="tex">c \approx 350</span> m/s the speed of sound in warm, humid air, which gives 500, 1500 and 2500
-Hz for a tract 17.5 cm long. Every formant is inversely proportional to the length, so two
-tracts of the same shape, lengths <span class="tex">\ell_1</span> and <span class="tex">\ell_2</span>, have every formant in the same ratio,
-<span class="tex">F_k^{(2)} / F_k^{(1)} = \ell_1 / \ell_2</span>, and the whole spectral envelope slides along a
-logarithmic frequency axis by <span class="tex">\log(\ell_1 / \ell_2)</span> without changing shape. Real tracts are
-not uniform, so this holds to a first approximation (Fitch &amp; Giedd, 1999). Adult men have tracts
+<p>with <span class="tex">c \approx 350</span> m/s the speed of sound in warm, humid air, which gives 500, 1500, and 2500
+Hz for a tract 17.5 cm long. Every formant is inversely proportional to the length, so on a
+logarithmic frequency axis the whole spectral envelope of a shorter tract of the same shape is
+the longer tract's, slid up without changing shape. Real tracts are not uniform, so this holds
+to a first approximation (Fitch &amp; Giedd, 1999). Adult men have tracts
 about 15 to 20% longer than adult women's, and children's are shorter again, which is why a
 child's vowels sit higher even at the same pitch. Size is <strong>measured</strong> two ways here: as the
 ratio that best moves one talker's average spectral envelope onto the other's, and in the table
-below as the ratio of their median formant frequencies.</p>
+at the end of the page as the ratio of their median formant frequencies.</p>
 <p>The formants are the peaks of the spectral envelope, the shape the vocal tract gives the
-harmonics. CheapTrick's envelope (Morise, 2015; <a href="richer.html#h-an-envelope-measured-to-the-pitch-period">An envelope measured to the pitch
-period</a>) is measured every 5 ms, as a
-power <span class="tex">P(t, f)</span>; averaging it in dB over each talker's voiced time windows <span class="tex">V</span> gives one curve
-per talker,</p>
-<div class="tex display">\bar L(f) = \frac{1}{|V|} \sum_{n \in V} 10 \log_{10} P(t_n, f).</div>
-<p>The cell reads the male average at <span class="tex">f/r</span> and finds the <span class="tex">r</span> that brings it closest to the
+harmonics. The envelope used here is CheapTrick's (Morise, 2015; <a href="richer.html#h-an-envelope-measured-to-the-pitch-period">An envelope measured to the
+pitch period</a>), averaged over each
+talker's voiced time windows.</p>
+<details class="reveal math"><summary>Show mathematical detail</summary><p>Two tracts of the same shape, lengths <span class="tex">\ell_1</span> and <span class="tex">\ell_2</span>, have every formant in the same
+ratio, <span class="tex">F_k^{(2)} / F_k^{(1)} = \ell_1 / \ell_2</span>, so the envelope slides along a logarithmic
+frequency axis by <span class="tex">\log(\ell_1 / \ell_2)</span>.</p><p>CheapTrick's envelope is measured every 5 ms, as a power <span class="tex">P(t, f)</span>; averaging it in dB over each
+talker's voiced time windows <span class="tex">V</span> gives one curve per talker,</p><div class="tex display">\bar L(f) = \frac{1}{|V|} \sum_{n \in V} 10 \log_{10} P(t_n, f).</div><p>The cell reads the male average at <span class="tex">f/r</span> and finds the <span class="tex">r</span> that brings it closest to the
 female one over the bins <span class="tex">\Phi</span> from 100 to 5000 Hz, in RMS dB, with the level <span class="tex">a</span> and the tilt
-<span class="tex">b</span> left free:</p>
-<div class="tex display">r^* = \arg\min_{r} \min_{a, b} \sqrt{\frac{1}{|\Phi|} \sum_{f \in \Phi}
-\left(\bar L_{\mathrm{F}}(f) - \bar L_{\mathrm{M}}(f / r) - a - b \log_2 f\right)^2},</div>
-<p>and again with only the level free (<span class="tex">b = 0</span>).</p>
+<span class="tex">b</span> left free:</p><div class="tex display">r^* = \arg\min_{r} \min_{a, b} \sqrt{\frac{1}{|\Phi|} \sum_{f \in \Phi}
+\left(\bar L_{\mathrm{F}}(f) - \bar L_{\mathrm{M}}(f / r) - a - b \log_2 f\right)^2},</div><p>and again with only the level free (<span class="tex">b = 0</span>).</p></details>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">envelopes = {label: so.pitch_adaptive_envelope(talkers[label], tracks[label]) for label in talkers}
 frequencies = envelopes[&quot;Male talker&quot;].f
 scored = (frequencies &gt;= 100) &amp; (frequencies &lt;= 5000)
@@ -894,15 +969,16 @@ def misfit(ratio, tilt=False):
 
 
 ratios = np.arange(0.80, 2.00, 0.005)
+fits = {}  # (best ratio, its RMS dB misfit), with only the level free and with the tilt free too
 for tilt in (False, True):
     errors = [misfit(r, tilt) for r in ratios]
-    best = ratios[np.argmin(errors)]
-    print(f&quot;{&#x27;level and tilt free&#x27; if tilt else &#x27;level free&#x27;:20}: r = {best:.3f}, {min(errors):.2f} dB RMS&quot;)
-warp = ratios[np.argmin([misfit(r, True) for r in ratios])]</code></pre></details><pre class="out">level free          : r = 1.645, 4.34 dB RMS
-level and tilt free : r = 1.220, 2.89 dB RMS</pre></div>
-<p>With only the level free, the best ratio is large, because the female talker's average envelope
-is also tilted differently, and moving formants is the only thing the fit can do about it. With
-the tilt free too, the ratio falls to 1.22. Changing a voice toward the other
+    fits[tilt] = (ratios[np.argmin(errors)], min(errors))
+warp = fits[True][0]</code></pre></details></div>
+<p>With only the level free, the best ratio is large, 1.65 with
+4.3 dB RMS left over, because the female talker's average envelope is
+also tilted differently, and moving formants is the only thing the fit can do about it. With the
+tilt free too, the ratio falls to 1.22, with 2.9 dB RMS
+left over. Changing a voice toward the other
 (<a href="voice.html#h-toward-another-talker">Rebuilding and changing a voice</a>) has to move the formants
 and the tilt separately, because size and phonation type are separate differences.</p>
 
@@ -937,10 +1013,11 @@ ax.legend(loc=&quot;upper right&quot;, fontsize=8)</code></pre></details>
 </section>
 <section aria-labelledby="h-eight-measures-on-both-talkers">
 <h2 id="h-eight-measures-on-both-talkers">Eight measures on both talkers</h2>
-<p>The cell measures eight indicators on both recordings. Each is defined in the code, over the
-voiced time windows or the marked periods of the <code>so.f0_track</code> track, and each leaves something
-out:</p>
-<ul><li><strong>F0</strong>: the median <span class="tex">\tilde F_0</span> and the middle 90% range, <span class="tex">P_5</span> to <span class="tex">P_{95}</span>, from above.</li><li><strong>Jitter and shimmer</strong>: local, as defined above, from <code>so.period_marks</code> over the whole sentence, shimmer from peak amplitudes. Praat's rules leave out a period that is shorter than 0.1 ms, longer than 20 ms, or more than 1.3 times longer or shorter than its neighbor, and a pair of amplitudes more than 1.6 times apart. Clinical values are for a sustained vowel; on a read sentence the onsets and ends of voicing and any creaky stretches add to both.</li><li><strong>HNR</strong>: <code>F0Track.hnr</code>, the median over voiced time windows.</li><li><strong>H1–H2</strong>: <span class="tex">L_1 - L_2</span> as defined above, in each 40 ms Hann time window; the median over time windows. Uncorrected for the vocal tract: a first formant near either harmonic raises it (Hanson, 1997, corrects for that), so on running speech this is the raw difference, not the source's.</li><li><strong>CPP</strong>: <span class="tex">C(q^*) - \hat C(q^*)</span> as defined above, by <code>Cepstrum.peak_prominence</code> on the cepstrum of the same time windows, with the line <span class="tex">\hat C</span> fitted from 1 ms up to the largest quefrency, as Hillenbrand et al. (1994) did, and the peak searched for from 2.5 to 16.7 ms (<span class="tex">F_{\min} = 60</span> Hz, <span class="tex">F_{\max} = 400</span> Hz); the median over voiced time windows. Their cepstrum is of the log power spectrum and sonore's of the log magnitude, which differ by a constant factor and so give the same prominence; but they measured sustained vowels, so these values compare the two talkers with each other, not with clinical software's.</li><li><strong>Noise share</strong>: the share <span class="tex">a^2(t, f)</span> from <code>so.harmonic_aperiodicity</code>, averaged over each of four bands <span class="tex">B</span> with the envelope's power as weight, <span class="tex">\sum_{f \in B} a^2 P \big/ \sum_{f \in B} P</span>, which is the band's noise power over its total power; the median over time windows, in dB (0 dB is all noise). Jitter and shimmer count as noise here; D4C's measure, which <a href="richer.html#h-what-d4c-reports">What D4C reports</a> explains, would give different numbers below 3 kHz.</li><li><strong>Formant scaling</strong>: <code>so.formant_track</code>'s median F1, F2 and F3 (ceiling 5000 Hz for the male talker, 5500 Hz for the female one, as Praat advises), their ratios, and the geometric mean of the three, <span class="tex">s = \bigl(\prod_{k=1}^{3} \tilde F_k^{\mathrm{F}} / \tilde F_k^{\mathrm{M}}\bigr)^{1/3}</span>, to set beside the envelope warp above. In the uniform tube, <span class="tex">s</span> is the ratio of the tract lengths, <span class="tex">\ell_{\mathrm{M}} / \ell_{\mathrm{F}}</span>.</li></ul>
+<p>The table below gives eight measures for both recordings, each taken over the voiced parts of
+the sentence by the code that follows. How each measure was taken, and what each leaves out, is
+in the fold below.</p>
+<details class="reveal math"><summary>How each measure was taken</summary><p>Each is defined in the code, over the voiced time windows or the marked periods of the
+<code>so.f0_track</code> track, and each leaves something out:</p><ul><li><strong>F0</strong>: the median <span class="tex">\tilde F_0</span> and the middle 90% range, <span class="tex">P_5</span> to <span class="tex">P_{95}</span>, from above.</li><li><strong>Jitter and shimmer</strong>: local, as defined above, from <code>so.period_marks</code> over the whole sentence, shimmer from peak amplitudes. Praat's rules leave out a period that is shorter than 0.1 ms, longer than 20 ms, or more than 1.3 times longer or shorter than its neighbor, and a pair of amplitudes more than 1.6 times apart. Clinical values are for a sustained vowel; on a read sentence the onsets and ends of voicing and any creaky stretches add to both.</li><li><strong>HNR</strong>: <code>F0Track.hnr</code>, the median over voiced time windows.</li><li><strong>H1–H2</strong>: <span class="tex">L_1 - L_2</span> as defined above, in each 40 ms Hann time window; the median over time windows. Uncorrected for the vocal tract: a first formant near either harmonic raises it (Hanson, 1997, corrects for that), so on running speech this is the raw difference, not the source's.</li><li><strong>CPP</strong>: <span class="tex">C(q^*) - \hat C(q^*)</span> as defined above, by <code>Cepstrum.peak_prominence</code> on the cepstrum of the same time windows, with the line <span class="tex">\hat C</span> fitted from 1 ms up to the largest quefrency, as Hillenbrand et al. (1994) did, and the peak searched for from 2.5 to 16.7 ms (<span class="tex">F_{\min} = 60</span> Hz, <span class="tex">F_{\max} = 400</span> Hz); the median over voiced time windows. Their cepstrum is of the log power spectrum and sonore's of the log magnitude, which differ by a constant factor and so give the same prominence; but they measured sustained vowels, so these values compare the two talkers with each other, not with clinical software's.</li><li><strong>Noise share</strong>: the share <span class="tex">a^2(t, f)</span> from <code>so.harmonic_aperiodicity</code>, averaged over each of four bands <span class="tex">B</span> with the envelope's power as weight, <span class="tex">\sum_{f \in B} a^2 P \big/ \sum_{f \in B} P</span>, which is the band's noise power over its total power; the median over time windows, in dB (0 dB is all noise). Jitter and shimmer count as noise here; D4C's measure, which <a href="richer.html#h-what-d4c-reports">What D4C reports</a> explains, would give different numbers below 3 kHz.</li><li><strong>Formant scaling</strong>: <code>so.formant_track</code>'s median F1, F2, and F3 (ceiling 5000 Hz for the male talker, 5500 Hz for the female one, as Praat advises), their ratios, and the geometric mean of the three, <span class="tex">s = \bigl(\prod_{k=1}^{3} \tilde F_k^{\mathrm{F}} / \tilde F_k^{\mathrm{M}}\bigr)^{1/3}</span>, to set beside the envelope warp above. In the uniform tube, <span class="tex">s</span> is the ratio of the tract lengths, <span class="tex">\ell_{\mathrm{M}} / \ell_{\mathrm{F}}</span>.</li></ul></details>
 <div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">band_edges = [0, 1000, 2000, 4000, 8000]
 CEILINGS = {&quot;Male talker&quot;: 5000, &quot;Female talker&quot;: 5500}
 indicators = {}
@@ -985,63 +1062,17 @@ for label, snd in talkers.items():
         formants=formants,
     )
 
-bands = &quot;&quot;.join(f&quot;{f&#x27;{low}-{high}&#x27;:&gt;10}&quot; for low, high in zip(band_edges[:-1], band_edges[1:], strict=True))
-print(f&quot;{&#x27;&#x27;:&lt;30}{&#x27;Male talker&#x27;:&gt;14}{&#x27;Female talker&#x27;:&gt;16}&quot;)
-for name, key, fmt in ((&quot;F0 median [Hz]&quot;, &quot;median&quot;, &quot;.0f&quot;), (&quot;F0 middle 90% [Hz]&quot;, None, None)):
-    if key:
-        print(
-            f&quot;{name:&lt;30}&quot;
-            + &quot;&quot;.join(f&quot;{pitch_stats[label][key]:&gt;{14 + 2 * i}{fmt}}&quot; for i, label in enumerate(talkers))
-        )
-    else:
-        print(
-            f&quot;{name:&lt;30}&quot;
-            + &quot;&quot;.join(
-                f&quot;{pitch_stats[label][&#x27;low&#x27;]:.0f} to {pitch_stats[label][&#x27;high&#x27;]:.0f}&quot;.rjust(14 + 2 * i)
-                for i, label in enumerate(talkers)
-            )
-        )
-for name, key in (
-    (&quot;Jitter, local [%]&quot;, &quot;jitter&quot;),
-    (&quot;Shimmer, local [%]&quot;, &quot;shimmer&quot;),
-    (&quot;HNR [dB]&quot;, &quot;hnr&quot;),
-    (&quot;H1-H2 [dB]&quot;, &quot;h1_h2&quot;),
-    (&quot;CPP [dB]&quot;, &quot;cpp&quot;),
-):
-    print(
-        f&quot;{name:&lt;30}&quot;
-        + &quot;&quot;.join(f&quot;{indicators[label][key]:&gt;{14 + 2 * i}.1f}&quot; for i, label in enumerate(talkers))
-    )
-print(f&quot;{&#x27;Noise share [dB], band [Hz]&#x27;:&lt;30}{bands}&quot;)
-for label in talkers:
-    print(f&quot;{&#x27;  &#x27; + label:&lt;30}&quot; + &quot;&quot;.join(f&quot;{value:&gt;10.1f}&quot; for value in indicators[label][&quot;shares&quot;]))
-print(
-    f&quot;{&#x27;Median F1, F2, F3 [Hz]&#x27;:&lt;30}&quot;
-    + &quot;&quot;.join(
-        f&quot;{&#x27;, &#x27;.join(f&#x27;{f:.0f}&#x27; for f in indicators[label][&#x27;formants&#x27;]):&gt;{14 + 2 * i}}&quot;
-        for i, label in enumerate(talkers)
-    )
-)
 formant_ratios = indicators[&quot;Female talker&quot;][&quot;formants&quot;] / indicators[&quot;Male talker&quot;][&quot;formants&quot;]
 scaling = float(np.exp(np.mean(np.log(formant_ratios))))
-ratios_text = &quot;, &quot;.join(f&quot;{r:.2f}&quot; for r in formant_ratios)
-print(f&quot;{&#x27;Female / male formants&#x27;:&lt;30}{ratios_text:&gt;14}  geometric mean {scaling:.2f}&quot;)
 h1_h2_difference = indicators[&quot;Female talker&quot;][&quot;h1_h2&quot;] - indicators[&quot;Male talker&quot;][&quot;h1_h2&quot;]
-male, female = indicators[&quot;Male talker&quot;], indicators[&quot;Female talker&quot;]</code></pre></details><pre class="out">                                 Male talker   Female talker
-F0 median [Hz]                           119             183
-F0 middle 90% [Hz]                 95 to 144      164 to 210
-Jitter, local [%]                        2.0             1.1
-Shimmer, local [%]                       9.7             8.3
-HNR [dB]                                11.5            18.3
-H1-H2 [dB]                              -4.2             8.0
-CPP [dB]                                22.5            21.9
-Noise share [dB], band [Hz]       0-1000 1000-2000 2000-4000 4000-8000
-  Male talker                      -21.3      -7.9      -2.4      -1.1
-  Female talker                    -28.7     -10.8      -3.5      -1.6
-Median F1, F2, F3 [Hz]        385, 1388, 2643 490, 1677, 2996
-Female / male formants        1.27, 1.21, 1.13  geometric mean 1.20</pre></div>
-<p>The pitch tells the two talkers apart, as above. The formants scale by 1.20 on
-the median tracks, close to the 1.22 that moved the whole envelope. In the first
+male, female = indicators[&quot;Male talker&quot;], indicators[&quot;Female talker&quot;]</code></pre></details></div>
+<p>The table gives each measure for each talker, the noise share in four bands, and the medians of
+the first three formant tracks over the voiced time windows.</p>
+<div class="table"><table><thead><tr><th class="left">Measure</th><th class="right">Male talker</th><th class="right">Female talker</th></tr></thead><tbody><tr><td class="left">F0 median [Hz]</td><td class="right">120</td><td class="right">183</td></tr><tr><td class="left">F0 middle 90% [Hz]</td><td class="right">95 to 144</td><td class="right">164 to 210</td></tr><tr><td class="left">Jitter, local [%]</td><td class="right">2.0</td><td class="right">1.1</td></tr><tr><td class="left">Shimmer, local [%]</td><td class="right">9.7</td><td class="right">8.3</td></tr><tr><td class="left">HNR [dB]</td><td class="right">11.5</td><td class="right">18.3</td></tr><tr><td class="left">H1–H2 [dB]</td><td class="right">-4.2</td><td class="right">8.0</td></tr><tr><td class="left">CPP [dB]</td><td class="right">22.5</td><td class="right">21.9</td></tr><tr><td class="left">Noise share, 0 to 1000 Hz [dB]</td><td class="right">-21.2</td><td class="right">-28.7</td></tr><tr><td class="left">Noise share, 1000 to 2000 Hz [dB]</td><td class="right">-8.0</td><td class="right">-10.8</td></tr><tr><td class="left">Noise share, 2000 to 4000 Hz [dB]</td><td class="right">-2.4</td><td class="right">-3.5</td></tr><tr><td class="left">Noise share, 4000 to 8000 Hz [dB]</td><td class="right">-1.1</td><td class="right">-1.6</td></tr><tr><td class="left">Median F1, F2, F3 [Hz]</td><td class="right">386, 1388, 2641</td><td class="right">490, 1677, 2996</td></tr></tbody></table></div>
+<p>The pitch tells the two talkers apart, as above. The female talker's formants are higher by
+factors of 1.27, 1.21, 1.13 for F1, F2, and F3, so they scale
+by 1.20 on average (the geometric mean) on the median tracks, close to the
+1.22 that moved the whole envelope. In the first
 approximation that is a male tract 20% longer than the female
 one, or a female tract 17% shorter, within the range the
 literature gives for adult men against adult women. H1–H2 differs by
@@ -1055,28 +1086,28 @@ against 1.1%, the shimmer 9.7% against
 lower. On a read sentence these numbers come mostly from the cycles where voicing starts and
 stops and from stretches of irregular voicing, not from the steady voice. On sentences recorded
 with a laryngograph, the design note found that the jitter of a male talker's normal voice reads
-2 to 3% from the speech, from Praat and from the laryngograph alike. So the difference says more
+2 to 3% from the speech, from Praat, and from the laryngograph alike. So the difference says more
 about how the two read this sentence than about their voices.</p>
 </section>
 <section aria-labelledby="h-what-this-page-leaves-out">
 <h2 id="h-what-this-page-leaves-out">What this page leaves out</h2>
-<ul><li><strong>Jitter, shimmer and HNR on a sustained vowel</strong>, which is where clinics measure them: the recordings contain none.</li><li><strong>A corrected H1–H2.</strong> The correction for the first formant's boost (Hanson, 1997; Iseli, Shue &amp; Alwan, 2007) needs F1 and its bandwidth in each time window.</li><li><strong>Vocal effort</strong>, which needs the same talker at two levels.</li><li><strong>Vocal tract length itself.</strong> The formant ratio is its first approximation; the tract is a tube of varying shape, and the formants of a vowel depend on that shape as much as on length.</li><li><strong>The anatomy.</strong> The diagram is of spectra, not of the larynx and tract; the folds' tissue layers, the registers (modal, falsetto, fry) and the nasal branch are named nowhere here.</li><li><strong>Children's voices</strong>, and anyone but these two talkers.</li></ul>
+<ul><li><strong>Jitter, shimmer, and HNR on a sustained vowel</strong>, which is where clinics measure them: the recordings contain none.</li><li><strong>A corrected H1–H2.</strong> The correction for the first formant's boost (Hanson, 1997; Iseli, Shue &amp; Alwan, 2007) needs F1 and its bandwidth in each time window.</li><li><strong>Vocal effort</strong>, which needs the same talker at two levels.</li><li><strong>Vocal tract length itself.</strong> The formant ratio is its first approximation; the tract is a tube of varying shape, and the formants of a vowel depend on that shape as much as on length.</li><li><strong>The anatomy.</strong> The diagram is of spectra, not of the larynx and tract; the folds' tissue layers, the registers (modal, falsetto, fry) and the nasal branch are named nowhere here.</li><li><strong>Children's voices</strong>, and anyone but these two talkers.</li></ul>
 </section>
 <section aria-labelledby="h-references">
 <h2 id="h-references">References</h2>
-<ul><li>Boersma &amp; Weenink. Praat: doing phonetics by computer (computer program). Manual pages <a href="https://www.fon.hum.uva.nl/praat/manual/Voice_2__Jitter.html" target="_blank" rel="noopener">Voice 2. Jitter</a> and <a href="https://www.fon.hum.uva.nl/praat/manual/Voice_3__Shimmer.html" target="_blank" rel="noopener">Voice 3. Shimmer</a>. Local jitter and shimmer.</li><li>Boersma (1993). Accurate short-term analysis of the fundamental frequency and the harmonics-to-noise ratio of a sampled sound. <em>IFA Proceedings</em> 17, 97–110. <a href="https://www.fon.hum.uva.nl/paul/papers/Proceedings_1993.pdf" target="_blank" rel="noopener">Institute of Phonetic Sciences, Amsterdam</a>. The HNR from the periodicity score. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/f0.py#L130" target="_blank" rel="noopener"><code>f0.F0Track.hnr</code></a></li><li>Fant (1960). <em>Acoustic Theory of Speech Production</em>. Mouton, The Hague. The quarter-wave tube.</li><li>Fant (1995). The LF-model revisited. Transformations and frequency domain analysis. <em>STL-QPSR</em> 36(2–3), 119–156. The Rd parameter and its fit to H1–H2. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L894" target="_blank" rel="noopener"><code>waveforms.glottal_source</code></a></li><li>Fitch &amp; Giedd (1999). Morphology and development of the human vocal tract: a study using magnetic resonance imaging. <em>J. Acoust. Soc. Am.</em> 106(3), 1511–1522. <a href="https://doi.org/10.1121/1.427148" target="_blank" rel="noopener">doi:10.1121/1.427148</a>.</li><li>Hanson (1997). Glottal characteristics of female speakers: acoustic correlates. <em>J. Acoust. Soc. Am.</em> 101(1), 466–481. <a href="https://doi.org/10.1121/1.417991" target="_blank" rel="noopener">doi:10.1121/1.417991</a>. H1–H2 and H1–A3, and their correction for the formants.</li><li>Hillenbrand, Cleveland &amp; Erickson (1994). Acoustic correlates of breathy vocal quality. <em>J. Speech Hear. Res.</em> 37(4), 769–778. <a href="https://doi.org/10.1044/jshr.3704.769" target="_blank" rel="noopener">doi:10.1044/jshr.3704.769</a>. Cepstral peak prominence. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/cepstrum.py#L265" target="_blank" rel="noopener"><code>cepstrum.Cepstrum.peak_prominence</code></a></li><li>Hirano (1981). <em>Clinical Examination of Voice</em>. Springer. The GRBAS scale.</li><li>Iseli, Shue &amp; Alwan (2007). Age, sex, and vowel dependencies of acoustic measures related to the voice source. <em>J. Acoust. Soc. Am.</em> 121(4), 2283–2295. <a href="https://doi.org/10.1121/1.2697522" target="_blank" rel="noopener">doi:10.1121/1.2697522</a>.</li><li>Kempster, Gerratt, Verdolini Abbott, Barkmeier-Kraemer &amp; Hillman (2009). Consensus auditory-perceptual evaluation of voice: development of a standardized clinical protocol. <em>Am. J. Speech-Lang. Pathol.</em> 18(2), 124–132. <a href="https://doi.org/10.1044/1058-0360(2008/08-0017)" target="_blank" rel="noopener">doi:10.1044/1058-0360(2008/08-0017)</a>. CAPE-V.</li><li>Klatt (1980). Software for a cascade/parallel formant synthesizer. <em>J. Acoust. Soc. Am.</em> 67(3), 971–995. <a href="https://doi.org/10.1121/1.383940" target="_blank" rel="noopener">doi:10.1121/1.383940</a>. The resonator.</li><li>Klatt &amp; Klatt (1990). Analysis, synthesis, and perception of voice quality variations among female and male talkers. <em>J. Acoust. Soc. Am.</em> 87(2), 820–857. <a href="https://doi.org/10.1121/1.398894" target="_blank" rel="noopener">doi:10.1121/1.398894</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/sources/klatt.py#L97" target="_blank" rel="noopener"><code>klatt.klatt_synthesize</code></a></li><li>Kominek &amp; Black (2004). The CMU Arctic speech databases. <em>Proc. 5th ISCA Speech Synthesis Workshop</em>, 223–224. <a href="https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html" target="_blank" rel="noopener">ISCA Archive</a>. The sentence, by speakers bdl and slt.</li><li>Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis. <em>Speech Communication</em> 67, 1–7. <a href="https://doi.org/10.1016/j.specom.2014.09.003" target="_blank" rel="noopener">doi:10.1016/j.specom.2014.09.003</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L342" target="_blank" rel="noopener"><code>spectral_envelope.pitch_adaptive_envelope</code></a></li><li>Peterson &amp; Barney (1952). Control methods used in a study of the vowels. <em>J. Acoust. Soc. Am.</em> 24(2), 175–184. <a href="https://pubs.aip.org/asa/jasa/article/24/2/175/722376/Control-Methods-Used-in-a-Study-of-the-Vowels" target="_blank" rel="noopener">ASA</a>. The formants of "hod".</li><li>Titze &amp; Liang (1993). Comparison of F0 extraction methods for high-precision voice perturbation measurements. <em>J. Speech Hear. Res.</em> 36(6), 1120–1133. <a href="https://doi.org/10.1044/jshr.3606.1120" target="_blank" rel="noopener">doi:10.1044/jshr.3606.1120</a>. Waveform matching. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/periods.py#L247" target="_blank" rel="noopener"><code>periods.period_marks</code></a></li><li>Titze (1989). Physiologic and acoustic differences between male and female voices. <em>J. Acoust. Soc. Am.</em> 85(4), 1699–1707. <a href="https://doi.org/10.1121/1.397959" target="_blank" rel="noopener">doi:10.1121/1.397959</a>.</li><li>Traunmüller &amp; Eriksson (2000). Acoustic effects of variation in vocal effort by men, women, and children. <em>J. Acoust. Soc. Am.</em> 107(6), 3438–3451. <a href="https://doi.org/10.1121/1.429414" target="_blank" rel="noopener">doi:10.1121/1.429414</a>.</li><li>Yumoto, Gould &amp; Baer (1982). Harmonics-to-noise ratio as an index of the degree of hoarseness. <em>J. Acoust. Soc. Am.</em> 71(6), 1544–1550. <a href="https://doi.org/10.1121/1.387808" target="_blank" rel="noopener">doi:10.1121/1.387808</a>.</li></ul>
+<ul><li>Boersma &amp; Weenink. Praat: doing phonetics by computer (computer program). Manual pages <a href="https://www.fon.hum.uva.nl/praat/manual/Voice_2__Jitter.html" target="_blank" rel="noopener">Voice 2. Jitter</a> and <a href="https://www.fon.hum.uva.nl/praat/manual/Voice_3__Shimmer.html" target="_blank" rel="noopener">Voice 3. Shimmer</a>. Local jitter and shimmer.</li><li>Boersma (1993). Accurate short-term analysis of the fundamental frequency and the harmonics-to-noise ratio of a sampled sound. <em>IFA Proceedings</em> 17, 97–110. <a href="https://www.fon.hum.uva.nl/paul/papers/Proceedings_1993.pdf" target="_blank" rel="noopener">Institute of Phonetic Sciences, Amsterdam</a>. The HNR from the periodicity score. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/f0.py#L130" target="_blank" rel="noopener"><code>f0.F0Track.hnr</code></a></li><li>Fant (1960). <em>Acoustic Theory of Speech Production</em>. Mouton, The Hague. The quarter-wave tube.</li><li>Fant (1995). The LF-model revisited. Transformations and frequency domain analysis. <em>STL-QPSR</em> 36(2–3), 119–156. The Rd parameter and its fit to H1–H2. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/sources/waveforms.py#L1015" target="_blank" rel="noopener"><code>waveforms.glottal_source</code></a></li><li>Fitch &amp; Giedd (1999). Morphology and development of the human vocal tract: a study using magnetic resonance imaging. <em>J. Acoust. Soc. Am.</em> 106(3), 1511–1522. <a href="https://doi.org/10.1121/1.427148" target="_blank" rel="noopener">doi:10.1121/1.427148</a>.</li><li>Hanson (1997). Glottal characteristics of female speakers: acoustic correlates. <em>J. Acoust. Soc. Am.</em> 101(1), 466–481. <a href="https://doi.org/10.1121/1.417991" target="_blank" rel="noopener">doi:10.1121/1.417991</a>. H1–H2 and H1–A3, and their correction for the formants.</li><li>Hillenbrand, Cleveland &amp; Erickson (1994). Acoustic correlates of breathy vocal quality. <em>J. Speech Hear. Res.</em> 37(4), 769–778. <a href="https://doi.org/10.1044/jshr.3704.769" target="_blank" rel="noopener">doi:10.1044/jshr.3704.769</a>. Cepstral peak prominence. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/cepstrum.py#L265" target="_blank" rel="noopener"><code>cepstrum.Cepstrum.peak_prominence</code></a></li><li>Hirano (1981). <em>Clinical Examination of Voice</em>. Springer. The GRBAS scale.</li><li>Iseli, Shue &amp; Alwan (2007). Age, sex, and vowel dependencies of acoustic measures related to the voice source. <em>J. Acoust. Soc. Am.</em> 121(4), 2283–2295. <a href="https://doi.org/10.1121/1.2697522" target="_blank" rel="noopener">doi:10.1121/1.2697522</a>.</li><li>Kempster, Gerratt, Verdolini Abbott, Barkmeier-Kraemer &amp; Hillman (2009). Consensus auditory-perceptual evaluation of voice: development of a standardized clinical protocol. <em>Am. J. Speech-Lang. Pathol.</em> 18(2), 124–132. <a href="https://doi.org/10.1044/1058-0360(2008/08-0017)" target="_blank" rel="noopener">doi:10.1044/1058-0360(2008/08-0017)</a>. CAPE-V.</li><li>Klatt (1980). Software for a cascade/parallel formant synthesizer. <em>J. Acoust. Soc. Am.</em> 67(3), 971–995. <a href="https://doi.org/10.1121/1.383940" target="_blank" rel="noopener">doi:10.1121/1.383940</a>. The resonator.</li><li>Klatt &amp; Klatt (1990). Analysis, synthesis, and perception of voice quality variations among female and male talkers. <em>J. Acoust. Soc. Am.</em> 87(2), 820–857. <a href="https://doi.org/10.1121/1.398894" target="_blank" rel="noopener">doi:10.1121/1.398894</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/sources/klatt.py#L97" target="_blank" rel="noopener"><code>klatt.klatt_synthesize</code></a></li><li>Kominek &amp; Black (2004). The CMU Arctic speech databases. <em>Proc. 5th ISCA Speech Synthesis Workshop</em>, 223–224. <a href="https://www.isca-archive.org/ssw_2004/kominek04b_ssw.html" target="_blank" rel="noopener">ISCA Archive</a>. The sentence, by speakers bdl and slt.</li><li>Morise (2015). CheapTrick, a spectral envelope estimator for high-quality speech synthesis. <em>Speech Communication</em> 67, 1–7. <a href="https://doi.org/10.1016/j.specom.2014.09.003" target="_blank" rel="noopener">doi:10.1016/j.specom.2014.09.003</a>. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/spectral_envelope.py#L353" target="_blank" rel="noopener"><code>spectral_envelope.pitch_adaptive_envelope</code></a></li><li>Peterson &amp; Barney (1952). Control methods used in a study of the vowels. <em>J. Acoust. Soc. Am.</em> 24(2), 175–184. <a href="https://pubs.aip.org/asa/jasa/article/24/2/175/722376/Control-Methods-Used-in-a-Study-of-the-Vowels" target="_blank" rel="noopener">ASA</a>. The formants of "hod".</li><li>Titze &amp; Liang (1993). Comparison of F0 extraction methods for high-precision voice perturbation measurements. <em>J. Speech Hear. Res.</em> 36(6), 1120–1133. <a href="https://doi.org/10.1044/jshr.3606.1120" target="_blank" rel="noopener">doi:10.1044/jshr.3606.1120</a>. Waveform matching. <a href="https://github.com/choyun1/sonore/blob/main/src/sonore/views/periods.py#L247" target="_blank" rel="noopener"><code>periods.period_marks</code></a></li><li>Titze (1989). Physiologic and acoustic differences between male and female voices. <em>J. Acoust. Soc. Am.</em> 85(4), 1699–1707. <a href="https://doi.org/10.1121/1.397959" target="_blank" rel="noopener">doi:10.1121/1.397959</a>.</li><li>Traunmüller &amp; Eriksson (2000). Acoustic effects of variation in vocal effort by men, women, and children. <em>J. Acoust. Soc. Am.</em> 107(6), 3438–3451. <a href="https://doi.org/10.1121/1.429414" target="_blank" rel="noopener">doi:10.1121/1.429414</a>.</li><li>Yumoto, Gould &amp; Baer (1982). Harmonics-to-noise ratio as an index of the degree of hoarseness. <em>J. Acoust. Soc. Am.</em> 71(6), 1544–1550. <a href="https://doi.org/10.1121/1.387808" target="_blank" rel="noopener">doi:10.1121/1.387808</a>.</li></ul>
 </section>
-<footer>This page is the script <code>docs/gallery/voice/whatisavoice.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/voice/whatisavoice.py</code>, or a cell at a time.<div class="links"><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
+<footer>This page is the script <code>docs/gallery/voice/whatisavoice.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/voice/whatisavoice.py</code>, or a cell at a time.<p class="counted">This site counts visits with <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>: it keeps totals of pages viewed, sounds played and code run, sets no cookies and stores no IP addresses.</p><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
 </main>
 </div>
 <script>
 (() => {
   // One item per player. A demo with several sounds has a player for each, against one figure,
   // and each player's regions name the axes it plays along.
-  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
-    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+  // The playhead lines over a figure's time axes.
+  function makeLines(el, regions) {
     const heads = el.querySelector(".heads");
-    const lines = regions.map((r) => {
+    return regions.map((r) => {
       const d = document.createElement("div");
       d.className = "head";
       d.style.top = (r.top * 100) + "%";
@@ -1084,6 +1115,10 @@ about how the two read this sentence than about their voices.</p>
       heads.appendChild(d);
       return d;
     });
+  }
+  const items = [...document.querySelectorAll(".sound")].flatMap((el) => [...el.querySelectorAll("audio")].map((audio, k) => {
+    const regions = JSON.parse(audio.dataset.regions || el.dataset.regions);
+    const lines = makeLines(el, regions);
     const extras = k === 0;  // a live image or Lissajous figure belongs to a demo with one sound
     // A pair shares one view from above, with a scene for each of its sounds.
     const sceneCanvas = el.querySelector(".scene");
@@ -1227,10 +1262,97 @@ about how the two read this sentence than about their voices.</p>
     g.save(); g.translate(cx - R - 6, cy); g.rotate(-Math.PI / 2); g.textBaseline = "bottom";
     g.fillText(F.ylabel, 0, 0); g.restore();
   }
+  // A score over a demo (see choice_article): the beat at the playhead comes from the timeline,
+  // rows of (time, beat); the marker stands at the notes that start on the last beat passed and
+  // moves on at an even pace toward the next, or toward the end of the line of music.
+  function setupScore(item, figure) {
+    const svg = figure.querySelector("svg[data-onsets]");
+    const rows = JSON.parse(svg.dataset.onsets);
+    const onsets = rows.map(([beat, ids], i) => {
+      const before = new Set(i ? rows[i - 1][1] : []);
+      const starting = ids.filter((id) => !before.has(id));
+      return { beat, ids, starting: starting.length ? starting : ids };
+    });
+    item.score = { figure, svg, onsets, timeline: JSON.parse(figure.dataset.timeline),
+      plate: figure.querySelector(".notation-plate"), head: figure.querySelector(".notation-head") };
+    svg.addEventListener("click", (e) => {
+      const at = nearestOnset(item.score, e.clientX, e.clientY);
+      if (at === null) return;
+      const row = item.score.timeline.find(([, beat]) => Math.abs(beat - at.beat) < 1e-6);
+      if (row) { item.audio.currentTime = row[0]; item.audio.play(); }
+    });
+  }
+  function noteBox(score, id) {
+    const note = score.svg.getElementById ? score.svg.getElementById(id) : document.getElementById(id);
+    const head = note && (note.querySelector(".notehead") || note);
+    return head ? head.getBoundingClientRect() : null;
+  }
+  function systemOf(score, id) {
+    const note = document.getElementById(id);
+    return note ? note.closest(".system") : null;
+  }
+  function nearestOnset(score, x, y) {
+    let best = null, distance = Infinity;
+    score.onsets.forEach((o) => {
+      const system = systemOf(score, o.starting[0]);
+      const box = system && system.getBoundingClientRect(), head = noteBox(score, o.starting[0]);
+      if (!box || !head || y < box.top - 10 || y > box.bottom + 10) return;
+      const d = Math.abs(head.left + head.width / 2 - x);
+      if (d < distance) { distance = d; best = o; }
+    });
+    return best;
+  }
+  // Color, on each marked beat, the notes that the marked voices are singing then.
+  function markScore(score, marked) {
+    const layers = JSON.parse(score.svg.dataset.voices || "{}");
+    const where = (note) => {
+      const layer = note.closest(".layer"), staff = note.closest(".staff");
+      const staves = [...staff.parentNode.children].filter((e) => e.classList.contains("staff"));
+      const own = [...staff.querySelectorAll(":scope > .layer")];
+      return [staves.indexOf(staff), own.indexOf(layer)];
+    };
+    score.svg.querySelectorAll(".note.marked").forEach((n) => n.classList.remove("marked"));
+    marked.forEach(([beat, voices]) => {
+      const o = score.onsets.find((o) => Math.abs(o.beat - beat) < 1e-6);
+      if (!o) return;
+      const wanted = voices.map((v) => (layers[v] || []).join());
+      o.ids.forEach((id) => {
+        const n = document.getElementById(id);
+        if (n && wanted.includes(where(n).join())) n.classList.add("marked");
+      });
+    });
+  }
+  function drawScore(item) {
+    const S = item.score;
+    if (!S) return;
+    const t = item.audio.currentTime, T = S.timeline;
+    if (!(t >= T[0][0] && t < T[T.length - 1][0]) || (item.audio.paused && t === 0)) { S.head.style.display = "none"; return; }
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][0] <= t) i++;
+    const beat = T[i][1] + (t - T[i][0]) / (T[i + 1][0] - T[i][0]) * (T[i + 1][1] - T[i][1]);
+    let k = 0;
+    while (k + 1 < S.onsets.length && S.onsets[k + 1].beat <= beat + 1e-9) k++;
+    const o = S.onsets[k], next = S.onsets[k + 1], plate = S.plate.getBoundingClientRect();
+    const system = systemOf(S, o.starting[0]), here = noteBox(S, o.starting[0]);
+    if (!system || !here) return;
+    // The marker spans the system's staves, from the top line of the first to the bottom of the last.
+    const staves = [...system.querySelectorAll(".staff")].map((st) => st.getBoundingClientRect());
+    const top = Math.min(...staves.map((r) => r.top)), bottom = Math.max(...staves.map((r) => r.bottom));
+    const line = { top, height: bottom - top, right: system.getBoundingClientRect().right };
+    const sameLine = next && systemOf(S, next.starting[0]) === system;
+    const x0 = here.left + here.width / 2, x1 = sameLine ? (() => { const b = noteBox(S, next.starting[0]); return b.left + b.width / 2; })() : line.right;
+    const end = next ? next.beat : T[T.length - 1][1];
+    const x = x0 + Math.min(1, Math.max(0, (beat - o.beat) / (end - o.beat))) * (x1 - x0);
+    S.head.style.left = (x - plate.left) + "px";
+    S.head.style.top = (line.top - plate.top) + "px";
+    S.head.style.height = line.height + "px";
+    S.head.style.display = "block";
+  }
   function draw(item) {
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
+    drawScore(item);
     const t = item.audio.currentTime;
     item.regions.forEach((r, i) => {
       const line = item.lines[i];
@@ -1266,6 +1388,40 @@ about how the two read this sentence than about their voices.</p>
     });
     item.audio.addEventListener("seeked", () => draw(item));
     item.audio.addEventListener("ended", () => item.lines.forEach((l) => (l.style.display = "none")));
+  });
+  // A demo with a menu of versions: choosing one swaps the sound, figure, playhead regions,
+  // Lissajous notes, description and colored chords, and keeps the place in the music.
+  document.querySelectorAll(".sound.choice").forEach((el) => {
+    // A version may have several sounds, a player each (as a pair has); each player swaps to the
+    // chosen version's sound of the same place in the list.
+    const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
+    const select = el.querySelector("select"), img = el.querySelector(".plate img");
+    const notation = el.querySelector(".notation");
+    if (notation) setupScore(item, notation);
+    const show = (label) => {
+      const c = choices[label];
+      img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
+      own.forEach((o, k) => {
+        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        o.audio.pause();
+        if (!o.audio.src.endsWith(track.audio)) {
+          o.audio.src = track.audio;
+          o.audio.addEventListener("loadedmetadata", () => {
+            if (o.audio.currentTime === 0) o.audio.currentTime = t;  // unless the reader moved it meanwhile
+            if (playing) o.audio.play();
+          }, { once: true });
+        }
+        o.lines.forEach((l) => l.remove());
+        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+      });
+      if (item.figure && c.lissajous) { const played = item.figure.played; item.figure = JSON.parse(c.lissajous); item.figure.played = played; }
+      el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
+      if (item.score) markScore(item.score, c.marked);
+      own.forEach(draw);
+    };
+    select.addEventListener("change", () => show(select.value));
+    show(select.value);
+    if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
   // Clicking a time axis plays from there the sound that axis belongs to; Enter or space plays or
   // pauses the sound last played (the first one at the start).

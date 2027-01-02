@@ -18,14 +18,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # 2004), and every picture is made for both talkers side by side, because the female talker's
 # higher pitch changes which picture works best.
 #
-# The analyses are fixed Hann windows of 5 and 33.3 ms, a Morlet and a gammatone filterbank,
-# windows three pitch periods long, a TANDEM-STRAIGHT-style power spectrum, and reassignment. The
-# 5 ms window is shorter than either talker's pitch period and shows each glottal pulse. The 33.3
-# ms window is about 45 Hz wide and resolves each harmonic. The derivations on the page show why
-# no fixed window does both, and why the female talker's higher pitch moves the boundary between
-# them. Windows three periods long separate neighboring harmonics equally well at every F0,
-# wherever the pitch track they follow is right. Where the track jumps, at the edges of voicing,
-# these windows fail with it.
+# Every spectrogram looks at the sound through a window of some length. A short window shows each
+# puff of air from the vocal folds as a separate vertical stripe but blurs the harmonics together.
+# A long window separates the harmonics into horizontal lines but blurs the puffs. The page shows
+# why no fixed window does both, and why the female talker's higher pitch moves the boundary
+# between the two. It then draws the sentence with windows whose length changes with frequency,
+# with windows that follow the pitch, and with reassignment, which sharpens what a window already
+# shows. The longer definitions are folded away under "Show mathematical detail".
 
 # %% [markdown]
 # ## Why the choice of picture matters
@@ -56,7 +55,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 #   period, need the instant each pulse arrives. Only short windows, or reassignment, show it
 #   sharply, and the higher the pitch, the closer together the pulses and the shorter the window
 #   has to be.
-# - **Change.** Each talker's pitch moves throughout the sentence (the ranges are printed below
+# - **Change.** Each talker's pitch moves throughout the sentence (the ranges are given below
 #   and compared on [What is a voice](whatisavoice.html#h-pitch)), and the formants sweep at every boundary
 #   between consonant and vowel. A fixed window long enough to resolve the harmonics at the lowest
 #   pitch smears them wherever the pitch moves, and a window that suits one talker does not suit
@@ -66,8 +65,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # what each analysis in sonore does about it.
 
 # %% [markdown]
-# ## The sentence, and code the examples share
-#
 # Every example below is the code shown with it, run after these cells. The cells load the two
 # recordings, set the level the gallery plays sounds at, and define the plotting conventions that
 # all images share. Each talker has two pitch tracks. One is `tracks`, from sonore's
@@ -123,12 +120,8 @@ harvest = {
 }
 fs = talkers["Male talker"].fs  # both recordings are at 16 kHz
 median_f0 = {label: float(np.median(f0[f0 > 0])) for label, (_, f0) in harvest.items()}
-for label, (_, f0) in harvest.items():
-    low, high = np.percentile(f0[f0 > 0], [5, 95])
-    print(
-        f"{label}: median F0 {median_f0[label]:.0f} Hz (period {1e3 / median_f0[label]:.1f} ms), "
-        f"middle 90% of voiced frames {low:.0f} to {high:.0f} Hz"
-    )
+# the range of the middle 90% of each talker's voiced F0 values [Hz]
+f0_range = {label: np.percentile(f0[f0 > 0], [5, 95]) for label, (_, f0) in harvest.items()}
 
 # Every image on the page: dB re its own maximum over 60 dB, on a linear 0 to 5 kHz axis.
 FMAX, DB = 5000, 60
@@ -171,31 +164,36 @@ def shared_time(axes, images_from=0):
 # %% [markdown]
 # ## The short-time Fourier transform and its tradeoff
 #
-# The short-time Fourier transform (STFT) looks at the signal $x$ through a window $w$ slid to
-# time $t$, and measures how much of each frequency $f$ is in what it sees:
+# The short-time Fourier transform (STFT) looks at the sound through a short window slid along it,
+# and measures how much of each frequency is in what the window sees at each moment. A spectrogram
+# draws the result. Two sounds can be told apart in time only if they are farther apart than the
+# window is long, and in frequency only if they are farther apart than the window's bandwidth, the
+# range of frequencies it smears together.
+#
+# Duration and bandwidth trade against each other. With $\sigma_t$ the window's spread in time, in
+# seconds, and $\sigma_f$ its spread in frequency, in hertz, every window obeys
+#
+# $$\sigma_t\, \sigma_f \;\ge\; \frac{1}{4\pi},$$
+#
+# with equality only for a Gaussian window (Gabor, 1946). Making a window twice as long halves its
+# bandwidth, and making it half as long doubles it. The windows here are Hann windows. A Hann
+# window $L$ seconds long passes as much noise as an ideal bandpass filter $1.5/L$ Hz wide, which is
+# called its equivalent noise bandwidth: 300 Hz for a 5 ms window and 45 Hz for a 33.3 ms window.
+# The cell below measures $\sigma_t$, $\sigma_f$, and the noise bandwidth of the four windows this
+# page uses.
+
+# %% [math]
+# The STFT looks at the signal $x$ through a window $w$ slid to time $t$:
 #
 # $$X(t, f) = \int x(\tau)\, w(\tau - t)\, e^{-i 2\pi f \tau}\, d\tau$$
 #
 # Each coefficient is the inner product of $x$ with one *atom*, the window shifted to $t$ and
 # modulated to $f$. The atom has a duration, the window's, and a bandwidth, that of the window's
-# spectrum $W$. Two sounds can be told apart in time only if they are farther apart than the
-# window is long, and in frequency only if they are farther apart than $W$ is wide.
-#
-# Duration and bandwidth trade against each other. Measure each as a standard deviation,
-# $\sigma_t$ of the energy $|w(\tau)|^2$ over time and $\sigma_f$ of $|W(f)|^2$ over frequency.
-# Then for every window
-#
-# $$\sigma_t\, \sigma_f \;\ge\; \frac{1}{4\pi},$$
-#
-# with equality only for a Gaussian (Gabor, 1946). Stretching a window by a factor $k$ multiplies
+# spectrum $W$. The spreads are standard deviations: $\sigma_t$ of the energy $|w(\tau)|^2$ over
+# time and $\sigma_f$ of $|W(f)|^2$ over frequency. Stretching a window by a factor $k$ multiplies
 # $\sigma_t$ by $k$ and divides $\sigma_f$ by $k$: the product, and the area of the atom's
-# footprint in the time-frequency plane, stay the same.
-#
-# The windows here are Hann windows, $w(\tau) = \sin^2(\pi \tau / L)$ for $0 \le \tau \le L$. A
-# Hann window passes as much noise as an ideal bandpass filter of width $1.5/L$, which is called
-# its equivalent noise bandwidth. That bandwidth is 300 Hz for $L = 5$ ms and 45 Hz for $L = 33.3$
-# ms. The product $\sigma_t \sigma_f$ of a Hann window is within 3% of the bound, as the cell
-# below measures on the windows sonore uses.
+# footprint in the time-frequency plane, stay the same. The Hann window of length $L$ is
+# $w(\tau) = \sin^2(\pi \tau / L)$ for $0 \le \tau \le L$.
 
 # %%
 short = so.GaborFrame(0.002, 0.0005, n_fft=2048)  # Hann 2 ms, 0.5 ms hop
@@ -214,15 +212,25 @@ def spread(w, fs):
     return sd_t, np.sqrt(np.sum(W2 * f**2) / np.sum(W2))
 
 
+window_rows = []  # window length [ms], σt [ms], σf [Hz], σt·σf, noise bandwidth [Hz]
 for frame in (short, wide, narrow, long):
     w = frame.window_samples(fs)
     sd_t, sd_f = spread(w, fs)
     enbw = fs * np.sum(w**2) / np.sum(w) ** 2
-    print(
-        f"Hann {1e3 * frame.win_dur:5.1f} ms: σt = {1e3 * sd_t:6.3f} ms, σf = {sd_f:6.1f} Hz, "
-        f"σt·σf = {sd_t * sd_f:.4f}, noise bandwidth {enbw:5.0f} Hz"
-    )
-print(f"The bound 1/(4π) = {1 / (4 * np.pi):.4f}")
+    window_rows.append([1e3 * frame.win_dur, 1e3 * sd_t, sd_f, sd_t * sd_f, enbw])
+bound = 1 / (4 * np.pi)
+
+# %% [markdown]
+# For every Hann window the product $\sigma_t \sigma_f$ is {{ f"{window_rows[0][3]:.4f}" }},
+# {{ f"{100 * (window_rows[0][3] / bound - 1):.0f}" }}% above the bound $1/(4\pi)$ =
+# {{ f"{bound:.4f}" }}, while $\sigma_t$ and $\sigma_f$ change in opposite directions with the
+# window's length.
+#
+# {{ markdown_table(
+#     ["Hann window [ms]", "σt [ms]", "σf [Hz]", "σt·σf", "Noise bandwidth [Hz]"],
+#     window_rows,
+#     digits=[1, 3, 1, 4, 0],
+# ) }}
 
 # %% [about]
 # These are two Hann windows whose lengths differ by a factor of fifty, 2 ms and 100 ms, chosen to
@@ -283,7 +291,11 @@ sounds = talkers
 # Speech is made of two things at two time scales. The vocal folds snap shut once per period, $T_0
 # = 1/F_0$, and each pulse excites the vocal tract, whose resonances, the formants, shape the
 # spectrum. The periodic pulses put energy at the harmonics $kF_0$, and the formants decide which
-# harmonics are loud. At the median pitch, $T_0$ is about
+# harmonics are loud. The male talker's median $F_0$ in the Harvest track is
+# {{ f"{median_f0['Male talker']:.0f}" }} Hz, and nine tenths of the voiced values lie between
+# {{ "{:.0f} and {:.0f}".format(*f0_range["Male talker"]) }} Hz. The female talker's median is
+# {{ f"{median_f0['Female talker']:.0f}" }} Hz, and nine tenths lie between
+# {{ "{:.0f} and {:.0f}".format(*f0_range["Female talker"]) }} Hz. At the median pitch, $T_0$ is about
 # {{ f"{1e3 / median_f0['Male talker']:.1f}" }} ms for the male talker and
 # {{ f"{1e3 / median_f0['Female talker']:.1f}" }} ms for the female talker.
 #
@@ -330,17 +342,20 @@ sounds = talkers
 # the same number of harmonics at any pitch. For the female talker those harmonics reach higher in
 # frequency.
 #
+# The page uses two such analyses. A Morlet wavelet is a tone under a bell-shaped envelope that is
+# always about six cycles long, so it is short at high frequencies and long at low ones. The
+# cochlea is roughly constant-Q too, but its filters are causal: they cannot respond before the
+# sound arrives. A gammatone filter is a standard model of one place on the basilar membrane, and
+# its response to a click peaks later for lower, narrower filters.
+
+# %% [math]
 # A Morlet wavelet with $c$ cycles is a Gaussian in frequency whose width grows with $f_c$:
 #
 # $$\Psi(f) \propto \exp\!\left(-\frac{(f - f_c)^2}{2\,(f_c / c)^2}\right),$$
 #
 # minus a small correction that makes it zero at 0 Hz. In time it is a tone at $f_c$ under a
 # Gaussian envelope with a standard deviation of $c / (2\pi f_c)$, so it is always about $c$
-# cycles long, and $c$ is 6 here.
-#
-# The cochlea is roughly constant-Q too, but its filters are causal: they cannot respond before
-# the sound arrives. A gammatone filter, a standard model of one place on the basilar membrane, has
-# the impulse response
+# cycles long, and $c$ is 6 here. A gammatone filter has the impulse response
 #
 # $$g(t) = t^{3}\, e^{-2\pi b t} \cos(2\pi f_c t), \qquad t \ge 0,$$
 #
@@ -352,10 +367,11 @@ sounds = talkers
 morlet = so.morlet_filterbank(54, 70, 7000, cycles=6)  # 54 wavelets, 70 Hz to 7 kHz, zero-phase
 gammatone = so.gammatone_filterbank(60, 70, 7000)  # 60 filters, 2 per ERB, causal
 latency = gammatone.envelope_peak_delay[1:-1]  # without the two edge filters
-print(
-    f"envelope-peak latency: {1e3 * latency[0]:.1f} ms at {gammatone.cfs[1]:.0f} Hz, "
-    f"{1e3 * latency[-1]:.2f} ms at {gammatone.cfs[-2]:.0f} Hz"
-)
+
+# %% [markdown]
+# After a click, the envelope of the lowest of these gammatone filters, at
+# {{ f"{gammatone.cfs[1]:.0f}" }} Hz, peaks {{ f"{1e3 * latency[0]:.1f}" }} ms later, and that of
+# the highest, at {{ f"{gammatone.cfs[-2]:.0f}" }} Hz, {{ f"{1e3 * latency[-1]:.2f}" }} ms later.
 
 # %% [about]
 # In these pictures the bandwidth grows with frequency, so the low bands resolve single harmonics
@@ -399,13 +415,16 @@ sounds = talkers
 #
 # Any window a few periods long still flickers, because the power it collects rises and falls with
 # period $T_0$ as pulses enter and leave it. TANDEM-STRAIGHT (Kawahara et al., 2011) cancels the
-# flicker by averaging two spectrograms half a period apart, where the flicker's fundamental is in
-# opposite phase:
+# flicker by averaging two spectrograms half a period apart, where the flicker is in opposite phase.
+# The result is only a power spectrum, because an average of the magnitudes of two frames has no
+# synthesis.
+
+# %% [math]
+# With $X$ the STFT, the two spectrograms half a period apart are averaged as
 #
 # $$P(t, f) = \tfrac12\left(\,\bigl|X(t - T_0/4,\, f)\bigr|^2 + \bigl|X(t + T_0/4,\, f)\bigr|^2\right),$$
 #
-# with Blackman windows 2.5 periods long. The result is only a power spectrum, because an average
-# of the magnitudes of two frames has no synthesis.
+# with Blackman windows 2.5 periods long.
 
 # %%
 # t_end runs half a longest window past the end, so the last sample is covered evenly.
@@ -413,12 +432,17 @@ adaptive = {
     label: so.TVGaborFrame.pitch_adaptive(times, f0, t_end=talkers[label].duration + 0.02, periods=3)
     for label, (times, f0) in harvest.items()
 }
-for label, frame in adaptive.items():
-    lengths = 1e3 * np.asarray(frame.win_durs)
-    print(
-        f"{label}: {len(lengths)} windows, {lengths.min():.1f} to {lengths.max():.1f} ms long, "
-        f"{3e3 / median_f0[label]:.1f} ms at the median pitch"
-    )
+window_lengths = {label: 1e3 * np.asarray(frame.win_durs) for label, frame in adaptive.items()}  # [ms]
+
+# %% [markdown]
+# The male talker's frame has {{ len(window_lengths["Male talker"]) }} windows, from
+# {{ f"{window_lengths['Male talker'].min():.1f}" }} to
+# {{ f"{window_lengths['Male talker'].max():.1f}" }} ms long, and
+# {{ f"{3e3 / median_f0['Male talker']:.1f}" }} ms long at the median pitch. The female talker's
+# has {{ len(window_lengths["Female talker"]) }}, from
+# {{ f"{window_lengths['Female talker'].min():.1f}" }} to
+# {{ f"{window_lengths['Female talker'].max():.1f}" }} ms long, and
+# {{ f"{3e3 / median_f0['Female talker']:.1f}" }} ms long at the median pitch.
 
 # %% [about]
 # The top panel is the narrowband spectrogram with ten times the Harvest F0 track drawn where the
@@ -426,7 +450,7 @@ for label, frame in adaptive.items():
 # time-varying frame whose Hann windows are 3 pitch periods long, so that neighboring harmonics
 # are separated equally well at every F0, for each talker. The bottom panel is the
 # TANDEM-STRAIGHT-style power spectrum. It is only the power spectrum and not TANDEM-STRAIGHT
-# itself, with no smoothing, no aperiodicity and no synthesis. Near 0.2, 0.7 and 2.5 s the female
+# itself, with no smoothing, no aperiodicity, and no synthesis. Near 0.2, 0.7 and 2.5 s the female
 # talker's Harvest track jumps well above its neighbors, at the edges of voicing. There the dashed
 # line leaves the tenth harmonic, and the pitch-adaptive windows are too short. Errors like these
 # are the subject of [Measuring the source:
@@ -534,15 +558,18 @@ for column, (label, (times, f0)) in zip(fig.subfigures(1, 2, wspace=0.03), harve
 #
 # A spectrogram cell reports energy at its own center $(t, f)$, even when that energy comes from
 # a pulse near the edge of the window or a harmonic between two bins. Reassignment moves each cell
-# to the center of gravity of its energy (Kodera et al., 1978; Auger & Flandrin, 1995):
+# to the center of gravity of its energy (Kodera et al., 1978; Auger & Flandrin, 1995). A pure tone
+# lands on its frequency, an impulse on its time, and a linear chirp on its instantaneous
+# frequency, whatever the window. The moved energy is then summed into display bins.
+
+# %% [math]
+# Each cell at $(t, f)$ moves to
 #
 # $$\hat t = t + \mathrm{Re}\,\frac{X_{\tau w}\, X_w^*}{|X_w|^2}, \qquad
 #   \hat f = f - \frac{1}{2\pi}\,\mathrm{Im}\,\frac{X_{w'}\, X_w^*}{|X_w|^2},$$
 #
 # where $X_w$ is the STFT with the window $w$, $X_{\tau w}$ with the time-weighted window
-# $\tau w(\tau)$, and $X_{w'}$ with its derivative. A pure tone lands on its frequency, an impulse
-# on its time, and a linear chirp on its instantaneous frequency, whatever the window. The moved
-# energy is then summed into display bins.
+# $\tau w(\tau)$, and $X_{w'}$ with its derivative.
 
 # %% [about]
 # The figure shows the 5 ms and 33.3 ms spectrograms, each followed by the same spectrogram with
@@ -586,7 +613,7 @@ sounds = talkers
 # - Glasberg & Moore (1990). Derivation of auditory filter shapes from notched-noise data. *Hearing
 #   Research* 47.
 #   [doi:10.1016/0378-5955(90)90170-T](https://doi.org/10.1016/0378-5955%2890%2990170-T).
-#   [`filterbank.Gammatone`](https://github.com/choyun1/sonore/blob/main/src/sonore/frames/filterbank.py#L253)
+#   [`filterbank.Gammatone`](https://github.com/choyun1/sonore/blob/main/src/sonore/frames/filterbank.py#L254)
 # - Kawahara, Masuda-Katsuse & de Cheveigné (1999). Restructuring speech representations using a
 #   pitch-adaptive time-frequency smoothing and an instantaneous-frequency-based F0 extraction.
 #   *Speech Communication* 27.

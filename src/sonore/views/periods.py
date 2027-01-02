@@ -250,7 +250,10 @@ def period_marks(sound: Sound, track: F0Track, *, search: float = 0.2) -> Period
 
     In each run of voiced time windows of ``track`` (from
     :func:`~sonore.views.f0.f0_track` on the same sound), the first mark is
-    the largest positive sample within the first tracked period. From a mark
+    the largest positive sample within the first tracked period; when that
+    sample is too near the start of the sound for a period centered on it,
+    the first mark is the largest sample one period (give or take
+    ``search``) later instead, on the same point of the next cycle. From a mark
     at ``m``, with ``T`` the tracked period there, the next mark is ``m + L``
     for the shift ``L`` within ``(1 - search) T`` to ``(1 + search) T`` at
     which one period of the waveform centered on ``m`` best matches the same
@@ -266,7 +269,7 @@ def period_marks(sound: Sound, track: F0Track, *, search: float = 0.2) -> Period
     periods long 40% low. On synthetic sustained vowels with 1% jitter, the
     local jitter read from these marks is 0.49 to 1.23 times the jitter
     between the vowels' glottal closures as F0 goes from 90 to 250 Hz: near
-    1 at 100 and 110 Hz, 0.85 at 120 Hz, 1.18 at 130 Hz and about half above
+    1 at 100 and 110 Hz, 0.86 at 120 Hz, 1.18 at 130 Hz and about half above
     230 Hz. Praat's reading moves with it (0.53 to 1.09 times), so the
     swing comes from what the waveform shows, not from these marks alone.
     Read a jitter value as good to within a few tens of percent
@@ -342,6 +345,17 @@ def _match_periods(samples, fs, times, voiced_f0, start, end, search):
     if len(opening) < 3:
         return np.zeros(0)
     mark = float(begin + np.argmax(opening))
+    # Each mark's window is centered on it, so a first mark less than half a
+    # period into the sound (with room for the period to grow by ``search``)
+    # has no window. The mark moves to the same peak one cycle later rather
+    # than to the largest sample past that point, which can be another part
+    # of the cycle: marks there read the jitter of a vowel low by a quarter.
+    if mark < (1 + search) * first_period / 2:
+        lowest = int(mark + (1 - search) * first_period)
+        next_cycle = samples[lowest : int(np.ceil(mark + (1 + search) * first_period)) + 1]
+        if len(next_cycle) < 3:
+            return np.zeros(0)
+        mark = float(lowest + np.argmax(next_cycle))
     marks = [mark]
     while True:
         period = fs / np.interp(mark / fs, times, voiced_f0)

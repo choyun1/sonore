@@ -20,13 +20,11 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # them in a new order chosen so that each join changes the cochleagram about as much as the
 # recording itself changes (Overath et al., 2015). On the male reader's passage, the joins of 120
 # ms quilts change the cochleagram about as much as the passage's own segment boundaries, and
-# joins in a random order change it between two and three times as much. The last section compares
+# joins in a random order change it between two and three times as much. A later section compares
 # quilts of two textures, fire and a stream, with their recordings on three of the texture model's
-# statistics.
+# statistics, and the last one quilts each frequency band in its own order.
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every example below is the code shown with it, run after these cells. The cells set the level
 # the gallery plays sounds at and define how a recording and its quilts are played together.
 
@@ -93,6 +91,10 @@ def finish_together(sounds):
 # The kept 30 ms windows, joined with 10 ms cross-fades and no shifts, give back the passage
 # exactly except at the cuts. The paper also band-limited its sources and faded out each quilt,
 # and that is not done here.
+#
+# The [Quilt a sound](https://choyun1.github.io/sonore-sketch/#tab=quilt-a-sound) tab of
+# sonore-sketch, a separate browser app built on sonore, quilts a syllable train, a recording of
+# your own or a sound drawn on another tab, with segments from 30 to 960 ms.
 
 # %%
 # A male and a female LibriSpeech reader (docs/speech/SOURCES.md), at 16 kHz.
@@ -118,8 +120,6 @@ passages = {
     label: without_pauses(so.load(fetch(f"docs/speech/librispeech_{reader}.flac")))
     for label, reader in READERS.items()
 }
-for label, passage in passages.items():
-    print(f"{label}: {passage.duration:.1f} s without pauses")
 SEGMENTS = [0.03, 0.12, 0.48, 0.96]  # s
 QUILT_DUR = 6.0  # s
 quilt_bank = so.cosine_filterbank(30, 20, 8000)  # the paper's bank, up to Nyquist at 16 kHz
@@ -144,9 +144,13 @@ def quilt_demo(passage):
     return fig, sounds, {label: [ax] for label, ax in zip(sounds, axes, strict=True)}
 
 
+# %% [markdown]
+# Without its pauses, the male reader's passage lasts {{ f"{passages['Male reader'].duration:.1f}" }} s
+# and the female reader's {{ f"{passages['Female reader'].duration:.1f}" }} s.
+
 # %% [about]
 # This plays the first 6 s of the passage without its pauses, then quilts of the whole passage
-# made of 30, 120, 480 and 960 ms segments. A 30 ms segment is shorter than most speech sounds, a
+# made of 30, 120, 480, and 960 ms segments. A 30 ms segment is shorter than most speech sounds, a
 # 120 ms one is about a syllable, and a 960 ms one is a few words. At 30 ms the rule tends to
 # chain segments with similar spectra, and the cochleagram shows long, steady stretches that the
 # passage does not have.
@@ -238,7 +242,7 @@ def texture_quilt_demo(recording, duration, segments=(0.03, 0.12, 0.96)):
 
 # %% [about]
 # This plays the first 5 s of a 20 s recording of fire, then 5 s quilts of the whole recording
-# made of 30, 120 and 960 ms segments. The recording has one crackle, at 10 s, that peaks about
+# made of 30, 120, and 960 ms segments. The recording has one crackle, at 10 s, that peaks about
 # five times higher than anything in its first 5 s. Each quilt here draws that crackle or another
 # large pop from the rest of the recording, and the loudest of them sets the one gain that all
 # four are played at, so the quilts' quieter stretches play at the same level as the original's.
@@ -301,16 +305,194 @@ for ax in axes[1]:
 axes[0, 0].legend()
 
 # %% [markdown]
+# ## Quilting each band separately
+#
+# The quilts above use one segment order for every frequency, so whatever happens at the same
+# moment in different bands stays together. This section, an experiment of sonore's own rather
+# than one from a paper, splits a recording into the 32 bands of the texture bank, quilts each band
+# in its own order, and filters the quilted bands once more and adds them up. It also tries a
+# second way to break the ties between bands that leaves time alone: each band keeps its own fine
+# structure and level but takes the envelope of another band, chosen by one random permutation.
+# What follows is a set of observations, not a test of any idea about hearing.
+
+# %%
+
+
+def band_quilt(snd, segment, duration, rng=1):
+    """A quilt of every band of ``texture_bank`` in its own order (seeds rng, rng + 1, ...), the
+    bands filtered once more and added up. Bands more than 60 dB below the sound (those above the
+    Nyquist frequency) are left silent."""
+    bands = texture_bank.analyze(snd)
+    n_out = int(round(duration * snd.fs))
+    stacked = np.zeros((n_out, len(texture_bank.cfs), 1))
+    for k, band in enumerate(bands):
+        if band.rms > 1e-3 * snd.rms:
+            stacked[:, k] = so.quilt(band, segment, duration, rng=rng + k).data
+    return texture_bank.synthesize(so.Subbands(stacked, snd.fs, texture_bank))
+
+
+def permute_envelopes(snd, rng=1):
+    """Each band of ``texture_bank`` keeps its fine structure and level but takes the envelope of
+    another band, by one random permutation. The lowpass and highpass edge bands, and bands more
+    than 60 dB below the loudest (those above the Nyquist frequency), stay put."""
+    bands = texture_bank.analyze(snd)
+    envelopes, fine = bands.envelopes().data, bands.tfs().data
+    level = np.sqrt(np.mean(envelopes**2, axis=0))
+    moving = np.flatnonzero(level[1:-1, 0] > 1e-3 * level.max()) + 1
+    order = np.arange(envelopes.shape[1])
+    order[moving] = np.random.default_rng(rng).permutation(moving)
+    moved = envelopes[:, order] * level / (level[order] + 1e-20)
+    return texture_bank.synthesize(so.Subbands(moved * fine, snd.fs, texture_bank))
+
+
+def band_versions(recording, segment, duration):
+    """The recording's first ``duration`` seconds, an ordinary quilt, a band quilt, the excerpt
+    with its envelopes permuted, and the band quilt with its envelopes permuted."""
+    excerpt = so.Sound(recording.data[: int(duration * recording.fs)], recording.fs)
+    quilted_bands = band_quilt(recording, segment, duration)
+    return {
+        "Original": excerpt,
+        "Ordinary quilt": so.quilt(recording, segment, duration, rng=1),
+        "Each band quilted": quilted_bands,
+        "Envelopes permuted": permute_envelopes(excerpt),
+        "Each band quilted, envelopes permuted": permute_envelopes(quilted_bands),
+    }
+
+
+def band_demo(versions, duration):
+    """The versions played at one gain, with their cochleagrams on the original's color scale."""
+    sounds = finish_together(versions)
+    fig, axes = plt.subplots(len(sounds), 1, figsize=(7, 5.5), sharex=True, layout="constrained")
+    envelopes = {label: texture_bank.analyze(snd).envelopes() for label, snd in sounds.items()}
+    top = envelopes["Original"].db[:, 1:-1].max()
+    for ax, (label, env) in zip(axes, envelopes.items(), strict=True):
+        env.plot(ax, colorbar=False, db_max=top)
+        ax.set(title=label, xlabel="", ylabel="", xlim=(0, duration))
+    axes[-1].set_xlabel("Time [s]")
+    fig.supylabel("Frequency [Hz]", fontsize=9)
+    return fig, sounds, {label: [ax] for label, ax in zip(sounds, axes, strict=True)}
+
+
+fire = so.load(fetch("docs/textures/fire.flac"))
+reader = passages["Male reader"]
+
+# %% [about]
+# This plays 5 s of the fire recording, an ordinary quilt of 120 ms segments, a quilt of each band
+# in its own order with the same segment length, the recording with its envelopes permuted across
+# bands, and the band quilt with its envelopes permuted as well. Fire's crackles reach many bands
+# at the same moment, and the ordinary quilt keeps them that way. In the band quilt each crackle
+# survives only within its own band, so the vertical lines of the original become scattered dots.
+# Permuting the envelopes keeps the crackles' timing but moves each band's share of a crackle to
+# another frequency.
+
+# %% [demo sq7] Fire, quilted band by band
+fire_versions = band_versions(fire, 0.12, 5.0)
+fig, sounds, playhead = band_demo(fire_versions, 5.0)
+
+# %% [about]
+# This is the same for the male reader's passage without its pauses, at 120 ms, about a
+# syllable. The ordinary quilt keeps each syllable whole, with short gaps between syllables across
+# all bands at once. The band quilt has no such gaps, because each band's gaps fall at different
+# times. Permuting the envelopes keeps the gaps but gives each band the rise and fall of a band
+# elsewhere, so the formants no longer move as they did.
+
+# %% [demo sq8] Speech, quilted band by band
+reader_versions = band_versions(reader, 0.12, 5.0)
+fig, sounds, playhead = band_demo(reader_versions, 5.0)
+
+# %% [markdown]
+# A random spectrogram after McDermott, Wrobleski & Oxenham (2011), from `so.gaussian_spectrogram`,
+# gives the same kind of sound with the ties between bands set directly. The level of each band
+# and time window is drawn from a multivariate Gaussian, and two bands' levels correlate by
+# $\exp(-d / \lambda)$, where $d$ is their distance in ERB and $\lambda$ is
+# `band_correlation_erb` (8.78 ERB in the paper). The correlation across time is the paper's,
+# with a decay of 154 ms.
+
+# %% [about]
+# This plays three 2 s random spectrograms drawn with one seed, at $\lambda$ = 0.5 ERB (nearly
+# independent bands), 8.78 ERB (the paper's value), and 1000 ERB (every band rising and falling
+# together), each on a noise carrier.
+
+# %% [demo sq9] Random spectrograms with set ties between bands
+LAMBDAS = {"0.5 ERB": 0.5, "8.78 ERB": 8.78, "1000 ERB": 1000.0}
+gauss_fs = 20000
+random_spectrograms = {
+    label: finish(
+        so.gaussian_spectrogram(2.0, gauss_fs, band_correlation_erb=value, rng=1).to_sound(
+            carrier=so.gaussian_noise(2.0, gauss_fs, rng=2)
+        )
+    )
+    for label, value in LAMBDAS.items()
+}
+fig, axes = plt.subplots(1, 3, figsize=(7.5, 2.4), sharey=True, layout="constrained")
+for ax, (label, snd) in zip(axes, random_spectrograms.items(), strict=True):
+    texture_bank.analyze(snd).envelopes().plot(ax, colorbar=False)
+    ax.set(title=f"λ = {label}", xlabel="Time [s]", ylabel="", ylim=(20, 4000))
+axes[0].set_ylabel("Frequency [Hz]")
+sounds = random_spectrograms
+playhead = {label: [ax] for label, ax in zip(sounds, axes, strict=True)}
+
+# %% [about]
+# The figure puts all of these on one scale: the correlation between the envelopes of two bands,
+# averaged over every pair the same distance apart, against that distance in ERB (neighboring
+# bands of the texture bank are about 1.1 ERB apart). Only bands within 50 dB of the loudest
+# count. Quilting each band brings the curve down to that of a random spectrogram with nearly
+# independent bands, for fire and speech alike. Some correlation remains at one band apart because
+# neighboring filters overlap. Permuting the envelopes lowers the curve much less: when many bands
+# are correlated with many others, a permutation keeps much of how strongly they are tied and
+# changes which band carries which envelope. Permuting the band quilt changes little, since the
+# quilting has already removed most of the correlation. Fire's ordinary quilt lies above the
+# recording's first 5 s because it drew a crackle larger than any in them (at 2.9 s), and that
+# crackle reaches every band. The
+# random spectrogram at 1000 ERB levels off near 0.7, not 1, because each band's noise carrier
+# adds fluctuations of its own.
+
+# %% [figure sq10] How far the ties between bands reach
+
+
+def correlation_by_distance(snd, max_bands=10):
+    """Mean correlation between band envelopes 1 to ``max_bands`` bands apart, over bands within
+    50 dB of the loudest, and those distances in ERB."""
+    envelopes = texture_bank.analyze(snd).envelopes().data[:, :, 0]
+    power = np.mean(envelopes**2, axis=0)
+    loud = power > power.max() * 1e-5
+    corr = np.corrcoef(envelopes.T)
+    means = []
+    for gap in range(1, max_bands + 1):
+        pairs = [corr[b, b + gap] for b in range(len(loud) - gap) if loud[b] and loud[b + gap]]
+        means.append(np.mean(pairs))
+    return np.arange(1, max_bands + 1) * texture_bank.spacing, np.array(means)
+
+
+fig, axes = plt.subplots(1, 3, figsize=(7.5, 2.8), sharey=True, layout="constrained")
+short_labels = {"Each band quilted, envelopes permuted": "Both"}
+panels = {"Fire": fire_versions, "Male reader": reader_versions}
+for ax, (name, versions) in zip(axes[:2], panels.items(), strict=True):
+    for label, snd in versions.items():
+        style = {"color": "k", "lw": 2.2} if label == "Original" else {"lw": 1.2}
+        ax.plot(*correlation_by_distance(snd), label=short_labels.get(label, label), **style)
+    ax.set(title=name, xlabel="Distance between bands [ERB]")
+for label, snd in random_spectrograms.items():
+    axes[2].plot(*correlation_by_distance(snd), label=f"λ = {label}")
+axes[2].set(title="Random spectrograms", xlabel="Distance between bands [ERB]")
+axes[0].set_ylabel("Envelope correlation")
+axes[0].legend(fontsize=7)
+axes[2].legend(fontsize=7)
+
+# %% [markdown]
 # ## References
 #
 # - McDermott & Simoncelli (2011). Sound texture perception via statistics of the auditory
 #   periphery: evidence from sound synthesis. *Neuron* 71(5), 926–940.
 #   [doi:10.1016/j.neuron.2011.06.032](https://doi.org/10.1016/j.neuron.2011.06.032).
 #   [`texture`](https://github.com/choyun1/sonore/blob/main/src/sonore/texture/stats.py)
+# - McDermott, Wrobleski & Oxenham (2011). Recovering sound sources from embedded repetition.
+#   *PNAS* 108(3), 1188–1193. [doi:10.1073/pnas.1004765108](https://doi.org/10.1073/pnas.1004765108).
+#   [`gaussian_spectrogram.gaussian_spectrogram`](https://github.com/choyun1/sonore/blob/main/src/sonore/sources/gaussian_spectrogram.py#L44)
 # - Overath, McDermott, Zarate & Poeppel (2015). The cortical analysis of speech-specific temporal
 #   structure revealed by responses to sound quilts. *Nature Neuroscience* 18, 903–911.
 #   [doi:10.1038/nn.4021](https://doi.org/10.1038/nn.4021).
-#   [`quilting.quilt`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/quilting.py#L26)
+#   [`quilting.quilt`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/quilting.py#L33)
 #   [`processing.splice`](https://github.com/choyun1/sonore/blob/main/src/sonore/core/processing.py#L118)
 # - Panayotov, Chen, Povey & Khudanpur (2015). LibriSpeech: an ASR corpus based on public domain
 #   audio books. *Proc. ICASSP 2015*, 5206–5210.

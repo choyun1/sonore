@@ -16,9 +16,9 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # `so.event_train`, then measures the events of a real texture, a fire's pops, and what a
 # synthesis from the texture model of [Sound textures](textures.html) keeps of them.
 #
-# `so.event_train` builds a texture from one 30 ms chirp copied at random onsets. At 3, 30 and 300
+# `so.event_train` builds a texture from one 30 ms chirp copied at random onsets. At 3, 30, and 300
 # events a second the long-term spectrum stays the chirp's, while the envelope's variance over its
-# squared mean falls toward that of Gaussian noise. Spreads in level, pitch and timing change that
+# squared mean falls toward that of Gaussian noise. Spreads in level, pitch, and timing change that
 # measure and the spectrum in the ways the figures show. A fire's pop sizes follow a power law.
 # Its exponent, measured with the Hill estimator by `so.envelope_peaks`, stays the same as the
 # recording gets longer, while the envelope kurtosis that the texture model matches keeps growing.
@@ -27,8 +27,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # together with the single listener's comparison that is its only test.
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every example below is the code shown with it, run after this cell. The cell loads a recording
 # and its synthesis, sets the level the gallery plays sounds at, and draws the plots of the
 # texture model's statistics, the same as on [Sound textures](textures.html).
@@ -141,6 +139,10 @@ def texture_fig(snd, original, synthetic=False):
 # long-term spectrum is the event's own at every rate. What the rate changes is how many events
 # overlap, and with it the statistics beyond the spectrum. The design notes measure both
 # ([event-texture.md](https://github.com/choyun1/sonore/blob/main/docs/design/sources/event-texture.md)).
+#
+# The [Scatter events](https://choyun1.github.io/sonore-sketch/#tab=scatter-events) tab of
+# sonore-sketch, a separate browser app built on sonore, draws the rate over time with a mouse and
+# plays the event train `so.event_train` makes of a chirp, a tone pip, a noise burst or an impact.
 
 # %%
 from scipy import stats
@@ -224,7 +226,7 @@ ax.legend(fontsize=8)
 ax.grid(ls=":", which="both", lw=0.5)
 
 # %% [markdown]
-# ### Level, pitch and timing
+# ### Level, pitch, and timing
 #
 # Each copy's level and pitch can be drawn from a distribution too, and so can the timing. All the
 # examples below are at 30 events per second, the rate where events start to run into each other.
@@ -278,32 +280,39 @@ fig, playhead = events_fig(sound)
 # %% [markdown]
 # ## How big the pops are
 #
-# A fire's pops come in every size. Write $A$ for the size of a pop, say the largest envelope value
-# in a short bin. A power-law (Pareto) tail means
+# A fire's pops come in every size, and a pop ten times bigger is rarer by a fixed factor. That
+# kind of size distribution is a power-law (Pareto) tail, and its exponent $\alpha$ says how fast
+# the big pops thin out: a pop ten times bigger is $10^{\alpha}$ times rarer. When $\alpha$ is
+# small, averages such as the variance and the kurtosis of the pop sizes do not settle down. A
+# moment measured on a recording keeps growing with the recording's length, because a longer
+# recording catches rarer, bigger pops: over 1 s pieces of the fire recording the envelope
+# kurtosis is about 220, over all 20 s about 1900. The texture model describes each band by such
+# moments, so for a sound like this it matches numbers that belong to the excerpt more than to the
+# sound. The exponent does not drift, and `so.envelope_peaks` measures it. It applies the Hill
+# estimator to the largest envelope value in each 5 ms bin of the sound high-passed at 300 Hz and
+# at 2 kHz, fitting the largest 5%. Below about 2 a sound is made of pops; of the recordings on
+# [Sound textures](textures.html), the stream gives about 3, the rain about 5, and the crickets
+# about 10. The design notes give the measurement, how far to trust it, and a survey of the 168
+# recordings of McDermott & Simoncelli (2011):
+# [envelope-peaks.md](https://github.com/choyun1/sonore/blob/main/docs/design/views/envelope-peaks.md).
+
+# %% [math]
+# Write $A$ for the size of a pop, say the largest envelope value in a short bin. A power-law tail
+# means
 #
-# $$P(A > x) = (x / x_0)^{-\alpha}, \qquad x \ge x_0,$$
+# $$P(A > x) = (x / x_0)^{-\alpha}, \qquad x \ge x_0.$$
 #
-# so a pop ten times bigger is $10^{\alpha}$ times rarer. The moments of such a tail are
+# The moments of such a tail are
 #
 # $$E[A^n] = \frac{\alpha}{\alpha - n}\, x_0^n \quad \text{for } n < \alpha,$$
 #
 # and infinite for $n \ge \alpha$: the variance needs $\alpha > 2$ and the kurtosis $\alpha > 4$.
-# Below that, a moment measured on a recording keeps growing with the recording's length, because
-# a longer recording catches rarer, bigger pops: over 1 s pieces of the fire recording the
-# envelope kurtosis is about 220, over all 20 s about 1900. The texture model describes each band
-# by such moments, so for a sound like this it matches numbers that belong to the excerpt more
-# than to the sound. The exponent does not drift. From the $k$ largest values,
-# $x_{(1)} \ge x_{(2)} \ge \dots \ge x_{(k+1)}$, the Hill estimator is
+# From the $k$ largest values, $x_{(1)} \ge x_{(2)} \ge \dots \ge x_{(k+1)}$, the Hill estimator
+# is
 #
 # $$\hat\alpha = \frac{k}{\sum_{i=1}^{k} \ln\bigl(x_{(i)} / x_{(k+1)}\bigr)},$$
 #
-# with a standard error of about $\hat\alpha / \sqrt{k}$. `so.envelope_peaks` applies it to the
-# largest envelope value in each 5 ms bin of the sound high-passed at 300 Hz and at 2 kHz,
-# fitting the largest 5%. Below about 2 a sound is made of pops; of the recordings on [Sound
-# textures](textures.html), the stream gives about 3, the rain about 5 and the crickets about
-# 10. The design notes give the measurement, how far to trust it, and a survey of the 168
-# recordings of McDermott & Simoncelli (2011):
-# [envelope-peaks.md](https://github.com/choyun1/sonore/blob/main/docs/design/views/envelope-peaks.md).
+# with a standard error of about $\hat\alpha / \sqrt{k}$.
 
 # %% [about]
 # The figure shows the fraction of 5 ms bins whose largest envelope value exceeds each value, on
@@ -379,7 +388,7 @@ fig, playhead = pops_fig(sound)
 # too close to the biggest. The median bin is 35 dB below the biggest pops in the synthesis and 43
 # dB below them in the original. A synthesis as long as the original does no better, though one
 # started from noise that already has pops does ([Fire, synthesized from a pop
-# start](textures.html#d-t04c) on Sound textures). Before that start existed, the approach that
+# start](textures.html#d-t04) on Sound textures). Before that start existed, the approach that
 # sounded closer to the original by ear was to take the pops out, synthesize the rest, and put
 # pops back with `so.event_train`, in three steps:
 #
@@ -487,7 +496,7 @@ fig, playhead = pops_fig(sound)
 
 # %% [about]
 # This is the synthesized background, 3 dB down, with the recording's own pops added back at
-# power-law sizes. Compare it with [the original and the synthesis](textures.html#d-t04a) on Sound
+# power-law sizes. Compare it with [the original and the synthesis](textures.html#d-t04) on Sound
 # textures.
 
 # %% [demo tp6] Background plus pops

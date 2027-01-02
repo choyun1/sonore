@@ -10,6 +10,14 @@ writes each example's FLAC and PNG to docs/landing/, and the examples' HTML
 into docs/index.html between its "featured examples" markers, so the page and
 this list cannot disagree.
 
+The page also carries the gallery's menus: the sidebar on a wide screen and the
+dropdowns along the top on a narrow one. They come from the gallery's own
+build.py, so a page added to the gallery appears here when this script runs
+again. `python docs/landing/build.py --menu` rewrites only the menus, without
+rendering the examples. It writes the same menus into the live microphone page,
+docs/live/index.html, which is written by hand and sits outside the gallery
+folder, with that page marked as the current one.
+
 tests/test_landing_page.py runs every snippet again and checks that its sound
 matches the saved FLAC. Figures are not compared: matplotlib draws them a
 little differently from machine to machine, so they are redrawn only when an
@@ -30,7 +38,9 @@ HERE = Path(__file__).parent
 DOCS = HERE.parent
 PAGE = DOCS / "index.html"
 NOTEBOOK = DOCS / "notebooks" / "start.ipynb"
-BEGIN, END = "<!-- featured examples: begin (docs/landing/build.py) -->", "<!-- featured examples: end -->"
+GALLERY = "gallery/"  # the path from this page to the gallery, which the menus' links are relative to
+LIVE_PAGE = DOCS / "live" / "index.html"
+LIVE = "../live/"  # the live page's entry in the gallery's menus (gallery build.py, TITLES)
 
 
 @dataclass(frozen=True)
@@ -48,13 +58,16 @@ EXAMPLES = [
     Example(
         key="tone-in-noise",
         title="A tone in noise",
-        what="This is a 1 kHz tone mixed with noise whose level is 5 dB higher than the tone's. "
-        "In sonore, a change of level is written in decibels, as in noise + 5 * dB.",
+        what="A 1 kHz tone and a noise are made at the same level, then the tone is lowered by "
+        "5 dB and the two are mixed. In sonore, a change of level is written in decibels, as in "
+        "tone - 5*dB.",
         listen_for="whether you can still hear the tone through the noise.",
         code="""\
-tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30 * dB
-noise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30 * dB
-tone + (noise + 5 * dB)  # the tone at -5 dB signal-to-noise ratio""",
+# sonore's generators make every sound at an RMS of 1, so the tone and the
+# noise start at the same level, here 30 dB below that.
+tone = so.pure_tone(1.0, fs, 1000).ramp(10e-3) - 30*dB
+noise = so.gaussian_noise(1.0, fs, rng=0).ramp(10e-3) - 30*dB
+noise + (tone - 5*dB)  # the tone at -5 dB signal-to-noise ratio""",
         figure="spectrogram",
         fmax=4000,
     ),
@@ -65,10 +78,11 @@ tone + (noise + 5 * dB)  # the tone at -5 dB signal-to-noise ratio""",
         "contains only harmonics 3 to 10, so it has no energy at 200 Hz.",
         listen_for="whether the two sounds have the same pitch.",
         code="""\
-full = so.harmonic_complex(0.8, fs, 200, harmonics=range(1, 11))
-no_fundamental = so.harmonic_complex(0.8, fs, 200, harmonics=range(3, 11))
+# Each tone fades in and out over 10 ms, so it starts and stops without a click.
+full = so.harmonic_complex(0.8, fs, 200, harmonics=range(1, 11)).ramp(10e-3)
+no_fundamental = so.harmonic_complex(0.8, fs, 200, harmonics=range(3, 11)).ramp(10e-3)
 gap = so.silence(0.3, fs)
-so.concat([full, gap, no_fundamental]) - 25 * dB""",
+so.concat([full, gap, no_fundamental]) - 25*dB""",
         figure="spectrogram",
         fmax=2500,
     ),
@@ -76,7 +90,7 @@ so.concat([full, gap, no_fundamental]) - 25 * dB""",
         key="vowel",
         title="A synthesized vowel",
         what="This vowel, /ɑ/ as in \"father\", comes from sonore's formant synthesizer. Its "
-        "pitch falls from 125 to 105 Hz, and its first three formants are at 730, 1090 and 2440 Hz.",
+        "pitch falls from 125 to 105 Hz, and its first three formants are at 730, 1090, and 2440 Hz.",
         listen_for="the vowel and its falling pitch.",
         code="""\
 duration = 1.0
@@ -94,11 +108,11 @@ vowel.normalize(rms=0.05)""",
         key="itd",
         title="An interaural time difference",
         what="The same noise burst is played three times, with interaural time differences of "
-        "−500, 0 and +500 µs. A negative value means that the left ear receives the sound first. "
+        "−500, 0, and +500 µs. A negative value means that the left ear receives the sound first. "
         "The level is the same in both ears.",
-        listen_for="where the burst seems to be each time. This example needs headphones.",
+        listen_for="where the burst seems to be each time.",
         code="""\
-burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25 * dB
+burst = so.gaussian_noise(0.4, fs, rng=1).ramp(20e-3) - 25*dB
 gap = so.silence(0.2, fs, n_channels=2)
 placed = [so.apply_itd_ild(burst, itd=itd) for itd in (-500e-6, 0, 500e-6)]
 so.concat([placed[0], gap, placed[1], gap, placed[2]])""",
@@ -144,11 +158,8 @@ def figure(example: Example, sound):
 
 
 def card(example: Example) -> str:
-    headphones = (
-        ' <span class="headphones" title="Headphones required for binaural sounds">🎧</span>'
-        if example.figure == "interaural"
-        else ""
-    )
+    # The same mark as the gallery's binaural demos, words included.
+    headphones = gallery_build().headphones(example.figure == "interaural")
     return f"""<article class="example" id="{example.key}">
 <h3>{html.escape(example.title)}{headphones}</h3>
 <p>{html.escape(example.what)}</p>
@@ -173,14 +184,57 @@ def write_page(examples: list[Example]) -> None:
     snippets = json.dumps({example.key: example.code for example in examples}, ensure_ascii=False)
     snippets = snippets.replace("</", "<\\/")
     block += f'\n<script type="application/json" id="snippets">{snippets}</script>'
-    pattern = re.compile(re.escape(BEGIN) + ".*?" + re.escape(END), re.DOTALL)
-    assert pattern.search(page), "docs/index.html has its featured examples markers"
-    PAGE.write_text(pattern.sub(lambda _: f"{BEGIN}\n{block}\n{END}", page))
+    PAGE.write_text(replace_between(page, "featured examples", block))
+
+
+def gallery_build():
+    """The gallery's build.py, whose encoders and menus this page shares."""
+    sys.path.insert(0, str(DOCS / "gallery"))
+    import build
+
+    return build
+
+
+def menus(current: str | None = None, base: str = GALLERY) -> dict[str, str]:
+    """The gallery's menus as a page outside the gallery carries them, by the name of their markers.
+    On the front page no gallery page is current and every link starts from docs/; the live page
+    passes itself as current and the path from docs/live/ to the gallery."""
+    gallery = gallery_build()
+    return {
+        "menu style": f"<script>{gallery.SIDE_HEAD_JS}</script>\n<script>{gallery.ONE_SOUND_JS}</script>\n"
+        f"<style>{gallery.MENU_CSS}</style>",
+        # The GitHub link opens in a new tab, as it does in the gallery (gallery build.py, outside_links).
+        "sidebar": gallery.outside_links(gallery.sidebar(current, "", base=base)),
+        "top menu": gallery.nav(current, base=base),
+    }
+
+
+def live_menus() -> dict[str, str]:
+    """The menus as the live microphone page carries them."""
+    return menus(LIVE, "../gallery/")
+
+
+def replace_between(page: str, name: str, block: str) -> str:
+    begin, end = f"<!-- {name}: begin (docs/landing/build.py) -->", f"<!-- {name}: end -->"
+    pattern = re.compile(re.escape(begin) + ".*?" + re.escape(end), re.DOTALL)
+    assert pattern.search(page), f"the page has its {name} markers"
+    return pattern.sub(lambda _: f"{begin}\n{block}\n{end}", page)
+
+
+def write_menus() -> None:
+    for path, blocks in ((PAGE, menus()), (LIVE_PAGE, live_menus())):
+        page = path.read_text()
+        for name, block in blocks.items():
+            page = replace_between(page, name, block)
+        path.write_text(page)
 
 
 def main() -> None:
-    sys.path.insert(0, str(DOCS / "gallery"))
-    from build import encode_figure, flac_bytes  # the gallery's own encoders, one copy of each
+    write_menus()
+    if "--menu" in sys.argv[1:]:
+        return
+    gallery = gallery_build()  # the gallery's own encoders, one copy of each
+    encode_figure, flac_bytes = gallery.encode_figure, gallery.flac_bytes
 
     namespace = setup_namespace()
     for example in EXAMPLES:

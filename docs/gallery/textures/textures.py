@@ -12,7 +12,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # %% [markdown]
 # # Sound textures
 #
-# Rain, a creek, crickets, applause and fire are sounds made of many similar events, and their
+# Rain, a creek, crickets, applause, and fire are sounds made of many similar events, and their
 # character lies in their statistics rather than in any one waveform. Following McDermott &
 # Simoncelli (2011), sonore summarizes a texture by time-averaged statistics of a model of the
 # cochlea, and synthesizes a new sample by imposing those statistics on noise. The [Events and
@@ -30,8 +30,6 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # them. Syntheses from fewer statistics show what each class adds.
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every example below is the code shown with it, run after this cell. The cell loads a recording
 # and its synthesis, sets the level the gallery plays sounds at, and draws the plots.
 
@@ -147,7 +145,7 @@ def texture_fig(snd, original, synthetic=False):
 # weighted by a window that tapers the recording's ends. The statistics are those of the paper:
 #
 # - **Envelope marginals**: the mean $\mu_k = \langle s_k \rangle$, the sparsity
-#   $\sigma_k^2 / \mu_k^2$, skewness and kurtosis of each band's envelope.
+#   $\sigma_k^2 / \mu_k^2$, skewness, and kurtosis of each band's envelope.
 # - **Envelope correlations** $C_{jk}$ between bands $j$ and $k$, which make onsets coincide across
 #   frequency.
 # - **Modulation power** $\langle b_{k,n}^2 \rangle / \sigma_k^2$: the rhythm of each band.
@@ -158,6 +156,10 @@ def texture_fig(snd, original, synthetic=False):
 # band's subband signal by conjugate gradient until its statistics match, band by band, over
 # several passes. The cell below is the call `tools/make_texture_synths.py` makes. It takes about
 # 2 s per iteration for 5 s of sound, so the gallery's syntheses are computed once and stored.
+#
+# The [Match a texture](https://choyun1.github.io/sonore-sketch/#tab=match-a-texture) tab of
+# sonore-sketch, a separate browser app built on sonore, measures these statistics on a sound, a
+# recording of your own included, and lets you choose which classes the noise is pushed to match.
 
 # %%
 from sonore.texture import PAPER_CLASSES  # noqa: E402
@@ -174,93 +176,102 @@ def synthesize_like(name, classes=PAPER_CLASSES, seconds=5.0, iterations=30):
 # %% [markdown]
 # ## Originals and syntheses
 #
-# Each figure shows the spectrogram, the long-term spectrum, and three of the model's own
-# statistics, which are the modulation power at each rate in each band (the model's modulation
-# spectrum), the envelope sparsity $\sigma_k^2/\mu_k^2$, and the modulation power averaged over
-# bands. For syntheses, the original's values are overlaid in dashed black. The model's modulation
-# spectrum is band by band, over rate only. The two-dimensional one of [Spectrotemporal
+# Each texture below has one panel, with a menu of its versions: the original recording, its
+# synthesis, and for the applause, the stream, and the fire, two syntheses from fewer statistics.
+# Choosing a version while one plays keeps the place in the sound. Each figure shows the
+# spectrogram, the long-term spectrum, and three of the model's own statistics, which are the
+# modulation power at each rate in each band (the model's modulation spectrum), the envelope
+# sparsity $\sigma_k^2/\mu_k^2$, and the modulation power averaged over bands. For syntheses, the
+# original's values are overlaid in dashed black. The model's modulation spectrum is band by band,
+# over rate only. The two-dimensional one of [Spectrotemporal
 # ripples](ripples.html#h-how-a-ripple-is-made), with density across bands as well, is measured
-# for the crickets, applause and rain on [Modulation spectrogram](modspectrogram.html#d-x1).
+# for the crickets, applause, and rain on [Modulation spectrogram](modspectrogram.html#d-x1).
+#
+# The syntheses from fewer statistics pass fewer classes to `synthesize_like`:
+#
+# - `("env_mean", "env_var", "env_skew", "env_kurt")`, the envelope marginals only;
+# - the marginals plus `"mod_power"`, but no correlations across bands or modulation bands.
+#
+# Compare these with the full syntheses. The marginals alone give the right sparsity but not the
+# right rhythm or the coordination across bands. [Hearing a modulation
+# spectrum](modtargets.html#d-mt15) makes the converse point with the fire, where each band's
+# modulation spectrum is kept with random phases and the crackles are gone.
+
+# %%
+def version(name, imposed=None):
+    """One entry of a texture's menu: the recording when imposed is None, otherwise the synthesis
+    stored under that suffix ("" for the full one), with its plots against the recording."""
+    recording = original(name)
+    if imposed is None:
+        sound = finish(recording)
+        fig, playhead = texture_fig(sound, recording)
+    else:
+        sound = finish(synthesized(name, imposed))
+        fig, playhead = texture_fig(sound, recording, synthetic=True)
+    return {"sound": sound, "fig": fig, "playhead": playhead}
+
 
 # %% [about]
-# This is steady rain, recorded by nick121087 (Freesound, CC0).
+# **Original.** This is steady rain, recorded by nick121087 (Freesound, CC0).
+#
+# **Synthesized.** This synthesis started as Gaussian noise and was adjusted until its statistics
+# matched the original's. {{ report("rain") }}
 
-# %% [demo t00a] Rain, original
-sound = finish(original("rain"))
-fig, playhead = texture_fig(sound, original("rain"))
-
-# %% [about]
-# This synthesis started as Gaussian noise and was adjusted until its statistics matched the
-# original's. {{ report("rain") }}
-
-# %% [demo t00b] Rain, synthesized
-sound = finish(synthesized("rain"))
-fig, playhead = texture_fig(sound, original("rain"), synthetic=True)
+# %% [demo t00] Rain
+choices = {"original": version("rain"), "synthesized": version("rain", "")}
 
 # %% [about]
-# This is water burbling over rocks in a small creek, recorded by cognito perceptu (Freesound,
-# CC0).
-
-# %% [demo t01a] Stream, original
-sound = finish(original("stream"))
-fig, playhead = texture_fig(sound, original("stream"))
-
-# %% [about]
-# This synthesis started as Gaussian noise and was adjusted until its statistics matched the
-# original's. {{ report("stream") }}
-
-# %% [demo t01b] Stream, synthesized
-sound = finish(synthesized("stream"))
-fig, playhead = texture_fig(sound, original("stream"), synthetic=True)
-
-# %% [about]
-# These are crickets around midnight, recorded by sengjinn (Freesound, CC0).
-
-# %% [demo t02a] Crickets, original
-sound = finish(original("crickets"))
-fig, playhead = texture_fig(sound, original("crickets"))
-
-# %% [about]
-# This synthesis started as Gaussian noise and was adjusted until its statistics matched the
-# original's. {{ report("crickets") }}
-
-# %% [demo t02b] Crickets, synthesized
-sound = finish(synthesized("crickets"))
-fig, playhead = texture_fig(sound, original("crickets"), synthetic=True)
-
-# %% [about]
-# This is about thirty people clapping, recorded by Breviceps (Freesound, CC0). The original is
-# only 3.5 s long.
-
-# %% [demo t03a] Applause, original
-sound = finish(original("applause"))
-fig, playhead = texture_fig(sound, original("applause"))
-
-# %% [about]
-# This synthesis started as Gaussian noise and was adjusted until its statistics matched the
-# original's. {{ report("applause") }}
-
-# %% [demo t03b] Applause, synthesized
-sound = finish(synthesized("applause"))
-fig, playhead = texture_fig(sound, original("applause"), synthetic=True)
-
-# %% [about]
-# This is a small backyard fire, with sparse pops over a low rumble, recorded by Sauron974
+# **Original.** This is water burbling over rocks in a small creek, recorded by cognito perceptu
 # (Freesound, CC0).
+#
+# **Synthesized.** This synthesis started as Gaussian noise and was adjusted until its statistics
+# matched the original's. {{ report("stream") }}
+#
+# **Synthesized from the marginals only.** Here only the envelope marginals are imposed, which are
+# the mean, variance, skew, and kurtosis of each band's envelope.
+#
+# **Synthesized from the marginals and modulation power.** Here the envelope marginals and the
+# modulation power are imposed, with no correlations across bands or modulation bands.
 
-# %% [demo t04a] Fire, original
-sound = finish(original("fire"))
-fig, playhead = texture_fig(sound, original("fire"))
+# %% [demo t01] Stream
+choices = {
+    "original": version("stream"),
+    "synthesized": version("stream", ""),
+    "synthesized from the marginals only": version("stream", "marginals"),
+    "synthesized from the marginals and modulation power": version("stream", "marginals_modpower"),
+}
 
 # %% [about]
-# This synthesis started as Gaussian noise and was adjusted until its statistics matched the
-# original's. {{ report("fire") }}
+# **Original.** These are crickets around midnight, recorded by sengjinn (Freesound, CC0).
+#
+# **Synthesized.** This synthesis started as Gaussian noise and was adjusted until its statistics
+# matched the original's. {{ report("crickets") }}
 
-# %% [demo t04b] Fire, synthesized
-sound = finish(synthesized("fire"))
-fig, playhead = texture_fig(sound, original("fire"), synthetic=True)
+# %% [demo t02] Crickets
+choices = {"original": version("crickets"), "synthesized": version("crickets", "")}
 
-# %% [markdown]
+# %% [about]
+# **Original.** This is about thirty people clapping, recorded by Breviceps (Freesound, CC0). The
+# original is only 3.5 s long.
+#
+# **Synthesized.** This synthesis started as Gaussian noise and was adjusted until its statistics
+# matched the original's. {{ report("applause") }}
+#
+# **Synthesized from the marginals only.** Here only the envelope marginals are imposed, which are
+# the mean, variance, skew, and kurtosis of each band's envelope.
+#
+# **Synthesized from the marginals and modulation power.** Here the envelope marginals and the
+# modulation power are imposed, with no correlations across bands or modulation bands.
+
+# %% [demo t03] Applause
+choices = {
+    "original": version("applause"),
+    "synthesized": version("applause", ""),
+    "synthesized from the marginals only": version("applause", "marginals"),
+    "synthesized from the marginals and modulation power": version("applause", "marginals_modpower"),
+}
+
+# %% [about]
 # The fire is the hardest case. Its statistics come out matched, but its pops do not. From a noise
 # start the pops are wider than the recording's and there are more of them, and a pop often
 # appears in only half of the cochlear channels, where in the recording it is in most of them. The
@@ -273,107 +284,50 @@ fig, playhead = texture_fig(sound, original("fire"), synthetic=True)
 # and one listener comparing the two by ear on this fire and two of the paper's. The start's rate
 # carries through to the result, because the statistics do not fix it, and on recordings without
 # heavy pops it leaves a few pops behind, so it is meant for recordings whose pops measure heavy.
-
-# %% [about]
-# This synthesis runs the same iterations, started from noise with pops (`pop_start`).
-# {{ report("fire__popstart") }}
-
-# %% [demo t04c] Fire, synthesized from a pop start
-sound = finish(synthesized("fire", "popstart"))
-fig, playhead = texture_fig(sound, original("fire"), synthetic=True)
-
-# %% [about]
-# This is gas venting through a Yellowstone mud pot, recorded by the NPS / Jennifer Jerrett
-# (public domain).
-
-# %% [demo t05a] Bubbling mud, original
-sound = finish(original("mud"))
-fig, playhead = texture_fig(sound, original("mud"))
-
-# %% [about]
-# This synthesis started as Gaussian noise and was adjusted until its statistics matched the
-# original's. {{ report("mud") }}
-
-# %% [demo t05b] Bubbling mud, synthesized
-sound = finish(synthesized("mud"))
-fig, playhead = texture_fig(sound, original("mud"), synthetic=True)
-
-# %% [about]
-# This is a winter storm, wind with heavy rain, recorded by sonicwars (Freesound, CC0).
-
-# %% [demo t06a] Wind and rain, original
-sound = finish(original("wind_rain"))
-fig, playhead = texture_fig(sound, original("wind_rain"))
-
-# %% [about]
-# This synthesis started as Gaussian noise and was adjusted until its statistics matched the
-# original's. {{ report("wind_rain") }}
-
-# %% [demo t06b] Wind and rain, synthesized
-sound = finish(synthesized("wind_rain"))
-fig, playhead = texture_fig(sound, original("wind_rain"), synthetic=True)
-
-# %% [markdown]
-# ## What the statistics do
 #
-# In this section the same textures are synthesized with only some of the statistics imposed, by
-# passing fewer classes to `synthesize_like`:
+# **Original.** This is a small backyard fire, with sparse pops over a low rumble, recorded by
+# Sauron974 (Freesound, CC0).
 #
-# - `("env_mean", "env_var", "env_skew", "env_kurt")`, the envelope marginals only;
-# - the marginals plus `"mod_power"`, but no correlations across bands or modulation bands.
+# **Synthesized.** This synthesis started as Gaussian noise and was adjusted until its statistics
+# matched the original's. {{ report("fire") }}
 #
-# Compare these with the full syntheses above. The marginals alone give the right sparsity but not
-# the right rhythm or the coordination across bands. [Hearing a modulation
-# spectrum](modtargets.html#d-mt15) makes the converse point with the fire, where each band's
-# modulation spectrum is kept with random phases and the crackles are gone.
+# **Synthesized from a pop start.** This synthesis runs the same iterations, started from noise
+# with pops (`pop_start`). {{ report("fire__popstart") }}
+#
+# **Synthesized from the marginals only.** Here only the envelope marginals are imposed, which are
+# the mean, variance, skew, and kurtosis of each band's envelope.
+#
+# **Synthesized from the marginals and modulation power.** Here the envelope marginals and the
+# modulation power are imposed, with no correlations across bands or modulation bands.
+
+# %% [demo t04] Fire
+choices = {
+    "original": version("fire"),
+    "synthesized": version("fire", ""),
+    "synthesized from a pop start": version("fire", "popstart"),
+    "synthesized from the marginals only": version("fire", "marginals"),
+    "synthesized from the marginals and modulation power": version("fire", "marginals_modpower"),
+}
 
 # %% [about]
-# Here only the envelope marginals are imposed, which are the mean, variance, skew and kurtosis of
-# each band's envelope.
+# **Original.** This is gas venting through a Yellowstone mud pot, recorded by the NPS / Jennifer
+# Jerrett (public domain).
+#
+# **Synthesized.** This synthesis started as Gaussian noise and was adjusted until its statistics
+# matched the original's. {{ report("mud") }}
 
-# %% [demo u00] Applause, marginals only
-sound = finish(synthesized("applause", "marginals"))
-fig, playhead = texture_fig(sound, original("applause"), synthetic=True)
-
-# %% [about]
-# Here the envelope marginals and the modulation power are imposed, with no correlations across
-# bands or modulation bands.
-
-# %% [demo u01] Applause, marginals and modulation power
-sound = finish(synthesized("applause", "marginals_modpower"))
-fig, playhead = texture_fig(sound, original("applause"), synthetic=True)
+# %% [demo t05] Bubbling mud
+choices = {"original": version("mud"), "synthesized": version("mud", "")}
 
 # %% [about]
-# Here only the envelope marginals are imposed, which are the mean, variance, skew and kurtosis of
-# each band's envelope.
+# **Original.** This is a winter storm, wind with heavy rain, recorded by sonicwars (Freesound,
+# CC0).
+#
+# **Synthesized.** This synthesis started as Gaussian noise and was adjusted until its statistics
+# matched the original's. {{ report("wind_rain") }}
 
-# %% [demo u10] Stream, marginals only
-sound = finish(synthesized("stream", "marginals"))
-fig, playhead = texture_fig(sound, original("stream"), synthetic=True)
-
-# %% [about]
-# Here the envelope marginals and the modulation power are imposed, with no correlations across
-# bands or modulation bands.
-
-# %% [demo u11] Stream, marginals and modulation power
-sound = finish(synthesized("stream", "marginals_modpower"))
-fig, playhead = texture_fig(sound, original("stream"), synthetic=True)
-
-# %% [about]
-# Here only the envelope marginals are imposed, which are the mean, variance, skew and kurtosis of
-# each band's envelope.
-
-# %% [demo u20] Fire, marginals only
-sound = finish(synthesized("fire", "marginals"))
-fig, playhead = texture_fig(sound, original("fire"), synthetic=True)
-
-# %% [about]
-# Here the envelope marginals and the modulation power are imposed, with no correlations across
-# bands or modulation bands.
-
-# %% [demo u21] Fire, marginals and modulation power
-sound = finish(synthesized("fire", "marginals_modpower"))
-fig, playhead = texture_fig(sound, original("fire"), synthetic=True)
+# %% [demo t06] Wind and rain
+choices = {"original": version("wind_rain"), "synthesized": version("wind_rain", "")}
 
 # %% [markdown]
 # ## References
@@ -382,5 +336,5 @@ fig, playhead = texture_fig(sound, original("fire"), synthetic=True)
 #   periphery. *Neuron* 71(5), 926–940.
 #   [doi:10.1016/j.neuron.2011.06.032](https://doi.org/10.1016/j.neuron.2011.06.032).
 #   [`texture`](https://github.com/choyun1/sonore/blob/main/src/sonore/texture/stats.py)
-#   [`filterbank.Cosine`](https://github.com/choyun1/sonore/blob/main/src/sonore/frames/filterbank.py#L169)
+#   [`filterbank.Cosine`](https://github.com/choyun1/sonore/blob/main/src/sonore/frames/filterbank.py#L170)
 #   [`modulation`](https://github.com/choyun1/sonore/blob/main/src/sonore/views/modulation.py)

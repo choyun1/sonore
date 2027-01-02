@@ -15,7 +15,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # The sounds on this page are sonore's reproductions of demonstrations from the Acoustical Society
 # of America's *Auditory Demonstrations* (Houtsma, Rossing & Wagenaars, 1987), the compact disc
 # made at the Institute for Perception Research (IPO) in Eindhoven. The demonstrations, their
-# design and what they show are their authors' work. Their booklet is published by the Eindhoven
+# design, and what they show are their authors' work. Their booklet is published by the Eindhoven
 # University of Technology
 # ([TU/e](https://research.tue.nl/en/publications/auditory-demonstrations)).
 #
@@ -33,13 +33,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # (Demonstration 11).
 #
 # The page tests whether sonore's generators can rebuild each stimulus from the description in the
-# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels, and
 # timing it was built from, and says where it departs from the booklet, for example where the
 # booklet leaves a value open, such as the level of a staircase against its masker, or where a
 # staircase that the disc plays twice is played once. Each example begins with what to listen for,
 # which is what the booklet reports that listeners hear. Nothing on this page measures what a
 # listener hears. The script `tools/check_classic_demos.py` measures 35 of the page's numbers
-# (frequencies, timing, relative levels and step sizes) in the sound files and compares them with
+# (frequencies, timing, relative levels, and step sizes) in the sound files and compares them with
 # the booklet values the page states.
 
 # %% [setup]
@@ -70,8 +70,6 @@ def finish(snd):
 
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Levels on this page are in dB relative to a pure tone at RMS 1, which is how `so.pure_tone`
 # makes it. `so.gaussian_noise` also makes its noise at RMS 1, so `noise` sets a band's RMS from
 # there. `spectrum_noise` instead sets a band's RMS from its *spectrum level*, the power in each 1
@@ -193,14 +191,14 @@ sound = decibel_sounds[1]
 fig, playhead = show(sound)
 
 # %% [about]
-# **Listen for** one sentence at three distances from a microphone, 25, 50 and 100 cm. Each
+# **Listen for** one sentence at three distances from a microphone, 25, 50, and 100 cm. Each
 # doubling of the distance lowers the level by 6 dB. The booklet says this holds in a room without
 # echoes, and that in an ordinary room the reflections keep the level from falling that fast.
 #
 # This is the second part of Houtsma, Rossing & Wagenaars's Demonstration 4. The disc has a voice
-# recorded at 25, 50, 100 and 200 cm in an anechoic room. This reproduction uses a stand-in, a
+# recorded at 25, 50, 100, and 200 cm in an anechoic room. This reproduction uses a stand-in, a
 # recorded sentence by a male talker from the CMU ARCTIC recordings, scaled by the inverse-square
-# law with `so.distance_gain_db` by 0, -6 and -12 dB, which changes the level and nothing else.
+# law with `so.distance_gain_db` by 0, -6, and -12 dB, which changes the level and nothing else.
 # Using three of the four distances and 0.6 s between the sentences are our choices.
 
 # %% [demo lm1c] A voice at three distances
@@ -212,7 +210,7 @@ fig, playhead = show(sound, fmax=8000)
 
 # %% [about]
 # **Listen for** a noise losing its high frequencies. White noise plays first, and then the same
-# noise through low-pass filters with cutoffs at 10, 4, 2, 1 and 0.5 kHz.
+# noise through low-pass filters with cutoffs at 10, 4, 2, 1, and 0.5 kHz.
 #
 # This is the first part of Houtsma, Rossing & Wagenaars's Demonstration 5, with the booklet's
 # cutoff frequencies. The booklet does not give the filters' slopes. Ours are brick-wall filters,
@@ -251,7 +249,7 @@ fig, playhead = show(sound)
 
 # %% [about]
 # **Listen for** the opposite change. White noise plays first, and then high-pass filters with
-# cutoffs at 0.5, 1, 2, 4 and 10 kHz leave less and less of the top of the spectrum.
+# cutoffs at 0.5, 1, 2, 4, and 10 kHz leave less and less of the top of the spectrum.
 #
 # This is also from Houtsma, Rossing & Wagenaars's Demonstration 5, with the booklet's cutoffs and
 # our choices as before. At this page's sample rate the noise stops at 11 kHz, so the last band
@@ -263,7 +261,7 @@ fig, playhead = show(sound)
 
 # %% [about]
 # **Listen for** white noise, and then noise bands one third of an octave wide, centered at 0.5,
-# 1, 2, 4 and 8 kHz, each higher in pitch than the one before.
+# 1, 2, 4, and 8 kHz, each higher in pitch than the one before.
 #
 # This is also from Houtsma, Rossing & Wagenaars's Demonstration 5, with the booklet's center
 # frequencies and our choices as before. Each band spans 2^(-1/6) to 2^(1/6) times its center.
@@ -422,10 +420,10 @@ fig, playhead = show(sound, fmin=200, fmax=5000)
 # noise. Count the steps you can hear. The next examples make the bursts shorter.
 #
 # This reproduces Houtsma, Rossing & Wagenaars's Demonstration 8. As in the booklet, broadband
-# noise bursts play at 8 decreasing levels, 0, -16, -20, -24, -28, -32, -36 and -40 dB, in a
+# noise bursts play at 8 decreasing levels, 0, -16, -20, -24, -28, -32, -36, and -40 dB, in a
 # broadband masking noise. The booklet does not give the level of the masker. Here it is 45 dB
 # below the first step, and both noises run from 20 Hz to 10 kHz. The disc has bursts of 1000,
-# 300, 100, 30, 10, 3 and 1 ms, and this reproduction keeps 300, 30 and 3 ms, a factor of ten
+# 300, 100, 30, 10, 3, and 1 ms, and this reproduction keeps 300, 30, and 3 ms, a factor of ten
 # apart. Our other choices are a burst every 0.6 s for the 300 ms bursts and every 0.4 s for the
 # others, ramps of 0.5 ms, and one pass where the disc plays two.
 
@@ -534,7 +532,7 @@ fig, playhead = show(sound, fmin=200, fmax=8000, win=5e-3)
 # This is the backward masking part of Houtsma, Rossing & Wagenaars's Demonstration 10. As in the
 # booklet, the signal is followed, after a gap of 20 ms, by a 250 ms noise burst from 1900 to 2100
 # Hz. The booklet does not give the level of the noise relative to the signal. Here the first step
-# of the tone is at the noise's RMS. The disc has gaps of 100, 20 and 0 ms in each direction and
+# of the tone is at the noise's RMS. The disc has gaps of 100, 20, and 0 ms in each direction and
 # plays the noise alone between steps. This reproduction keeps three of the six gaps and leaves
 # out the noise alone, to keep the page shorter. Our other choices are a step every 0.6 s and one
 # pass where the disc plays two.
@@ -580,7 +578,7 @@ fig, playhead = show(sound, fmin=200, fmax=8000, win=5e-3)
 # and 2000 Hz play in 200 ms bursts separated by 100 ms, with the test tone on every other pulse.
 # The test tone decreases in 10 steps of 5 dB, except for the first step, which is 15 dB. The
 # booklet does not give the level of the test tone relative to the masker. Here the first test
-# pulse is at the masker's level, and the following ones are at -15, -20 and so on down to -55 dB.
+# pulse is at the masker's level, and the following ones are at -15, -20, and so on down to -55 dB.
 # The 10 ms ramps are also ours.
 
 # %%
@@ -638,13 +636,13 @@ sound = finish(place(events))
 fig, playhead = show(sound, fmin=100, fmax=4000)
 
 # %% [about]
-# **Listen for** pairs of tones at 200, 500, 1000, 3000 and 4000 Hz, in which the second tone is
+# **Listen for** pairs of tones at 200, 500, 1000, 3000, and 4000 Hz, in which the second tone is
 # 30 dB louder than the first. Compare the pitch within each pair. The booklet reports that for
 # most pairs a slight change of pitch is audible, and that the effect is small and varies from
 # listener to listener.
 #
 # This reproduces Houtsma, Rossing & Wagenaars's Demonstration 12. As in the booklet, tone bursts
-# of 500 ms play at 200, 500, 1000, 3000 and 4000 Hz, with the second tone of each pair 30 dB
+# of 500 ms play at 200, 500, 1000, 3000, and 4000 Hz, with the second tone of each pair 30 dB
 # above the first. The disc begins with a 200 Hz tone that the listener sets to be just audible,
 # and plays the first tone of each pair 5 dB above it. A web page cannot set your playback level,
 # so here the calibration tone is only a reference, 5 dB below the quieter tones. The booklet

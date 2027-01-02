@@ -272,8 +272,9 @@ def f0_track(
         that the cheapest path to the time window ``delay`` later passes
         through (the last ``delay`` of the track take the whole path).
         :class:`F0TrackStream` gives this result block by block. At 50 ms
-        it chose the same as the whole track on all 12,505 time windows of
-        16 recordings (tools/check_streaming_claims.py, C8).
+        it chose unlike the whole track on 3 of 12,505 time windows of 16
+        recordings, and at 100 ms on none (tools/check_streaming_claims.py,
+        C8).
     """
     fs = float(sound.fs)
     if not 0 < f_lo < f_hi < fs / 2:
@@ -543,10 +544,23 @@ def _periodicity(samples, candidate_positions, candidate_f0s, fs, origin=0):
             padded[base[:, None] + reach], len(taps), axis=1
         )
         stretch_later = (later_windows @ sinc_kernel[:, :, None])[..., 0] * in_window
+        stretch, stretch_later = (
+            _centered(stretch, in_window, length),
+            _centered(stretch_later, in_window, length),
+        )
         norm = np.sqrt(np.sum(stretch * stretch, axis=1) * np.sum(stretch_later * stretch_later, axis=1))
         with np.errstate(divide="ignore", invalid="ignore"):
             out[chunk] = np.where(norm > 0, np.sum(stretch * stretch_later, axis=1) / norm, 0.0)
     return out
+
+
+def _centered(rows, in_window, length):
+    """Each row minus its mean over its first ``length`` samples (zero past
+    them). A constant offset repeats every period, so left in it would count
+    as periodic: a recording with a DC offset would read its pauses as
+    voiced and its HNR too high. Boersma (1993) subtracts the local mean
+    for the same reason."""
+    return (rows - (rows.sum(axis=1) / length)[:, None]) * in_window
 
 
 @dataclass(frozen=True)

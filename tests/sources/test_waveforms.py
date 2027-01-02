@@ -8,10 +8,13 @@ import sonore as so
 
 
 class TestGenerators:
-    def test_tone_frequency_exact_for_short_tones(self):
-        x = so.pure_tone(0.01, FS, 1000)
+    def test_tone_is_a_cosine_scaled_to_rms_one(self):
+        """cos(2 pi f t + phase), scaled to RMS 1 over its own samples."""
+        duration, freq, phase = 0.0123, 1000.0, 0.4  # not a whole number of cycles
+        x = so.pure_tone(duration, FS, freq, phase=phase).data[:, 0]
         t = np.arange(len(x)) / FS
-        np.testing.assert_allclose(x.data[:, 0], np.sqrt(2) * np.cos(2 * np.pi * 1000 * t), atol=1e-2)
+        expected = np.cos(2 * np.pi * freq * t + phase)
+        np.testing.assert_allclose(x, expected / np.sqrt(np.mean(expected**2)), atol=1e-12)
 
     def test_linear_chirp_phase(self):
         """cos(2 pi (f0 t + (f1 - f0) t^2 / 2T) + phase), scaled to RMS 1."""
@@ -25,6 +28,28 @@ class TestGenerators:
         with pytest.warns(UserWarning, match="Nyquist"):
             x = so.harmonic_complex(0.1, FS, 5000, harmonics=np.arange(1, 6))
         assert x.rms == pytest.approx(1)
+
+    @pytest.mark.parametrize(
+        "make",
+        [
+            lambda: so.pure_tone(0.1, FS, FS / 2),
+            lambda: so.pure_tone(0.1, FS, 0.6 * FS),
+            lambda: so.linear_chirp(0.1, FS, 100, 0.6 * FS),
+            lambda: so.exponential_chirp(0.1, FS, 0.6 * FS, 100),
+        ],
+    )
+    def test_frequencies_at_or_above_nyquist_are_refused(self, make):
+        # sampled, they would come out as a lower frequency (aliasing)
+        with pytest.raises(ValueError, match="Nyquist"):
+            make()
+
+    def test_arguments_that_leave_nothing_to_play_are_refused(self):
+        # every generator but silence promises RMS 1, so silence would hide the mistake
+        with pytest.raises(ValueError, match="no harmonic"):
+            so.harmonic_complex(0.1, FS, 0.6 * FS)
+        for band in [(2000, 1000), (0.6 * FS, 0.7 * FS)]:
+            with pytest.raises(ValueError, match="band"):
+                so.gaussian_noise(0.1, FS, band=band)
 
     def test_fixed_f0_honors_f_max(self):
         """A fixed F0 with f_max stops below it and fades as a contour does; without

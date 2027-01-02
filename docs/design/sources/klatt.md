@@ -204,6 +204,21 @@ radiation difference: harmonics 1–39 equal source × formants × radiation to
 predict the result from the product, which is the lesson the gallery page
 would teach.
 
+**C7. What equal levels equalize.** [check] (Added 2026-12-31, issue
+#351.) At 60 dB the voiced source has RMS 1 at the lips, and so does a
+noise where voicing is off. While voicing is on, the 50% F0-synchronous
+modulation lowers the noise power by 2.04 dB (the mean of 1² and 0.5²,
+10 log10 0.625). After the formants, the two differ by an amount that
+depends on F0: white noise of unit power comes out with the mean of |H|²
+over frequency, the harmonics with |H| at their own frequencies. Computed
+in closed form through the checker's /a/ (730, 1090, 2440, 3400 and
+4500 Hz) with the impulse source, unvoiced noise re voicing is −0.70 dB at
+90 Hz, +0.15 at 100, +0.28 at 110, −1.39 at 125, −2.42 at 150 and −0.02 at
+200 Hz. The review's measurement through `klatt_synthesize` (five seeds,
+see As built) gave the same pattern within 0.3 dB. No calibration of the
+source can remove the F0 dependence, because it comes from the filter
+acting on lines rather than on a flat spectrum.
+
 ## Proposed design
 
 Layers follow `layout.md`:
@@ -337,6 +352,13 @@ What changed from the proposal above while writing the code:
   formants. While voicing is on, the 50% modulation lowers the noise RMS
   by 2.0 dB, so a noise at 60 dB has RMS 1 only where unvoiced. Measured by
   the review script `checks.py` (section F) in the project notes.
+  *What came of it (2026-12-31):* issue #351 asked whether to change
+  the calibration. The code is unchanged and its docstring now says
+  what 60 dB equalizes and what it does not, with the numbers of C7, which
+  `tools/check_klatt_claims.py` computes. Changing the sound was the other
+  option (raising the noise by 2.0 dB while voiced); it was not taken
+  because no source calibration removes the F0 dependence, and the 2.0 dB
+  is the effect of Klatt's own modulation.
   Each parallel formant is scaled to unit gain at its own frequency, so
   `A2`–`A6` are peak levels. The output is normalized to RMS 1, like the
   generators.

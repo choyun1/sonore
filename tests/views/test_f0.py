@@ -442,6 +442,23 @@ def test_hnr_of_a_vowel_in_noise_is_the_set_ratio(hnr_db):
     assert np.nanmean(track.hnr) == pytest.approx(hnr_db, abs=0.5)
 
 
+@pytest.mark.parametrize("offset", [0.01, 0.3, 1.0])
+def test_a_dc_offset_changes_neither_voicing_nor_hnr(offset):
+    # A constant repeats every period, so an uncentered correlation counted it
+    # as periodic: pauses with a small offset read about 85% voiced and the
+    # HNR of a vowel 10 dB above noise rose by 3 dB at an offset of 1.
+    rng = np.random.default_rng(0)
+    x = np.concatenate([np.zeros(N), vowel(np.full(N, 150.0)), np.zeros(N)])
+    x = (
+        x
+        + 10 ** (-10 / 20) * rng.standard_normal(len(x)) * (np.abs(x) > 0)
+        + 1e-4 * rng.standard_normal(len(x))
+    )
+    plain, shifted = so.f0_track(so.Sound(x, FS)), so.f0_track(so.Sound(x + offset, FS))
+    assert np.array_equal(plain.voiced, shifted.voiced)
+    assert np.nanmean(shifted.hnr) == pytest.approx(np.nanmean(plain.hnr), abs=0.05)
+
+
 def test_hnr_is_nan_where_unvoiced():
     x = np.concatenate([vowel(np.full(N, 150.0)), np.zeros(N)])
     track = so.f0_track(so.Sound(x, FS))

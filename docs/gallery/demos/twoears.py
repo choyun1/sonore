@@ -20,7 +20,7 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # from Albert Bregman and Pierre Ahad's *Demonstrations of Auditory Scene Analysis* (1996), whose
 # recordings and booklet Bregman's laboratory publishes
 # ([McGill](https://webpages.mcgill.ca/staff/Group2/abregm1/web/downloadsdl.htm)). The
-# demonstrations, their design and what they show are their authors' work, and the original
+# demonstrations, their design, and what they show are their authors' work, and the original
 # recordings are the ones to listen to.
 #
 # With two ears, the brain compares what each ear receives. A sound from one side reaches the
@@ -35,13 +35,13 @@ or a cell at a time ("# %%" starts a cell in VS Code, Spyder and Jupytext).
 # room ([18](reverb.html#d-18)), which relate to Demonstration 35.
 #
 # The page tests whether sonore's generators can rebuild each stimulus from the description in its
-# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels and
+# booklet. Each example names the demonstration it reproduces, gives the frequencies, levels, and
 # timing it was built from, and says where it departs from the booklet, for example where the
 # booklet leaves a value open, such as the level of a masker, or where its numbers do not agree
 # with each other. Each example begins with what to listen for, which is what the booklet reports
 # that listeners hear. Nothing on this page measures what a listener hears. The script
 # `tools/check_classic_demos.py` measures 21 of the page's numbers (frequencies, timing, relative
-# levels, interaural phase and correlation) in the sound files and compares them with the booklet
+# levels, interaural phase, and correlation) in the sound files and compares them with the booklet
 # values the page states.
 
 # %% [setup]
@@ -72,8 +72,6 @@ def finish(snd):
 
 
 # %% [markdown]
-# ## Code the examples share
-#
 # Every sound here has two channels, with the left ear first. Levels are in dB relative to a pure
 # tone at RMS 1, which is how `so.pure_tone` makes it, and `so.gaussian_noise` also makes its
 # noise at RMS 1. The examples of one demonstration are scaled together by `finish_together`, so
