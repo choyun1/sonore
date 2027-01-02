@@ -491,6 +491,77 @@ ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
 playhead = [ax]
 
 # %% [markdown]
+# ## Higher and lower voices
+#
+# Singers are grouped into voice types, from bass, baritone, and tenor among men to alto,
+# mezzo-soprano, and soprano among women. This section takes up two ways the types differ. One
+# is the range of pitches the voice sings. The other is the length of the vocal tract, which
+# sets the formants: a shorter tube resonates higher. Bozeman puts women's tracts about 20%
+# shorter than men's (2013, p. 32), writes that the singer's formant is placed mainly by tract
+# length and so goes with the voice type (p. 17), and gives approximate first formants for each
+# type, about a fourth or fifth apart from one category to the next, with sopranos' F1s spanning
+# roughly G4 to G5 and basses' C4 to C5 (pp. 26, 124-125). The types overlap: a high baritone may
+# have higher formants than a heavy tenor (p. 124).
+#
+# This section separates the two. The phrase is sung at two pitches, where it was and a fifth
+# higher (D4 to A4), and by two tracts: the baritone's 17.5 cm, and one 14.6 cm long, with every
+# formant of the same "ah" raised by the ratio of the lengths. The four versions are a long tract
+# low, as a baritone; a long tract high, as a tenor; a short tract low, as an alto; and a short
+# tract high, as a mezzo-soprano. Nothing else changes: the same glottal source, vibrato, and
+# breath.
+
+# %%
+SHORT = 0.146  # [m], the shorter tract, as for the soprano above
+scale_by = 0.175 / SHORT
+SHORT_AH = {name: value * scale_by if name.startswith("F") else value
+            for name, value in BARITONE_AH.items()}
+LINE_UP = ["D4", "E4", "F#4", "G4", "A4", "G4", "F#4", "E4", "D4"]  # the phrase a fifth higher
+VOICE_TYPES = {
+    "long tract, low": sing(LINE),
+    "long tract, high": sing(LINE_UP),
+    "short tract, low": sing(LINE, SHORT_AH, tract_length=SHORT),
+    "short tract, high": sing(LINE_UP, SHORT_AH, tract_length=SHORT),
+}
+semitones = 12 * np.log2(scale_by)
+NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+
+def nearest_note(freq):
+    number = round(69 + 12 * np.log2(freq / 440))
+    return f"{NOTE_NAMES[number % 12]}{number // 12 - 1}"
+
+
+type_rows = [
+    [f"{length * 100:.1f} cm", *[formants[f"F{k}"] for k in range(1, 6)], formants["F1"] / 2,
+     nearest_note(formants["F1"] / 2)]
+    for length, formants in [(0.175, BARITONE_AH), (SHORT, SHORT_AH)]
+]
+
+# %% [markdown]
+# The table gives the formants of "ah" for each tract and the pitch at which the second harmonic
+# meets F1, where "ah" turns over. Shortening the tract by {{ f"{100 * (1 - SHORT / 0.175):.0f}" }}%
+# raises every formant by {{ f"{semitones:.1f}" }} semitones, less than the fourth or fifth between
+# neighboring categories in Bozeman's chart. Scaled this simply, tract length accounts for only
+# part of the difference between the types that his chart shows.
+#
+# {{ markdown_table(["Tract", "F1 [Hz]", "F2 [Hz]", "F3 [Hz]", "F4 [Hz]", "F5 [Hz]",
+#                    "Turning pitch [Hz]", "Nearest note"], type_rows,
+#                   digits=[None, 0, 0, 0, 0, 0, 0, None]) }}
+
+# %% [about]
+# This plays the phrase four times: long tract low, long tract high, short tract low, and short
+# tract high. Listen for how the short tract changes the voice at the same pitch, and for which
+# of the two differences, pitch or tract, does more to make the voice sound like a higher type.
+
+# %% [demo sv9] One phrase at two pitches and with two tract lengths
+sound, starts = sequence(list(VOICE_TYPES.values()))
+fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
+spectrogram(ax, sound, fmax=6000)
+label_parts(ax, starts, list(VOICE_TYPES), 5600)
+ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+playhead = [ax]
+
+# %% [markdown]
 # ## Carrying over an orchestra
 #
 # An opera singer is heard over an orchestra without a microphone. Sundberg (1995) reviews the
@@ -561,7 +632,7 @@ carry_rows = [[f"{c:.0f}", levels["singer's formant"][i] - levels["orchestra"][i
 # singer's formant, the voice 6 dB below the orchestra each time. Listen for which voice you can
 # follow through the noise.
 
-# %% [demo sv9] A voice over orchestra noise with two settings of its upper formants
+# %% [demo sv10] A voice over orchestra noise with two settings of its upper formants
 sound, starts = sequence([orchestra, orchestra + speaker, orchestra + singer])
 fig, (ax_s, ax_b) = plt.subplots(1, 2, figsize=(10, 3.4), width_ratios=[2.2, 1], layout="constrained")
 spectrogram(ax_s, sound)
@@ -625,21 +696,21 @@ def show_vibrato(names):
 # perfectly regular. Listen for whether the straight tone sounds more synthetic, and whether the
 # regular wobble stands out more than the drifting one.
 
-# %% [demo sv10] No vibrato, a drifting vibrato, and a regular one
+# %% [demo sv11] No vibrato, a drifting vibrato, and a regular one
 sound, fig, playhead = show_vibrato(["straight", "5.5 Hz, ±80 cents", "the same, no drift"])
 
 # %% [about]
 # This plays the chosen vibrato at 4 Hz, 5.5 Hz, and 7.5 Hz. Listen for the slow one turning into
 # a wobble and the fast one into a bleat.
 
-# %% [demo sv11] Slower and faster
+# %% [demo sv12] Slower and faster
 sound, fig, playhead = show_vibrato(["4 Hz", "5.5 Hz, ±80 cents", "7.5 Hz"])
 
 # %% [about]
 # This plays the chosen vibrato 30, 80, and 150 cents either side of the note. Listen for where
 # the pitch is heard: the note in the middle of the wobble stays the same in all three.
 
-# %% [demo sv12] Narrower and wider
+# %% [demo sv13] Narrower and wider
 sound, fig, playhead = show_vibrato(["±30 cents", "5.5 Hz, ±80 cents", "±150 cents"])
 
 # %% [math]
@@ -660,7 +731,7 @@ sound, fig, playhead = show_vibrato(["±30 cents", "5.5 Hz, ±80 cents", "±150 
 # %% [about]
 # This plays the baritone's scale on "ah" sung with vibrato (VocalSet, male6, CC BY 4.0).
 
-# %% [demo sv13] The same scale sung with vibrato
+# %% [demo sv14] The same scale sung with vibrato
 sound, starts = sequence([so.load(fetch("docs/singing/m6_scale_ah_vibrato.flac")).mono()])
 fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
 spectrogram(ax, sound)
@@ -727,7 +798,7 @@ for name, (rd, breath) in MODES.items():
 # This plays the start of the phrase with a breathy, a balanced, and a hard onset. Listen for
 # the "h" before the first, and the small click at the start of the last.
 
-# %% [demo sv14] Breathy, balanced, and hard onsets
+# %% [demo sv15] Breathy, balanced, and hard onsets
 sound, starts = sequence(onsets)
 fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
 spectrogram(ax, sound)
@@ -739,7 +810,7 @@ playhead = [ax]
 # This holds "ah" on G3 pressed, in flow, and breathy. Listen for the pressed note's buzz, and for
 # the breathy note's hiss over a softer, rounder tone.
 
-# %% [demo sv15] Pressed, flow, and breathy
+# %% [demo sv16] Pressed, flow, and breathy
 sound, starts = sequence(list(mode_notes.values()))
 fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
 spectrogram(ax, sound)

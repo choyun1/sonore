@@ -92,6 +92,12 @@ as in table 1, its strongest band from 2 to 4 kHz is 14.5 dB below its strongest
 at the soft edge of the singers' 6 to 14.4 dB. Round 11 made the way down mirror the way up,
 G3 A3 B3 C4 D4 C4 B3 A3 G3, on Cho's ask; Cho: "Yes that works".
 
+What came of it (2027-01-02, later): after seeing the built page, Cho asked for a section on
+upper and lower voices. It sits after "Turning over" and sings the phrase at two pitches (G3 and
+a fifth higher) with two tract lengths (17.5 and 14.6 cm, formants scaled by their ratio), so
+that pitch and tract length can be heard apart. It has not had a listening round before going on
+the page.
+
 ## How it compares with trained singers
 
 VocalSet (Wilkins, Seetharaman, Wahl & Pardo, 2018) has 20 trained singers, CC BY 4.0. The
