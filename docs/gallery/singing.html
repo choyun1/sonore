@@ -873,6 +873,35 @@ label_parts(ax, starts, list(VOICE_TYPES), 5600)
 ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram (Hann 30 ms)&quot;)
 playhead = [ax]</code></pre></details>
 </article>
+<p>The two can also change separately in one person. Thirty trans men who had taken testosterone
+for at least nine months spoke with an average pitch of 116.8 Hz, close to the 110.6 Hz of cis
+men and far from the 192.5 Hz of cis women, while their vocal tract length, estimated from their
+formants, was 15.7 cm, between the cis women's 15.0 cm and the cis men's 16.9 cm and different
+from both (Hodges-Simeon et al., 2021).</p>
+<p>A countertenor and an alto show the same separation the other way round: they sing the same
+notes, but the countertenor does it with a man's vocal tract. The next sound holds one note in
+their shared range, A4, with the two tracts above and nothing else changed.</p>
+<div class="cell"><details class="code"><summary>Code</summary><pre><code class="language-python">countertenor = sing([&quot;A4&quot;], last=2.0)
+alto = sing([&quot;A4&quot;], SHORT_AH, tract_length=SHORT, last=2.0)</code></pre></details></div>
+
+<article class="sound" id="d-sv10" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9950041287946281, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 5.01609977324263}]">
+  <div class="about">
+    <h3>One note with a long and a short tract</h3>
+    <div class="desc"><p>This plays A4 on "ah" with the 17.5 cm tract, as a countertenor, then with the 14.6 cm tract, as
+an alto. Listen for the difference in color at the same pitch.</p></div>
+    <audio controls preload="metadata" src="audio/sv10_one_note_with_a_long_and_a_short_tract.flac"></audio>
+  </div>
+  <figure class="plot"><div class="plate">
+    <img src="img/sv10_one_note_with_a_long_and_a_short_tract.png" width="1000" height="320" alt="Plots of the one note with a long and a short tract sound" loading="lazy">
+    <div class="heads" aria-hidden="true"></div>
+  </div></figure>
+  <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence([countertenor, alto])
+fig, ax = plt.subplots(figsize=(10, 3.2), layout=&quot;constrained&quot;)
+spectrogram(ax, sound, fmax=6000)
+label_parts(ax, starts, [&quot;17.5 cm tract&quot;, &quot;14.6 cm tract&quot;], 5600)
+ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram (Hann 30 ms)&quot;)
+playhead = [ax]</code></pre></details>
+</article>
 </section>
 <section aria-labelledby="h-carrying-over-an-orchestra">
 <h2 id="h-carrying-over-an-orchestra">Carrying over an orchestra</h2>
@@ -932,16 +961,16 @@ singer's formant comes within about 2 dB of the orchestra, and the speech-like v
 14 dB below it. At 4 kHz, where the speech-like voice has its F5, it is the stronger of the two.</p>
 <div class="table"><table><thead><tr><th class="right">Band [Hz]</th><th class="right">Singer's formant re orchestra [dB]</th><th class="right">Speech-like re orchestra [dB]</th></tr></thead><tbody><tr><td class="right">2000</td><td class="right">-17.9</td><td class="right">-21.0</td></tr><tr><td class="right">2520</td><td class="right">-2.1</td><td class="right">-11.2</td></tr><tr><td class="right">3175</td><td class="right">-1.2</td><td class="right">-13.6</td></tr><tr><td class="right">4000</td><td class="right">-16.4</td><td class="right">-11.4</td></tr></tbody></table></div>
 
-<article class="sound" id="d-sv10" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.6664613211263021, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 19.413378684807256}]">
+<article class="sound" id="d-sv11" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.6664613211263021, &quot;top&quot;: 0.07633880718954245, &quot;bottom&quot;: 0.853841761131536, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 19.413378684807256}]">
   <div class="about">
     <h3>A voice over orchestra noise with two settings of its upper formants</h3>
     <div class="desc"><p>This plays the orchestra noise alone, then with the voice with speech-like formants, then with the
 singer's formant, the voice 6 dB below the orchestra each time. Listen for which voice you can
 follow through the noise.</p></div>
-    <audio controls preload="metadata" src="audio/sv10_a_voice_over_orchestra_noise_with_two_settings_of_its_upper_formants.flac"></audio>
+    <audio controls preload="metadata" src="audio/sv11_a_voice_over_orchestra_noise_with_two_settings_of_its_upper_formants.flac"></audio>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv10_a_voice_over_orchestra_noise_with_two_settings_of_its_upper_formants.png" width="1000" height="340" alt="Plots of the a voice over orchestra noise with two settings of its upper formants sound" loading="lazy">
+    <img src="img/sv11_a_voice_over_orchestra_noise_with_two_settings_of_its_upper_formants.png" width="1000" height="340" alt="Plots of the a voice over orchestra noise with two settings of its upper formants sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence([orchestra, orchestra + speaker, orchestra + singer])
@@ -998,44 +1027,44 @@ def show_vibrato(names):
     ax.grid(ls=&quot;:&quot;)
     return sound, fig, [ax]</code></pre></details></div>
 
-<article class="sound" id="d-sv11" data-regions="[{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}]">
+<article class="sound" id="d-sv12" data-regions="[{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}]">
   <div class="about">
     <h3>No vibrato, a drifting vibrato, and a regular one</h3>
     <div class="desc"><p>This plays D4 held with no vibrato, with the chosen vibrato, and with the same vibrato made
 perfectly regular. Listen for whether the straight tone sounds more synthetic, and whether the
 regular wobble stands out more than the drifting one.</p></div>
-    <audio controls preload="metadata" src="audio/sv11_no_vibrato_a_drifting_vibrato_and_a_regular_one.flac"></audio>
+    <audio controls preload="metadata" src="audio/sv12_no_vibrato_a_drifting_vibrato_and_a_regular_one.flac"></audio>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv11_no_vibrato_a_drifting_vibrato_and_a_regular_one.png" width="1000" height="300" alt="Plots of the no vibrato, a drifting vibrato, and a regular one sound" loading="lazy">
+    <img src="img/sv12_no_vibrato_a_drifting_vibrato_and_a_regular_one.png" width="1000" height="300" alt="Plots of the no vibrato, a drifting vibrato, and a regular one sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound, fig, playhead = show_vibrato([&quot;straight&quot;, &quot;5.5 Hz, ±80 cents&quot;, &quot;the same, no drift&quot;])</code></pre></details>
 </article>
 
-<article class="sound" id="d-sv12" data-regions="[{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}]">
+<article class="sound" id="d-sv13" data-regions="[{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}]">
   <div class="about">
     <h3>Slower and faster</h3>
     <div class="desc"><p>This plays the chosen vibrato at 4 Hz, 5.5 Hz, and 7.5 Hz. Listen for the slow one turning into
 a wobble and the fast one into a bleat.</p></div>
-    <audio controls preload="metadata" src="audio/sv12_slower_and_faster.flac"></audio>
+    <audio controls preload="metadata" src="audio/sv13_slower_and_faster.flac"></audio>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv12_slower_and_faster.png" width="1000" height="300" alt="Plots of the slower and faster sound" loading="lazy">
+    <img src="img/sv13_slower_and_faster.png" width="1000" height="300" alt="Plots of the slower and faster sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound, fig, playhead = show_vibrato([&quot;4 Hz&quot;, &quot;5.5 Hz, ±80 cents&quot;, &quot;7.5 Hz&quot;])</code></pre></details>
 </article>
 
-<article class="sound" id="d-sv13" data-regions="[{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}]">
+<article class="sound" id="d-sv14" data-regions="[{&quot;x0&quot;: 0.06581147699652778, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.08651731481481473, &quot;bottom&quot;: 0.834353995949074, &quot;t0&quot;: 0.0, &quot;t1&quot;: 6.8}]">
   <div class="about">
     <h3>Narrower and wider</h3>
     <div class="desc"><p>This plays the chosen vibrato 30, 80, and 150 cents either side of the note. Listen for where
 the pitch is heard: the note in the middle of the wobble stays the same in all three.</p></div>
-    <audio controls preload="metadata" src="audio/sv13_narrower_and_wider.flac"></audio>
+    <audio controls preload="metadata" src="audio/sv14_narrower_and_wider.flac"></audio>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv13_narrower_and_wider.png" width="1000" height="300" alt="Plots of the narrower and wider sound" loading="lazy">
+    <img src="img/sv14_narrower_and_wider.png" width="1000" height="300" alt="Plots of the narrower and wider sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound, fig, playhead = show_vibrato([&quot;±30 cents&quot;, &quot;5.5 Hz, ±80 cents&quot;, &quot;±150 cents&quot;])</code></pre></details>
@@ -1048,14 +1077,14 @@ shrinks to nothing over the last 0.2 s. "No drift" sets both 0.08s to 0. Since <
 the wobble spans the same musical interval at every pitch.</p></details>
 <p>The same VocalSet baritone who sang the straight scale above sings it again with vibrato.</p>
 
-<article class="sound" id="d-sv14" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 8.612925170068028}]">
+<article class="sound" id="d-sv15" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 8.612925170068028}]">
   <div class="about">
     <h3>The same scale sung with vibrato</h3>
     <div class="desc"><p>This plays the baritone's scale on "ah" sung with vibrato (VocalSet, male6, CC BY 4.0).</p></div>
-    <audio controls preload="metadata" src="audio/sv14_the_same_scale_sung_with_vibrato.flac"></audio>
+    <audio controls preload="metadata" src="audio/sv15_the_same_scale_sung_with_vibrato.flac"></audio>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv14_the_same_scale_sung_with_vibrato.png" width="1000" height="320" alt="Plots of the the same scale sung with vibrato sound" loading="lazy">
+    <img src="img/sv15_the_same_scale_sung_with_vibrato.png" width="1000" height="320" alt="Plots of the the same scale sung with vibrato sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence([so.load(fetch(&quot;docs/singing/m6_scale_ah_vibrato.flac&quot;)).mono()])
@@ -1108,15 +1137,15 @@ harmonics. These are settings of a synthesizer, not measurements of singers: Boz
 a round number for teaching, and the <span class="tex">R_d</span> of a real singer's pulses varies with pitch and
 loudness.</p>
 
-<article class="sound" id="d-sv15" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 5.465079365079365}]">
+<article class="sound" id="d-sv16" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.995833, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 5.465079365079365}]">
   <div class="about">
     <h3>Breathy, balanced, and hard onsets</h3>
     <div class="desc"><p>This plays the start of the phrase with a breathy, a balanced, and a hard onset. Listen for
 the "h" before the first, and the small click at the start of the last.</p></div>
-    <audio controls preload="metadata" src="audio/sv15_breathy_balanced_and_hard_onsets.flac"></audio>
+    <audio controls preload="metadata" src="audio/sv16_breathy_balanced_and_hard_onsets.flac"></audio>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv15_breathy_balanced_and_hard_onsets.png" width="1000" height="320" alt="Plots of the breathy, balanced, and hard onsets sound" loading="lazy">
+    <img src="img/sv16_breathy_balanced_and_hard_onsets.png" width="1000" height="320" alt="Plots of the breathy, balanced, and hard onsets sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence(onsets)
@@ -1127,15 +1156,15 @@ ax.set(xlabel=&quot;Time [s]&quot;, title=&quot;Spectrogram (Hann 30 ms)&quot;)
 playhead = [ax]</code></pre></details>
 </article>
 
-<article class="sound" id="d-sv16" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 6.817006802721089}]">
+<article class="sound" id="d-sv17" data-regions="[{&quot;x0&quot;: 0.0658427269965278, &quot;x1&quot;: 0.9958329999999999, &quot;top&quot;: 0.0811099826388888, &quot;bottom&quot;: 0.844706871202257, &quot;t0&quot;: -0.01746031746031746, &quot;t1&quot;: 6.817006802721089}]">
   <div class="about">
     <h3>Pressed, flow, and breathy</h3>
     <div class="desc"><p>This holds "ah" on G3 pressed, in flow, and breathy. Listen for the pressed note's buzz, and for
 the breathy note's hiss over a softer, rounder tone.</p></div>
-    <audio controls preload="metadata" src="audio/sv16_pressed_flow_and_breathy.flac"></audio>
+    <audio controls preload="metadata" src="audio/sv17_pressed_flow_and_breathy.flac"></audio>
   </div>
   <figure class="plot"><div class="plate">
-    <img src="img/sv16_pressed_flow_and_breathy.png" width="1000" height="320" alt="Plots of the pressed, flow, and breathy sound" loading="lazy">
+    <img src="img/sv17_pressed_flow_and_breathy.png" width="1000" height="320" alt="Plots of the pressed, flow, and breathy sound" loading="lazy">
     <div class="heads" aria-hidden="true"></div>
   </div></figure>
   <details class="code"><summary>Code</summary><pre><code class="language-python">sound, starts = sequence(list(mode_notes.values()))
@@ -1160,7 +1189,7 @@ page are there to be compared with it.</p>
 </section>
 <section aria-labelledby="h-references">
 <h2 id="h-references">References</h2>
-<ul><li>Beethoven, L. van (1808). Symphony No. 5 in C minor, Op. 67, first movement. Performed for and released into the public domain by Musopen. <a href="https://archive.org/details/SymphonyNo.5" target="_blank" rel="noopener">Internet Archive</a>.</li><li>Bozeman, K. W. (2013). <em>Practical Vocal Acoustics: Pedagogic Applications for Teachers and Singers</em>. Pendragon Press (Vox Musicae 9).</li><li>Fant, G. (1995). The LF-model revisited. Transformations and frequency domain analysis. <em>STL-QPSR</em> 36(2-3), 119-156.</li><li>Klatt, D. H. (1980). Software for a cascade/parallel formant synthesizer. <em>J. Acoust. Soc. Am.</em> 67(3), 971-995. <a href="https://doi.org/10.1121/1.383940" target="_blank" rel="noopener">doi:10.1121/1.383940</a>.</li><li>Peterson, G. E. &amp; Barney, H. L. (1952). Control methods used in a study of the vowels. <em>J. Acoust. Soc. Am.</em> 24(2), 175-184. <a href="https://doi.org/10.1121/1.1906875" target="_blank" rel="noopener">doi:10.1121/1.1906875</a>.</li><li>Sundberg, J. (1995). The singer's formant revisited. <em>STL-QPSR</em> 36(2-3), 83-96.</li><li>Wilkins, J., Seetharaman, P., Wahl, A. &amp; Pardo, B. (2018). VocalSet: a singing voice dataset. <em>Proc. ISMIR 2018</em>, 468-474. Data: <a href="https://doi.org/10.5281/zenodo.1193957" target="_blank" rel="noopener">doi:10.5281/zenodo.1193957</a>, CC BY 4.0.</li></ul>
+<ul><li>Beethoven, L. van (1808). Symphony No. 5 in C minor, Op. 67, first movement. Performed for and released into the public domain by Musopen. <a href="https://archive.org/details/SymphonyNo.5" target="_blank" rel="noopener">Internet Archive</a>.</li><li>Bozeman, K. W. (2013). <em>Practical Vocal Acoustics: Pedagogic Applications for Teachers and Singers</em>. Pendragon Press (Vox Musicae 9).</li><li>Fant, G. (1995). The LF-model revisited. Transformations and frequency domain analysis. <em>STL-QPSR</em> 36(2-3), 119-156.</li><li>Hodges-Simeon, C. R., Grail, G. P. O., Albert, G., Groll, M. D., Stepp, C. E., Carré, J. M. &amp; Arnocky, S. A. (2021). Testosterone therapy masculinizes speech and gender presentation in transgender men. <em>Scientific Reports</em> 11. <a href="https://doi.org/10.1038/s41598-021-82134-2" target="_blank" rel="noopener">doi:10.1038/s41598-021-82134-2</a>.</li><li>Klatt, D. H. (1980). Software for a cascade/parallel formant synthesizer. <em>J. Acoust. Soc. Am.</em> 67(3), 971-995. <a href="https://doi.org/10.1121/1.383940" target="_blank" rel="noopener">doi:10.1121/1.383940</a>.</li><li>Peterson, G. E. &amp; Barney, H. L. (1952). Control methods used in a study of the vowels. <em>J. Acoust. Soc. Am.</em> 24(2), 175-184. <a href="https://doi.org/10.1121/1.1906875" target="_blank" rel="noopener">doi:10.1121/1.1906875</a>.</li><li>Sundberg, J. (1995). The singer's formant revisited. <em>STL-QPSR</em> 36(2-3), 83-96.</li><li>Wilkins, J., Seetharaman, P., Wahl, A. &amp; Pardo, B. (2018). VocalSet: a singing voice dataset. <em>Proc. ISMIR 2018</em>, 468-474. Data: <a href="https://doi.org/10.5281/zenodo.1193957" target="_blank" rel="noopener">doi:10.5281/zenodo.1193957</a>, CC BY 4.0.</li></ul>
 </section>
 <footer>This page is the script <code>docs/gallery/music/singing.py</code> in the <a href="https://github.com/choyun1/sonore" target="_blank" rel="noopener">sonore repository</a>, run cell by cell by <code>docs/gallery/build.py</code>: each block of code is shown exactly as it ran. Run it yourself from the repository root with <code>python docs/gallery/music/singing.py</code>, or a cell at a time.<p class="counted">This site counts visits with <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>: it keeps totals of pages viewed, sounds played and code run, sets no cookies and stores no IP addresses.</p><div class="links"><a class="front" href="../">sonore home page</a><a class="repo" href="https://github.com/choyun1/sonore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a class="ref" href="../api/">API reference</a></div></footer>
 </main>

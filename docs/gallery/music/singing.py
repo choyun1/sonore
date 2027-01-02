@@ -564,6 +564,33 @@ ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
 playhead = [ax]
 
 # %% [markdown]
+# The two can also change separately in one person. Thirty trans men who had taken testosterone
+# for at least nine months spoke with an average pitch of 116.8 Hz, close to the 110.6 Hz of cis
+# men and far from the 192.5 Hz of cis women, while their vocal tract length, estimated from their
+# formants, was 15.7 cm, between the cis women's 15.0 cm and the cis men's 16.9 cm and different
+# from both (Hodges-Simeon et al., 2021).
+#
+# A countertenor and an alto show the same separation the other way round: they sing the same
+# notes, but the countertenor does it with a man's vocal tract. The next sound holds one note in
+# their shared range, A4, with the two tracts above and nothing else changed.
+
+# %%
+countertenor = sing(["A4"], last=2.0)
+alto = sing(["A4"], SHORT_AH, tract_length=SHORT, last=2.0)
+
+# %% [about]
+# This plays A4 on "ah" with the 17.5 cm tract, as a countertenor, then with the 14.6 cm tract, as
+# an alto. Listen for the difference in color at the same pitch.
+
+# %% [demo sv10] One note with a long and a short tract
+sound, starts = sequence([countertenor, alto])
+fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
+spectrogram(ax, sound, fmax=6000)
+label_parts(ax, starts, ["17.5 cm tract", "14.6 cm tract"], 5600)
+ax.set(xlabel="Time [s]", title="Spectrogram (Hann 30 ms)")
+playhead = [ax]
+
+# %% [markdown]
 # ## Carrying over an orchestra
 #
 # An opera singer is heard over an orchestra without a microphone. Sundberg (1995) reviews the
@@ -634,7 +661,7 @@ carry_rows = [[f"{c:.0f}", levels["singer's formant"][i] - levels["orchestra"][i
 # singer's formant, the voice 6 dB below the orchestra each time. Listen for which voice you can
 # follow through the noise.
 
-# %% [demo sv10] A voice over orchestra noise with two settings of its upper formants
+# %% [demo sv11] A voice over orchestra noise with two settings of its upper formants
 sound, starts = sequence([orchestra, orchestra + speaker, orchestra + singer])
 fig, (ax_s, ax_b) = plt.subplots(1, 2, figsize=(10, 3.4), width_ratios=[2.2, 1], layout="constrained")
 spectrogram(ax_s, sound)
@@ -698,21 +725,21 @@ def show_vibrato(names):
 # perfectly regular. Listen for whether the straight tone sounds more synthetic, and whether the
 # regular wobble stands out more than the drifting one.
 
-# %% [demo sv11] No vibrato, a drifting vibrato, and a regular one
+# %% [demo sv12] No vibrato, a drifting vibrato, and a regular one
 sound, fig, playhead = show_vibrato(["straight", "5.5 Hz, ±80 cents", "the same, no drift"])
 
 # %% [about]
 # This plays the chosen vibrato at 4 Hz, 5.5 Hz, and 7.5 Hz. Listen for the slow one turning into
 # a wobble and the fast one into a bleat.
 
-# %% [demo sv12] Slower and faster
+# %% [demo sv13] Slower and faster
 sound, fig, playhead = show_vibrato(["4 Hz", "5.5 Hz, ±80 cents", "7.5 Hz"])
 
 # %% [about]
 # This plays the chosen vibrato 30, 80, and 150 cents either side of the note. Listen for where
 # the pitch is heard: the note in the middle of the wobble stays the same in all three.
 
-# %% [demo sv13] Narrower and wider
+# %% [demo sv14] Narrower and wider
 sound, fig, playhead = show_vibrato(["±30 cents", "5.5 Hz, ±80 cents", "±150 cents"])
 
 # %% [math]
@@ -733,7 +760,7 @@ sound, fig, playhead = show_vibrato(["±30 cents", "5.5 Hz, ±80 cents", "±150 
 # %% [about]
 # This plays the baritone's scale on "ah" sung with vibrato (VocalSet, male6, CC BY 4.0).
 
-# %% [demo sv14] The same scale sung with vibrato
+# %% [demo sv15] The same scale sung with vibrato
 sound, starts = sequence([so.load(fetch("docs/singing/m6_scale_ah_vibrato.flac")).mono()])
 fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
 spectrogram(ax, sound)
@@ -800,7 +827,7 @@ for name, (rd, breath) in MODES.items():
 # This plays the start of the phrase with a breathy, a balanced, and a hard onset. Listen for
 # the "h" before the first, and the small click at the start of the last.
 
-# %% [demo sv15] Breathy, balanced, and hard onsets
+# %% [demo sv16] Breathy, balanced, and hard onsets
 sound, starts = sequence(onsets)
 fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
 spectrogram(ax, sound)
@@ -812,7 +839,7 @@ playhead = [ax]
 # This holds "ah" on G3 pressed, in flow, and breathy. Listen for the pressed note's buzz, and for
 # the breathy note's hiss over a softer, rounder tone.
 
-# %% [demo sv16] Pressed, flow, and breathy
+# %% [demo sv17] Pressed, flow, and breathy
 sound, starts = sequence(list(mode_notes.values()))
 fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
 spectrogram(ax, sound)
@@ -843,6 +870,10 @@ playhead = [ax]
 #   Singers*. Pendragon Press (Vox Musicae 9).
 # - Fant, G. (1995). The LF-model revisited. Transformations and frequency domain analysis.
 #   *STL-QPSR* 36(2-3), 119-156.
+# - Hodges-Simeon, C. R., Grail, G. P. O., Albert, G., Groll, M. D., Stepp, C. E., Carré, J. M. &
+#   Arnocky, S. A. (2021). Testosterone therapy masculinizes speech and gender presentation in
+#   transgender men. *Scientific Reports* 11.
+#   [doi:10.1038/s41598-021-82134-2](https://doi.org/10.1038/s41598-021-82134-2).
 # - Klatt, D. H. (1980). Software for a cascade/parallel formant synthesizer. *J. Acoust. Soc. Am.*
 #   67(3), 971-995. [doi:10.1121/1.383940](https://doi.org/10.1121/1.383940).
 # - Peterson, G. E. & Barney, H. L. (1952). Control methods used in a study of the vowels. *J.
