@@ -36,6 +36,11 @@ STRINGS = {  # name: (TinySOL folder, file prefix, lowest and highest MIDI note 
     "viola": ("Viola", "Va", 48, 72),
     "violin": ("Violin", "Vn", 55, 84),
 }
+WINDS = {  # name: (TinySOL folder, file prefix, lowest and highest MIDI note kept)
+    "oboe": ("Oboe", "Ob", 58, 84),
+    "clarinet": ("Clarinet_Bb", "ClBb", 50, 79),
+    "bassoon": ("Bassoon", "Bn", 34, 67),
+}
 SINGERS = ("male4", "male6", "male8", "female4", "female5", "female8")
 
 
@@ -71,10 +76,11 @@ def organ(folder):
     return store
 
 
-def strings(root):
+def strings(root, family="Strings", instruments=STRINGS):
+    """Every mf ordinario note of the family's instruments in their ranges, by "name/NOTE"."""
     store = {}
-    for name, (folder, short, low, high) in STRINGS.items():
-        files = sorted((root / "Strings" / folder / "ordinario").glob(f"{short}-ord-*-mf-*.wav"))
+    for name, (folder, short, low, high) in instruments.items():
+        files = sorted((root / family / folder / "ordinario").glob(f"{short}-ord-*-mf-*.wav"))
         for midi in range(low, high + 1):
             tag = f"{NAMES[midi % 12]}{midi // 12 - 1}"
             match = [f for f in files if f"-ord-{tag}-mf-" in f.name]
@@ -122,6 +128,7 @@ def main():
     for name, store in (
         ("organ", organ(args.organ)),
         ("strings", strings(args.tinysol)),
+        ("winds", strings(args.tinysol, "Winds", WINDS)),
         ("voices", voices(args.vocalset)),
     ):
         np.savez_compressed(OUT / f"{name}.npz", **store)

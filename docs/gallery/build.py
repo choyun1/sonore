@@ -425,6 +425,7 @@ def choice_part(ns: dict, about: str) -> dict:
         "about": "".join(shared),
         "choices": choices,
         "menu": ns.pop("menu", "Version"),
+        "sound_menu": ns.pop("sound_menu", None),
         "choice_about": {k: "".join(v) for k, v in own.items()},
     }
     if "score" in ns:
@@ -992,14 +993,16 @@ JS = """
     // A version may have several sounds, a player each (as a pair has); each player swaps to the
     // chosen version's sound of the same place in the list.
     const own = items.filter((o) => o.el === el), item = own[0], choices = JSON.parse(el.dataset.choices);
-    const select = el.querySelector("select"), img = el.querySelector(".plate img");
+    const select = el.querySelector("select:not(.sound-menu)"), img = el.querySelector(".plate img");
+    // A second menu, if there is one, picks which of the version's sounds the one player plays.
+    const soundMenu = el.querySelector("select.sound-menu");
     const notation = el.querySelector(".notation");
     if (notation) setupScore(item, notation);
     const show = (label) => {
       const c = choices[label];
       img.src = c.img; img.width = c.size[0]; img.height = c.size[1];
       own.forEach((o, k) => {
-        const track = c.tracks[k], playing = !o.audio.paused, t = o.audio.currentTime;
+        const track = c.tracks[soundMenu ? Number(soundMenu.value) : k], playing = !o.audio.paused, t = o.audio.currentTime;
         o.audio.pause();
         if (!o.audio.src.endsWith(track.audio)) {
           o.audio.src = track.audio;
@@ -1017,6 +1020,7 @@ JS = """
       own.forEach(draw);
     };
     select.addEventListener("change", () => show(select.value));
+    if (soundMenu) soundMenu.addEventListener("change", () => show(select.value));
     show(select.value);
     if (notation) new ResizeObserver(() => drawScore(item)).observe(notation);
   });
@@ -1781,6 +1785,11 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
             "tracks": tracks,
         }
     pair = isinstance(choices[first]["sound"], dict)
+    # With ``sound_menu`` set, a version's several sounds are picked from a second menu for one
+    # player, in place of a player each (the chorale on a tone or on three ensembles).
+    sound_menu = part.get("sound_menu") if pair else None
+    if sound_menu:
+        pair = False
     options = "".join(
         f'<option value="{html.escape(label)}">{html.escape(label[0].upper() + label[1:])}</option>'
         for label in choices
@@ -1806,6 +1815,14 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     menu_id = f"menu-{key}"
     menu = f'<p class="choose"><label for="{menu_id}">{html.escape(part["menu"])}</label> <select id="{menu_id}">{options}</select></p>'
     first_tracks = data[first]["tracks"]
+    if sound_menu:
+        sound_options = "".join(
+            f'<option value="{k}">{html.escape(t)}</option>' for k, t in enumerate(choices[first]["sound"])
+        )
+        menu += (
+            f' <p class="choose"><label for="{menu_id}-sound">{html.escape(sound_menu)}</label> '
+            f'<select class="sound-menu" id="{menu_id}-sound">{sound_options}</select></p>'
+        )
     if pair:  # the menu alone on its row, and a player for each sound beside the description
         labels = list(choices[first]["sound"])
         players = "".join(

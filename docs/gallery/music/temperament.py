@@ -927,6 +927,344 @@ def chorale_demo(voices, tuning):
 # 10 to 14 cents from just. In every other chord on a beat, no pair with an outer voice is more
 # than 7.7 cents from just.
 
+# %%
+# Instruments for the chorale: notes rebuilt from measured recordings (instrument-tones.md).
+import dataclasses
+
+TONE_DATA = "docs/gallery/data/instrument-tones/"
+NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+
+def at_unit_level(tracks):
+    """The note scaled to RMS 1 over its steady part, so every part and note of a chorale is
+    equally strong, as the listening rounds settled (instrument-tones.md, D9)."""
+    middle = tracks.amp[:, int(tracks.steady[0] / tracks.hop) : int(tracks.steady[1] / tracks.hop)]
+    level = np.sqrt(0.5 * np.sum(np.median(middle, axis=1) ** 2))
+    return dataclasses.replace(tracks, amp=tracks.amp / level, noise_psd=tracks.noise_psd / level**2)
+
+
+def load_tones(name):
+    """The measured notes of one set, as so.HarmonicTracks by key ("C4", "cello/C3",
+    "male6/C4") at unit level, and each note's settled time [s] where the set stores one."""
+    data = np.load(fetch(TONE_DATA + name + ".npz"))
+    tracks, settled = {}, {}
+    for key in sorted({k.rsplit("/", 1)[0] for k in data.files}):
+        f0, start, stop, hop = data[key + "/scalars"]
+        tracks[key] = at_unit_level(so.HarmonicTracks(
+            amp=10 ** (data[key + "/amp_db"].astype(float) / 20),
+            contour=data[key + "/contour"].astype(float),
+            f0=float(f0),
+            steady=(float(start), float(stop)),
+            noise_freqs=data[key + "/noise_freqs"].astype(float),
+            noise_psd=data[key + "/noise_psd"].astype(float),
+            noise_level=data[key + "/noise_level"].astype(float),
+            fs=FS,
+            hop=float(hop),
+        ))
+        if key + "/settled" in data.files:
+            settled[key] = float(data[key + "/settled"])
+    return tracks, settled
+
+
+def midi_number(note):
+    return int(round(69 + 12 * np.log2(so.note_to_freq(note) / 440.0)))
+
+
+def midi_name(midi):
+    return f"{NOTE_NAMES[midi % 12]}{midi // 12 - 1}"
+
+
+def smooth_across_notes(tones, semitones=2):
+    """Each note's harmonic levels moved to the median of its neighbors within ``semitones``
+    on the same instrument, harmonic by harmonic, over their steady parts; the note's own
+    changes in time are kept. A recording's single-harmonic levels change by up to 18 dB from
+    note to note with the room and microphone (instrument-tones.md, round 1), and Cho heard
+    the organ's C4 and F4 and the violin's C4 as muted: the organ C4's harmonics 2 and 3 were
+    26 and 30 dB under its fundamental against 11 to 25 dB on its neighbors."""
+    def steady_db(tracks):
+        a, b = int(tracks.steady[0] / tracks.hop), int(tracks.steady[1] / tracks.hop)
+        return 20 * np.log10(np.median(tracks.amp[:, a:b], axis=1) + 1e-12)
+    keyed = {}
+    for key, tracks in tones.items():
+        instrument, _, note = key.rpartition("/")
+        keyed[key] = (instrument, midi_number(note), steady_db(tracks))
+    out = {}
+    for key, tracks in tones.items():
+        instrument, midi, own = keyed[key]
+        near = [db for inst, m, db in keyed.values() if inst == instrument and abs(m - midi) <= semitones]
+        rows = min(len(db) for db in near)
+        target = np.median(np.stack([db[:rows] for db in near]), axis=0)
+        offset = np.zeros(len(own))
+        offset[:rows] = target - own[:rows]
+        offset[rows:] = offset[rows - 1] if rows else 0.0
+        amp = tracks.amp * 10 ** (offset[:, None] / 20)
+        out[key] = at_unit_level(dataclasses.replace(tracks, amp=amp))
+    return out
+
+
+_SPEAK = {}
+
+
+def speaking_time(tracks):
+    """Seconds from the start of a rebuilt note to where its level first comes within 6 dB of
+    its steady part. Recorded attacks take 5 to 170 ms to get there (violins 80 ms at the
+    median, organ pipes 20 ms), so notes started at the written time were heard out of step
+    (Cho); each attacked note starts this much early instead."""
+    if id(tracks) not in _SPEAK:
+        x = tracks.to_sound(tracks.f0, duration=1.5, noise=False).data[:, 0]
+        h = int(0.005 * FS)
+        db = 20 * np.log10(np.array([np.sqrt(np.mean(x[j : j + h] ** 2)) for j in range(0, len(x) - h, h)]) + 1e-12)
+        ref = np.median(db[int(tracks.steady[0] / 0.005) : int(min(1.2, tracks.steady[0] + 0.5) / 0.005)])
+        _SPEAK[id(tracks)] = np.argmax(db > ref - 6) * 0.005
+    return _SPEAK[id(tracks)]
+
+
+ALIGN = True  # start attacked notes early by their speaking time
+JITTER = 0.008  # standard deviation [s] of a random offset on each attacked note, as a player's hands or bow (Cho chose it 2027-01-02)
+SMOOTH = True  # move each note's spectrum toward its neighbors' (smooth_across_notes)
+ORGAN, _ = load_tones("organ")
+STRINGS, _ = load_tones("strings")
+RAW_ORGAN, RAW_STRINGS = ORGAN, STRINGS
+ORGAN, STRINGS = smooth_across_notes(ORGAN), smooth_across_notes(STRINGS)
+WINDS = smooth_across_notes(load_tones("winds")[0])
+VOICES, SETTLED = load_tones("voices")
+VOICE_JOIN = "recorded"  # how a vocal quartet singer joins notes: "recorded" or a glide [s]
+BOW_CHANGE = (8.0, 0.08)  # depth [dB] and width [s] of the dip at a repeated string note (None: a new attack)
+VIOLIN2_SKIP = 0.4  # seconds into its recording the second violin starts each note
+QUARTET = {"bass": "cello", "tenor": "viola", "alto": "violin", "soprano": "violin"}
+# The parts' ranges in TinySOL: the oboe goes down to B-flat 3 and the clarinet to D3, so the alto
+# (down to G3) is the clarinet and the tenor (down to C3) a second bassoon.
+WIND_QUARTET = {"bass": "bassoon", "tenor": "bassoon", "alto": "clarinet", "soprano": "oboe"}
+CHOIR = {  # the singers of each part, as in the listening rounds
+    "bass": ["male8", "male6", "male4"],
+    "tenor": ["male6", "male8", "male4"],
+    "alto": ["female4", "female8"],
+    "soprano": ["female5", "female4"],
+}
+DOWN, UP = 8, 4  # how far a sung take is moved, down and up [semitones]
+
+
+def take_for(singer, midi):
+    """The singer's take nearest above the note within DOWN semitones, else the nearest below
+    within UP; None if neither. Cho heard takes moved down 3, 5 and 8 semitones as fine."""
+    candidates = [(midi_number(key.split("/")[1]), key) for key in VOICES if key.startswith(singer + "/")]
+    above = sorted((m - midi, key) for m, key in candidates if 0 <= m - midi <= DOWN)
+    if above:
+        return above[0][1]
+    below = sorted((midi - m, key) for m, key in candidates if 0 < midi - m <= UP)
+    return below[0][1] if below else None
+
+
+def die_away(sound, fall):
+    """The page's line ending (as in ``sigh``): the level falls by 45 dB over the last ``fall``
+    seconds along a smoothstep in dB, the phrasing Cho settled on for this chorale."""
+    x = sound.data[:, 0].copy()
+    n_tail = min(len(x), int(fall * FS))
+    position = np.arange(n_tail) / n_tail
+    x[len(x) - n_tail :] *= 10 ** (-45 * position**2 * (3 - 2 * position) / 20)
+    return so.Sound(x, FS)
+
+
+def chorale_lines(parts, frequencies):
+    """Each voice's notes as lines, lists of (start [s], time to the next note [s], frequency
+    [Hz], written note, fall [s]), from chorale_events. A line ends where the chorale's lines
+    end, whose last note dies away over ``fall`` seconds (SIGH, FINAL_SIGH for the last chord;
+    None elsewhere), and before a repeated note, which a player or singer sounds again."""
+    events, _ = chorale_events(parts, frequencies)
+    written = [(voice, name) for voice, notes in parts.items() for name, _, _ in notes]
+    lines = {voice: [] for voice in parts}
+    current = {voice: [] for voice in parts}
+    for (start, duration, f0, *how), (voice, name) in zip(events, written, strict=True):
+        line = current[voice]
+        if line and line[-1][3] == name:
+            lines[voice].append(line)
+            line = current[voice] = []
+        if line:
+            previous = line[-1]
+            line[-1] = (previous[0], start - previous[0], previous[2], previous[3], None)
+        fall = (FINAL_SIGH if how[0] is last_sigh else SIGH) if how else None
+        line.append((start, duration, f0, name, fall))
+        if how:
+            lines[voice].append(line)
+            current[voice] = []
+    for voice, line in current.items():
+        if line:
+            lines[voice].append(line)
+    return lines
+
+
+TAIL = 0.06  # seconds of fade after a note's written end, the room giving the decay (None: its recorded ending, which masked the next note)
+OVERLAP = 0.03  # seconds a note is held at full level past the next onset
+
+
+def one_note(tracks, f0, duration, fall, tail_after, seed, keep="harmonics", skip=0.0, fade_in=0.0):
+    """One note held to the end of its written time. At a line end it dies away as the page's
+    notes do; elsewhere, if ``tail_after``, its recorded ending follows over the next note."""
+    if fall is not None:
+        sound = tracks.to_sound(f0, duration=duration, ending=False, keep=keep, skip=skip, fade_in=fade_in, seed=seed)
+        return die_away(sound, fall)
+    if TAIL is None:  # the whole recorded ending, hall included
+        tail = tracks.times[-1] - tracks.steady[1] if tail_after else 0.0
+        return tracks.to_sound(f0, duration=duration - LEGATO + tail, keep=keep, skip=skip, fade_in=fade_in, seed=seed)
+    # Held to the end of the overlap, then a fade of TAIL seconds: the room supplies the decay.
+    sound = tracks.to_sound(f0, duration=duration - LEGATO + OVERLAP + TAIL, ending=False, keep=keep, skip=skip, fade_in=fade_in, seed=seed)
+    x = sound.data[:, 0].copy()
+    n_fade = int(TAIL * FS)
+    x[len(x) - n_fade :] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, n_fade))
+    return so.Sound(x, FS)
+
+
+def line_events(line, notes_of, how, seed, scale=1.0, fade_in=0.0):
+    """Events for one player's line. ``how`` is "overlap" (each note with its attack, held, its
+    recorded ending over the next note, as the organ) or a glide time [s] for so.harmonic_line."""
+    events = []
+    if how == "overlap":
+        for j, ((start, gap, f, name, fall), (tracks, keep, skip)) in enumerate(zip(line, notes_of)):
+            length = gap + LEGATO if fall is None else gap
+            sound = one_note(tracks, f, length, fall, True, seed + j, keep, skip, fade_in)
+            events.append((start, length, f, (lambda s: lambda f0, d: s * scale)(sound)))
+        return events
+    start, fall = line[0][0], line[-1][4]
+    total = sum(gap for _, gap, *_ in line)
+    sound = so.harmonic_line(
+        [(tracks, f, gap, keep, skip) for (_, gap, f, _, _), (tracks, keep, skip) in zip(line, notes_of)],
+        join=0.06, glide=how, fade_in=fade_in, ending=fall is None, seed=seed,
+    )
+    if fall is not None:
+        sound = die_away(sound, fall)
+    return [(start, total, None, lambda f0, d: sound * scale)]
+
+
+def ensemble_chorale(voices, tuning, ensemble, how="overlap", keynote="F4", a4=440.0, only=None):
+    """Events for play(): the chorale in ``tuning`` played by ``ensemble`` (organ, string
+    quartet, choir), joined within each line by ``how`` (see line_events; the organ always
+    overlaps, as pipes cannot glide)."""
+    parts = {name: read_voice(text) for name, text in voices.items()}
+    frequencies = voice_frequencies(parts, tuning, keynote, a4)
+    events = []
+    all_lines = chorale_lines(parts, frequencies)
+    # Two voices that start the same note together play one organ pipe, and two violins on one
+    # note should not cancel. Rebuilt notes get random harmonic phases, so two copies of the
+    # same recording summed at once cancel some harmonics: Cho heard the soprano's C4 drop
+    # where the alto doubles it. The organ plays such a note once, coherently (same phases,
+    # half level each); the second violin starts its recording's contour later, so the two
+    # vibratos differ.
+    onsets = {}
+    for lines in all_lines.values():
+        for line in lines:
+            for start, _, _, name, _ in line:
+                onsets[(round(start, 3), name)] = onsets.get((round(start, 3), name), 0) + 1
+    merged_from = {}
+    for voice, lines in all_lines.items():
+        if only is not None and voice != only:
+            continue
+        skip_until = -1
+        for i, line in enumerate(lines):
+            if ensemble in ("string quartet", "wind quartet") and BOW_CHANGE is not None:
+                if i <= skip_until:
+                    continue
+                merged_from[voice] = None
+            if ensemble == "organ":
+                for j, (start, gap, f, name, fall) in enumerate(line):
+                    shared = onsets[(round(start, 3), name)]
+                    length = gap + LEGATO if fall is None else gap
+                    seed = int(round(start * 100)) * 128 + midi_number(name)
+                    tracks = ORGAN[midi_name(midi_number(name))]
+                    sound = one_note(tracks, f, length, fall, True, seed) * (1 / shared)
+                    early = (speaking_time(tracks) if ALIGN else 0.0) - JITTER * np.random.default_rng(seed).standard_normal()
+                    events.append((start - early, length, f, (lambda s: lambda f0, d: s)(sound)))
+                continue
+            if ensemble in ("string quartet", "wind quartet"):
+                if BOW_CHANGE is not None:
+                    # A repeated note inside a phrase is a bow change, not a new note: the
+                    # lines split there are played as one line with a brief dip (Cho heard a
+                    # new recorded attack there as far too much rearticulation).
+                    k = i
+                    while lines[k][-1][4] is None and k + 1 < len(lines) and lines[k + 1][0][3] == lines[k][-1][3]:
+                        k += 1
+                    skip_until = k
+                    bows = [lines[m][0][0] for m in range(i + 1, k + 1)]
+                    line = [n for m in range(i, k + 1) for n in lines[m]]
+                    # A split line's last note carries its written duration, not the time to
+                    # the next note; re-time every note to the next one's start so the merged
+                    # line stays on the beat.
+                    line = [(n[0], nxt[0] - n[0], *n[2:]) for n, nxt in zip(line, line[1:])] + [line[-1]]
+                notes_of = []
+                for j, (_, _, _, n, _) in enumerate(line):
+                    tones, players = (STRINGS, QUARTET) if ensemble == "string quartet" else (WINDS, WIND_QUARTET)
+                    tracks = tones[f"{players[voice]}/{midi_name(midi_number(n))}"]
+                    # Past the line's first note a note starts in its steady part; the second
+                    # violin starts VIOLIN2_SKIP further in.
+                    skip = tracks.steady[0] + VIOLIN2_SKIP if ensemble == "string quartet" and voice == "alto" and j > 0 else 0.0
+                    notes_of.append((tracks, "harmonics", skip))
+                # Lines that start on one note together get the same phases, so they add.
+                seed = int(round(line[0][0] * 100)) * 128 + midi_number(line[0][3])
+                # The first note starts early by its speaking time and is longer by as much,
+                # so the later notes still change at their written times.
+                early = (speaking_time(notes_of[0][0]) if ALIGN else 0.0) - JITTER * np.random.default_rng(seed + 7).standard_normal()
+                first_start, first_gap, *rest = line[0]
+                line = [(first_start - early, first_gap + early, *rest)] + line[1:]
+                new = line_events(line, notes_of, how, seed=seed)
+                if BOW_CHANGE is not None and bows:
+                    start0, total, f, maker = new[0]
+                    sound = maker(None, None)
+                    x = sound.data[:, 0].copy()
+                    depth_db, width = BOW_CHANGE
+                    t = np.arange(len(x)) / FS
+                    for bow in bows:
+                        # Deepest a quarter of the width before the written time, back to
+                        # full level a quarter after, as the new bow stroke speaks on time.
+                        center = bow - start0 - width / 4
+                        near = np.abs(t - center) < width / 2
+                        shape = 0.5 + 0.5 * np.cos(2 * np.pi * (t[near] - center) / width)
+                        x[near] *= 10 ** (-depth_db * shape / 20)
+                    new = [(start0, total, f, (lambda y: lambda f0, d: y)(so.Sound(x, FS)))]
+                events += new
+                continue
+            if ensemble == "vocal quartet":
+                # One singer per part: the part's first singer where they have a take in
+                # range, else the next of CHOIR's singers who does.
+                run, run_singer = [], None
+                for note in line + [None]:
+                    choice = None
+                    if note is not None:
+                        for singer in CHOIR[voice]:
+                            key = take_for(singer, midi_number(note[3]))
+                            if key is not None:
+                                choice = (singer, key)
+                                break
+                    if run and (choice is None or choice[0] != run_singer):
+                        sub = [n for n, _ in run]
+                        notes_of = [(VOICES[key], "envelope", SETTLED[key]) for _, key in run]
+                        if VOICE_JOIN == "recorded":  # each note with its entrance and its recorded ending
+                            global TAIL
+                            kept, TAIL = TAIL, None
+                            events += line_events(sub, notes_of, "overlap", seed=1000 * i + 10 * len(events), fade_in=0.06)
+                            TAIL = kept
+                        else:  # one sound per singer's stretch of the line, gliding VOICE_JOIN seconds
+                            events += line_events(sub, notes_of, VOICE_JOIN, seed=1000 * i + 10 * len(events), fade_in=0.06)
+                        run = []
+                    if choice is not None:
+                        run.append((note, choice[1]))
+                        run_singer = choice[0]
+                continue
+            singers = CHOIR[voice]
+            for k, singer in enumerate(singers):
+                run = []  # a singer sings the stretches of the line they have takes for
+                for note in line + [None]:
+                    key = take_for(singer, midi_number(note[3])) if note else None
+                    if key is not None:
+                        run.append((note, key))
+                        continue
+                    if run:
+                        sub = [n for n, _ in run]
+                        notes_of = [(VOICES[key], "envelope", SETTLED[key]) for _, key in run]
+                        events += line_events(sub, notes_of, how, seed=1000 * i + 10 * k,
+                                              scale=1 / np.sqrt(len(singers)), fade_in=0.06)
+                        run = []
+    return events
+
+
 # %% [demo tt10] The chorale in six tunings
 choices = {}
 KEYBOARDS = ("equal temperament", "just intonation", "Pythagorean", "quarter-comma meantone")
@@ -936,9 +1274,19 @@ for tuning in (*KEYBOARDS, TUNED_TO_BASS, TUNED_TOGETHER):
         marked = far_from_just(ICH_BINS, tuning)
     else:
         marked = far_from_equal(ICH_BINS, tuning)
-    choices[tuning] = {"sound": sound, "fig": fig, "playhead": playhead, "lissajous": lissajous,
-                       "marked": marked}
+    sounds = {"Tone": sound}
+    for label, ensemble, join in (("Organ", "organ", "overlap"), ("String quartet", "string quartet", 0.005),
+                                  ("Wind quartet", "wind quartet", 0.005),
+                                  ("Vocal quartet", "vocal quartet", "overlap")):
+        events = ensemble_chorale(ICH_BINS, tuning, ensemble, join)
+        total = max(start + duration for start, duration, *_ in events)
+        played = play(events, total + 3).data[:, 0]
+        last = np.flatnonzero(np.abs(played) > 1e-4 * np.abs(played).max())[-1]
+        sounds[label] = finish(so.Sound(played[: last + int(0.05 * FS)], FS))
+    choices[tuning] = {"sounds": sounds, "fig": fig, "playhead": {label: playhead for label in sounds},
+                       "lissajous": lissajous, "marked": marked}
 menu = "Tuning"
+sound_menu = "Played by"
 score = {"svg": "docs/gallery/scores/ich-bins.svg", "timeline": chorale_timeline(ICH_BINS)}
 
 

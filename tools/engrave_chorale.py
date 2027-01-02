@@ -92,6 +92,8 @@ def staff(voices, upper, lower, clef, line_ends):
                 if start <= note.offset < stop:
                     part_voice.insert(note.offset - start, note)
             bar.insert(0, part_voice)
+        if number == len(bounds) - 1:
+            bar.rightBarline = m21.bar.Barline("final")  # the final double bar that ends the piece
         part.append(bar)
     return part
 
