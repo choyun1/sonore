@@ -264,9 +264,9 @@ VOWELS = {
 }
 HIGH_NOTES = ["C4", "C5", "C6"]
 vowel_notes = [
-    # Breath 34 dB below the voice, not the usual 24: on C5 and C6 no harmonic lies near F1, and
-    # Cho heard the breath noise there, shaped by F1, as a noise below the pitch (round 13).
-    (vowel, note, sing([note], VOWELS[vowel], last=1.2, tract_length=0.146, breath_db=-34))
+    # Breath 44 dB below the voice, not the usual 24: on C5 and C6 no harmonic lies near F1, and
+    # Cho heard the breath noise there, shaped by F1, as a noise below the pitch (rounds 13-15).
+    (vowel, note, sing([note], VOWELS[vowel], last=1.2, tract_length=0.146, breath_db=-44))
     for note in HIGH_NOTES
     for vowel in VOWELS
 ]
