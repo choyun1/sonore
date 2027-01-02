@@ -103,6 +103,7 @@ def sing(
     last=1.6,
     length=0.55,
     release=0.15,  # Cho heard 0.3 s as too long and chose 0.15 s over 0.08 s (round 12)
+    with_params=False,
 ):
     """A legato line on one vowel.
 
@@ -150,9 +151,10 @@ def sing(
     params = dict(SS=3, RD=rd, F0=(t, f0), AV=(t, decibels(voicing)), AH=(t, decibels(breath)))
     for name, value in formants.items():
         params[name] = (t, value(note_hz)) if callable(value) else value
-    return so.klatt_synthesize(
+    snd = so.klatt_synthesize(
         duration, FS, params, rng=1, higher_resonances=True, tract_length=tract_length
     )
+    return (snd, params) if with_params else snd
 
 
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
@@ -541,21 +543,42 @@ for voice, (bottom, group, length) in SATB.items():
     for vowel in PB_FORMANTS[group]:
         satb_scales[voice, vowel] = notes, {
             name: sing(notes, vowel_formants(group, vowel, strategy), tract_length=length,
-                       breath_db=-44, length=SCALE_NOTE, last=SCALE_LAST)
+                       breath_db=-44, length=SCALE_NOTE, last=SCALE_LAST, with_params=True)
             for name, strategy in STRATEGIES[group].items()
         }
 
 # %% [about]
 # Choose a voice and a vowel from the menu. The three players sing the scale with the tract held
-# and in the two other ways described above, and the three spectrograms show them in the same
-# order. In each, the dashed lines are H1 and H2 of the written notes and the white line is F1.
+# and in the two other ways described above. While one plays, the picture above the spectrograms
+# moves with it, as in the stem figure earlier on this page: the curve is the tract's resonances at
+# that moment, drawn from the synthesizer's settings; the stems are the harmonics, H1 in red, placed
+# on the curve less 6 dB per octave for the source, so they show the balance the resonances give
+# them rather than a measurement; and the dashed line is F1. The three spectrograms below show the
+# three versions in the same order. In each, the dashed lines are H1 and H2 of the written notes and the white line is F1.
 # Watch where H2, and then H1, reaches F1 in the held scale, and listen for the change in color
 # there; in the other two, see where F1 leaves its place.
 
 # %% [demo sv6] Four voices singing scales on five vowels, tract held and tuned
 choices = {}
+RESONANCE_STEP = 0.02  # spacing of the rows the page animates from [s]
+
+
+def resonance_rows(params, duration):
+    """The pitch and the five resonances every RESONANCE_STEP, for the moving picture above the
+    spectrograms."""
+    grid = np.arange(0, duration, RESONANCE_STEP)
+
+    def rows(value):
+        return np.interp(grid, *value) if isinstance(value, tuple) else value
+
+    formants = [(rows(params[f"F{n}"]), rows(params[f"B{n}"])) for n in range(1, 6)]
+    return rows(params["F0"]), formants
+
+
 for (voice, vowel), (notes, versions) in satb_scales.items():
     bottom, group, length = SATB[voice]
+    moving = {name: resonance_rows(params, snd.duration) for name, (snd, params) in versions.items()}
+    versions = {name: snd for name, (snd, params) in versions.items()}
     fig, axes = plt.subplots(3, 1, figsize=(10, 7.6), sharex=True, layout="constrained")
     written = np.repeat([so.note_to_freq(n) for n in notes], 2)
     edges = np.concatenate([[0], np.repeat(SCALE_NOTE * np.arange(1, len(notes)), 2),
@@ -576,6 +599,11 @@ for (voice, vowel), (notes, versions) in satb_scales.items():
         ax.set(ylim=(0, top), ylabel="Frequency [Hz]", title=f"{voice.capitalize()}, {vowel}: {name}")
     axes[-1].set_xlabel("Time [s]")
     choices[f"{voice}, {vowel}"] = {
+        "resonance": {
+            name: {"step": RESONANCE_STEP, "f0": f0, "formants": formants, "fmax": top,
+                   "title": f"{voice.capitalize()}, {vowel}, {name}:"}
+            for name, (f0, formants) in moving.items()
+        },
         "sounds": played,
         "fig": fig,
         "playhead": {name: [ax] for name, ax in zip(played, axes, strict=True)},

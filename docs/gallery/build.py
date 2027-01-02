@@ -404,7 +404,8 @@ def choice_part(ns: dict, about: str) -> dict:
     """A demo that offers several versions of one example, to be picked from a menu: the script
     leaves ``choices``, a dict by label of dicts with ``sound`` (or ``sounds``, several by label,
     with ``playhead`` then a dict by the same labels), ``fig``, ``playhead`` and
-    optionally ``lissajous`` and ``marked``, and optionally ``score``, a dict with ``svg``, the
+    optionally ``lissajous``, ``marked`` and ``resonance`` (by the same labels as ``sounds``, see
+    resonance_json), and optionally ``score``, a dict with ``svg``, the
     path of a score engraved by tools/engrave_chorale.py, and ``timeline``, rows (time [s],
     beat) that tie the sound to the score's beats. A paragraph of the description that starts
     with a choice's label in bold ("**Just intonation.** ...") is shown only with that choice;
@@ -423,8 +424,9 @@ def choice_part(ns: dict, about: str) -> dict:
             "size": size,
             "lissajous": lissajous_json(choice["lissajous"]) if "lissajous" in choice else None,
             "marked": [[float(beat), list(voices)] for beat, voices in choice.get("marked", [])],
+            "resonance": {k: resonance_json(v) for k, v in choice["resonance"].items()} if "resonance" in choice else None,
         }
-    for name in ("sound", "sounds", "fig", "playhead", "lissajous"):
+    for name in ("sound", "sounds", "fig", "playhead", "lissajous", "resonance"):
         ns.pop(name, None)
     shared, own = [], {label: [] for label in choices}
     for block in re.findall(r"<p>.*?</p>|<ul>.*?</ul>|<div.*?</div>", about, flags=re.S):
@@ -541,6 +543,7 @@ audio { width: 100%; max-width: 19rem; display: block; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; }
 .scene { display: block; width: 100%; max-width: 19rem; aspect-ratio: 1; margin-top: 1rem; }
 .live { display: block; width: 100%; max-width: 19rem; aspect-ratio: 0.95; margin-top: 1rem; }
+.resonance { display: block; width: 100%; aspect-ratio: 3; margin: 0.5rem 0 1rem; }
 .lissajous { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; margin-top: 1rem; }
 audio:focus-visible, .plate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 figure { margin: 0; }
@@ -743,8 +746,9 @@ JS = """
     }
     const figureCanvas = extras && el.querySelector(".lissajous");
     const figure = figureCanvas ? JSON.parse(figureCanvas.dataset.lissajous) : null;
+    const resonanceCanvas = el.querySelector(".resonance");
     return { el, audio, plate: el.querySelector(".plate"), regions, lines, canvas, scene,
-      liveCanvas, live, figureCanvas, figure };
+      liveCanvas, live, figureCanvas, figure, resonanceCanvas, resonance: null };
   }));
   // A top-down view: the listener's head in the middle, nose up (the front), and each source on a
   // circle at its azimuth (clockwise from straight ahead) at the current time.
@@ -957,7 +961,62 @@ JS = """
     S.head.style.height = line.height + "px";
     S.head.style.display = "block";
   }
+  // The harmonics as stems under the vocal tract's resonance curve at the current time: each
+  // resonance a pole pair, each stem at the curve's level less 6 dB per octave (source and
+  // radiation together), the first harmonic in red and the first resonance's peak dashed.
+  function drawResonance(item) {
+    const c = item.resonanceCanvas, R = item.resonance;
+    if (!c || !R) return;
+    if (active && active.el === item.el && active !== item) return;  // the sound playing draws
+    const dpr = window.devicePixelRatio || 1, width = c.clientWidth, height = c.clientHeight;
+    if (c.width !== Math.round(width * dpr)) { c.width = Math.round(width * dpr); c.height = Math.round(height * dpr); }
+    const g = c.getContext("2d"), css = getComputedStyle(document.documentElement);
+    const ink = css.getPropertyValue("--ink").trim(), muted = css.getPropertyValue("--muted").trim();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, width, height);
+    const t = item.audio.currentTime, k = t / R.step;
+    const at = (v) => {
+      if (!Array.isArray(v)) return v;
+      const i = Math.min(v.length - 1, Math.max(0, Math.floor(k))), f = Math.min(1, Math.max(0, k - i));
+      return i + 1 < v.length ? v[i] * (1 - f) + v[i + 1] * f : v[i];
+    };
+    const f0 = at(R.f0), poles = R.formants.map(([f, b]) => [at(f), at(b)]);
+    const level = (freq) => poles.reduce((sum, [F, B]) => {
+      // |H(f)| of one pole pair with unit gain at 0 Hz: (F^2 + (B/2)^2) / |(f - F + jB/2)(f + F + jB/2)|
+      const num = F * F + B * B / 4, d1 = Math.hypot(freq - F, B / 2), d2 = Math.hypot(freq + F, B / 2);
+      return sum + 20 * Math.log10(num / (d1 * d2));
+    }, 0);
+    const left = 44, right = 10, top = 22, bottom = 26, w = width - left - right, h = height - top - bottom;
+    const x = (f) => left + (f / R.fmax) * w;
+    const floor = 60, peak = Math.max(...Array.from({ length: 200 }, (_, i) => level((i + 0.5) * R.fmax / 200)));
+    const y = (db) => top + h * Math.min(1, Math.max(0, (peak + 3 - db) / floor));
+    g.strokeStyle = muted; g.lineWidth = 1; g.strokeRect(left, top, w, h);
+    g.fillStyle = muted; g.font = "11px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "top";
+    const tick = R.fmax > 3000 ? 1000 : 500;
+    for (let f = 0; f <= R.fmax; f += tick) g.fillText(f < 1000 ? String(f) : `${f / 1000} k`, x(f), top + h + 4);
+    g.fillText("Frequency [Hz]", left + w / 2, top + h + 14);
+    g.textAlign = "right"; g.textBaseline = "middle";
+    for (let db = 0; db <= floor; db += 20) g.fillText(`−${db}`, left - 4, y(peak + 3 - db));
+    g.save(); g.translate(10, top + h / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.fillText("dB", 0, 0); g.restore();
+    g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i <= 300; i++) { const f = (i / 300) * R.fmax, py = y(level(f)); i ? g.lineTo(x(f), py) : g.moveTo(x(f), py); }
+    g.stroke();
+    g.setLineDash([4, 4]); g.strokeStyle = muted;
+    g.beginPath(); g.moveTo(x(poles[0][0]), top); g.lineTo(x(poles[0][0]), top + h); g.stroke(); g.setLineDash([]);
+    for (let n = 1; n * f0 <= R.fmax; n++) {
+      const f = n * f0, db = level(f) - 6 * Math.log2(n);
+      g.strokeStyle = n === 1 ? "#d62728" : "#4477aa"; g.fillStyle = g.strokeStyle; g.lineWidth = n === 1 ? 2.5 : 1.5;
+      g.beginPath(); g.moveTo(x(f), top + h); g.lineTo(x(f), y(db)); g.stroke();
+      g.beginPath(); g.arc(x(f), y(db), 3, 0, 2 * Math.PI); g.fill();
+      if (n <= 2) { g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText(`H${n}`, x(f), y(db) - 4); }
+    }
+    g.fillStyle = muted; g.textAlign = "left"; g.textBaseline = "bottom";
+    g.fillText(`F1 ${Math.round(poles[0][0])} Hz`, x(poles[0][0]) + 4, top + 14);
+    g.fillStyle = ink; g.textAlign = "left"; g.textBaseline = "top";
+    g.fillText(`${R.title}   pitch ${Math.round(f0)} Hz`, left, 4);
+  }
   function draw(item) {
+    drawResonance(item);
     drawScene(item);
     drawLive(item);
     drawLissajous(item);
@@ -1021,7 +1080,7 @@ JS = """
           }, { once: true });
         }
         o.lines.forEach((l) => l.remove());
-        o.regions = track.regions; o.lines = makeLines(el, track.regions);
+        o.regions = track.regions; o.lines = makeLines(el, track.regions); o.resonance = track.resonance || null;
         // Versions may name their players differently, so each player's label follows the version.
         const name = o.audio.parentElement.querySelector(".track");
         if (name && track.label) name.textContent = track.label;
@@ -1030,6 +1089,7 @@ JS = """
       el.querySelectorAll(".choice-desc").forEach((d) => { d.hidden = d.dataset.choice !== label; });
       if (item.score) markScore(item.score, c.marked);
       own.forEach(draw);
+      drawResonance(active && active.el === el ? active : item);
     };
     select.addEventListener("change", () => show(select.value));
     show(select.value);
@@ -1662,6 +1722,28 @@ def live_json(live: dict, rate: float = 20.0) -> str:
     )
 
 
+def resonance_json(resonance: dict) -> dict:
+    """The harmonics and resonances of a voice for the page to draw as the sound plays.
+
+    ``resonance`` holds ``step``, the spacing of the rows [s]; ``f0``, the pitch at each step [Hz];
+    ``formants``, a list of (frequency, bandwidth) pairs [Hz], each value a number or a row by
+    step; ``fmax``, the top of the frequency axis [Hz]; and optionally ``title``. The page draws
+    each resonance as a pole pair and each harmonic as a stem at the curve's level there, less
+    6 dB per octave for the source and radiation together, so the stems show the balance the
+    resonances give the harmonics, not a measured spectrum."""
+
+    def values(v):
+        return [round(float(x), 1) for x in np.atleast_1d(v)] if np.ndim(v) else round(float(v), 1)
+
+    return {
+        "step": float(resonance["step"]),
+        "f0": values(resonance["f0"]),
+        "formants": [[values(f), values(b)] for f, b in resonance["formants"]],
+        "fmax": float(resonance["fmax"]),
+        "title": str(resonance.get("title", "")),
+    }
+
+
 def lissajous_json(lissajous: dict) -> str:
     """Two notes for the page to draw against each other as the sound plays.
 
@@ -1783,14 +1865,17 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     choices = part["choices"]
     first = next(iter(choices))
 
-    def track(audio, regions, label=None):
-        """One player's sound: its source, playhead regions and, for several players, its label."""
-        return {"audio": audio, "regions": regions, "label": label}
+    def track(audio, regions, label=None, resonance=None):
+        """One player's sound: its source, playhead regions and, for several players, its label and
+        the harmonics and resonances drawn as it plays."""
+        return {"audio": audio, "regions": regions, "label": label, "resonance": resonance}
 
     data = {}
     for label, c in choices.items():
         if isinstance(c["sound"], dict):  # several players, each swapped for the chosen version's
-            tracks = [track(srcs[label][0][t], c["regions"][t], t) for t in c["sound"]]
+            tracks = [
+                track(srcs[label][0][t], c["regions"][t], t, (c.get("resonance") or {}).get(t)) for t in c["sound"]
+            ]
         else:
             tracks = [track(srcs[label][0], c["regions"])]
         data[label] = {
@@ -1834,6 +1919,12 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     <audio controls preload="metadata" src="{tr["audio"]}" data-regions="{html.escape(json.dumps(tr["regions"]))}"></audio></div>'''
             for t, tr in zip(labels, first_tracks, strict=True)
         )
+        resonance = (
+            '\n  <canvas class="resonance" role="img" aria-label="The harmonics under the resonances of the '
+            'vocal tract, changing as the sound plays"></canvas>'
+            if first_tracks[0].get("resonance")
+            else ""
+        )
         controls = f"""
   <div class="controls">
     {menu}
@@ -1842,7 +1933,7 @@ def choice_article(key: str, title: str, part: dict, srcs: dict) -> str:
     <div class="desc">{descs}</div>
     <div class="players">{players}
     </div>
-  </div>"""
+  </div>{resonance}"""
     else:
         controls = f'''
   <div class="controls">
