@@ -499,7 +499,9 @@ axes[0].set_ylabel("Frequency [Hz]")
 #
 # Where F1 would come near F2, F2 is raised to stay a quarter above it. Only the formants move; a
 # real singer changes more than that. The breath noise is 44 dB below the voice, as in the vowels
-# above, so that it does not stand out on high notes where no harmonic lies near F1.
+# above, so that it does not stand out on high notes where no harmonic lies near F1. The alto uses a
+# laxer source than the page's voice (Rd 1.2 in place of 0.3) with its breath 40 dB below, because
+# with the pressed source its low notes sounded like a boy's.
 
 # %%
 SATB = {"bass": ("Bb2", "men", 0.175), "tenor": ("F3", "men", 0.175),  # lowest note, formants,
@@ -554,12 +556,18 @@ def vowel_formants(group, vowel, strategy):
 
 
 satb_scales = {}  # (voice, vowel) -> notes, {version: sound}
+# The source (Rd, breath level [dB]) of each voice. The alto's low notes sounded like a boy with the
+# page's pressed source (Rd 0.3). On a test "ah" a laxer source (Rd 1.2) put H1 3 to 6 dB above H2,
+# nearer a recorded alto's 7 to 8 dB (VocalSet female4 on C4), and Cho chose it by ear over laxer
+# and breathier ones (listening rounds 19 and 20).
+SOURCES = {"bass": (RD, -44), "tenor": (RD, -44), "alto": (1.2, -40), "soprano": (RD, -44)}
 for voice, (bottom, group, length) in SATB.items():
     notes = scale_from(bottom)
+    rd, breath_db = SOURCES[voice]
     for vowel in VOWEL_FORMANTS[group]:
         satb_scales[voice, vowel] = notes, {
-            name: sing(notes, vowel_formants(group, vowel, strategy), tract_length=length,
-                       breath_db=-44, length=SCALE_NOTE, last=SCALE_LAST, with_params=True)
+            name: sing(notes, vowel_formants(group, vowel, strategy), rd=rd, tract_length=length,
+                       breath_db=breath_db, length=SCALE_NOTE, last=SCALE_LAST, with_params=True)
             for name, strategy in STRATEGIES[group].items()
         }
 
@@ -644,6 +652,16 @@ chooser = {  # voice buttons and a vowel chart in place of the menu, each vowel 
     "labels": {voice: range_label(voice) for voice in SATB},
     "words": WORDS,
 }
+
+# %% [markdown]
+# High in the soprano scales, /o/ and /u/ become hard to hear as themselves. Once the pitch is
+# above a vowel's F1, the harmonics are too far apart to trace the vowel's resonances: at C6 they
+# lie about 1050 Hz apart, so only H1, H2, and H3 fall below 3 kHz. In the held version the F1 that
+# tells /o/ and /u/ from /ɑ/ lies below H1, where no harmonic excites it, and in the tuned versions
+# F1 has risen with H1 toward the F1 of /ɑ/. Bozeman writes that singing so much of
+# the time in whoop "medializ[es] and to some extent neutraliz[es] vowel timbre" (2013, p. 33). A
+# held scale on one vowel makes this harder than in a song, which has consonants and vowel changes
+# to help a listener.
 
 # %% [markdown]
 # Bozeman describes what singers do with F1 as they go higher (pp. 21, 27-31). A singer can hold
